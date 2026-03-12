@@ -1,11 +1,27 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import Navbar from "@/components/Navbar";
+import HeroSlider from "@/components/HeroSlider";
+import MovieRow from "@/components/MovieRow";
+import { useTrending, usePopularMovies, useTopRated, useNowPlaying, useUpcoming, usePopularTV } from "@/hooks/use-tmdb";
 
 const Index = () => {
+  const trending = useTrending();
+  const popular = usePopularMovies();
+  const topRated = useTopRated();
+  const nowPlaying = useNowPlaying();
+  const upcoming = useUpcoming();
+  const popularTV = usePopularTV();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      <HeroSlider movies={trending.data?.results || []} />
+      <div className="relative z-10 -mt-16 space-y-2 pb-16">
+        <MovieRow title="🔥 Trending Now" movies={trending.data?.results} isLoading={trending.isLoading} />
+        <MovieRow title="🎬 Popular Movies" movies={popular.data?.results} isLoading={popular.isLoading} />
+        <MovieRow title="⭐ Top Rated" movies={topRated.data?.results} isLoading={topRated.isLoading} />
+        <MovieRow title="🆕 Now Playing" movies={nowPlaying.data?.results} isLoading={nowPlaying.isLoading} />
+        <MovieRow title="📅 Coming Soon" movies={upcoming.data?.results} isLoading={upcoming.isLoading} />
+        <MovieRow title="📺 Popular TV Series" movies={popularTV.data?.results} isLoading={popularTV.isLoading} />
       </div>
     </div>
   );
