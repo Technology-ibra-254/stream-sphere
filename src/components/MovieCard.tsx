@@ -16,7 +16,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
   return (
     <div
       onClick={() => navigate(path)}
-      className="group relative flex-shrink-0 w-[140px] sm:w-[160px] cursor-pointer"
+      className="group relative flex-shrink-0 w-[140px] sm:w-[160px] cursor-pointer [.grid_&]:w-full"
     >
       <div className="relative overflow-hidden rounded-lg aspect-[2/3] bg-secondary">
         <img
