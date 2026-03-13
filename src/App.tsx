@@ -38,6 +38,8 @@ const App = () => (
             <Route path="/browse" element={<Browse />} />
             <Route path="/movie/:id" element={<MovieDetail />} />
             <Route path="/series/:id" element={<SeriesDetail />} />
+            <Route path="/watch/movie/:id" element={<WatchMovie />} />
+            <Route path="/watch/tv/:id" element={<WatchTV />} />
             <Route path="/search" element={<Search />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

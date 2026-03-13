@@ -131,6 +131,7 @@ const SeriesDetail = () => {
                 : episodes.data?.episodes?.map((ep) => (
                     <div
                       key={ep.id}
+                      onClick={() => navigate(`/watch/tv/${id}?s=${selectedSeason}&e=${ep.episode_number}`)}
                       className="flex gap-4 rounded-lg bg-card p-3 hover:bg-accent transition-colors cursor-pointer"
                     >
                       <div className="flex-shrink-0 w-32 sm:w-40 aspect-video rounded-md overflow-hidden bg-secondary">
