@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, Menu, X, Film } from "lucide-react";
+import { Search, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import logo from "@/assets/logo.png";
 
 const NAV_LINKS = [
   { label: "Home", to: "/" },
@@ -31,10 +32,7 @@ const Navbar = () => {
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2">
-            <Film className="h-7 w-7 text-primary" />
-            <span className="text-xl font-bold tracking-tight text-foreground" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              StreamVibe
-            </span>
+            <img src={logo} alt="iBlix" className="h-8 w-auto" />
           </Link>
 
           {/* Desktop Nav */}
