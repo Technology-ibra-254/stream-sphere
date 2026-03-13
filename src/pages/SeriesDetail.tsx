@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
-import { Play, Plus, Star, Calendar } from "lucide-react";
+import { useParams, useNavigate } from "react-router-dom";
+import { Play, Plus, Check, Star, Calendar } from "lucide-react";
+import { useWatchlist } from "@/hooks/use-watchlist";
 import Navbar from "@/components/Navbar";
 import MovieRow from "@/components/MovieRow";
 import { Button } from "@/components/ui/button";
