@@ -9,6 +9,8 @@ import Index from "./pages/Index";
 const Browse = lazy(() => import("./pages/Browse"));
 const MovieDetail = lazy(() => import("./pages/MovieDetail"));
 const SeriesDetail = lazy(() => import("./pages/SeriesDetail"));
+const WatchMovie = lazy(() => import("./pages/WatchMovie"));
+const WatchTV = lazy(() => import("./pages/WatchTV"));
 const Search = lazy(() => import("./pages/Search"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
