@@ -75,10 +75,10 @@ const HeroSlider = ({ movies }: HeroSliderProps) => {
             </p>
             <div className="flex gap-3">
               <Button
-                onClick={() => navigate(detailPath)}
+                onClick={() => navigate(isTV ? `/watch/tv/${movie.id}?s=1&e=1` : `/watch/movie/${movie.id}`)}
                 className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
               >
-                <Play className="h-4 w-4 fill-current" /> Watch Now
+                <Play className="h-4 w-4 fill-current" /> Stream Now
               </Button>
               <Button
                 variant="outline"

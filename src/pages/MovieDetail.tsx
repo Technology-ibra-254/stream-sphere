@@ -1,5 +1,6 @@
-import { useParams } from "react-router-dom";
-import { Play, Plus, Star, Clock, Calendar } from "lucide-react";
+import { useParams, useNavigate } from "react-router-dom";
+import { Play, Plus, Check, Star, Clock, Calendar } from "lucide-react";
+import { useWatchlist } from "@/hooks/use-watchlist";
 import Navbar from "@/components/Navbar";
 import MovieRow from "@/components/MovieRow";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,9 @@ import { backdropUrl, posterUrl } from "@/lib/tmdb";
 
 const MovieDetail = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { data: movie, isLoading } = useMovieDetails(id!);
+  const { toggle, isInWatchlist } = useWatchlist();
   const { data: credits } = useMovieCredits(id!);
   const { data: videos } = useMovieVideos(id!);
   const similar = useSimilarMovies(id!);
@@ -83,11 +86,19 @@ const MovieDetail = () => {
             <p className="text-sm text-muted-foreground leading-relaxed mb-6 max-w-2xl">{movie.overview}</p>
 
             <div className="flex gap-3 mb-8">
-              <Button className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold">
+              <Button
+                onClick={() => navigate(`/watch/movie/${movie.id}`)}
+                className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+              >
                 <Play className="h-4 w-4 fill-current" /> Stream Now
               </Button>
-              <Button variant="outline" className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground">
-                <Plus className="h-4 w-4" /> Watchlist
+              <Button
+                variant="outline"
+                className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground"
+                onClick={() => toggle({ id: movie.id, type: "movie", title: movie.title || movie.name || "", poster_path: movie.poster_path, backdrop_path: movie.backdrop_path })}
+              >
+                {isInWatchlist(movie.id, "movie") ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                {isInWatchlist(movie.id, "movie") ? "In Watchlist" : "Watchlist"}
               </Button>
             </div>
 

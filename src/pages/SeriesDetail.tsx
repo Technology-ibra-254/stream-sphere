@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
-import { Play, Plus, Star, Calendar } from "lucide-react";
+import { useParams, useNavigate } from "react-router-dom";
+import { Play, Plus, Check, Star, Calendar } from "lucide-react";
+import { useWatchlist } from "@/hooks/use-watchlist";
 import Navbar from "@/components/Navbar";
 import MovieRow from "@/components/MovieRow";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,9 @@ import { backdropUrl, posterUrl } from "@/lib/tmdb";
 
 const SeriesDetail = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { data: show, isLoading } = useTVDetails(id!);
+  const { toggle, isInWatchlist } = useWatchlist();
   const { data: credits } = useTVCredits(id!);
   const { data: videos } = useTVVideos(id!);
   const similar = useSimilarTV(id!);
@@ -73,11 +76,19 @@ const SeriesDetail = () => {
             <p className="text-sm text-muted-foreground leading-relaxed mb-6 max-w-2xl">{show.overview}</p>
 
             <div className="flex gap-3 mb-8">
-              <Button className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold">
+              <Button
+                onClick={() => navigate(`/watch/tv/${show.id}?s=1&e=1`)}
+                className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+              >
                 <Play className="h-4 w-4 fill-current" /> Watch Now
               </Button>
-              <Button variant="outline" className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground">
-                <Plus className="h-4 w-4" /> Watchlist
+              <Button
+                variant="outline"
+                className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground"
+                onClick={() => toggle({ id: show.id, type: "tv", title: show.name || "", poster_path: show.poster_path, backdrop_path: show.backdrop_path })}
+              >
+                {isInWatchlist(show.id, "tv") ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                {isInWatchlist(show.id, "tv") ? "In Watchlist" : "Watchlist"}
               </Button>
             </div>
 
@@ -120,6 +131,7 @@ const SeriesDetail = () => {
                 : episodes.data?.episodes?.map((ep) => (
                     <div
                       key={ep.id}
+                      onClick={() => navigate(`/watch/tv/${id}?s=${selectedSeason}&e=${ep.episode_number}`)}
                       className="flex gap-4 rounded-lg bg-card p-3 hover:bg-accent transition-colors cursor-pointer"
                     >
                       <div className="flex-shrink-0 w-32 sm:w-40 aspect-video rounded-md overflow-hidden bg-secondary">

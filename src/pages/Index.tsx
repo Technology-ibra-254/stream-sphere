@@ -1,6 +1,7 @@
 import Navbar from "@/components/Navbar";
 import HeroSlider from "@/components/HeroSlider";
 import MovieRow from "@/components/MovieRow";
+import ContinueWatchingRow from "@/components/ContinueWatchingRow";
 import { useTrending, usePopularMovies, useTopRated, useNowPlaying, useUpcoming, usePopularTV } from "@/hooks/use-tmdb";
 
 const Index = () => {
@@ -16,6 +17,7 @@ const Index = () => {
       <Navbar />
       <HeroSlider movies={trending.data?.results || []} />
       <div className="relative z-10 -mt-16 space-y-2 pb-16">
+        <ContinueWatchingRow />
         <MovieRow title="🔥 Trending Now" movies={trending.data?.results} isLoading={trending.isLoading} />
         <MovieRow title="🎬 Popular Movies" movies={popular.data?.results} isLoading={popular.isLoading} />
         <MovieRow title="⭐ Top Rated" movies={topRated.data?.results} isLoading={topRated.isLoading} />
