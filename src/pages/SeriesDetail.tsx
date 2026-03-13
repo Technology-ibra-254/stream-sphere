@@ -11,7 +11,9 @@ import { backdropUrl, posterUrl } from "@/lib/tmdb";
 
 const SeriesDetail = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { data: show, isLoading } = useTVDetails(id!);
+  const { toggle, isInWatchlist } = useWatchlist();
   const { data: credits } = useTVCredits(id!);
   const { data: videos } = useTVVideos(id!);
   const similar = useSimilarTV(id!);
