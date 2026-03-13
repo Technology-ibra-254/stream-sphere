@@ -10,7 +10,9 @@ import { backdropUrl, posterUrl } from "@/lib/tmdb";
 
 const MovieDetail = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { data: movie, isLoading } = useMovieDetails(id!);
+  const { toggle, isInWatchlist } = useWatchlist();
   const { data: credits } = useMovieCredits(id!);
   const { data: videos } = useMovieVideos(id!);
   const similar = useSimilarMovies(id!);
