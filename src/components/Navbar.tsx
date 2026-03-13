@@ -32,10 +32,7 @@ const Navbar = () => {
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2">
-            <Film className="h-7 w-7 text-primary" />
-            <span className="text-xl font-bold tracking-tight text-foreground" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              StreamVibe
-            </span>
+            <img src={logo} alt="iBlix" className="h-8 w-auto" />
           </Link>
 
           {/* Desktop Nav */}
