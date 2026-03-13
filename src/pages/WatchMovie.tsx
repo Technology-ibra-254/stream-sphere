@@ -20,15 +20,17 @@ const WatchMovie = () => {
   const inList = movie ? isInWatchlist(movie.id, "movie") : false;
 
   // Track continue watching
-  if (movie) {
-    upsert({
-      id: movie.id,
-      type: "movie",
-      title: movie.title || movie.name || "",
-      poster_path: movie.poster_path,
-      backdrop_path: movie.backdrop_path,
-    });
-  }
+  useEffect(() => {
+    if (movie) {
+      upsert({
+        id: movie.id,
+        type: "movie",
+        title: movie.title || movie.name || "",
+        poster_path: movie.poster_path,
+        backdrop_path: movie.backdrop_path,
+      });
+    }
+  }, [movie?.id]);
 
   if (isLoading) {
     return (
