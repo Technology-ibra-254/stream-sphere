@@ -69,14 +69,26 @@ const WatchMovie = () => {
               </Button>
             </div>
           ) : (
-            <iframe
-              src={embedUrl}
-              className="absolute inset-0 w-full h-full"
-              allowFullScreen
-              referrerPolicy="no-referrer"
-              allow="autoplay; fullscreen; encrypted-media"
-              onError={() => setIframeError(true)}
-            />
+            <>
+              <iframe
+                src={embedUrl}
+                className="absolute inset-0 w-full h-full"
+                allowFullScreen
+                referrerPolicy="no-referrer"
+                allow="autoplay; fullscreen; encrypted-media"
+                onError={() => setIframeError(true)}
+              />
+              {showOverlay && (
+                <div
+                  className="absolute inset-0 z-10 cursor-pointer flex items-center justify-center"
+                  onClick={dismissOverlay}
+                >
+                  <div className="bg-black/60 backdrop-blur-sm rounded-full p-5 transition-transform hover:scale-110">
+                    <Play className="h-10 w-10 text-primary fill-primary" />
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
