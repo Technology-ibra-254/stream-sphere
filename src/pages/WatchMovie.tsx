@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Plus, Check, Download, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Plus, Check, Download, AlertTriangle, Play } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import MovieRow from "@/components/MovieRow";
 import { Button } from "@/components/ui/button";
