@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Plus, Check, Download, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Plus, Check, Download, AlertTriangle, Play } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import MovieRow from "@/components/MovieRow";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,13 @@ const WatchMovie = () => {
   const { toggle, isInWatchlist } = useWatchlist();
   const { upsert } = useContinueWatching();
   const [iframeError, setIframeError] = useState(false);
+  const [showOverlay, setShowOverlay] = useState(true);
+
+  const dismissOverlay = useCallback(() => {
+    setShowOverlay(false);
+    // Re-enable overlay after 3s to catch delayed ad popups
+    setTimeout(() => setShowOverlay(true), 3000);
+  }, []);
 
   const inList = movie ? isInWatchlist(movie.id, "movie") : false;
 
@@ -62,13 +69,26 @@ const WatchMovie = () => {
               </Button>
             </div>
           ) : (
-            <iframe
-              src={embedUrl}
-              className="absolute inset-0 w-full h-full"
-              allowFullScreen
-              allow="autoplay; fullscreen; encrypted-media"
-              onError={() => setIframeError(true)}
-            />
+            <>
+              <iframe
+                src={embedUrl}
+                className="absolute inset-0 w-full h-full"
+                allowFullScreen
+                referrerPolicy="no-referrer"
+                allow="autoplay; fullscreen; encrypted-media"
+                onError={() => setIframeError(true)}
+              />
+              {showOverlay && (
+                <div
+                  className="absolute inset-0 z-10 cursor-pointer flex items-center justify-center"
+                  onClick={dismissOverlay}
+                >
+                  <div className="bg-black/60 backdrop-blur-sm rounded-full p-5 transition-transform hover:scale-110">
+                    <Play className="h-10 w-10 text-primary fill-primary" />
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>
