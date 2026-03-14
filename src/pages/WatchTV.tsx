@@ -93,6 +93,7 @@ const WatchTV = () => {
               src={embedUrl}
               className="absolute inset-0 w-full h-full"
               allowFullScreen
+              sandbox="allow-scripts allow-same-origin allow-forms"
               allow="autoplay; fullscreen; encrypted-media"
               onError={() => setIframeError(true)}
             />
