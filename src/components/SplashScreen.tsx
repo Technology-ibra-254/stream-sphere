@@ -2,7 +2,7 @@ import iblixLogo from "@/assets/iblix-logo.png";
 
 export const SplashScreen = () => {
   return (
-    <div className="fixed inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+    <div className="fixed inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-[hsl(220,15%,12%)] via-[hsl(220,15%,18%)] to-[hsl(220,15%,12%)]">
       {/* Logo */}
       <div className="mb-4 animate-pulse">
         <img 
@@ -13,7 +13,7 @@ export const SplashScreen = () => {
       </div>
       
       {/* Powered by iBK */}
-      <p className="text-sm font-medium tracking-wider text-slate-400">
+      <p className="text-sm font-medium tracking-wider text-[hsl(220,15%,55%)]">
         powered by <span className="text-primary">iBK</span>
       </p>
       
