@@ -16,6 +16,13 @@ const WatchMovie = () => {
   const { toggle, isInWatchlist } = useWatchlist();
   const { upsert } = useContinueWatching();
   const [iframeError, setIframeError] = useState(false);
+  const [showOverlay, setShowOverlay] = useState(true);
+
+  const dismissOverlay = useCallback(() => {
+    setShowOverlay(false);
+    // Re-enable overlay after 3s to catch delayed ad popups
+    setTimeout(() => setShowOverlay(true), 3000);
+  }, []);
 
   const inList = movie ? isInWatchlist(movie.id, "movie") : false;
 
