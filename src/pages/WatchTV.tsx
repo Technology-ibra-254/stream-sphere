@@ -23,6 +23,12 @@ const WatchTV = () => {
   const { toggle, isInWatchlist } = useWatchlist();
   const { upsert } = useContinueWatching();
   const [iframeError, setIframeError] = useState(false);
+  const [showOverlay, setShowOverlay] = useState(true);
+
+  const dismissOverlay = useCallback(() => {
+    setShowOverlay(false);
+    setTimeout(() => setShowOverlay(true), 3000);
+  }, []);
 
   const inList = show ? isInWatchlist(show.id, "tv") : false;
 
