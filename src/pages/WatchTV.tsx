@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Plus, Check, AlertTriangle, Play } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -23,12 +23,6 @@ const WatchTV = () => {
   const { toggle, isInWatchlist } = useWatchlist();
   const { upsert } = useContinueWatching();
   const [iframeError, setIframeError] = useState(false);
-  const [showOverlay, setShowOverlay] = useState(true);
-
-  const dismissOverlay = useCallback(() => {
-    setShowOverlay(false);
-    setTimeout(() => setShowOverlay(true), 3000);
-  }, []);
 
   const inList = show ? isInWatchlist(show.id, "tv") : false;
 
@@ -94,27 +88,15 @@ const WatchTV = () => {
               </Button>
             </div>
           ) : (
-            <>
-              <iframe
-                key={embedUrl}
-                src={embedUrl}
-                className="absolute inset-0 w-full h-full"
-                allowFullScreen
-                referrerPolicy="no-referrer"
-                allow="autoplay; fullscreen; encrypted-media"
-                onError={() => setIframeError(true)}
-              />
-              {showOverlay && (
-                <div
-                  className="absolute inset-0 z-10 cursor-pointer flex items-center justify-center"
-                  onClick={dismissOverlay}
-                >
-                  <div className="bg-black/60 backdrop-blur-sm rounded-full p-5 transition-transform hover:scale-110">
-                    <Play className="h-10 w-10 text-primary fill-primary" />
-                  </div>
-                </div>
-              )}
-            </>
+            <iframe
+              key={embedUrl}
+              src={embedUrl}
+              className="absolute inset-0 w-full h-full"
+              allowFullScreen
+              sandbox="allow-scripts allow-same-origin allow-forms"
+              allow="autoplay; fullscreen; encrypted-media"
+              onError={() => setIframeError(true)}
+            />
           )}
         </div>
       </div>
