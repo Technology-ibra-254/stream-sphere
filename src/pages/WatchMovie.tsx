@@ -66,7 +66,6 @@ const WatchMovie = () => {
               src={embedUrl}
               className="absolute inset-0 w-full h-full"
               allowFullScreen
-              referrerPolicy="no-referrer"
               allow="autoplay; fullscreen; encrypted-media"
               onError={() => setIframeError(true)}
             />
