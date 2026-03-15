@@ -1,0 +1,17 @@
+{
+  "name": "iBlix - Movie Streams",
+  "short_name": "iBlix",
+  "description": "Stream your favorite movies and TV series instantly",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#dc2626",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64",
+      "type": "image/x-icon"
+    }
+  ]
+}
