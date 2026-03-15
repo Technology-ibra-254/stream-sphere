@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, Menu, X } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Search, Menu, X, Download, Settings, Shield, FileText, Info } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import logo from "@/assets/logo.png";
 
 const NAV_LINKS = [
@@ -9,6 +9,17 @@ const NAV_LINKS = [
   { label: "Movies", to: "/browse?type=movie" },
   { label: "TV Series", to: "/browse?type=tv" },
   { label: "Browse", to: "/browse" },
+];
+
+const MENU_LINKS = [
+  { label: "Home", to: "/", icon: null },
+  { label: "Movies", to: "/browse?type=movie", icon: null },
+  { label: "TV Series", to: "/browse?type=tv", icon: null },
+  { label: "Browse", to: "/browse", icon: null },
+  { label: "Settings", to: "/settings", icon: Settings },
+  { label: "Privacy Policy", to: "/privacy", icon: Shield },
+  { label: "Terms of Service", to: "/terms", icon: FileText },
+  { label: "About", to: "/about", icon: Info },
 ];
 
 const Navbar = () => {
@@ -27,75 +38,127 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-b from-background/95 to-background/0 backdrop-blur-sm">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="flex h-16 items-center justify-between">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-2">
-            <img src={logo} alt="iBlix" className="h-8 w-auto" />
-          </Link>
+    <>
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-b from-background/95 to-background/0 backdrop-blur-sm">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="flex h-16 items-center justify-between">
+            <Link to="/" className="flex items-center gap-2">
+              <img src={logo} alt="iBlix" className="h-8 w-auto" />
+            </Link>
 
-          {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-6">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.to}
-                to={link.to}
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
+            <div className="hidden md:flex items-center gap-6">
+              {NAV_LINKS.map((link) => (
+                <Link key={link.to} to={link.to} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+                  {link.label}
+                </Link>
+              ))}
+            </div>
 
-          {/* Search & Mobile Toggle */}
-          <div className="flex items-center gap-3">
-            {searchOpen ? (
-              <form onSubmit={handleSearch} className="flex items-center">
-                <input
-                  autoFocus
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search movies..."
-                  className="h-9 w-48 rounded-md border border-border bg-secondary px-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                />
-                <button type="button" onClick={() => setSearchOpen(false)} className="ml-2 text-muted-foreground hover:text-foreground">
-                  <X className="h-5 w-5" />
+            <div className="flex items-center gap-3">
+              {/* Download APK button - desktop */}
+              <a href="/downloads/iblix-app.apk" download className="hidden md:flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/20 transition-colors">
+                <Download className="h-3.5 w-3.5" /> Get App
+              </a>
+
+              {searchOpen ? (
+                <form onSubmit={handleSearch} className="flex items-center">
+                  <input
+                    autoFocus
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search..."
+                    className="h-9 w-40 sm:w-48 rounded-full border border-border bg-secondary px-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                  />
+                  <button type="button" onClick={() => setSearchOpen(false)} className="ml-2 text-muted-foreground hover:text-foreground">
+                    <X className="h-5 w-5" />
+                  </button>
+                </form>
+              ) : (
+                <button onClick={() => setSearchOpen(true)} className="text-muted-foreground hover:text-foreground transition-colors">
+                  <Search className="h-5 w-5" />
                 </button>
-              </form>
-            ) : (
-              <button onClick={() => setSearchOpen(true)} className="text-muted-foreground hover:text-foreground transition-colors">
-                <Search className="h-5 w-5" />
-              </button>
-            )}
-            <button
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="md:hidden text-muted-foreground hover:text-foreground"
-            >
-              {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Menu */}
-      {mobileOpen && (
-        <div className="md:hidden bg-background/95 backdrop-blur-md border-t border-border">
-          <div className="px-4 py-4 space-y-3">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.to}
-                to={link.to}
-                onClick={() => setMobileOpen(false)}
-                className="block text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              )}
+              <button
+                onClick={() => setMobileOpen(!mobileOpen)}
+                className="md:hidden text-muted-foreground hover:text-foreground relative w-6 h-6"
               >
-                {link.label}
-              </Link>
-            ))}
+                <AnimatePresence mode="wait">
+                  {mobileOpen ? (
+                    <motion.div key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
+                      <X className="h-6 w-6" />
+                    </motion.div>
+                  ) : (
+                    <motion.div key="menu" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.2 }}>
+                      <Menu className="h-6 w-6" />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </button>
+            </div>
           </div>
         </div>
-      )}
-    </nav>
+      </nav>
+
+      {/* Modern Slide-out Mobile Menu */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 z-40 bg-background/60 backdrop-blur-sm md:hidden"
+              onClick={() => setMobileOpen(false)}
+            />
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="fixed top-0 right-0 bottom-0 z-50 w-72 bg-card border-l border-border md:hidden overflow-y-auto"
+            >
+              <div className="p-6 pt-20">
+                <div className="space-y-1">
+                  {MENU_LINKS.map((link, i) => (
+                    <motion.div
+                      key={link.label}
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: i * 0.04 }}
+                    >
+                      <Link
+                        to={link.to}
+                        onClick={() => setMobileOpen(false)}
+                        className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                      >
+                        {link.icon && <link.icon className="h-4 w-4" />}
+                        {link.label}
+                      </Link>
+                    </motion.div>
+                  ))}
+                </div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
+                  className="mt-6 pt-6 border-t border-border"
+                >
+                  <a
+                    href="/downloads/iblix-app.apk"
+                    download
+                    className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+                  >
+                    <Download className="h-4 w-4" /> Download App
+                  </a>
+                </motion.div>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </>
   );
 };
 
