@@ -12,12 +12,13 @@ interface HeroSliderProps {
 const HeroSlider = ({ movies }: HeroSliderProps) => {
   const [current, setCurrent] = useState(0);
   const navigate = useNavigate();
-  const items = movies.slice(0, 5);
+  const items = movies.slice(0, 10); // Show 10 hero items instead of 5
 
   useEffect(() => {
+    if (!items.length) return;
     const interval = setInterval(() => {
       setCurrent((prev) => (prev + 1) % items.length);
-    }, 6000);
+    }, 5000);
     return () => clearInterval(interval);
   }, [items.length]);
 
@@ -27,16 +28,15 @@ const HeroSlider = ({ movies }: HeroSliderProps) => {
   const title = movie.title || movie.name || "";
   const year = (movie.release_date || movie.first_air_date || "").slice(0, 4);
   const isTV = !!movie.name && !movie.title;
-  const detailPath = isTV ? `/series/${movie.id}` : `/movie/${movie.id}`;
 
   return (
-    <div className="relative h-[70vh] min-h-[500px] w-full overflow-hidden">
+    <div className="relative h-[75vh] min-h-[500px] w-full overflow-hidden">
       <AnimatePresence mode="wait">
         <motion.div
           key={movie.id}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          initial={{ opacity: 0, scale: 1.05 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.98 }}
           transition={{ duration: 0.8 }}
           className="absolute inset-0"
         >
@@ -51,7 +51,7 @@ const HeroSlider = ({ movies }: HeroSliderProps) => {
       </AnimatePresence>
 
       {/* Content */}
-      <div className="absolute bottom-0 left-0 right-0 px-4 pb-16 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div className="absolute bottom-0 left-0 right-0 px-4 pb-20 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <AnimatePresence mode="wait">
           <motion.div
             key={movie.id}
@@ -82,7 +82,7 @@ const HeroSlider = ({ movies }: HeroSliderProps) => {
               </Button>
               <Button
                 variant="outline"
-                onClick={() => navigate(detailPath)}
+                onClick={() => navigate(isTV ? `/series/${movie.id}` : `/movie/${movie.id}`)}
                 className="gap-2 border-border/50 bg-secondary/50 hover:bg-secondary text-foreground"
               >
                 <Info className="h-4 w-4" /> More Info
@@ -92,25 +92,30 @@ const HeroSlider = ({ movies }: HeroSliderProps) => {
         </AnimatePresence>
       </div>
 
-      {/* Dots */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2">
+      {/* Progress dots */}
+      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-1.5">
         {items.map((_, i) => (
           <button
             key={i}
             onClick={() => setCurrent(i)}
-            className={cn(
-              "h-1.5 rounded-full transition-all",
-              i === current ? "w-8 bg-primary" : "w-3 bg-muted-foreground/40"
+            className="relative h-1.5 rounded-full overflow-hidden transition-all"
+            style={{ width: i === current ? 32 : 12 }}
+          >
+            <div className="absolute inset-0 bg-muted-foreground/40 rounded-full" />
+            {i === current && (
+              <motion.div
+                className="absolute inset-0 bg-primary rounded-full"
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 5, ease: "linear" }}
+                style={{ transformOrigin: "left" }}
+              />
             )}
-          />
+          </button>
         ))}
       </div>
     </div>
   );
 };
-
-function cn(...classes: (string | boolean | undefined)[]) {
-  return classes.filter(Boolean).join(" ");
-}
 
 export default HeroSlider;
