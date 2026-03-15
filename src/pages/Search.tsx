@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search as SearchIcon } from "lucide-react";
+import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
+import BottomNav from "@/components/BottomNav";
 import MovieCard from "@/components/MovieCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useSearch } from "@/hooks/use-tmdb";
@@ -26,8 +28,7 @@ const Search = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <div className="pt-20 pb-16 px-4 sm:px-6 max-w-7xl mx-auto">
-        {/* Search Input */}
+      <div className="pt-20 pb-24 px-4 sm:px-6 max-w-7xl mx-auto">
         <div className="relative mb-8">
           <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
           <input
@@ -39,7 +40,6 @@ const Search = () => {
           />
         </div>
 
-        {/* Results */}
         {debouncedQuery.length >= 2 && (
           <>
             <p className="text-sm text-muted-foreground mb-4">
@@ -47,13 +47,11 @@ const Search = () => {
             </p>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-4">
               {isLoading
-                ? Array.from({ length: 12 }).map((_, i) => (
-                    <Skeleton key={i} className="aspect-[2/3] rounded-lg" />
-                  ))
-                : results.map((movie) => (
-                    <div key={movie.id} className="w-full">
+                ? Array.from({ length: 12 }).map((_, i) => <Skeleton key={i} className="aspect-[2/3] rounded-lg" />)
+                : results.map((movie, i) => (
+                    <motion.div key={movie.id} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.02 }} className="w-full">
                       <MovieCard movie={movie} />
-                    </div>
+                    </motion.div>
                   ))}
             </div>
           </>
@@ -66,6 +64,7 @@ const Search = () => {
           </div>
         )}
       </div>
+      <BottomNav />
     </div>
   );
 };
