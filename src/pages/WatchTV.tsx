@@ -39,7 +39,6 @@ const WatchTV = () => {
   }, [show, season, episode, episodes.data]);
 
   const playEpisode = (s: number, e: number) => {
-    setIframeError(false);
     setSearchParams({ s: String(s), e: String(e) });
   };
 
@@ -54,24 +53,13 @@ const WatchTV = () => {
 
   if (!show) return null;
 
-  const embedUrl = `https://vidsrc.to/embed/tv/${show.id}/${season}/${episode}`;
   const currentEp = episodes.data?.episodes?.find((e) => e.episode_number === Number(episode));
 
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
       <div className="pt-16">
-        <div className="relative w-full aspect-video bg-black">
-          {iframeError ? (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-muted-foreground">
-              <AlertTriangle className="h-10 w-10 text-destructive" />
-              <p className="text-sm font-medium">Streaming source currently unavailable.</p>
-              <Button variant="outline" size="sm" onClick={() => setIframeError(false)}>Retry</Button>
-            </div>
-          ) : (
-            <iframe key={embedUrl} src={embedUrl} className="absolute inset-0 w-full h-full" allowFullScreen referrerPolicy="no-referrer" allow="autoplay; fullscreen; encrypted-media" onError={() => setIframeError(true)} />
-          )}
-        </div>
+        <VideoPlayer tmdbId={show.id} type="tv" season={Number(season)} episode={Number(episode)} />
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-24">
