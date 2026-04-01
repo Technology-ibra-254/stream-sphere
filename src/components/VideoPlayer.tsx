@@ -65,6 +65,20 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
       ? provider.getMovieUrl(tmdbId)
       : provider.getTVUrl(tmdbId, season, episode);
 
+  const handleFallback = useCallback(() => {
+    if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
+
+    const currentIndex = providerIndexRef.current;
+
+    if (currentIndex < ACTIVE_PROVIDERS.length - 1) {
+      setProviderIndex(currentIndex + 1);
+    } else {
+      isLoadingRef.current = false;
+      setHasError(true);
+      setIsLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     providerIndexRef.current = providerIndex;
   }, [providerIndex]);
@@ -100,20 +114,6 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
     isLoadingRef.current = false;
     setIsLoading(false);
     if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
-  }, []);
-
-  const handleFallback = useCallback(() => {
-    if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
-
-    const currentIndex = providerIndexRef.current;
-
-    if (currentIndex < ACTIVE_PROVIDERS.length - 1) {
-      setProviderIndex(currentIndex + 1);
-    } else {
-      isLoadingRef.current = false;
-      setHasError(true);
-      setIsLoading(false);
-    }
   }, []);
 
   const handleRetry = () => {
