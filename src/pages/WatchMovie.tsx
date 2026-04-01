@@ -43,31 +43,13 @@ const WatchMovie = () => {
   if (!movie) return null;
 
   const title = movie.title || movie.name || "";
-  const embedUrl = `https://vidsrc.to/embed/movie/${movie.id}`;
   const downloadUrl = `https://dl.vidsrc.vip/movie/${movie.id}`;
 
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
       <div className="pt-16">
-        <div className="relative w-full aspect-video bg-black">
-          {iframeError ? (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-muted-foreground">
-              <AlertTriangle className="h-10 w-10 text-destructive" />
-              <p className="text-sm font-medium">Streaming source currently unavailable.</p>
-              <Button variant="outline" size="sm" onClick={() => setIframeError(false)}>Retry</Button>
-            </div>
-          ) : (
-            <iframe
-              src={embedUrl}
-              className="absolute inset-0 w-full h-full"
-              allowFullScreen
-              referrerPolicy="no-referrer"
-              allow="autoplay; fullscreen; encrypted-media"
-              onError={() => setIframeError(true)}
-            />
-          )}
-        </div>
+        <VideoPlayer tmdbId={movie.id} type="movie" />
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-24">
