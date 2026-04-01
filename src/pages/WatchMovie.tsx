@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, Plus, Check, Download, AlertTriangle, ExternalLink } from "lucide-react";
+import { ArrowLeft, Plus, Check, Download } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import MovieRow from "@/components/MovieRow";
+import VideoPlayer from "@/components/VideoPlayer";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMovieDetails, useSimilarMovies } from "@/hooks/use-tmdb";
@@ -16,8 +17,6 @@ const WatchMovie = () => {
   const similar = useSimilarMovies(id!);
   const { toggle, isInWatchlist } = useWatchlist();
   const { upsert } = useContinueWatching();
-  const [iframeError, setIframeError] = useState(false);
-
   const inList = movie ? isInWatchlist(movie.id, "movie") : false;
 
   useEffect(() => {
