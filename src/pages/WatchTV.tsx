@@ -22,9 +22,7 @@ const WatchTV = () => {
   const { data: show, isLoading } = useTVDetails(id!);
   const episodes = useSeasonEpisodes(id!, season);
   const similar = useSimilarTV(id!);
-  const { toggle, isInWatchlist } = useWatchlist();
-  const { upsert } = useContinueWatching();
-  const [iframeError, setIframeError] = useState(false);
+  const [iframeError, setIframeError] = useState(false); // kept for episode list logic
 
   const inList = show ? isInWatchlist(show.id, "tv") : false;
 
