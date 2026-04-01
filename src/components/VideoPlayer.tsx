@@ -7,30 +7,38 @@ interface StreamProvider {
   name: string;
   getMovieUrl: (tmdbId: number) => string;
   getTVUrl: (tmdbId: number, season: number, episode: number) => string;
+  disabled?: boolean;
+  disabledReason?: string;
 }
 
-const PROVIDERS: StreamProvider[] = [
-  {
-    name: "Cinetaro",
-    getMovieUrl: (id) => `https://api.cinetaro.buzz/embed/movie/${id}`,
-    getTVUrl: (id, s, e) => `https://api.cinetaro.buzz/embed/tv/${id}/${s}/${e}`,
-  },
-  {
-    name: "VidSrc",
-    getMovieUrl: (id) => `https://vidsrc.xyz/embed/movie/${id}`,
-    getTVUrl: (id, s, e) => `https://vidsrc.xyz/embed/tv/${id}/${s}/${e}`,
-  },
+const STREAM_PROVIDERS: StreamProvider[] = [
   {
     name: "2Embed",
     getMovieUrl: (id) => `https://www.2embed.org/embed/movie/${id}`,
     getTVUrl: (id, s, e) => `https://www.2embed.org/embed/tv/${id}/${s}/${e}`,
   },
   {
+    name: "VidSrc",
+    getMovieUrl: (id) => `https://vsembed.ru/embed/movie/${id}`,
+    getTVUrl: (id, s, e) => `https://vsembed.ru/embed/tv/${id}/${s}/${e}`,
+  },
+  {
     name: "VidSrc.to",
     getMovieUrl: (id) => `https://vidsrc.to/embed/movie/${id}`,
     getTVUrl: (id, s, e) => `https://vidsrc.to/embed/tv/${id}/${s}/${e}`,
   },
+  {
+    name: "Cinetaro",
+    getMovieUrl: (id) => `https://api.cinetaro.buzz/embed/movie/${id}`,
+    getTVUrl: (id, s, e) => `https://api.cinetaro.buzz/embed/tv/${id}/${s}/${e}`,
+    disabled: true,
+    disabledReason: "Temporarily unavailable",
+  },
 ];
+
+const ACTIVE_PROVIDERS = STREAM_PROVIDERS.filter((provider) => !provider.disabled);
+const FALLBACK_TIMEOUT_MS = 10000;
+const SHIELD_RELEASE_DELAY_MS = 900;
 
 interface VideoPlayerProps {
   tmdbId: number;
@@ -44,110 +52,140 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
   const [hasError, setHasError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [shieldActive, setShieldActive] = useState(true);
+  const [isUnlocking, setIsUnlocking] = useState(false);
   const [showServerMenu, setShowServerMenu] = useState(false);
   const loadTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
-  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const shieldTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const isLoadingRef = useRef(true);
+  const providerIndexRef = useRef(0);
 
-  const provider = PROVIDERS[providerIndex];
+  const provider = ACTIVE_PROVIDERS[providerIndex] ?? ACTIVE_PROVIDERS[0];
   const embedUrl =
     type === "movie"
       ? provider.getMovieUrl(tmdbId)
       : provider.getTVUrl(tmdbId, season, episode);
 
-  // Reset state when source changes
+  useEffect(() => {
+    providerIndexRef.current = providerIndex;
+  }, [providerIndex]);
+
+  useEffect(() => {
+    providerIndexRef.current = 0;
+    setProviderIndex(0);
+  }, [tmdbId, type, season, episode]);
+
+  // Reset state when source or server changes
   useEffect(() => {
     setHasError(false);
     setIsLoading(true);
     setShieldActive(true);
+    setIsUnlocking(false);
+    setShowServerMenu(false);
+    isLoadingRef.current = true;
 
-    // Auto-fallback timeout: if iframe doesn't load in 15s, try next
+    if (shieldTimeoutRef.current) clearTimeout(shieldTimeoutRef.current);
     loadTimeoutRef.current = setTimeout(() => {
-      if (isLoading) {
+      if (isLoadingRef.current) {
         handleFallback();
       }
-    }, 15000);
+    }, FALLBACK_TIMEOUT_MS);
 
     return () => {
       if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
+      if (shieldTimeoutRef.current) clearTimeout(shieldTimeoutRef.current);
     };
-  }, [providerIndex, tmdbId, season, episode]);
+  }, [providerIndex, tmdbId, type, season, episode, handleFallback]);
 
   const handleIframeLoad = useCallback(() => {
+    isLoadingRef.current = false;
     setIsLoading(false);
     if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
   }, []);
 
   const handleFallback = useCallback(() => {
-    if (providerIndex < PROVIDERS.length - 1) {
-      setProviderIndex((prev) => prev + 1);
+    if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
+
+    const currentIndex = providerIndexRef.current;
+
+    if (currentIndex < ACTIVE_PROVIDERS.length - 1) {
+      setProviderIndex(currentIndex + 1);
     } else {
+      isLoadingRef.current = false;
       setHasError(true);
       setIsLoading(false);
     }
-  }, [providerIndex]);
+  }, []);
 
   const handleRetry = () => {
+    providerIndexRef.current = 0;
     setProviderIndex(0);
     setHasError(false);
     setIsLoading(true);
     setShieldActive(true);
+    setIsUnlocking(false);
+    setShowServerMenu(false);
+    isLoadingRef.current = true;
   };
 
   const switchProvider = (index: number) => {
+    providerIndexRef.current = index;
     setProviderIndex(index);
     setShowServerMenu(false);
   };
 
-  // Click shield: absorb first click (which usually triggers ad redirect)
   const handleShieldClick = () => {
-    setShieldActive(false);
+    if (isUnlocking) return;
+
+    setIsUnlocking(true);
+    if (shieldTimeoutRef.current) clearTimeout(shieldTimeoutRef.current);
+
+    shieldTimeoutRef.current = setTimeout(() => {
+      setShieldActive(false);
+      setIsUnlocking(false);
+    }, SHIELD_RELEASE_DELAY_MS);
   };
 
   return (
-    <div className="relative w-full aspect-video bg-black rounded-lg overflow-hidden group">
-      {/* Loading spinner */}
+    <div className="group relative w-full aspect-video overflow-hidden rounded-lg border border-border bg-background">
       <AnimatePresence>
         {isLoading && !hasError && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/80"
+            className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-background/90"
           >
             <Loader2 className="h-10 w-10 text-primary animate-spin" />
             <p className="text-sm text-muted-foreground">
-              Loading from <span className="text-foreground font-medium">{provider.name}</span>…
+              Loading from <span className="font-medium text-foreground">{provider.name}</span>…
             </p>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Error state */}
       {hasError ? (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 text-muted-foreground bg-black">
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-background px-4 text-center text-muted-foreground">
           <AlertTriangle className="h-10 w-10 text-destructive" />
-          <p className="text-sm font-medium">All streaming sources unavailable.</p>
+          <p className="text-sm font-medium text-foreground">All streaming sources are unavailable right now.</p>
           <Button variant="outline" size="sm" className="gap-2" onClick={handleRetry}>
             <RefreshCw className="h-4 w-4" /> Retry All
           </Button>
         </div>
       ) : (
         <>
-          {/* Iframe with sandbox restrictions */}
           <iframe
-            ref={iframeRef}
-            key={`${providerIndex}-${tmdbId}-${season}-${episode}`}
+            key={`${type}-${tmdbId}-${season}-${episode}-${provider.name}`}
             src={embedUrl}
-            className="absolute inset-0 w-full h-full"
+            title={`${type}-${tmdbId}-player`}
+            className="absolute inset-0 h-full w-full bg-background"
             allowFullScreen
             referrerPolicy="no-referrer"
-            allow="autoplay; fullscreen; encrypted-media"
-            sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
+            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+            sandbox="allow-scripts allow-same-origin allow-presentation"
             onLoad={handleIframeLoad}
-            onError={() => handleFallback()}
+            onError={handleFallback}
           />
 
-          {/* Click shield overlay — absorbs the first tap */}
           <AnimatePresence>
             {shieldActive && !isLoading && (
               <motion.div
@@ -156,14 +194,14 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
                 onClick={handleShieldClick}
-                className="absolute inset-0 z-10 cursor-pointer flex items-center justify-center"
+                className="absolute inset-0 z-10 flex cursor-pointer items-center justify-center"
               >
-                <div className="flex flex-col items-center gap-2 pointer-events-none">
-                  <div className="bg-black/60 backdrop-blur-sm rounded-full p-4">
+                <div className="pointer-events-none flex flex-col items-center gap-2">
+                  <div className="rounded-full bg-background/75 p-4 backdrop-blur-sm">
                     <Shield className="h-8 w-8 text-primary" />
                   </div>
-                  <span className="text-xs text-white/80 bg-black/50 px-3 py-1 rounded-full">
-                    Tap to play
+                  <span className="rounded-full bg-background/75 px-3 py-1 text-xs text-foreground">
+                    {isUnlocking ? "Shield clearing…" : "Tap once to unlock playback"}
                   </span>
                 </div>
               </motion.div>
@@ -172,31 +210,28 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
         </>
       )}
 
-      {/* Controls overlay — visible on hover/tap */}
-      <div className="absolute top-2 right-2 z-30 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-        {/* Shield status */}
-        <div className="bg-black/70 backdrop-blur-sm rounded-full px-2 py-1 flex items-center gap-1">
+      <div className="absolute right-2 top-2 z-30 flex gap-2 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
+        <div className="flex items-center gap-1 rounded-full bg-background/80 px-2 py-1 backdrop-blur-sm">
           {shieldActive ? (
             <Shield className="h-3.5 w-3.5 text-primary" />
           ) : (
-            <ShieldCheck className="h-3.5 w-3.5 text-green-400" />
+            <ShieldCheck className="h-3.5 w-3.5 text-primary" />
           )}
-          <span className="text-[10px] text-white/80">
-            {shieldActive ? "Protected" : "Active"}
+          <span className="text-[10px] text-foreground">
+            {shieldActive ? "Protected" : "Unlocked"}
           </span>
         </div>
 
-        {/* Server switch button */}
         <button
+          type="button"
           onClick={() => setShowServerMenu(!showServerMenu)}
-          className="bg-black/70 backdrop-blur-sm rounded-full px-2 py-1 flex items-center gap-1 hover:bg-black/90 transition-colors"
+          className="flex items-center gap-1 rounded-full bg-background/80 px-2 py-1 text-foreground backdrop-blur-sm transition-colors hover:bg-background"
         >
-          <Server className="h-3.5 w-3.5 text-white/80" />
-          <span className="text-[10px] text-white/80">{provider.name}</span>
+          <Server className="h-3.5 w-3.5" />
+          <span className="text-[10px]">{provider.name}</span>
         </button>
       </div>
 
-      {/* Server menu dropdown */}
       <AnimatePresence>
         {showServerMenu && (
           <motion.div
@@ -209,7 +244,7 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
               <p className="text-[10px] text-muted-foreground px-2 py-1 uppercase tracking-wider font-semibold">
                 Switch Server
               </p>
-              {PROVIDERS.map((p, i) => (
+              {ACTIVE_PROVIDERS.map((p, i) => (
                 <button
                   key={p.name}
                   onClick={() => switchProvider(i)}
@@ -227,6 +262,13 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
                     </span>
                   )}
                 </button>
+              ))}
+              {STREAM_PROVIDERS.filter((provider) => provider.disabled).map((p) => (
+                <div key={p.name} className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground opacity-70">
+                  <Server className="h-3.5 w-3.5" />
+                  <span>{p.name}</span>
+                  <span className="ml-auto text-[10px] uppercase tracking-wide">{p.disabledReason}</span>
+                </div>
               ))}
             </div>
           </motion.div>
