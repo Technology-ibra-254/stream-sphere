@@ -256,13 +256,6 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
                   )}
                 </button>
               ))}
-              {STREAM_PROVIDERS.filter((provider) => provider.disabled).map((p) => (
-                <div key={p.name} className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground opacity-70">
-                  <Server className="h-3.5 w-3.5" />
-                  <span>{p.name}</span>
-                  <span className="ml-auto text-[10px] uppercase tracking-wide">{p.disabledReason}</span>
-                </div>
-              ))}
             </div>
           </motion.div>
         )}
