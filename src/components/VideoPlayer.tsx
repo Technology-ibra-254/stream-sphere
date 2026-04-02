@@ -13,26 +13,19 @@ interface StreamProvider {
 
 const STREAM_PROVIDERS: StreamProvider[] = [
   {
-    name: "2Embed",
-    getMovieUrl: (id) => `https://www.2embed.org/embed/movie/${id}`,
-    getTVUrl: (id, s, e) => `https://www.2embed.org/embed/tv/${id}/${s}/${e}`,
+    name: "VidLink",
+    getMovieUrl: (id) => `https://vidlink.pro/movie/${id}`,
+    getTVUrl: (id, s, e) => `https://vidlink.pro/tv/${id}/${s}/${e}`,
   },
   {
-    name: "VidSrc",
-    getMovieUrl: (id) => `https://vsembed.ru/embed/movie/${id}`,
-    getTVUrl: (id, s, e) => `https://vsembed.ru/embed/tv/${id}/${s}/${e}`,
+    name: "VidPlus",
+    getMovieUrl: (id) => `https://player.vidplus.to/embed/movie/${id}`,
+    getTVUrl: (id, s, e) => `https://player.vidplus.to/embed/tv/${id}/${s}/${e}`,
   },
   {
     name: "VidSrc.to",
     getMovieUrl: (id) => `https://vidsrc.to/embed/movie/${id}`,
     getTVUrl: (id, s, e) => `https://vidsrc.to/embed/tv/${id}/${s}/${e}`,
-  },
-  {
-    name: "Cinetaro",
-    getMovieUrl: (id) => `https://api.cinetaro.buzz/embed/movie/${id}`,
-    getTVUrl: (id, s, e) => `https://api.cinetaro.buzz/embed/tv/${id}/${s}/${e}`,
-    disabled: true,
-    disabledReason: "Temporarily unavailable",
   },
 ];
 
