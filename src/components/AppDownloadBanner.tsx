@@ -2,29 +2,36 @@ import { useState, useEffect } from "react";
 import { X, Download, Smartphone } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { useInstalledApp } from "@/hooks/use-installed-app";
 
 const APK_URL = "/downloads/iblix-app.apk";
 const DISMISSED_KEY = "iblix_banner_dismissed";
 
 const AppDownloadBanner = () => {
   const [visible, setVisible] = useState(false);
+  const isInstalledApp = useInstalledApp();
 
   useEffect(() => {
-    const isInstalled = window.matchMedia('(display-mode: standalone)').matches
-      || (window.navigator as any).standalone === true;
-    if (isInstalled) return;
+    if (isInstalledApp) {
+      setVisible(false);
+      return;
+    }
 
     const dismissed = sessionStorage.getItem(DISMISSED_KEY);
     if (!dismissed) {
       const timer = setTimeout(() => setVisible(true), 3000);
       return () => clearTimeout(timer);
     }
-  }, []);
+  }, [isInstalledApp]);
 
   const dismiss = () => {
     setVisible(false);
     sessionStorage.setItem(DISMISSED_KEY, "true");
   };
+
+  if (isInstalledApp) {
+    return null;
+  }
 
   return (
     <AnimatePresence>
