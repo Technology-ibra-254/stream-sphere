@@ -174,7 +174,6 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
             allowFullScreen
             referrerPolicy="no-referrer"
             allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-            sandbox="allow-scripts allow-same-origin allow-presentation"
             onLoad={handleIframeLoad}
             onError={handleFallback}
           />
