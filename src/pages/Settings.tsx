@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
+import { useInstalledApp } from "@/hooks/use-installed-app";
 
 const SETTINGS_SECTIONS = [
   {
@@ -47,10 +48,15 @@ const SETTINGS_SECTIONS = [
 
 const Settings = () => {
   const navigate = useNavigate();
+  const isInstalledApp = useInstalledApp();
   const [toggles, setToggles] = useState<Record<string, boolean>>({
     Notifications: true,
     Autoplay: true,
   });
+
+  const visibleSections = isInstalledApp
+    ? SETTINGS_SECTIONS.filter((section) => section.title !== "Downloads")
+    : SETTINGS_SECTIONS;
 
   return (
     <div className="min-h-screen bg-background">
@@ -66,7 +72,7 @@ const Settings = () => {
         <h1 className="text-2xl font-bold text-foreground mb-6">Settings</h1>
 
         <div className="space-y-6">
-          {SETTINGS_SECTIONS.map((section, si) => (
+          {visibleSections.map((section, si) => (
             <motion.div
               key={section.title}
               initial={{ opacity: 0, y: 20 }}

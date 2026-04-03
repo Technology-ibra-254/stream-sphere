@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Search, Menu, X, Download, Settings, Shield, FileText, Info } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import logo from "@/assets/logo.png";
+import { useInstalledApp } from "@/hooks/use-installed-app";
 
 const NAV_LINKS = [
   { label: "Home", to: "/" },
@@ -27,6 +28,7 @@ const Navbar = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
+  const isInstalledApp = useInstalledApp();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,10 +57,11 @@ const Navbar = () => {
             </div>
 
             <div className="flex items-center gap-3">
-              {/* Download APK button - desktop */}
-              <a href="/downloads/iblix-app.apk" download className="hidden md:flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/20 transition-colors">
-                <Download className="h-3.5 w-3.5" /> Get App
-              </a>
+              {!isInstalledApp && (
+                <a href="/downloads/iblix-app.apk" download className="hidden md:flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/20 transition-colors">
+                  <Download className="h-3.5 w-3.5" /> Get App
+                </a>
+              )}
 
               {searchOpen ? (
                 <form onSubmit={handleSearch} className="flex items-center">
@@ -99,7 +102,6 @@ const Navbar = () => {
         </div>
       </nav>
 
-      {/* Modern Slide-out Mobile Menu */}
       <AnimatePresence>
         {mobileOpen && (
           <>
@@ -139,20 +141,22 @@ const Navbar = () => {
                   ))}
                 </div>
 
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 }}
-                  className="mt-6 pt-6 border-t border-border"
-                >
-                  <a
-                    href="/downloads/iblix-app.apk"
-                    download
-                    className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+                {!isInstalledApp && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 }}
+                    className="mt-6 pt-6 border-t border-border"
                   >
-                    <Download className="h-4 w-4" /> Download App
-                  </a>
-                </motion.div>
+                    <a
+                      href="/downloads/iblix-app.apk"
+                      download
+                      className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+                    >
+                      <Download className="h-4 w-4" /> Download App
+                    </a>
+                  </motion.div>
+                )}
               </div>
             </motion.div>
           </>

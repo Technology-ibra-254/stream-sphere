@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Download, ExternalLink } from "lucide-react";
 import logo from "@/assets/logo.png";
+import { useInstalledApp } from "@/hooks/use-installed-app";
 
 const SOCIALS = [
   {
@@ -34,11 +35,12 @@ const SOCIALS = [
 ];
 
 const Footer = () => {
+  const isInstalledApp = useInstalledApp();
+
   return (
     <footer className="bg-card border-t border-border pb-20 md:pb-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {/* Brand */}
           <div>
             <img src={logo} alt="iBlix" className="h-8 w-auto mb-3" />
             <p className="text-sm text-muted-foreground leading-relaxed">
@@ -46,7 +48,6 @@ const Footer = () => {
             </p>
           </div>
 
-          {/* Links */}
           <div>
             <h3 className="text-sm font-semibold text-foreground mb-3">Quick Links</h3>
             <div className="space-y-2">
@@ -57,7 +58,6 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Legal */}
           <div>
             <h3 className="text-sm font-semibold text-foreground mb-3">Legal</h3>
             <div className="space-y-2">
@@ -68,18 +68,21 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Download & Social */}
           <div>
-            <h3 className="text-sm font-semibold text-foreground mb-3">Get the App</h3>
-            <a
-              href="/downloads/iblix-app.apk"
-              download
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors mb-4"
-            >
-              <Download className="h-4 w-4" /> Download APK
-            </a>
+            {!isInstalledApp && (
+              <>
+                <h3 className="text-sm font-semibold text-foreground mb-3">Get the App</h3>
+                <a
+                  href="/downloads/iblix-app.apk"
+                  download
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors mb-4"
+                >
+                  <Download className="h-4 w-4" /> Download APK
+                </a>
+              </>
+            )}
 
-            <h3 className="text-sm font-semibold text-foreground mb-3 mt-4">Follow Us</h3>
+            <h3 className={`text-sm font-semibold text-foreground mb-3 ${isInstalledApp ? "" : "mt-4"}`}>Follow Us</h3>
             <div className="flex gap-3">
               {SOCIALS.map((s) => (
                 <a
