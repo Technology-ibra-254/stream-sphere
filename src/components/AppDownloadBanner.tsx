@@ -10,6 +10,10 @@ const AppDownloadBanner = () => {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    const isInstalled = window.matchMedia('(display-mode: standalone)').matches
+      || (window.navigator as any).standalone === true;
+    if (isInstalled) return;
+
     const dismissed = sessionStorage.getItem(DISMISSED_KEY);
     if (!dismissed) {
       const timer = setTimeout(() => setVisible(true), 3000);

@@ -10,6 +10,10 @@ const PWAInstallPrompt = () => {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    const isInstalled = window.matchMedia('(display-mode: standalone)').matches
+      || (window.navigator as any).standalone === true;
+    if (isInstalled) return;
+
     const dismissed = localStorage.getItem(PWA_DISMISSED_KEY);
     if (dismissed) return;
 
