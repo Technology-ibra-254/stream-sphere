@@ -2,17 +2,20 @@ import { useState, useEffect } from "react";
 import { X, Plus } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { useInstalledApp } from "@/hooks/use-installed-app";
 
 const PWA_DISMISSED_KEY = "iblix_pwa_dismissed";
 
 const PWAInstallPrompt = () => {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [visible, setVisible] = useState(false);
+  const isInstalledApp = useInstalledApp();
 
   useEffect(() => {
-    const isInstalled = window.matchMedia('(display-mode: standalone)').matches
-      || (window.navigator as any).standalone === true;
-    if (isInstalled) return;
+    if (isInstalledApp) {
+      setVisible(false);
+      return;
+    }
 
     const dismissed = localStorage.getItem(PWA_DISMISSED_KEY);
     if (dismissed) return;
@@ -25,7 +28,7 @@ const PWAInstallPrompt = () => {
 
     window.addEventListener("beforeinstallprompt", handler);
     return () => window.removeEventListener("beforeinstallprompt", handler);
-  }, []);
+  }, [isInstalledApp]);
 
   const install = async () => {
     if (!deferredPrompt) return;
@@ -41,6 +44,10 @@ const PWAInstallPrompt = () => {
     setVisible(false);
     localStorage.setItem(PWA_DISMISSED_KEY, "true");
   };
+
+  if (isInstalledApp) {
+    return null;
+  }
 
   return (
     <AnimatePresence>
