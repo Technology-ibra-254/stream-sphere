@@ -20,7 +20,7 @@ const BottomNav = () => {
   };
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background/95 backdrop-blur-md border-t border-border">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background border-t border-border">
       <div className="flex items-center justify-around h-14">
         {NAV_ITEMS.map((item) => {
           const active = isActive(item.path);
@@ -40,7 +40,7 @@ const BottomNav = () => {
               <item.icon
                 className={`h-5 w-5 transition-colors ${active ? "text-primary" : "text-muted-foreground"}`}
               />
-              <span className={`text-[10px] font-medium transition-colors ${active ? "text-primary" : "text-muted-foreground"}`}>
+              <span className={`text-[10px] font-bold transition-colors ${active ? "text-primary" : "text-muted-foreground"}`}>
                 {item.label}
               </span>
             </button>
