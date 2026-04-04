@@ -73,7 +73,7 @@ const WatchMovie = () => {
           <Button
             variant="outline"
             className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground"
-            onClick={() => window.open(downloadUrl, "_blank")}
+            onClick={() => openUrl(downloadUrl)}
           >
             <Download className="h-4 w-4" /> Download
           </Button>

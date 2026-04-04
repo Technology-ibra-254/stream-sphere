@@ -84,7 +84,7 @@ const WatchTV = () => {
           <Button
             variant="outline"
             className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground"
-            onClick={() => window.open(`https://dl.vidsrc.vip/tv/${show.id}/${season}/${episode}`, "_blank")}
+            onClick={() => openUrl(`https://dl.vidsrc.vip/tv/${show.id}/${season}/${episode}`)}
           >
             <Download className="h-4 w-4" /> Download
           </Button>
