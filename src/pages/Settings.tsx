@@ -8,6 +8,7 @@ import {
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import { useInstalledApp } from "@/hooks/use-installed-app";
+import { openUrl } from "@/lib/open-url";
 
 const SETTINGS_SECTIONS = [
   {
