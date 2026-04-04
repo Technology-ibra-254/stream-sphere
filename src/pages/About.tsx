@@ -49,12 +49,12 @@ const About = () => {
             <a href="mailto:ibkdigitaltech@gmail.com" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
               <Mail className="h-4 w-4" /> ibkdigitaltech@gmail.com
             </a>
-            <a href="https://wa.me/254757033657" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
+            <ExternalAnchor href="https://wa.me/254757033657" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
               <MessageCircle className="h-4 w-4" /> +254 757 033 657 (WhatsApp)
-            </a>
-            <a href="https://www.ibkdigitaltech.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
+            </ExternalAnchor>
+            <ExternalAnchor href="https://www.ibkdigitaltech.com" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
               <Globe className="h-4 w-4" /> www.ibkdigitaltech.com
-            </a>
+            </ExternalAnchor>
           </div>
         </motion.div>
 
