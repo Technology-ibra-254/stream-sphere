@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Download, ExternalLink } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { useInstalledApp } from "@/hooks/use-installed-app";
+import ExternalAnchor from "@/components/ExternalAnchor";
 
 const SOCIALS = [
   {
@@ -85,16 +86,14 @@ const Footer = () => {
             <h3 className={`text-sm font-semibold text-foreground mb-3 ${isInstalledApp ? "" : "mt-4"}`}>Follow Us</h3>
             <div className="flex gap-3">
               {SOCIALS.map((s) => (
-                <a
+                <ExternalAnchor
                   key={s.label}
                   href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="w-9 h-9 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
                   aria-label={s.label}
                 >
                   {s.icon}
-                </a>
+                </ExternalAnchor>
               ))}
             </div>
           </div>
@@ -105,7 +104,7 @@ const Footer = () => {
             © {new Date().getFullYear()} iBlix. All rights reserved.
           </p>
           <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            Developed by <a href="https://www.ibkdigitaltech.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline inline-flex items-center gap-1">K.Ibrahim <ExternalLink className="h-3 w-3" /></a>
+            Developed by <ExternalAnchor href="https://www.ibkdigitaltech.com" className="text-primary hover:underline inline-flex items-center gap-1">K.Ibrahim <ExternalLink className="h-3 w-3" /></ExternalAnchor>
           </div>
         </div>
       </div>

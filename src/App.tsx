@@ -5,6 +5,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { InAppBrowserProvider } from "@/components/InAppBrowser";
 import Index from "./pages/Index";
 
 const Browse = lazy(() => import("./pages/Browse"));
@@ -33,29 +34,31 @@ const Loading = () => <SplashScreen />;
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Suspense fallback={<Loading />}>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/browse" element={<Browse />} />
-              <Route path="/movie/:id" element={<MovieDetail />} />
-              <Route path="/series/:id" element={<SeriesDetail />} />
-              <Route path="/watch/movie/:id" element={<WatchMovie />} />
-              <Route path="/watch/tv/:id" element={<WatchTV />} />
-              <Route path="/search" element={<Search />} />
-              <Route path="/profile" element={<Profile />} />
-              <Route path="/settings" element={<Settings />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/privacy" element={<Privacy />} />
-              <Route path="/terms" element={<Terms />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
-        </BrowserRouter>
-      </TooltipProvider>
+      <InAppBrowserProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Suspense fallback={<Loading />}>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/browse" element={<Browse />} />
+                <Route path="/movie/:id" element={<MovieDetail />} />
+                <Route path="/series/:id" element={<SeriesDetail />} />
+                <Route path="/watch/movie/:id" element={<WatchMovie />} />
+                <Route path="/watch/tv/:id" element={<WatchTV />} />
+                <Route path="/search" element={<Search />} />
+                <Route path="/profile" element={<Profile />} />
+                <Route path="/settings" element={<Settings />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/privacy" element={<Privacy />} />
+                <Route path="/terms" element={<Terms />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </BrowserRouter>
+        </TooltipProvider>
+      </InAppBrowserProvider>
     </AuthProvider>
   </QueryClientProvider>
 );
