@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMovieDetails, useSimilarMovies } from "@/hooks/use-tmdb";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
+import { openUrl } from "@/lib/open-url";
 
 const WatchMovie = () => {
   const { id } = useParams<{ id: string }>();
