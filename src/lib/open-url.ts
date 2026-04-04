@@ -1,12 +1,29 @@
 import { detectInstalledApp } from "@/hooks/use-installed-app";
 
 /**
- * Opens a URL safely — uses window.location.href inside installed apps
- * (to avoid pop-up blocked banners) and window.open on the website.
+ * Opens a URL safely.
+ * - Inside installed apps: delegates to the in-app browser callback if provided,
+ *   falls back to window.location.href.
+ * - On the website: uses window.open.
  */
+
+let _inAppBrowserOpen: ((url: string) => void) | null = null;
+
+export const registerInAppBrowser = (fn: (url: string) => void) => {
+  _inAppBrowserOpen = fn;
+};
+
+export const unregisterInAppBrowser = () => {
+  _inAppBrowserOpen = null;
+};
+
 export const openUrl = (url: string) => {
   if (detectInstalledApp()) {
-    window.location.href = url;
+    if (_inAppBrowserOpen) {
+      _inAppBrowserOpen(url);
+    } else {
+      window.location.href = url;
+    }
   } else {
     window.open(url, "_blank");
   }
