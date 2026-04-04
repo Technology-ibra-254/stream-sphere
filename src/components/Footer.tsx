@@ -86,16 +86,14 @@ const Footer = () => {
             <h3 className={`text-sm font-semibold text-foreground mb-3 ${isInstalledApp ? "" : "mt-4"}`}>Follow Us</h3>
             <div className="flex gap-3">
               {SOCIALS.map((s) => (
-                <a
+                <ExternalAnchor
                   key={s.label}
                   href={s.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="w-9 h-9 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
                   aria-label={s.label}
                 >
                   {s.icon}
-                </a>
+                </ExternalAnchor>
               ))}
             </div>
           </div>
