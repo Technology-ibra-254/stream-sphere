@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Download, ExternalLink } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { useInstalledApp } from "@/hooks/use-installed-app";
+import ExternalAnchor from "@/components/ExternalAnchor";
 
 const SOCIALS = [
   {
