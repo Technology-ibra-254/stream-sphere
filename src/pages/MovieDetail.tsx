@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMovieDetails, useMovieCredits, useMovieVideos, useSimilarMovies } from "@/hooks/use-tmdb";
 import { backdropUrl, posterUrl } from "@/lib/tmdb";
+import { openUrl } from "@/lib/open-url";
 
 const MovieDetail = () => {
   const { id } = useParams<{ id: string }>();
