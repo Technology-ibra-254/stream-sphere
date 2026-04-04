@@ -41,16 +41,16 @@ const Navbar = () => {
 
   return (
     <>
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-b from-background/95 to-background/0 backdrop-blur-sm">
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-background/95 border-b border-border">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="flex h-16 items-center justify-between">
+          <div className="flex h-14 items-center justify-between">
             <Link to="/" className="flex items-center gap-2">
               <img src={logo} alt="iBlix" className="h-8 w-auto" />
             </Link>
 
             <div className="hidden md:flex items-center gap-6">
               {NAV_LINKS.map((link) => (
-                <Link key={link.to} to={link.to} className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+                <Link key={link.to} to={link.to} className="text-sm font-bold text-muted-foreground hover:text-foreground transition-colors">
                   {link.label}
                 </Link>
               ))}
@@ -58,7 +58,7 @@ const Navbar = () => {
 
             <div className="flex items-center gap-3">
               {!isInstalledApp && (
-                <a href="/downloads/iblix-app.apk" download className="hidden md:flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/20 transition-colors">
+                <a href="/downloads/iblix-app.apk" download className="hidden md:flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-colors">
                   <Download className="h-3.5 w-3.5" /> Get App
                 </a>
               )}
@@ -70,7 +70,7 @@ const Navbar = () => {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search..."
-                    className="h-9 w-40 sm:w-48 rounded-full border border-border bg-secondary px-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="h-9 w-40 sm:w-48 rounded-lg border border-border bg-secondary px-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                   />
                   <button type="button" onClick={() => setSearchOpen(false)} className="ml-2 text-muted-foreground hover:text-foreground">
                     <X className="h-5 w-5" />
@@ -110,7 +110,7 @@ const Navbar = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="fixed inset-0 z-40 bg-background/60 backdrop-blur-sm md:hidden"
+              className="fixed inset-0 z-40 bg-background/80 md:hidden"
               onClick={() => setMobileOpen(false)}
             />
             <motion.div
@@ -132,7 +132,7 @@ const Navbar = () => {
                       <Link
                         to={link.to}
                         onClick={() => setMobileOpen(false)}
-                        className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                        className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-bold text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
                       >
                         {link.icon && <link.icon className="h-4 w-4" />}
                         {link.label}
@@ -151,7 +151,7 @@ const Navbar = () => {
                     <a
                       href="/downloads/iblix-app.apk"
                       download
-                      className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+                      className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-bold text-primary-foreground hover:bg-primary/90 transition-colors"
                     >
                       <Download className="h-4 w-4" /> Download App
                     </a>

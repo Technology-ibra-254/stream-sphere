@@ -3,6 +3,7 @@ import { X, ExternalLink, RefreshCw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { detectInstalledApp } from "@/hooks/use-installed-app";
 import { registerInAppBrowser, unregisterInAppBrowser } from "@/lib/open-url";
+import splashLogo from "@/assets/iblix-splash-logo.png";
 
 interface InAppBrowserContextType {
   openInApp: (url: string) => void;
@@ -28,7 +29,6 @@ export const InAppBrowserProvider = ({ children }: { children: React.ReactNode }
     setUrl(targetUrl);
   }, []);
 
-  // Register this as the global in-app browser handler
   useEffect(() => {
     if (isInstalled) {
       registerInAppBrowser(openInApp);
@@ -68,24 +68,28 @@ export const InAppBrowserProvider = ({ children }: { children: React.ReactNode }
             <div className="flex items-center gap-2 px-3 py-2 bg-card border-b border-border safe-top">
               <button
                 onClick={close}
-                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-secondary text-foreground transition-colors"
+                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-secondary text-foreground transition-colors"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
               </button>
+              
+              {/* iBlix logo in header */}
+              <img src={splashLogo} alt="iBlix" className="h-5 w-auto" />
+              
               <div className="flex-1 min-w-0 px-2">
                 <p className="text-xs text-muted-foreground truncate">{url}</p>
               </div>
               <button
                 onClick={reload}
-                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-secondary text-muted-foreground transition-colors"
+                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-secondary text-muted-foreground transition-colors"
                 aria-label="Reload"
               >
                 <RefreshCw className="h-4 w-4" />
               </button>
               <button
                 onClick={openExternal}
-                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-secondary text-muted-foreground transition-colors"
+                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-secondary text-muted-foreground transition-colors"
                 aria-label="Open in browser"
               >
                 <ExternalLink className="h-4 w-4" />
