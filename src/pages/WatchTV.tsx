@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useTVDetails, useSeasonEpisodes, useSimilarTV } from "@/hooks/use-tmdb";
 import { posterUrl } from "@/lib/tmdb";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
+import { openUrl } from "@/lib/open-url";
 
 const WatchTV = () => {
   const { id } = useParams<{ id: string }>();
