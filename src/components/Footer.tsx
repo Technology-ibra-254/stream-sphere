@@ -104,7 +104,7 @@ const Footer = () => {
             © {new Date().getFullYear()} iBlix. All rights reserved.
           </p>
           <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            Developed by <a href="https://www.ibkdigitaltech.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline inline-flex items-center gap-1">K.Ibrahim <ExternalLink className="h-3 w-3" /></a>
+            Developed by <ExternalAnchor href="https://www.ibkdigitaltech.com" className="text-primary hover:underline inline-flex items-center gap-1">K.Ibrahim <ExternalLink className="h-3 w-3" /></ExternalAnchor>
           </div>
         </div>
       </div>

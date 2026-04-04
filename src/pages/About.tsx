@@ -67,16 +67,14 @@ const About = () => {
           <h2 className="text-lg font-bold text-foreground mb-4">Connect</h2>
           <div className="flex gap-3">
             {SOCIALS.map((s) => (
-              <a
+              <ExternalAnchor
                 key={s.label}
                 href={s.url}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
                 aria-label={s.label}
               >
                 {s.icon}
-              </a>
+              </ExternalAnchor>
             ))}
           </div>
         </motion.div>

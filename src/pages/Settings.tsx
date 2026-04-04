@@ -119,10 +119,17 @@ const Settings = () => {
                     return <Link key={item.label} to={item.to}>{content}</Link>;
                   }
                   if (item.href) {
+                    if (item.download) {
+                      return (
+                        <a key={item.label} href={item.href} download={item.download || undefined}>
+                          {content}
+                        </a>
+                      );
+                    }
                     return (
-                      <a key={item.label} href={item.href} target={item.download ? undefined : "_blank"} rel="noopener noreferrer" download={item.download || undefined}>
+                      <div key={item.label} onClick={() => openUrl(item.href!)} className="cursor-pointer">
                         {content}
-                      </a>
+                      </div>
                     );
                   }
                   return <div key={item.label}>{content}</div>;
