@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMovieDetails, useSimilarMovies } from "@/hooks/use-tmdb";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
+import { openUrl } from "@/lib/open-url";
 
 const WatchMovie = () => {
   const { id } = useParams<{ id: string }>();
@@ -72,7 +73,7 @@ const WatchMovie = () => {
           <Button
             variant="outline"
             className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground"
-            onClick={() => window.open(downloadUrl, "_blank")}
+            onClick={() => openUrl(downloadUrl)}
           >
             <Download className="h-4 w-4" /> Download
           </Button>

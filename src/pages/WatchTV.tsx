@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useTVDetails, useSeasonEpisodes, useSimilarTV } from "@/hooks/use-tmdb";
 import { posterUrl } from "@/lib/tmdb";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
+import { openUrl } from "@/lib/open-url";
 
 const WatchTV = () => {
   const { id } = useParams<{ id: string }>();
@@ -83,7 +84,7 @@ const WatchTV = () => {
           <Button
             variant="outline"
             className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground"
-            onClick={() => window.open(`https://dl.vidsrc.vip/tv/${show.id}/${season}/${episode}`, "_blank")}
+            onClick={() => openUrl(`https://dl.vidsrc.vip/tv/${show.id}/${season}/${episode}`)}
           >
             <Download className="h-4 w-4" /> Download
           </Button>

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMovieDetails, useMovieCredits, useMovieVideos, useSimilarMovies } from "@/hooks/use-tmdb";
 import { backdropUrl, posterUrl } from "@/lib/tmdb";
+import { openUrl } from "@/lib/open-url";
 
 const MovieDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -77,7 +78,7 @@ const MovieDetail = () => {
                 {isInWatchlist(movie.id, "movie") ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                 {isInWatchlist(movie.id, "movie") ? "In Watchlist" : "Watchlist"}
               </Button>
-              <Button variant="outline" className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground" onClick={() => window.open(`https://dl.vidsrc.vip/movie/${movie.id}`, "_blank")}>
+              <Button variant="outline" className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground" onClick={() => openUrl(`https://dl.vidsrc.vip/movie/${movie.id}`)}>
                 <Download className="h-4 w-4" /> Download
               </Button>
             </div>
