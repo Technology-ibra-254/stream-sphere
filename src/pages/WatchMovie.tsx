@@ -19,6 +19,13 @@ const WatchMovie = () => {
   const { toggle, isInWatchlist } = useWatchlist();
   const { upsert } = useContinueWatching();
   const inList = movie ? isInWatchlist(movie.id, "movie") : false;
+  const [showTop, setShowTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 300);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (movie) {
