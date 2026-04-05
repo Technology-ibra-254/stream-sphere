@@ -69,9 +69,9 @@ export const InAppBrowserProvider = ({ children }: { children: React.ReactNode }
               <button
                 onClick={close}
                 className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-secondary text-foreground transition-colors"
-                aria-label="Close"
+                aria-label="Back / Close"
               >
-                <X className="h-5 w-5" />
+                <ArrowLeft className="h-5 w-5" />
               </button>
               
               {/* iBlix logo in header */}
