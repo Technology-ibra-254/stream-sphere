@@ -74,7 +74,6 @@ export const InAppBrowserProvider = ({ children }: { children: React.ReactNode }
                 <ArrowLeft className="h-5 w-5" />
               </button>
               
-              {/* iBlix logo in header */}
               <img src={splashLogo} alt="iBlix" className="h-5 w-auto" />
               
               <div className="flex-1 min-w-0 px-2">
@@ -121,6 +120,17 @@ export const InAppBrowserProvider = ({ children }: { children: React.ReactNode }
               sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"
               title="In-app browser"
             />
+
+            {/* Bottom back button */}
+            <div className="flex items-center justify-center py-3 bg-card border-t border-border safe-bottom">
+              <button
+                onClick={close}
+                className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-secondary hover:bg-accent text-foreground font-bold text-sm transition-colors"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Back to iBlix
+              </button>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

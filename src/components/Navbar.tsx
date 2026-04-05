@@ -1,9 +1,18 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, Menu, X, Download, Settings, Shield, FileText, Info } from "lucide-react";
+import { Search, Menu, X, Download, Settings, Shield, FileText, Info, Home, Film, Tv, Compass } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import logo from "@/assets/logo.png";
 import { useInstalledApp } from "@/hooks/use-installed-app";
+
+const SEARCH_PLACEHOLDERS = [
+  "Search movies...",
+  "Search TV shows...",
+  "Search actors...",
+  "What do you want to watch?",
+  "Try 'Avengers'...",
+  "Try 'Breaking Bad'...",
+];
 
 const NAV_LINKS = [
   { label: "Home", to: "/" },
@@ -13,10 +22,10 @@ const NAV_LINKS = [
 ];
 
 const MENU_LINKS = [
-  { label: "Home", to: "/", icon: null },
-  { label: "Movies", to: "/browse?type=movie", icon: null },
-  { label: "TV Series", to: "/browse?type=tv", icon: null },
-  { label: "Browse", to: "/browse", icon: null },
+  { label: "Home", to: "/", icon: Home },
+  { label: "Movies", to: "/browse?type=movie", icon: Film },
+  { label: "TV Series", to: "/browse?type=tv", icon: Tv },
+  { label: "Browse", to: "/browse", icon: Compass },
   { label: "Settings", to: "/settings", icon: Settings },
   { label: "Privacy Policy", to: "/privacy", icon: Shield },
   { label: "Terms of Service", to: "/terms", icon: FileText },
@@ -25,11 +34,12 @@ const MENU_LINKS = [
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [scrolled, setScrolled] = useState(false);
+  const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const navigate = useNavigate();
   const isInstalledApp = useInstalledApp();
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -37,12 +47,19 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setPlaceholderIndex((prev) => (prev + 1) % SEARCH_PLACEHOLDERS.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, []);
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
       navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
-      setSearchOpen(false);
       setSearchQuery("");
+      inputRef.current?.blur();
     }
   };
 
@@ -50,10 +67,24 @@ const Navbar = () => {
     <>
       <nav className={`fixed top-0 left-0 right-0 z-50 border-b transition-all duration-300 ${scrolled ? "bg-background/30 backdrop-blur-md border-border/20" : "bg-transparent backdrop-blur-none border-transparent"}`}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="flex h-14 items-center justify-between">
-            <Link to="/" className="flex items-center gap-2">
+          <div className="flex h-14 items-center gap-3">
+            <Link to="/" className="flex items-center gap-2 flex-shrink-0">
               <img src={logo} alt="iBlix" className="h-8 w-auto" />
             </Link>
+
+            {/* Search bar - always visible, side by side with logo */}
+            <form onSubmit={handleSearch} className="flex-1 max-w-md">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <input
+                  ref={inputRef}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={SEARCH_PLACEHOLDERS[placeholderIndex]}
+                  className="w-full h-9 rounded-lg border border-border bg-secondary/50 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary transition-all"
+                />
+              </div>
+            </form>
 
             <div className="hidden md:flex items-center gap-6">
               {NAV_LINKS.map((link) => (
@@ -63,31 +94,13 @@ const Navbar = () => {
               ))}
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 flex-shrink-0">
               {!isInstalledApp && (
                 <a href="/downloads/iblix-app.apk" download className="hidden md:flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-colors">
                   <Download className="h-3.5 w-3.5" /> Get App
                 </a>
               )}
 
-              {searchOpen ? (
-                <form onSubmit={handleSearch} className="flex items-center">
-                  <input
-                    autoFocus
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search..."
-                    className="h-9 w-40 sm:w-48 rounded-lg border border-border bg-secondary px-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
-                  />
-                  <button type="button" onClick={() => setSearchOpen(false)} className="ml-2 text-muted-foreground hover:text-foreground">
-                    <X className="h-5 w-5" />
-                  </button>
-                </form>
-              ) : (
-                <button onClick={() => setSearchOpen(true)} className="text-muted-foreground hover:text-foreground transition-colors">
-                  <Search className="h-5 w-5" />
-                </button>
-              )}
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
                 className="md:hidden text-muted-foreground hover:text-foreground relative w-6 h-6"
@@ -139,9 +152,9 @@ const Navbar = () => {
                       <Link
                         to={link.to}
                         onClick={() => setMobileOpen(false)}
-                        className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-bold text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                        className="flex items-center gap-3 rounded-lg px-4 py-3 text-base font-extrabold text-foreground hover:bg-accent transition-colors"
                       >
-                        {link.icon && <link.icon className="h-4 w-4" />}
+                        <link.icon className="h-5 w-5 text-primary" />
                         {link.label}
                       </Link>
                     </motion.div>

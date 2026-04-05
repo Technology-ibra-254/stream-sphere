@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search as SearchIcon } from "lucide-react";
+import { Search as SearchIcon, TrendingUp, Film, Tv, Star, Clapperboard, CalendarDays } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import HeroSlider from "@/components/HeroSlider";
 import MovieRow from "@/components/MovieRow";
@@ -11,19 +11,29 @@ import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 import { SplashScreen } from "@/components/SplashScreen";
 import { useTrending, usePopularMovies, useTopRated, useNowPlaying, useUpcoming, usePopularTV } from "@/hooks/use-tmdb";
 
+const SPLASH_SHOWN_KEY = "iblix_splash_shown";
+
 const CATEGORIES = [
-  { label: "Trending", emoji: "🔥" },
-  { label: "Movies", emoji: "🎬" },
-  { label: "TV Series", emoji: "📺" },
-  { label: "Top Rated", emoji: "⭐" },
-  { label: "New", emoji: "🆕" },
-  { label: "Coming Soon", emoji: "📅" },
+  { label: "Trending", icon: TrendingUp },
+  { label: "Movies", icon: Film },
+  { label: "TV Series", icon: Tv },
+  { label: "Top Rated", icon: Star },
+  { label: "New", icon: Clapperboard },
+  { label: "Coming Soon", icon: CalendarDays },
 ];
 
 const Index = () => {
-  const [showSplash, setShowSplash] = useState(true);
+  const [showSplash, setShowSplash] = useState(() => {
+    if (sessionStorage.getItem(SPLASH_SHOWN_KEY)) return false;
+    return true;
+  });
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
+
+  const handleSplashComplete = () => {
+    setShowSplash(false);
+    sessionStorage.setItem(SPLASH_SHOWN_KEY, "true");
+  };
 
   const trending = useTrending();
   const popular = usePopularMovies();
@@ -52,22 +62,22 @@ const Index = () => {
 
   return (
     <>
-      {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
+      {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
       <div className="min-h-screen bg-background">
         <Navbar />
         <PWAInstallPrompt />
         <HeroSlider movies={trending.data?.results || []} />
         <div className="relative z-10 -mt-16 space-y-2 pb-8">
           <ContinueWatchingRow />
-          <div id="section-trending"><MovieRow title="🔥 Trending Now" movies={trending.data?.results} isLoading={trending.isLoading} /></div>
-          <MovieRow title="🎬 Popular Movies" movies={popular.data?.results} isLoading={popular.isLoading} />
-          <div id="section-toprated"><MovieRow title="⭐ Top Rated" movies={topRated.data?.results} isLoading={topRated.isLoading} /></div>
-          <div id="section-nowplaying"><MovieRow title="🆕 Now Playing" movies={nowPlaying.data?.results} isLoading={nowPlaying.isLoading} /></div>
-          <div id="section-upcoming"><MovieRow title="📅 Coming Soon" movies={upcoming.data?.results} isLoading={upcoming.isLoading} /></div>
-          <MovieRow title="📺 Popular TV Series" movies={popularTV.data?.results} isLoading={popularTV.isLoading} />
+          <div id="section-trending"><MovieRow title="Trending Now" icon={<TrendingUp className="h-5 w-5 text-primary" />} movies={trending.data?.results} isLoading={trending.isLoading} /></div>
+          <MovieRow title="Popular Movies" icon={<Film className="h-5 w-5 text-primary" />} movies={popular.data?.results} isLoading={popular.isLoading} />
+          <div id="section-toprated"><MovieRow title="Top Rated" icon={<Star className="h-5 w-5 text-primary" />} movies={topRated.data?.results} isLoading={topRated.isLoading} /></div>
+          <div id="section-nowplaying"><MovieRow title="Now Playing" icon={<Clapperboard className="h-5 w-5 text-primary" />} movies={nowPlaying.data?.results} isLoading={nowPlaying.isLoading} /></div>
+          <div id="section-upcoming"><MovieRow title="Coming Soon" icon={<CalendarDays className="h-5 w-5 text-primary" />} movies={upcoming.data?.results} isLoading={upcoming.isLoading} /></div>
+          <MovieRow title="Popular TV Series" icon={<Tv className="h-5 w-5 text-primary" />} movies={popularTV.data?.results} isLoading={popularTV.isLoading} />
         </div>
 
-        {/* Search bar + Categories replacing Footer */}
+        {/* Search bar + Categories */}
         <div className="px-4 sm:px-6 pb-24 max-w-7xl mx-auto">
           <form onSubmit={handleSearch} className="relative mb-6">
             <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -79,15 +89,18 @@ const Index = () => {
             />
           </form>
           <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-2">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat.label}
-                onClick={() => handleCategoryClick(cat.label)}
-                className="flex-shrink-0 rounded-lg bg-secondary px-4 py-2.5 text-sm font-bold text-foreground hover:bg-accent transition-colors"
-              >
-                {cat.emoji} {cat.label}
-              </button>
-            ))}
+            {CATEGORIES.map((cat) => {
+              const Icon = cat.icon;
+              return (
+                <button
+                  key={cat.label}
+                  onClick={() => handleCategoryClick(cat.label)}
+                  className="flex-shrink-0 flex items-center gap-1.5 rounded-lg bg-secondary px-4 py-2.5 text-sm font-bold text-foreground hover:bg-accent transition-colors"
+                >
+                  <Icon className="h-4 w-4 text-primary" /> {cat.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 

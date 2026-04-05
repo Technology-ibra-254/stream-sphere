@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import MovieCard from "./MovieCard";
 import { type Movie } from "@/lib/tmdb";
@@ -6,11 +6,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 interface MovieRowProps {
   title: string;
+  icon?: ReactNode;
   movies: Movie[] | undefined;
   isLoading?: boolean;
 }
 
-const MovieRow = ({ title, movies, isLoading }: MovieRowProps) => {
+const MovieRow = ({ title, icon, movies, isLoading }: MovieRowProps) => {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scroll = (dir: "left" | "right") => {
@@ -21,11 +22,11 @@ const MovieRow = ({ title, movies, isLoading }: MovieRowProps) => {
 
   return (
     <section className="relative py-4">
-      <h2 className="text-lg sm:text-xl font-bold text-foreground mb-3 px-4 sm:px-6">
+      <h2 className="text-lg sm:text-xl font-bold text-foreground mb-3 px-4 sm:px-6 flex items-center gap-2">
+        {icon}
         {title}
       </h2>
       <div className="group relative">
-        {/* Scroll Arrows */}
         <button
           onClick={() => scroll("left")}
           className="absolute left-0 top-0 bottom-0 z-10 w-10 hidden md:flex items-center justify-center bg-gradient-to-r from-background/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
