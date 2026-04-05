@@ -94,6 +94,13 @@ export const InAppBrowserProvider = ({ children }: { children: React.ReactNode }
               >
                 <ExternalLink className="h-4 w-4" />
               </button>
+              <button
+                onClick={close}
+                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-secondary text-muted-foreground transition-colors"
+                aria-label="Close"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
 
             {loading && (
