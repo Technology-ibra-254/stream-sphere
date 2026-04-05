@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 
 interface StreamProvider {
   name: string;
+  displayName: string;
   getMovieUrl: (tmdbId: number) => string;
   getTVUrl: (tmdbId: number, season: number, episode: number) => string;
   disabled?: boolean;
@@ -13,16 +14,19 @@ interface StreamProvider {
 const STREAM_PROVIDERS: StreamProvider[] = [
   {
     name: "VidLink",
+    displayName: "iBlix1",
     getMovieUrl: (id) => `https://vidlink.pro/movie/${id}`,
     getTVUrl: (id, s, e) => `https://vidlink.pro/tv/${id}/${s}/${e}`,
   },
   {
     name: "VidPlus",
+    displayName: "iBlix2",
     getMovieUrl: (id) => `https://player.vidplus.to/embed/movie/${id}`,
     getTVUrl: (id, s, e) => `https://player.vidplus.to/embed/tv/${id}/${s}/${e}`,
   },
   {
     name: "VidSrc.to",
+    displayName: "iBlix3",
     getMovieUrl: (id) => `https://vidsrc.to/embed/movie/${id}`,
     getTVUrl: (id, s, e) => `https://vidsrc.to/embed/tv/${id}/${s}/${e}`,
   },
@@ -122,7 +126,7 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
           >
             <Loader2 className="h-10 w-10 text-primary animate-spin" />
             <p className="text-sm text-muted-foreground">
-              Loading from <span className="font-bold text-foreground">{provider.name}</span>…
+              Loading from <span className="font-bold text-foreground">{provider.displayName}</span>…
             </p>
           </motion.div>
         )}
@@ -150,7 +154,7 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
         />
       )}
 
-      {/* Server switch button - solid, no blur */}
+      {/* Server switch button */}
       <div className="absolute right-2 top-2 z-30 flex gap-2 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
         <button
           type="button"
@@ -158,7 +162,7 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
           className="flex items-center gap-1 rounded-lg bg-background px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
         >
           <Server className="h-3.5 w-3.5" />
-          <span className="text-xs font-bold">{provider.name}</span>
+          <span className="text-xs font-bold">{provider.displayName}</span>
         </button>
       </div>
 
@@ -185,7 +189,7 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
                   }`}
                 >
                   <Server className="h-3.5 w-3.5" />
-                  {p.name}
+                  {p.displayName}
                   {i === providerIndex && (
                     <span className="ml-auto text-[10px] bg-primary/30 text-primary px-1.5 py-0.5 rounded-full font-bold">
                       Active

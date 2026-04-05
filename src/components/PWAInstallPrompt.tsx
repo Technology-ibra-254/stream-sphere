@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { X, Plus } from "lucide-react";
+import { X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { useInstalledApp } from "@/hooks/use-installed-app";
+import iblixLogo from "@/assets/iblix-logo-full.png";
 
 const PWA_DISMISSED_KEY = "iblix_pwa_dismissed";
 
@@ -60,8 +61,8 @@ const PWAInstallPrompt = () => {
           className="fixed top-16 left-4 right-4 z-40 mx-auto max-w-md"
         >
           <div className="rounded-2xl bg-card border border-border p-4 shadow-2xl flex items-center gap-3">
-            <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center">
-              <Plus className="h-5 w-5 text-primary" />
+            <div className="flex-shrink-0 w-10 h-10 rounded-xl overflow-hidden bg-background flex items-center justify-center">
+              <img src={iblixLogo} alt="iBlix" className="w-8 h-8 object-contain" />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-foreground">Add to Home Screen</p>

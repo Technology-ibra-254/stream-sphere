@@ -1,14 +1,16 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ArrowLeft, Download, Shield, FileText, Info, Mail,
-  MessageCircle, Globe, ChevronRight, Bell, Eye
+  MessageCircle, Globe, ChevronRight, Bell, Eye, Moon
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import { openUrl } from "@/lib/open-url";
+
+const DARK_MODE_KEY = "iblix_dark_mode";
 
 const SETTINGS_SECTIONS = [
   {
@@ -16,6 +18,7 @@ const SETTINGS_SECTIONS = [
     items: [
       { icon: Bell, label: "Notifications", description: "Manage push notifications", action: "toggle" },
       { icon: Eye, label: "Autoplay", description: "Auto-play next episode", action: "toggle" },
+      { icon: Moon, label: "Dark Mode", description: "Toggle dark/light theme", action: "toggle" },
     ],
   },
   {
@@ -50,10 +53,27 @@ const SETTINGS_SECTIONS = [
 const Settings = () => {
   const navigate = useNavigate();
   const isInstalledApp = useInstalledApp();
-  const [toggles, setToggles] = useState<Record<string, boolean>>({
-    Notifications: true,
-    Autoplay: true,
+
+  const [toggles, setToggles] = useState<Record<string, boolean>>(() => {
+    const isDark = localStorage.getItem(DARK_MODE_KEY) !== "light";
+    return {
+      Notifications: true,
+      Autoplay: true,
+      "Dark Mode": isDark,
+    };
   });
+
+  useEffect(() => {
+    if (toggles["Dark Mode"]) {
+      document.documentElement.classList.remove("light");
+      document.documentElement.classList.add("dark");
+      localStorage.setItem(DARK_MODE_KEY, "dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+      document.documentElement.classList.add("light");
+      localStorage.setItem(DARK_MODE_KEY, "light");
+    }
+  }, [toggles["Dark Mode"]]);
 
   const visibleSections = isInstalledApp
     ? SETTINGS_SECTIONS.filter((section) => section.title !== "Downloads")
@@ -139,7 +159,7 @@ const Settings = () => {
           ))}
         </div>
 
-        <p className="text-center text-xs text-muted-foreground mt-8">iBlix v1.0.0 • Built with ❤️ by K.Ibrahim</p>
+        <p className="text-center text-xs text-muted-foreground mt-8">iBlix v1.0.0 - Built with love by K.Ibrahim</p>
       </div>
       <BottomNav />
     </div>

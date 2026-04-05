@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { LogOut, User, Mail, Heart, Clock, Download, Settings, ChevronRight } from "lucide-react";
+import { LogOut, User, Heart, Clock, Download, Settings, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
@@ -9,6 +9,7 @@ import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
+import iblixLogo from "@/assets/iblix-logo-full.png";
 
 const Profile = () => {
   const { user, loading, signInWithGoogle, signInWithEmail, signUpWithEmail, signOut } = useAuth();
@@ -51,8 +52,8 @@ const Profile = () => {
             animate={{ opacity: 1, y: 0 }}
             className="text-center mb-8"
           >
-            <div className="w-20 h-20 rounded-full bg-secondary flex items-center justify-center mx-auto mb-4">
-              <User className="h-10 w-10 text-muted-foreground" />
+            <div className="w-20 h-20 rounded-full bg-secondary flex items-center justify-center mx-auto mb-4 overflow-hidden">
+              <img src={iblixLogo} alt="iBlix" className="w-14 h-14 object-contain" />
             </div>
             <h1 className="text-2xl font-bold text-foreground mb-2">Sign in to iBlix</h1>
             <p className="text-sm text-muted-foreground">
@@ -140,7 +141,6 @@ const Profile = () => {
             </div>
           </div>
 
-          {/* Quick Actions */}
           <div className="grid grid-cols-2 gap-3 mb-6">
             <button
               onClick={() => navigate("/settings")}
@@ -160,7 +160,6 @@ const Profile = () => {
           </div>
         </motion.div>
 
-        {/* Tabs */}
         <div className="flex gap-1 bg-secondary rounded-xl p-1 mb-6">
           {([
             { key: "watchlist", icon: Heart, label: "Watchlist" },
@@ -180,7 +179,6 @@ const Profile = () => {
           ))}
         </div>
 
-        {/* Content */}
         <motion.div
           key={tab}
           initial={{ opacity: 0, y: 10 }}
