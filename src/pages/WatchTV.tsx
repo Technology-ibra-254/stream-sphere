@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Plus, Check, Play, Download } from "lucide-react";
+import { ArrowLeft, ArrowUp, Plus, Check, Play, Download } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import MovieRow from "@/components/MovieRow";
@@ -27,6 +27,13 @@ const WatchTV = () => {
   const { upsert } = useContinueWatching();
 
   const inList = show ? isInWatchlist(show.id, "tv") : false;
+  const [showTop, setShowTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 300);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (show) {
@@ -147,6 +154,15 @@ const WatchTV = () => {
           <MovieRow title="Recommended" movies={similar.data.results} />
         )}
       </div>
+      {showTop && (
+        <button
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className="fixed bottom-20 right-4 z-40 w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg hover:bg-primary/90 transition-colors"
+          aria-label="Back to top"
+        >
+          <ArrowUp className="h-5 w-5" />
+        </button>
+      )}
       <BottomNav />
     </div>
   );

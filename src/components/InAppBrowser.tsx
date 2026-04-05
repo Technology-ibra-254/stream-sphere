@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, createContext, useContext } from "react";
-import { X, ExternalLink, RefreshCw } from "lucide-react";
+import { X, ExternalLink, RefreshCw, ArrowLeft } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { detectInstalledApp } from "@/hooks/use-installed-app";
 import { registerInAppBrowser, unregisterInAppBrowser } from "@/lib/open-url";
@@ -69,9 +69,9 @@ export const InAppBrowserProvider = ({ children }: { children: React.ReactNode }
               <button
                 onClick={close}
                 className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-secondary text-foreground transition-colors"
-                aria-label="Close"
+                aria-label="Back / Close"
               >
-                <X className="h-5 w-5" />
+                <ArrowLeft className="h-5 w-5" />
               </button>
               
               {/* iBlix logo in header */}
@@ -93,6 +93,13 @@ export const InAppBrowserProvider = ({ children }: { children: React.ReactNode }
                 aria-label="Open in browser"
               >
                 <ExternalLink className="h-4 w-4" />
+              </button>
+              <button
+                onClick={close}
+                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-secondary text-muted-foreground transition-colors"
+                aria-label="Close"
+              >
+                <X className="h-4 w-4" />
               </button>
             </div>
 
