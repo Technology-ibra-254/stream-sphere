@@ -27,7 +27,7 @@ const queryClient = new QueryClient({
   },
 });
 
-import { SplashScreen } from "./components/SplashScreen";
+
 
 const Loading = () => (
   <div className="min-h-screen bg-background flex items-center justify-center">
