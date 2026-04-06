@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { InAppBrowserProvider } from "@/components/InAppBrowser";
+import { InstallDialogProvider } from "@/components/InstallAppDialog";
 import Index from "./pages/Index";
 
 const Browse = lazy(() => import("./pages/Browse"));
@@ -39,6 +40,7 @@ const Loading = () => (
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
+      <InstallDialogProvider>
       <InAppBrowserProvider>
         <TooltipProvider>
           <Toaster />
@@ -64,6 +66,7 @@ const App = () => (
           </BrowserRouter>
         </TooltipProvider>
       </InAppBrowserProvider>
+      </InstallDialogProvider>
     </AuthProvider>
   </QueryClientProvider>
 );

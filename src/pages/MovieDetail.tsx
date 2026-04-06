@@ -10,6 +10,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useMovieDetails, useMovieCredits, useMovieVideos, useSimilarMovies } from "@/hooks/use-tmdb";
 import { backdropUrl, posterUrl } from "@/lib/tmdb";
 import { openUrl } from "@/lib/open-url";
+import { useInstalledApp } from "@/hooks/use-installed-app";
+import { useInstallDialog } from "@/components/InstallAppDialog";
 
 const MovieDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -19,8 +21,18 @@ const MovieDetail = () => {
   const { data: credits } = useMovieCredits(id!);
   const { data: videos } = useMovieVideos(id!);
   const similar = useSimilarMovies(id!);
+  const isInstalledApp = useInstalledApp();
+  const { openInstallDialog } = useInstallDialog();
 
   const trailer = videos?.results?.find((v) => v.type === "Trailer" && v.site === "YouTube");
+
+  const handleDownload = () => {
+    if (isInstalledApp) {
+      openUrl(`https://dl.vidsrc.vip/movie/${movie!.id}`);
+    } else {
+      openInstallDialog();
+    }
+  };
 
   if (isLoading) {
     return (
@@ -78,7 +90,7 @@ const MovieDetail = () => {
                 {isInWatchlist(movie.id, "movie") ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                 {isInWatchlist(movie.id, "movie") ? "In Watchlist" : "Watchlist"}
               </Button>
-              <Button variant="outline" className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground" onClick={() => openUrl(`https://dl.vidsrc.vip/movie/${movie.id}`)}>
+              <Button variant="outline" className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground" onClick={handleDownload}>
                 <Download className="h-4 w-4" /> Download
               </Button>
             </div>
