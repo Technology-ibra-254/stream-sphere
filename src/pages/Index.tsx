@@ -6,8 +6,6 @@ import HeroSlider from "@/components/HeroSlider";
 import MovieRow from "@/components/MovieRow";
 import ContinueWatchingRow from "@/components/ContinueWatchingRow";
 import BottomNav from "@/components/BottomNav";
-import AppDownloadBanner from "@/components/AppDownloadBanner";
-import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 import { SplashScreen } from "@/components/SplashScreen";
 import { useTrending, usePopularMovies, useTopRated, useNowPlaying, useUpcoming, usePopularTV } from "@/hooks/use-tmdb";
 
@@ -65,7 +63,7 @@ const Index = () => {
       {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
       <div className="min-h-screen bg-background">
         <Navbar />
-        <PWAInstallPrompt />
+        
         <HeroSlider movies={trending.data?.results || []} />
         <div className="relative z-10 -mt-16 space-y-2 pb-8">
           <ContinueWatchingRow />
@@ -104,7 +102,7 @@ const Index = () => {
           </div>
         </div>
 
-        <AppDownloadBanner />
+        
         <BottomNav />
       </div>
     </>
