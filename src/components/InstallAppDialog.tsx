@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
-import { Download, Smartphone, Globe, X, Zap, Shield, Wifi } from "lucide-react";
+import { Download, Smartphone, Globe, X, Bolt, Shield, Wifi, Film } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { useInstalledApp } from "@/hooks/use-installed-app";
@@ -22,7 +22,6 @@ export const InstallDialogProvider = ({ children }: { children: ReactNode }) => 
   const [autoShown, setAutoShown] = useState(false);
   const isInstalledApp = useInstalledApp();
 
-  // Capture the PWA beforeinstallprompt event
   useEffect(() => {
     if (isInstalledApp) return;
     const handler = (e: Event) => {
@@ -33,7 +32,6 @@ export const InstallDialogProvider = ({ children }: { children: ReactNode }) => 
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, [isInstalledApp]);
 
-  // Auto-show after 5s on first visit (website mode only)
   useEffect(() => {
     if (isInstalledApp || autoShown) return;
     const dismissed = sessionStorage.getItem(INSTALL_DISMISSED_KEY);
@@ -85,7 +83,6 @@ export const InstallDialogProvider = ({ children }: { children: ReactNode }) => 
       <AnimatePresence>
         {open && (
           <>
-            {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -93,7 +90,6 @@ export const InstallDialogProvider = ({ children }: { children: ReactNode }) => 
               className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
               onClick={close}
             />
-            {/* Dialog */}
             <motion.div
               initial={{ opacity: 0, scale: 0.9, y: 40 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -111,32 +107,36 @@ export const InstallDialogProvider = ({ children }: { children: ReactNode }) => 
 
                 {/* Header */}
                 <div className="flex flex-col items-center text-center mb-5">
-                  <div className="w-16 h-16 rounded-2xl overflow-hidden bg-background flex items-center justify-center mb-3 shadow-lg">
+                  <div className="w-16 h-16 rounded-2xl overflow-hidden bg-white flex items-center justify-center mb-3 shadow-lg">
                     <img src={iblixLogo} alt="iBlix" className="w-14 h-14 object-contain" />
                   </div>
-                  <h2 className="text-xl font-bold text-foreground">Get iBlix App</h2>
-                  <p className="text-sm text-muted-foreground mt-1">
+                  <h2 className="text-xl font-extrabold text-foreground">Get iBlix App</h2>
+                  <p className="text-sm font-semibold text-muted-foreground mt-1">
                     Install for the best streaming experience
                   </p>
                 </div>
 
                 {/* Benefits */}
                 <div className="space-y-2.5 mb-6">
-                  <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                    <Zap className="h-4 w-4 text-primary flex-shrink-0" />
+                  <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground">
+                    <Bolt className="h-4 w-4 text-primary flex-shrink-0" />
                     <span>Faster loading & smoother playback</span>
                   </div>
-                  <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground">
                     <Download className="h-4 w-4 text-primary flex-shrink-0" />
                     <span>Download movies & shows to watch offline</span>
                   </div>
-                  <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground">
                     <Shield className="h-4 w-4 text-primary flex-shrink-0" />
                     <span>Ad-free & secure viewing experience</span>
                   </div>
-                  <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground">
                     <Wifi className="h-4 w-4 text-primary flex-shrink-0" />
                     <span>No pop-ups or redirects while streaming</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground">
+                    <Film className="h-4 w-4 text-primary flex-shrink-0" />
+                    <span>Full HD & 4K streaming quality</span>
                   </div>
                 </div>
 
@@ -145,7 +145,7 @@ export const InstallDialogProvider = ({ children }: { children: ReactNode }) => 
                   {deferredPrompt && (
                     <Button
                       onClick={installPWA}
-                      className="w-full gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold h-11"
+                      className="w-full gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-extrabold h-11"
                     >
                       <Globe className="h-4 w-4" />
                       Install as Web App
@@ -154,7 +154,7 @@ export const InstallDialogProvider = ({ children }: { children: ReactNode }) => 
                   <Button
                     onClick={downloadAPK}
                     variant={deferredPrompt ? "outline" : "default"}
-                    className={`w-full gap-2 font-semibold h-11 ${
+                    className={`w-full gap-2 font-extrabold h-11 ${
                       deferredPrompt
                         ? "border-border bg-secondary/50 hover:bg-secondary text-foreground"
                         : "bg-primary hover:bg-primary/90 text-primary-foreground"
@@ -165,7 +165,7 @@ export const InstallDialogProvider = ({ children }: { children: ReactNode }) => 
                   </Button>
                 </div>
 
-                <p className="text-xs text-muted-foreground text-center mt-4">
+                <p className="text-xs font-semibold text-muted-foreground text-center mt-4">
                   Install the app for downloads & a better experience
                 </p>
               </div>

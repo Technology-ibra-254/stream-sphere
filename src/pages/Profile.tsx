@@ -52,7 +52,7 @@ const Profile = () => {
             animate={{ opacity: 1, y: 0 }}
             className="text-center mb-8"
           >
-            <div className="w-20 h-20 rounded-full bg-secondary flex items-center justify-center mx-auto mb-4 overflow-hidden">
+            <div className="w-20 h-20 rounded-full bg-white flex items-center justify-center mx-auto mb-4 overflow-hidden shadow-lg">
               <img src={iblixLogo} alt="iBlix" className="w-14 h-14 object-contain" />
             </div>
             <h1 className="text-2xl font-bold text-foreground mb-2">Sign in to iBlix</h1>
