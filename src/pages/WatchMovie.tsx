@@ -10,6 +10,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useMovieDetails, useSimilarMovies } from "@/hooks/use-tmdb";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
 import { openUrl } from "@/lib/open-url";
+import { useInstalledApp } from "@/hooks/use-installed-app";
+import { useInstallDialog } from "@/components/InstallAppDialog";
 
 const WatchMovie = () => {
   const { id } = useParams<{ id: string }>();
@@ -20,6 +22,8 @@ const WatchMovie = () => {
   const { upsert } = useContinueWatching();
   const inList = movie ? isInWatchlist(movie.id, "movie") : false;
   const [showTop, setShowTop] = useState(false);
+  const isInstalledApp = useInstalledApp();
+  const { openInstallDialog } = useInstallDialog();
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 300);
@@ -39,6 +43,14 @@ const WatchMovie = () => {
     }
   }, [movie?.id]);
 
+  const handleDownload = () => {
+    if (isInstalledApp) {
+      openUrl(`https://dl.vidsrc.vip/movie/${movie!.id}`);
+    } else {
+      openInstallDialog();
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
@@ -51,7 +63,6 @@ const WatchMovie = () => {
   if (!movie) return null;
 
   const title = movie.title || movie.name || "";
-  const downloadUrl = `https://dl.vidsrc.vip/movie/${movie.id}`;
 
   return (
     <div className="min-h-screen bg-background">
@@ -80,7 +91,7 @@ const WatchMovie = () => {
           <Button
             variant="outline"
             className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground"
-            onClick={() => openUrl(downloadUrl)}
+            onClick={handleDownload}
           >
             <Download className="h-4 w-4" /> Download
           </Button>
