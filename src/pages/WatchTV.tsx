@@ -66,8 +66,16 @@ const WatchTV = () => {
 
   const currentEp = episodes.data?.episodes?.find((e) => e.episode_number === Number(episode));
 
+  const poster = posterUrl(show.poster_path);
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="relative min-h-screen bg-background">
+      {show.poster_path && (
+        <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden">
+          <img src={poster} alt="" className="h-full w-full object-cover scale-110 blur-3xl opacity-30" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/90 to-background" />
+        </div>
+      )}
       <Navbar />
       <div className="pt-16">
         <VideoPlayer tmdbId={show.id} type="tv" season={Number(season)} episode={Number(episode)} />
@@ -94,7 +102,7 @@ const WatchTV = () => {
           <Button
             variant="outline"
             className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground"
-            onClick={handleDownload}
+            onClick={() => setShowDownload(true)}
           >
             <Download className="h-4 w-4" /> Download
           </Button>
