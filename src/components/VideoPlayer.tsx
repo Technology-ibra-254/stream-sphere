@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { AlertTriangle, RefreshCw, Server, Loader2 } from "lucide-react";
+import { AlertTriangle, RefreshCw, Server, Loader2, Lock, Unlock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -11,29 +11,51 @@ interface StreamProvider {
   disabled?: boolean;
 }
 
+// First provider supports autoplay+unmuted via query params; we append it for #1 (and harmlessly to others)
 const STREAM_PROVIDERS: StreamProvider[] = [
   {
     name: "VidLink",
     displayName: "iBlix1",
-    getMovieUrl: (id) => `https://vidlink.pro/movie/${id}`,
-    getTVUrl: (id, s, e) => `https://vidlink.pro/tv/${id}/${s}/${e}`,
+    getMovieUrl: (id) =>
+      `https://vidlink.pro/movie/${id}?autoplay=true&autonext=true&muted=false`,
+    getTVUrl: (id, s, e) =>
+      `https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true&autonext=true&muted=false`,
   },
   {
     name: "VidPlus",
     displayName: "iBlix2",
-    getMovieUrl: (id) => `https://player.vidplus.to/embed/movie/${id}`,
-    getTVUrl: (id, s, e) => `https://player.vidplus.to/embed/tv/${id}/${s}/${e}`,
+    getMovieUrl: (id) => `https://player.vidplus.to/embed/movie/${id}?autoplay=1`,
+    getTVUrl: (id, s, e) => `https://player.vidplus.to/embed/tv/${id}/${s}/${e}?autoplay=1`,
   },
   {
     name: "VidSrc.to",
     displayName: "iBlix3",
-    getMovieUrl: (id) => `https://vidsrc.to/embed/movie/${id}`,
-    getTVUrl: (id, s, e) => `https://vidsrc.to/embed/tv/${id}/${s}/${e}`,
+    getMovieUrl: (id) => `https://vidsrc.to/embed/movie/${id}?autoplay=1`,
+    getTVUrl: (id, s, e) => `https://vidsrc.to/embed/tv/${id}/${s}/${e}?autoplay=1`,
+  },
+  {
+    name: "AutoEmbed",
+    displayName: "iBlix4",
+    getMovieUrl: (id) => `https://player.autoembed.cc/embed/movie/${id}`,
+    getTVUrl: (id, s, e) => `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}`,
+  },
+  {
+    name: "SuperEmbed",
+    displayName: "iBlix5",
+    getMovieUrl: (id) => `https://multiembed.mov/?video_id=${id}&tmdb=1`,
+    getTVUrl: (id, s, e) =>
+      `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}`,
+  },
+  {
+    name: "EmbedSU",
+    displayName: "iBlix6",
+    getMovieUrl: (id) => `https://embed.su/embed/movie/${id}`,
+    getTVUrl: (id, s, e) => `https://embed.su/embed/tv/${id}/${s}/${e}`,
   },
 ];
 
 const ACTIVE_PROVIDERS = STREAM_PROVIDERS.filter((p) => !p.disabled);
-const FALLBACK_TIMEOUT_MS = 10000;
+const FALLBACK_TIMEOUT_MS = 12000;
 
 interface VideoPlayerProps {
   tmdbId: number;
@@ -48,6 +70,7 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
   const [isLoading, setIsLoading] = useState(true);
   const [showServerMenu, setShowServerMenu] = useState(false);
   const [iframeReady, setIframeReady] = useState(false);
+  const [isLocked, setIsLocked] = useState(false);
   const loadTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const isLoadingRef = useRef(true);
   const providerIndexRef = useRef(0);
@@ -109,6 +132,7 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
   };
 
   const switchProvider = (index: number) => {
+    if (isLocked) return;
     providerIndexRef.current = index;
     setProviderIndex(index);
     setShowServerMenu(false);
@@ -154,25 +178,56 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
         />
       )}
 
-      {/* Server switch button */}
-      <div className="absolute right-2 top-2 z-30 flex gap-2 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
+      {/* Lock button — left side */}
+      <div className="absolute left-2 top-1/2 -translate-y-1/2 z-40">
         <button
           type="button"
-          onClick={() => setShowServerMenu(!showServerMenu)}
-          className="flex items-center gap-1 rounded-lg bg-background px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
+          onClick={() => setIsLocked((v) => !v)}
+          aria-label={isLocked ? "Unlock player" : "Lock player"}
+          className={`flex items-center justify-center rounded-full w-10 h-10 backdrop-blur-md border transition-all ${
+            isLocked
+              ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/40"
+              : "bg-background/70 text-foreground border-border opacity-70 hover:opacity-100"
+          }`}
         >
-          <Server className="h-3.5 w-3.5" />
-          <span className="text-xs font-bold">{provider.displayName}</span>
+          {isLocked ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
         </button>
       </div>
 
+      {/* Lock overlay — captures taps to prevent navigation when locked */}
+      {isLocked && (
+        <div
+          className="absolute inset-0 z-30"
+          style={{ pointerEvents: "auto" }}
+          onClick={(e) => e.stopPropagation()}
+          onTouchStart={(e) => e.stopPropagation()}
+          aria-hidden
+        >
+          {/* Transparent — only blocks outside taps (the lock button itself is z-40) */}
+        </div>
+      )}
+
+      {/* Server switch button */}
+      {!isLocked && (
+        <div className="absolute right-2 top-2 z-40 flex gap-2 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
+          <button
+            type="button"
+            onClick={() => setShowServerMenu(!showServerMenu)}
+            className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
+          >
+            <Server className="h-3.5 w-3.5" />
+            <span className="text-xs font-bold">{provider.displayName}</span>
+          </button>
+        </div>
+      )}
+
       <AnimatePresence>
-        {showServerMenu && (
+        {showServerMenu && !isLocked && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="absolute top-12 right-2 z-30 bg-card border border-border rounded-lg shadow-xl overflow-hidden min-w-[160px]"
+            className="absolute top-12 right-2 z-40 bg-card border border-border rounded-lg shadow-xl overflow-hidden min-w-[160px] max-h-[70%] overflow-y-auto"
           >
             <div className="p-1">
               <p className="text-[10px] text-muted-foreground px-2 py-1 uppercase tracking-wider font-bold">

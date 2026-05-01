@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, createContext, useContext } from "react";
-import { X, ExternalLink, RefreshCw, ArrowLeft } from "lucide-react";
+import { X, RefreshCw, ArrowLeft } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { detectInstalledApp } from "@/hooks/use-installed-app";
 import { registerInAppBrowser, unregisterInAppBrowser } from "@/lib/open-url";
@@ -49,10 +49,6 @@ export const InAppBrowserProvider = ({ children }: { children: React.ReactNode }
     requestAnimationFrame(() => setUrl(current));
   }, [url]);
 
-  const openExternal = useCallback(() => {
-    if (url) window.open(url, "_blank");
-  }, [url]);
-
   return (
     <InAppBrowserContext.Provider value={{ openInApp }}>
       {children}
@@ -85,13 +81,6 @@ export const InAppBrowserProvider = ({ children }: { children: React.ReactNode }
                 aria-label="Reload"
               >
                 <RefreshCw className="h-4 w-4" />
-              </button>
-              <button
-                onClick={openExternal}
-                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-secondary text-muted-foreground transition-colors"
-                aria-label="Open in browser"
-              >
-                <ExternalLink className="h-4 w-4" />
               </button>
               <button
                 onClick={close}

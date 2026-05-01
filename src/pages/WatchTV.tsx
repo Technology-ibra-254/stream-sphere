@@ -10,9 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useTVDetails, useSeasonEpisodes, useSimilarTV } from "@/hooks/use-tmdb";
 import { posterUrl } from "@/lib/tmdb";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
-import { openUrl } from "@/lib/open-url";
-import { useInstalledApp } from "@/hooks/use-installed-app";
-import { useInstallDialog } from "@/components/InstallAppDialog";
+import { DownloadSheet } from "@/components/DownloadSheet";
 
 const WatchTV = () => {
   const { id } = useParams<{ id: string }>();
@@ -30,8 +28,7 @@ const WatchTV = () => {
 
   const inList = show ? isInWatchlist(show.id, "tv") : false;
   const [showTop, setShowTop] = useState(false);
-  const isInstalledApp = useInstalledApp();
-  const { openInstallDialog } = useInstallDialog();
+  const [showDownload, setShowDownload] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 300);
@@ -54,13 +51,7 @@ const WatchTV = () => {
     setSearchParams({ s: String(s), e: String(e) });
   };
 
-  const handleDownload = () => {
-    if (isInstalledApp) {
-      openUrl(`https://dl.vidsrc.vip/tv/${show!.id}/${season}/${episode}`);
-    } else {
-      openInstallDialog();
-    }
-  };
+
 
   if (isLoading) {
     return (
@@ -75,8 +66,16 @@ const WatchTV = () => {
 
   const currentEp = episodes.data?.episodes?.find((e) => e.episode_number === Number(episode));
 
+  const poster = posterUrl(show.poster_path);
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="relative min-h-screen bg-background">
+      {show.poster_path && (
+        <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden">
+          <img src={poster} alt="" className="h-full w-full object-cover scale-110 blur-3xl opacity-30" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/90 to-background" />
+        </div>
+      )}
       <Navbar />
       <div className="pt-16">
         <VideoPlayer tmdbId={show.id} type="tv" season={Number(season)} episode={Number(episode)} />
@@ -103,7 +102,7 @@ const WatchTV = () => {
           <Button
             variant="outline"
             className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground"
-            onClick={handleDownload}
+            onClick={() => setShowDownload(true)}
           >
             <Download className="h-4 w-4" /> Download
           </Button>
@@ -166,6 +165,13 @@ const WatchTV = () => {
           <MovieRow title="Recommended" movies={similar.data.results} />
         )}
       </div>
+      <DownloadSheet
+        open={showDownload}
+        onClose={() => setShowDownload(false)}
+        title={`${show.name} — S${season}E${episode}`}
+        posterUrl={poster}
+        downloadUrl={`https://dl.vidsrc.vip/tv/${show.id}/${season}/${episode}`}
+      />
       {showTop && (
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
