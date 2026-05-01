@@ -9,9 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMovieDetails, useSimilarMovies } from "@/hooks/use-tmdb";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
-import { openUrl } from "@/lib/open-url";
-import { useInstalledApp } from "@/hooks/use-installed-app";
-import { useInstallDialog } from "@/components/InstallAppDialog";
+import { posterUrl } from "@/lib/tmdb";
+import { DownloadSheet } from "@/components/DownloadSheet";
 
 const WatchMovie = () => {
   const { id } = useParams<{ id: string }>();
@@ -22,8 +21,7 @@ const WatchMovie = () => {
   const { upsert } = useContinueWatching();
   const inList = movie ? isInWatchlist(movie.id, "movie") : false;
   const [showTop, setShowTop] = useState(false);
-  const isInstalledApp = useInstalledApp();
-  const { openInstallDialog } = useInstallDialog();
+  const [showDownload, setShowDownload] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 300);
@@ -43,14 +41,6 @@ const WatchMovie = () => {
     }
   }, [movie?.id]);
 
-  const handleDownload = () => {
-    if (isInstalledApp) {
-      openUrl(`https://dl.vidsrc.vip/movie/${movie!.id}`);
-    } else {
-      openInstallDialog();
-    }
-  };
-
   if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
@@ -63,9 +53,21 @@ const WatchMovie = () => {
   if (!movie) return null;
 
   const title = movie.title || movie.name || "";
+  const poster = posterUrl(movie.poster_path);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="relative min-h-screen bg-background">
+      {/* Poster as page background */}
+      {movie.poster_path && (
+        <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden">
+          <img
+            src={poster}
+            alt=""
+            className="h-full w-full object-cover scale-110 blur-3xl opacity-30"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/90 to-background" />
+        </div>
+      )}
       <Navbar />
       <div className="pt-16">
         <VideoPlayer tmdbId={movie.id} type="movie" />
@@ -91,7 +93,7 @@ const WatchMovie = () => {
           <Button
             variant="outline"
             className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground"
-            onClick={handleDownload}
+            onClick={() => setShowDownload(true)}
           >
             <Download className="h-4 w-4" /> Download
           </Button>
@@ -101,6 +103,15 @@ const WatchMovie = () => {
           <MovieRow title="Recommended" movies={similar.data.results} />
         )}
       </div>
+
+      <DownloadSheet
+        open={showDownload}
+        onClose={() => setShowDownload(false)}
+        title={title}
+        posterUrl={poster}
+        downloadUrl={`https://dl.vidsrc.vip/movie/${movie.id}`}
+      />
+
       {showTop && (
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
