@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Film, Download, Star, Tv, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import iblixLogo from "@/assets/iblix-logo-full.png";
+import iblixLogo from "@/assets/logo.png";
 import { useTrending } from "@/hooks/use-tmdb";
 import { backdropUrl } from "@/lib/tmdb";
 
@@ -118,8 +118,8 @@ export const OnboardingScreen = ({ onComplete }: OnboardingScreenProps) => {
             transition={{ duration: 0.3 }}
             className="flex flex-col items-center text-center"
           >
-            <div className="w-24 h-24 rounded-full bg-primary/20 backdrop-blur-md ring-2 ring-primary/40 flex items-center justify-center mb-8 shadow-2xl">
-              <Icon className="h-12 w-12 text-primary" />
+            <div className="mb-8">
+              <Icon className="h-20 w-20 text-primary drop-shadow-2xl" strokeWidth={2} />
             </div>
             <h2 className="text-3xl font-extrabold text-foreground mb-3 drop-shadow-lg">
               {slide.title}
