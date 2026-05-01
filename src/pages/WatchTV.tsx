@@ -10,9 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useTVDetails, useSeasonEpisodes, useSimilarTV } from "@/hooks/use-tmdb";
 import { posterUrl } from "@/lib/tmdb";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
-import { openUrl } from "@/lib/open-url";
-import { useInstalledApp } from "@/hooks/use-installed-app";
-import { useInstallDialog } from "@/components/InstallAppDialog";
+import { DownloadSheet } from "@/components/DownloadSheet";
 
 const WatchTV = () => {
   const { id } = useParams<{ id: string }>();
@@ -30,8 +28,7 @@ const WatchTV = () => {
 
   const inList = show ? isInWatchlist(show.id, "tv") : false;
   const [showTop, setShowTop] = useState(false);
-  const isInstalledApp = useInstalledApp();
-  const { openInstallDialog } = useInstallDialog();
+  const [showDownload, setShowDownload] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 300);
@@ -54,13 +51,7 @@ const WatchTV = () => {
     setSearchParams({ s: String(s), e: String(e) });
   };
 
-  const handleDownload = () => {
-    if (isInstalledApp) {
-      openUrl(`https://dl.vidsrc.vip/tv/${show!.id}/${season}/${episode}`);
-    } else {
-      openInstallDialog();
-    }
-  };
+
 
   if (isLoading) {
     return (
