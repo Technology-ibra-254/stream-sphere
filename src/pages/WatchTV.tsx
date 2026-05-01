@@ -165,6 +165,13 @@ const WatchTV = () => {
           <MovieRow title="Recommended" movies={similar.data.results} />
         )}
       </div>
+      <DownloadSheet
+        open={showDownload}
+        onClose={() => setShowDownload(false)}
+        title={`${show.name} — S${season}E${episode}`}
+        posterUrl={poster}
+        downloadUrl={`https://dl.vidsrc.vip/tv/${show.id}/${season}/${episode}`}
+      />
       {showTop && (
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
