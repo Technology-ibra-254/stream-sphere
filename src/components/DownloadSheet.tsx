@@ -110,11 +110,8 @@ export const DownloadSheet = ({ open, onClose, title, posterUrl, downloadUrl }: 
                 )}
               </Button>
 
-              {!isInstalledApp && (
-                <p className="text-[11px] text-muted-foreground text-center mt-3 flex items-center justify-center gap-1 font-bold">
-                  <Globe className="h-3 w-3" /> Web version supports streaming only
-                </p>
-              )}
+              {/* Hidden hint — functionality intact via handleDownload */}
+
             </div>
           </motion.div>
         </>

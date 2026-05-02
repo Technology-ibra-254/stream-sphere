@@ -22,16 +22,16 @@ const STREAM_PROVIDERS: StreamProvider[] = [
       `https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true&autonext=true&muted=false`,
   },
   {
-    name: "VidPlus",
+    name: "VidSrcCC",
     displayName: "iBlix2",
-    getMovieUrl: (id) => `https://player.vidplus.to/embed/movie/${id}?autoplay=1`,
-    getTVUrl: (id, s, e) => `https://player.vidplus.to/embed/tv/${id}/${s}/${e}?autoplay=1`,
+    getMovieUrl: (id) => `https://vidsrc.cc/v2/embed/movie/${id}?autoPlay=true`,
+    getTVUrl: (id, s, e) => `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}?autoPlay=true`,
   },
   {
-    name: "VidSrc.to",
+    name: "AutoEmbed",
     displayName: "iBlix3",
-    getMovieUrl: (id) => `https://vidsrc.to/embed/movie/${id}?autoplay=1`,
-    getTVUrl: (id, s, e) => `https://vidsrc.to/embed/tv/${id}/${s}/${e}?autoplay=1`,
+    getMovieUrl: (id) => `https://player.autoembed.cc/embed/movie/${id}?autoplay=1`,
+    getTVUrl: (id, s, e) => `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}?autoplay=1`,
   },
 ];
 

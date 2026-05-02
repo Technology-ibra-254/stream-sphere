@@ -70,10 +70,15 @@ const WatchTV = () => {
 
   return (
     <div className="relative min-h-screen bg-background">
-      {show.poster_path && (
+      {(show.backdrop_path || show.poster_path) && (
         <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden">
-          <img src={poster} alt="" className="h-full w-full object-cover scale-110 blur-3xl opacity-30" />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/90 to-background" />
+          <img
+            src={show.backdrop_path ? `https://image.tmdb.org/t/p/original${show.backdrop_path}` : poster}
+            alt=""
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/85 to-background" />
+          <div className="absolute inset-0 backdrop-blur-md bg-background/40" />
         </div>
       )}
       <Navbar />
@@ -93,15 +98,14 @@ const WatchTV = () => {
         <div className="flex flex-wrap gap-3 mb-8">
           <Button
             variant="outline"
-            className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground"
+            className="gap-2 border-transparent bg-white text-black hover:bg-white/90 font-extrabold"
             onClick={() => toggle({ id: show.id, type: "tv", title: show.name || "", poster_path: show.poster_path, backdrop_path: show.backdrop_path })}
           >
             {inList ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
             {inList ? "In Watchlist" : "Watchlist"}
           </Button>
           <Button
-            variant="outline"
-            className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground"
+            className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-extrabold"
             onClick={() => setShowDownload(true)}
           >
             <Download className="h-4 w-4" /> Download

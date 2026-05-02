@@ -1,11 +1,10 @@
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
-import { Download, Smartphone, Globe, X, Bolt, Shield, Wifi, Film } from "lucide-react";
+import { Download, Globe, X, Bolt, Shield, Wifi, Film, Plus } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import iblixLogo from "@/assets/iblix-logo-full.png";
 
-const APK_URL = "/downloads/iblix-app.apk";
 const INSTALL_DISMISSED_KEY = "iblix_install_dismissed";
 
 interface InstallDialogCtx {
@@ -62,13 +61,6 @@ export const InstallDialogProvider = ({ children }: { children: ReactNode }) => 
     setDeferredPrompt(null);
   };
 
-  const downloadAPK = () => {
-    const a = document.createElement("a");
-    a.href = APK_URL;
-    a.download = "iblix-app.apk";
-    a.click();
-  };
-
   if (isInstalledApp) {
     return (
       <InstallDialogContext.Provider value={{ openInstallDialog }}>
@@ -110,9 +102,9 @@ export const InstallDialogProvider = ({ children }: { children: ReactNode }) => 
                   <div className="w-16 h-16 rounded-2xl overflow-hidden bg-white flex items-center justify-center mb-3 shadow-lg">
                     <img src={iblixLogo} alt="iBlix" className="w-14 h-14 object-contain" />
                   </div>
-                  <h2 className="text-xl font-extrabold text-foreground">Get iBlix App</h2>
+                  <h2 className="text-xl font-extrabold text-foreground">Install iBlix</h2>
                   <p className="text-sm font-semibold text-muted-foreground mt-1">
-                    Install for the best streaming experience
+                    Add iBlix to your home screen for the best experience
                   </p>
                 </div>
 
@@ -124,15 +116,15 @@ export const InstallDialogProvider = ({ children }: { children: ReactNode }) => 
                   </div>
                   <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground">
                     <Download className="h-4 w-4 text-primary flex-shrink-0" />
-                    <span>Download movies & shows to watch offline</span>
+                    <span>Save movies & shows for offline viewing</span>
                   </div>
                   <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground">
                     <Shield className="h-4 w-4 text-primary flex-shrink-0" />
-                    <span>Ad-free & secure viewing experience</span>
+                    <span>Ad-free & secure streaming</span>
                   </div>
                   <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground">
                     <Wifi className="h-4 w-4 text-primary flex-shrink-0" />
-                    <span>No pop-ups or redirects while streaming</span>
+                    <span>No pop-ups or redirects</span>
                   </div>
                   <div className="flex items-center gap-3 text-sm font-bold text-muted-foreground">
                     <Film className="h-4 w-4 text-primary flex-shrink-0" />
@@ -140,33 +132,31 @@ export const InstallDialogProvider = ({ children }: { children: ReactNode }) => 
                   </div>
                 </div>
 
-                {/* Install options */}
+                {/* Install action */}
                 <div className="space-y-3">
-                  {deferredPrompt && (
+                  {deferredPrompt ? (
                     <Button
                       onClick={installPWA}
                       className="w-full gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-extrabold h-11"
                     >
                       <Globe className="h-4 w-4" />
-                      Install as Web App
+                      Install iBlix
                     </Button>
+                  ) : (
+                    <div className="rounded-lg border border-border bg-secondary/40 p-3">
+                      <p className="text-xs font-bold text-foreground flex items-center gap-2 mb-2">
+                        <Plus className="h-3.5 w-3.5 text-primary" />
+                        How to install
+                      </p>
+                      <p className="text-xs font-semibold text-muted-foreground leading-relaxed">
+                        Open your browser menu and tap <span className="text-foreground font-bold">"Add to Home Screen"</span> or <span className="text-foreground font-bold">"Install app"</span>.
+                      </p>
+                    </div>
                   )}
-                  <Button
-                    onClick={downloadAPK}
-                    variant={deferredPrompt ? "outline" : "default"}
-                    className={`w-full gap-2 font-extrabold h-11 ${
-                      deferredPrompt
-                        ? "border-border bg-secondary/50 hover:bg-secondary text-foreground"
-                        : "bg-primary hover:bg-primary/90 text-primary-foreground"
-                    }`}
-                  >
-                    <Smartphone className="h-4 w-4" />
-                    Download Android App
-                  </Button>
                 </div>
 
                 <p className="text-xs font-semibold text-muted-foreground text-center mt-4">
-                  Install the app for downloads & a better experience
+                  Free • Works on Android, iOS & Desktop
                 </p>
               </div>
             </motion.div>
