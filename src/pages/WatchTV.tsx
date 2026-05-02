@@ -70,10 +70,15 @@ const WatchTV = () => {
 
   return (
     <div className="relative min-h-screen bg-background">
-      {show.poster_path && (
+      {(show.backdrop_path || show.poster_path) && (
         <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden">
-          <img src={poster} alt="" className="h-full w-full object-cover scale-110 blur-3xl opacity-30" />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/90 to-background" />
+          <img
+            src={show.backdrop_path ? `https://image.tmdb.org/t/p/original${show.backdrop_path}` : poster}
+            alt=""
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/85 to-background" />
+          <div className="absolute inset-0 backdrop-blur-md bg-background/40" />
         </div>
       )}
       <Navbar />
