@@ -38,9 +38,10 @@ const BottomNav = () => {
                 />
               )}
               <item.icon
-                className={`h-5 w-5 transition-colors ${active ? "text-primary" : "text-muted-foreground"}`}
+                strokeWidth={active ? 2.8 : 2.4}
+                className={`h-[22px] w-[22px] transition-colors ${active ? "text-primary fill-primary/20" : "text-foreground"}`}
               />
-              <span className={`text-[10px] font-bold transition-colors ${active ? "text-primary" : "text-muted-foreground"}`}>
+              <span className={`text-[10px] font-extrabold transition-colors ${active ? "text-primary" : "text-foreground"}`}>
                 {item.label}
               </span>
             </button>
