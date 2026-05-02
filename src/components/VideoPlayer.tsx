@@ -33,29 +33,12 @@ const STREAM_PROVIDERS: StreamProvider[] = [
     getMovieUrl: (id) => `https://vidsrc.to/embed/movie/${id}?autoplay=1`,
     getTVUrl: (id, s, e) => `https://vidsrc.to/embed/tv/${id}/${s}/${e}?autoplay=1`,
   },
-  {
-    name: "AutoEmbed",
-    displayName: "iBlix4",
-    getMovieUrl: (id) => `https://player.autoembed.cc/embed/movie/${id}`,
-    getTVUrl: (id, s, e) => `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}`,
-  },
-  {
-    name: "SuperEmbed",
-    displayName: "iBlix5",
-    getMovieUrl: (id) => `https://multiembed.mov/?video_id=${id}&tmdb=1`,
-    getTVUrl: (id, s, e) =>
-      `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}`,
-  },
-  {
-    name: "EmbedSU",
-    displayName: "iBlix6",
-    getMovieUrl: (id) => `https://embed.su/embed/movie/${id}`,
-    getTVUrl: (id, s, e) => `https://embed.su/embed/tv/${id}/${s}/${e}`,
-  },
 ];
 
 const ACTIVE_PROVIDERS = STREAM_PROVIDERS.filter((p) => !p.disabled);
 const FALLBACK_TIMEOUT_MS = 12000;
+// If the iframe never reports activity for this long after load, assume buffering/stuck and auto-switch
+const STALL_TIMEOUT_MS = 18000;
 
 interface VideoPlayerProps {
   tmdbId: number;
