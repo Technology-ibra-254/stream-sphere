@@ -64,8 +64,12 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
       ? provider.getMovieUrl(tmdbId)
       : provider.getTVUrl(tmdbId, season, episode);
 
+  const stallTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+
   const handleFallback = useCallback(() => {
     if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
+    if (stallTimeoutRef.current) clearTimeout(stallTimeoutRef.current);
+    // Auto-switch runs even when locked — lock blocks UI taps, not background recovery
     const currentIndex = providerIndexRef.current;
     if (currentIndex < ACTIVE_PROVIDERS.length - 1) {
       setProviderIndex(currentIndex + 1);
