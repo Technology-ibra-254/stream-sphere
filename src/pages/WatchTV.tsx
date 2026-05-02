@@ -98,15 +98,14 @@ const WatchTV = () => {
         <div className="flex flex-wrap gap-3 mb-8">
           <Button
             variant="outline"
-            className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground"
+            className="gap-2 border-transparent bg-white text-black hover:bg-white/90 font-extrabold"
             onClick={() => toggle({ id: show.id, type: "tv", title: show.name || "", poster_path: show.poster_path, backdrop_path: show.backdrop_path })}
           >
             {inList ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
             {inList ? "In Watchlist" : "Watchlist"}
           </Button>
           <Button
-            variant="outline"
-            className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground"
+            className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-extrabold"
             onClick={() => setShowDownload(true)}
           >
             <Download className="h-4 w-4" /> Download
