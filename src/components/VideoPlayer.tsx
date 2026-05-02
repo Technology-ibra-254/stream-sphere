@@ -37,8 +37,10 @@ const STREAM_PROVIDERS: StreamProvider[] = [
 
 const ACTIVE_PROVIDERS = STREAM_PROVIDERS.filter((p) => !p.disabled);
 const FALLBACK_TIMEOUT_MS = 12000;
-// If the iframe never reports activity for this long after load, assume buffering/stuck and auto-switch
-const STALL_TIMEOUT_MS = 18000;
+// Grace window after iframe load before we start judging stall (lets the embed boot + buffer)
+const STALL_GRACE_MS = 15000;
+// If no positive playback signal arrives within this window after grace, assume stuck and switch
+const STALL_TIMEOUT_MS = 25000;
 
 interface VideoPlayerProps {
   tmdbId: number;
