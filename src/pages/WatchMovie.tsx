@@ -57,15 +57,16 @@ const WatchMovie = () => {
 
   return (
     <div className="relative min-h-screen bg-background">
-      {/* Poster as page background */}
-      {movie.poster_path && (
+      {/* Full-cover backdrop background */}
+      {(movie.backdrop_path || movie.poster_path) && (
         <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden">
           <img
-            src={poster}
+            src={movie.backdrop_path ? `https://image.tmdb.org/t/p/original${movie.backdrop_path}` : poster}
             alt=""
-            className="h-full w-full object-cover scale-110 blur-3xl opacity-30"
+            className="h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/90 to-background" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/85 to-background" />
+          <div className="absolute inset-0 backdrop-blur-md bg-background/40" />
         </div>
       )}
       <Navbar />
