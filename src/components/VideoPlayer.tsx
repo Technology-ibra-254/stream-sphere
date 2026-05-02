@@ -106,6 +106,30 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
     setIsLoading(false);
     setIframeReady(true);
     if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
+
+    // Stall watchdog: if the user never interacts with the iframe (no window blur to it)
+    // within the stall window, assume buffering/stuck and auto-switch to the next server.
+    if (stallTimeoutRef.current) clearTimeout(stallTimeoutRef.current);
+    stallTimeoutRef.current = setTimeout(() => {
+      if (providerIndexRef.current < ACTIVE_PROVIDERS.length - 1) {
+        handleFallback();
+      }
+    }, STALL_TIMEOUT_MS);
+  }, [handleFallback]);
+
+  // Cancel stall watchdog as soon as the user interacts with the iframe (window blurs to it)
+  useEffect(() => {
+    const cancelStall = () => {
+      if (stallTimeoutRef.current) {
+        clearTimeout(stallTimeoutRef.current);
+        stallTimeoutRef.current = undefined;
+      }
+    };
+    window.addEventListener("blur", cancelStall);
+    return () => {
+      window.removeEventListener("blur", cancelStall);
+      if (stallTimeoutRef.current) clearTimeout(stallTimeoutRef.current);
+    };
   }, []);
 
   const handleRetry = () => {
