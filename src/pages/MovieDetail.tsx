@@ -83,14 +83,14 @@ const MovieDetail = () => {
             <p className="text-sm text-muted-foreground leading-relaxed mb-6 max-w-2xl">{movie.overview}</p>
 
             <div className="flex flex-wrap gap-3 mb-8">
-              <Button onClick={() => navigate(`/watch/movie/${movie.id}`)} className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold">
+              <Button onClick={() => navigate(`/watch/movie/${movie.id}`)} className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-extrabold">
                 <Play className="h-4 w-4 fill-current" /> Stream Now
               </Button>
-              <Button variant="outline" className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground" onClick={() => toggle({ id: movie.id, type: "movie", title: movie.title || movie.name || "", poster_path: movie.poster_path, backdrop_path: movie.backdrop_path })}>
+              <Button variant="outline" className="gap-2 border-transparent bg-white text-black hover:bg-white/90 font-extrabold" onClick={() => toggle({ id: movie.id, type: "movie", title: movie.title || movie.name || "", poster_path: movie.poster_path, backdrop_path: movie.backdrop_path })}>
                 {isInWatchlist(movie.id, "movie") ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                 {isInWatchlist(movie.id, "movie") ? "In Watchlist" : "Watchlist"}
               </Button>
-              <Button variant="outline" className="gap-2 border-border bg-secondary/50 hover:bg-secondary text-foreground" onClick={handleDownload}>
+              <Button className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground font-extrabold" onClick={handleDownload}>
                 <Download className="h-4 w-4" /> Download
               </Button>
             </div>
