@@ -36,18 +36,18 @@ const STREAM_PROVIDERS: StreamProvider[] = [
     },
   },
   {
-    name: "VidSrcCC",
+    name: "VidSrcTo",
     displayName: "iBlix2",
-    getMovieUrl: (id) => `https://vidsrc.cc/v2/embed/movie/${id}?autoPlay=true`,
-    getTVUrl: (id, s, e) => `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}?autoPlay=true`,
-    readyOrigins: ["https://vidsrc.cc", "https://vidsrc.xyz", "https://vidsrc.me"],
+    getMovieUrl: (id) => `https://vidsrc.to/embed/movie/${id}`,
+    getTVUrl: (id, s, e) => `https://vidsrc.to/embed/tv/${id}/${s}/${e}`,
+    readyOrigins: ["https://vidsrc.to", "https://vidsrc.xyz"],
   },
   {
-    name: "AutoEmbed",
+    name: "EmbedSu",
     displayName: "iBlix3",
-    getMovieUrl: (id) => `https://player.autoembed.cc/embed/movie/${id}?autoplay=1`,
-    getTVUrl: (id, s, e) => `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}?autoplay=1`,
-    readyOrigins: ["https://player.autoembed.cc", "https://autoembed.cc"],
+    getMovieUrl: (id) => `https://embed.su/embed/movie/${id}`,
+    getTVUrl: (id, s, e) => `https://embed.su/embed/tv/${id}/${s}/${e}`,
+    readyOrigins: ["https://embed.su"],
   },
 ];
 

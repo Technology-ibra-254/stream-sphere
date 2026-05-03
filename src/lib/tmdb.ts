@@ -83,7 +83,7 @@ export interface Video {
   site: string;
 }
 
-interface PageResult<T> {
+export interface PageResult<T> {
   page: number;
   results: T[];
   total_pages: number;

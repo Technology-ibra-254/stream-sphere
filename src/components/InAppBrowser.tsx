@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, createContext, useContext } from "react";
-import { X, RefreshCw, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { detectInstalledApp } from "@/hooks/use-installed-app";
 import { registerInAppBrowser, unregisterInAppBrowser } from "@/lib/open-url";
@@ -41,13 +41,6 @@ export const InAppBrowserProvider = ({ children }: { children: React.ReactNode }
     setLoading(true);
   }, []);
 
-  const reload = useCallback(() => {
-    if (!url) return;
-    setLoading(true);
-    const current = url;
-    setUrl(null);
-    requestAnimationFrame(() => setUrl(current));
-  }, [url]);
 
   return (
     <InAppBrowserContext.Provider value={{ openInApp }}>
@@ -61,34 +54,8 @@ export const InAppBrowserProvider = ({ children }: { children: React.ReactNode }
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
             className="fixed inset-0 z-[100] flex flex-col bg-background"
           >
-            <div className="flex items-center gap-2 px-3 py-2 bg-card border-b border-border safe-top">
-              <button
-                onClick={close}
-                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-secondary text-foreground transition-colors"
-                aria-label="Back / Close"
-              >
-                <ArrowLeft className="h-5 w-5" />
-              </button>
-              
-              <img src={splashLogo} alt="iBlix" className="h-5 w-auto" />
-              
-              <div className="flex-1 min-w-0 px-2">
-                <p className="text-xs text-muted-foreground truncate">{url}</p>
-              </div>
-              <button
-                onClick={reload}
-                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-secondary text-muted-foreground transition-colors"
-                aria-label="Reload"
-              >
-                <RefreshCw className="h-4 w-4" />
-              </button>
-              <button
-                onClick={close}
-                className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-secondary text-muted-foreground transition-colors"
-                aria-label="Close"
-              >
-                <X className="h-4 w-4" />
-              </button>
+            <div className="flex items-center justify-center gap-3 px-4 py-4 bg-card border-b border-border safe-top">
+              <img src={splashLogo} alt="iBlix" className="h-10 w-auto" />
             </div>
 
             {loading && (
@@ -110,14 +77,14 @@ export const InAppBrowserProvider = ({ children }: { children: React.ReactNode }
               title="In-app browser"
             />
 
-            {/* Bottom back button */}
-            <div className="flex items-center justify-center py-3 bg-card border-t border-border safe-bottom">
+            {/* Bottom back button — red bar */}
+            <div className="flex items-center justify-center py-3 bg-primary safe-bottom">
               <button
                 onClick={close}
-                className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-secondary hover:bg-accent text-foreground font-bold text-sm transition-colors"
+                className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-primary-foreground font-extrabold text-sm transition-colors"
               >
                 <ArrowLeft className="h-4 w-4" />
-                Back to iBlix
+                Back to iBlix Player
               </button>
             </div>
           </motion.div>
