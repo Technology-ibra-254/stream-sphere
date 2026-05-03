@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { Home, Film, Tv, Radio, User } from "lucide-react";
+import { Home, Film, Tv, Radio, User, Search } from "lucide-react";
 import { motion } from "framer-motion";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 
