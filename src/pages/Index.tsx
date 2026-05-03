@@ -8,7 +8,7 @@ import MovieRow from "@/components/MovieRow";
 import MovieCard from "@/components/MovieCard";
 import ContinueWatchingRow from "@/components/ContinueWatchingRow";
 import BottomNav from "@/components/BottomNav";
-import FloatingSearch from "@/components/FloatingSearch";
+
 import { SplashScreen } from "@/components/SplashScreen";
 import { OnboardingScreen, shouldShowOnboarding } from "@/components/OnboardingScreen";
 import { useTrending, usePopularMovies, useTopRated, useNowPlaying, useUpcoming, usePopularTV } from "@/hooks/use-tmdb";
