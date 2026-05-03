@@ -76,7 +76,7 @@ const Browse = () => {
               ))}
         </div>
       </div>
-      <Footer />
+      
       <BottomNav />
     </div>
   );
