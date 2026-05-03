@@ -41,13 +41,6 @@ export const InAppBrowserProvider = ({ children }: { children: React.ReactNode }
     setLoading(true);
   }, []);
 
-  const reload = useCallback(() => {
-    if (!url) return;
-    setLoading(true);
-    const current = url;
-    setUrl(null);
-    requestAnimationFrame(() => setUrl(current));
-  }, [url]);
 
   return (
     <InAppBrowserContext.Provider value={{ openInApp }}>
