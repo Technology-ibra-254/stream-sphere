@@ -122,7 +122,6 @@ const Index = () => {
           </div>
         </section>
 
-        <FloatingSearch />
         <BottomNav />
       </div>
     </>
