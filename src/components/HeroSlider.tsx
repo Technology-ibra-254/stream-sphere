@@ -83,7 +83,7 @@ const HeroSlider = ({ movies }: HeroSliderProps) => {
               <Button
                 variant="outline"
                 onClick={() => navigate(isTV ? `/series/${movie.id}` : `/movie/${movie.id}`)}
-                className="gap-2 border-border/50 bg-secondary/50 hover:bg-secondary text-foreground"
+                className="gap-2 border-transparent bg-white text-black hover:bg-white/90 font-extrabold"
               >
                 <Info className="h-4 w-4" /> More Info
               </Button>
