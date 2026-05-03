@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
-import Footer from "@/components/Footer";
+
 import MovieCard from "@/components/MovieCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePopularMovies, usePopularTV, useMoviesByGenre } from "@/hooks/use-tmdb";
