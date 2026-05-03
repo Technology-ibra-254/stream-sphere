@@ -108,98 +108,14 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
     setIsLoading(false);
     setIframeReady(true);
     if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
-    armStallWatchdog();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (stallTimeoutRef.current) clearTimeout(stallTimeoutRef.current);
   }, []);
 
-  // ---------------------------------------------------------------------------
-  // Stall detection — only switches when playback is actually stuck.
-  //
-  // Healthy signals (any one refreshes the watchdog):
-  //   1. postMessage from the iframe (embed players post player events)
-  //   2. navigator.mediaSession.playbackState === "playing" (set by the embed)
-  //
-  // The watchdog is paused while the tab is hidden (no false positives on idle
-  // background tabs) and is fully reset on every provider/content change.
-  // Lock is respected indirectly: auto-switch is a background recovery and
-  // does not require user input, but the manual server menu stays gated.
-  // ---------------------------------------------------------------------------
-  const lastHealthySignalRef = useRef<number>(0);
-  const stallCheckIntervalRef = useRef<ReturnType<typeof setInterval>>();
-  const armedAtRef = useRef<number>(0);
-
-  const clearStallWatchdog = useCallback(() => {
-    if (stallTimeoutRef.current) {
-      clearTimeout(stallTimeoutRef.current);
-      stallTimeoutRef.current = undefined;
-    }
-    if (stallCheckIntervalRef.current) {
-      clearInterval(stallCheckIntervalRef.current);
-      stallCheckIntervalRef.current = undefined;
-    }
-  }, []);
-
-  const markHealthy = useCallback(() => {
-    lastHealthySignalRef.current = Date.now();
-  }, []);
-
-  function armStallWatchdog() {
-    clearStallWatchdog();
-    armedAtRef.current = Date.now();
-    lastHealthySignalRef.current = 0;
-
-    stallCheckIntervalRef.current = setInterval(() => {
-      if (document.hidden) return; // pause while tab hidden
-      const now = Date.now();
-      const sinceArm = now - armedAtRef.current;
-      if (sinceArm < STALL_GRACE_MS) return;
-
-      try {
-        if (
-          typeof navigator !== "undefined" &&
-          (navigator as any).mediaSession?.playbackState === "playing"
-        ) {
-          markHealthy();
-          return;
-        }
-      } catch { /* ignore */ }
-
-      const sinceHealthy = lastHealthySignalRef.current
-        ? now - lastHealthySignalRef.current
-        : sinceArm;
-
-      if (sinceHealthy > STALL_TIMEOUT_MS) {
-        clearStallWatchdog();
-        if (providerIndexRef.current < ACTIVE_PROVIDERS.length - 1) {
-          handleFallback();
-        }
-      }
-    }, 2000);
-  }
-
-  // Listen for postMessage from the embed (any traffic == player is alive)
-  useEffect(() => {
-    const onMessage = (e: MessageEvent) => {
-      if (!iframeReady) return;
-      if (e.data == null) return;
-      markHealthy();
-    };
-    const onVisibility = () => {
-      // Returning to the tab → fresh grace window before judging again
-      if (!document.hidden && iframeReady) armedAtRef.current = Date.now();
-    };
-    window.addEventListener("message", onMessage);
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      window.removeEventListener("message", onMessage);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, [iframeReady, markHealthy]);
-
-  // Reset watchdog on every provider/content change
-  useEffect(() => {
-    return () => clearStallWatchdog();
-  }, [providerIndex, tmdbId, type, season, episode, clearStallWatchdog]);
+  // NOTE: Post-load stall detection was intentionally removed. iBlix2 (vidsrc.cc)
+  // and iBlix3 (autoembed) don't reliably emit postMessage or mediaSession
+  // signals, so a background watchdog caused false positives and kicked users
+  // off a working stream mid-playback. We now only auto-switch if the iframe
+  // never finishes loading within FALLBACK_TIMEOUT_MS — manual switch remains.
 
   const handleRetry = () => {
     providerIndexRef.current = 0;
