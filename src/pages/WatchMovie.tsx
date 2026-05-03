@@ -57,15 +57,25 @@ const WatchMovie = () => {
 
   return (
     <div className="relative min-h-screen bg-background">
-      {/* Full-cover backdrop background */}
       {(movie.backdrop_path || movie.poster_path) && (
-        <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden">
+        <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+          {/* Desktop / wide: backdrop preferred. Mobile / portrait: poster preferred to avoid awkward crops. */}
+          {movie.backdrop_path && (
+            <img
+              src={`https://image.tmdb.org/t/p/original${movie.backdrop_path}`}
+              alt=""
+              className="hidden sm:block absolute inset-0 h-full w-full object-cover object-center"
+            />
+          )}
           <img
-            src={movie.backdrop_path ? `https://image.tmdb.org/t/p/original${movie.backdrop_path}` : poster}
+            src={movie.poster_path ? `https://image.tmdb.org/t/p/w780${movie.poster_path}` : `https://image.tmdb.org/t/p/original${movie.backdrop_path}`}
             alt=""
-            className="h-full w-full object-cover"
+            className={`${movie.backdrop_path ? "sm:hidden" : ""} absolute inset-0 h-full w-full object-cover object-top`}
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/85 to-background" />
+          {/* Safe-area gradient overlays — keep edges legible on any aspect ratio */}
+          <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/85 to-background" />
+          <div className="absolute inset-x-0 top-0 h-[env(safe-area-inset-top)] bg-background" />
+          <div className="absolute inset-x-0 bottom-0 h-[env(safe-area-inset-bottom)] bg-background" />
           <div className="absolute inset-0 backdrop-blur-md bg-background/40" />
         </div>
       )}
