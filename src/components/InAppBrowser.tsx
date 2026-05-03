@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, createContext, useContext } from "react";
-import { X, RefreshCw, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { detectInstalledApp } from "@/hooks/use-installed-app";
 import { registerInAppBrowser, unregisterInAppBrowser } from "@/lib/open-url";
