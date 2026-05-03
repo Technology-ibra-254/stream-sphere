@@ -7,7 +7,7 @@ import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
 import { posterUrl } from "@/lib/tmdb";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
-import Footer from "@/components/Footer";
+
 import { Button } from "@/components/ui/button";
 import iblixLogo from "@/assets/iblix-logo-full.png";
 
