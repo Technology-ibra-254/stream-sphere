@@ -124,11 +124,30 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
     if (stallTimeoutRef.current) clearTimeout(stallTimeoutRef.current);
   }, []);
 
-  // NOTE: Post-load stall detection was intentionally removed. iBlix2 (vidsrc.cc)
-  // and iBlix3 (autoembed) don't reliably emit postMessage or mediaSession
-  // signals, so a background watchdog caused false positives and kicked users
-  // off a working stream mid-playback. We now only auto-switch if the iframe
-  // never finishes loading within FALLBACK_TIMEOUT_MS — manual switch remains.
+  // Provider-specific ready hook: when the active embed posts a message from
+  // its expected origin (and matches its payload predicate, if any), we treat
+  // it as confirmed alive and cancel any pending fallback timer. This stops
+  // iBlix2/3 from being prematurely switched on slow networks where the
+  // iframe `load` event races the player boot.
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      const p = ACTIVE_PROVIDERS[providerIndexRef.current];
+      if (!p) return;
+      const originOk = !p.readyOrigins || p.readyOrigins.includes(e.origin);
+      if (!originOk) return;
+      if (p.isReadyMessage && !p.isReadyMessage(e.data)) return;
+      isLoadingRef.current = false;
+      setIsLoading(false);
+      setIframeReady(true);
+      if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
+  // Post-load stall detection intentionally omitted — iBlix2/3 don't emit
+  // reliable mid-playback signals, so a background watchdog produced false
+  // positives. We rely on initial-load fallback + ready hooks above.
 
   const handleRetry = () => {
     providerIndexRef.current = 0;
