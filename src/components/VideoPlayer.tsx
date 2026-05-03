@@ -8,10 +8,18 @@ interface StreamProvider {
   displayName: string;
   getMovieUrl: (tmdbId: number) => string;
   getTVUrl: (tmdbId: number, season: number, episode: number) => string;
+  /** Origins that, when posting a message to us, count as a "ready" signal. */
+  readyOrigins?: string[];
+  /** Optional payload predicate — used when origin alone is too broad. */
+  isReadyMessage?: (data: unknown) => boolean;
   disabled?: boolean;
 }
 
-// First provider supports autoplay+unmuted via query params; we append it for #1 (and harmlessly to others)
+// Provider-specific ready detection: trust the embed when it announces itself
+// via postMessage instead of guessing via timeouts.
+//   - VidLink: posts { type: "PLAYER_EVENT", ... } from vidlink.pro
+//   - VidSrc.cc: posts player events from vidsrc.cc
+//   - AutoEmbed: posts player events from player.autoembed.cc
 const STREAM_PROVIDERS: StreamProvider[] = [
   {
     name: "VidLink",
@@ -20,27 +28,32 @@ const STREAM_PROVIDERS: StreamProvider[] = [
       `https://vidlink.pro/movie/${id}?autoplay=true&autonext=true&muted=false`,
     getTVUrl: (id, s, e) =>
       `https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true&autonext=true&muted=false`,
+    readyOrigins: ["https://vidlink.pro"],
+    isReadyMessage: (data) => {
+      if (!data || typeof data !== "object") return false;
+      const t = (data as any).type;
+      return typeof t === "string" && t.startsWith("PLAYER_");
+    },
   },
   {
     name: "VidSrcCC",
     displayName: "iBlix2",
     getMovieUrl: (id) => `https://vidsrc.cc/v2/embed/movie/${id}?autoPlay=true`,
     getTVUrl: (id, s, e) => `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}?autoPlay=true`,
+    readyOrigins: ["https://vidsrc.cc", "https://vidsrc.xyz", "https://vidsrc.me"],
   },
   {
     name: "AutoEmbed",
     displayName: "iBlix3",
     getMovieUrl: (id) => `https://player.autoembed.cc/embed/movie/${id}?autoplay=1`,
     getTVUrl: (id, s, e) => `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}?autoplay=1`,
+    readyOrigins: ["https://player.autoembed.cc", "https://autoembed.cc"],
   },
 ];
 
 const ACTIVE_PROVIDERS = STREAM_PROVIDERS.filter((p) => !p.disabled);
-const FALLBACK_TIMEOUT_MS = 12000;
-// Grace window after iframe load before we start judging stall (lets the embed boot + buffer)
-const STALL_GRACE_MS = 15000;
-// If no positive playback signal arrives within this window after grace, assume stuck and switch
-const STALL_TIMEOUT_MS = 25000;
+// Initial-load fallback: switches only if neither onLoad nor a ready signal arrives.
+const FALLBACK_TIMEOUT_MS = 14000;
 
 interface VideoPlayerProps {
   tmdbId: number;
