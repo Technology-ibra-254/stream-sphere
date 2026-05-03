@@ -80,7 +80,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
             <button
               onClick={handleDownload}
               aria-label={`Download ${title}`}
-              className="flex items-center justify-center rounded-lg bg-background/90 backdrop-blur-md text-foreground py-1.5 px-2 text-[11px] font-extrabold border border-border hover:bg-secondary transition-colors active:scale-95"
+              className="flex items-center justify-center rounded-lg bg-white text-black py-1.5 px-2 text-[11px] font-extrabold border border-white/80 hover:bg-white/90 transition-colors active:scale-95"
             >
               <Download className="h-3 w-3" />
             </button>
