@@ -227,7 +227,7 @@ const Profile = () => {
           )}
         </motion.div>
       </div>
-      <Footer />
+      
       <BottomNav />
     </div>
   );
