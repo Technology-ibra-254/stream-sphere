@@ -37,7 +37,7 @@ const SeriesDetail = () => {
   const year = (show.first_air_date || "").slice(0, 4);
 
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="relative min-h-screen">
       {(show.backdrop_path || show.poster_path) && (
         <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
           {show.backdrop_path && (

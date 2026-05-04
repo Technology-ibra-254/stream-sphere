@@ -69,7 +69,7 @@ const WatchTV = () => {
   const poster = posterUrl(show.poster_path);
 
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="relative min-h-screen">
       {(show.backdrop_path || show.poster_path) && (
         <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
           {show.backdrop_path && (
