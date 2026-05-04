@@ -63,7 +63,7 @@ const Index = () => {
     <>
       {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
       {showOnboarding && <OnboardingScreen onComplete={() => setShowOnboarding(false)} />}
-      <div className="relative min-h-screen bg-background">
+      <div className="relative min-h-screen">
         {/* Subtle full-page poster background tied to current hero */}
         {heroBackdrop && (
           <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">

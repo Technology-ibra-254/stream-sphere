@@ -56,7 +56,7 @@ const WatchMovie = () => {
   const poster = posterUrl(movie.poster_path);
 
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="relative min-h-screen">
       {(movie.backdrop_path || movie.poster_path) && (
         <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
           {/* Desktop / wide: backdrop preferred. Mobile / portrait: poster preferred to avoid awkward crops. */}
