@@ -38,9 +38,9 @@ const BottomNav = () => {
         <div className="flex items-center justify-around h-14">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.path);
-            const activeColor = isInstalledApp ? "text-primary-foreground" : "text-primary";
-            const inactiveColor = isInstalledApp ? "text-primary-foreground/70" : "text-foreground";
-            const indicatorColor = isInstalledApp ? "bg-primary-foreground" : "bg-primary";
+            const activeColor = "text-primary";
+            const inactiveColor = "text-foreground";
+            const indicatorColor = "bg-primary";
             return (
               <button
                 key={item.label}
