@@ -50,7 +50,17 @@ const MovieDetail = () => {
   const mins = (movie.runtime || 0) % 60;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="relative min-h-screen bg-background">
+      {(movie.backdrop_path || movie.poster_path) && (
+        <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+          {movie.backdrop_path && (
+            <img src={`https://image.tmdb.org/t/p/original${movie.backdrop_path}`} alt="" className="hidden sm:block absolute inset-0 h-full w-full object-cover object-center" />
+          )}
+          <img src={movie.poster_path ? `https://image.tmdb.org/t/p/w780${movie.poster_path}` : `https://image.tmdb.org/t/p/original${movie.backdrop_path}`} alt="" className={`${movie.backdrop_path ? "sm:hidden" : ""} absolute inset-0 h-full w-full object-cover object-top`} />
+          <div className="absolute inset-0 backdrop-blur-xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/55 to-background/80" />
+        </div>
+      )}
       <Navbar />
 
       <div className="relative h-[60vh] min-h-[400px]">
