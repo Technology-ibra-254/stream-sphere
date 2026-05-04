@@ -14,18 +14,15 @@ const NAV_ITEMS = [
 const BottomNav = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const isInstalledApp = useInstalledApp();
+  useInstalledApp();
 
   const isActive = (path: string) => {
     if (path === "/") return location.pathname === "/";
     return location.pathname + location.search === path || (location.pathname.startsWith(path.split("?")[0]) && path !== "/");
   };
 
-  // Installed app: red bar with white icons regardless of theme.
-  // Web/browser: keep neutral background but with red active accents.
-  const barClass = isInstalledApp
-    ? "bg-primary border-t border-primary text-primary-foreground"
-    : "bg-background border-t border-border text-foreground";
+  // Neutral bar with red active accents on all surfaces.
+  const barClass = "bg-background border-t border-border text-foreground";
 
   return (
     <>
