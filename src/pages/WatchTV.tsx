@@ -71,7 +71,7 @@ const WatchTV = () => {
   return (
     <div className="relative min-h-screen">
       {(show.backdrop_path || show.poster_path) && (
-        <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div aria-hidden className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
           {show.backdrop_path && (
             <img
               src={`https://image.tmdb.org/t/p/original${show.backdrop_path}`}

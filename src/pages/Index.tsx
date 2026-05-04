@@ -66,7 +66,7 @@ const Index = () => {
       <div className="relative min-h-screen">
         {/* Subtle full-page poster background tied to current hero */}
         {heroBackdrop && (
-          <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+          <div aria-hidden className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
             <img
               src={`https://image.tmdb.org/t/p/original${heroBackdrop}`}
               alt=""
