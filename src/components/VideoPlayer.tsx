@@ -43,11 +43,11 @@ const STREAM_PROVIDERS: StreamProvider[] = [
     readyOrigins: ["https://vidsrc.to", "https://vidsrc.xyz"],
   },
   {
-    name: "EmbedSu",
+    name: "AutoEmbed",
     displayName: "iBlix3",
-    getMovieUrl: (id) => `https://embed.su/embed/movie/${id}`,
-    getTVUrl: (id, s, e) => `https://embed.su/embed/tv/${id}/${s}/${e}`,
-    readyOrigins: ["https://embed.su"],
+    getMovieUrl: (id) => `https://player.autoembed.cc/embed/movie/${id}`,
+    getTVUrl: (id, s, e) => `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}`,
+    readyOrigins: ["https://player.autoembed.cc", "https://autoembed.cc"],
   },
 ];
 
