@@ -73,8 +73,8 @@ const WatchMovie = () => {
             className={`${movie.backdrop_path ? "sm:hidden" : ""} absolute inset-0 h-full w-full object-cover object-top`}
           />
           {/* Safe-area gradient overlays — keep edges legible on any aspect ratio */}
-          <div className="absolute inset-0 backdrop-blur-xl" />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/55 to-background/80" />
+          <div className="absolute inset-0 backdrop-blur-md" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/10 via-background/25 to-background/60" />
           <div className="absolute inset-x-0 top-0 h-[env(safe-area-inset-top)] bg-background" />
           <div className="absolute inset-x-0 bottom-0 h-[env(safe-area-inset-bottom)] bg-background" />
         </div>
