@@ -37,7 +37,17 @@ const SeriesDetail = () => {
   const year = (show.first_air_date || "").slice(0, 4);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="relative min-h-screen bg-background">
+      {(show.backdrop_path || show.poster_path) && (
+        <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+          {show.backdrop_path && (
+            <img src={`https://image.tmdb.org/t/p/original${show.backdrop_path}`} alt="" className="hidden sm:block absolute inset-0 h-full w-full object-cover object-center" />
+          )}
+          <img src={show.poster_path ? `https://image.tmdb.org/t/p/w780${show.poster_path}` : `https://image.tmdb.org/t/p/original${show.backdrop_path}`} alt="" className={`${show.backdrop_path ? "sm:hidden" : ""} absolute inset-0 h-full w-full object-cover object-top`} />
+          <div className="absolute inset-0 backdrop-blur-xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/55 to-background/80" />
+        </div>
+      )}
       <Navbar />
 
       <div className="relative h-[60vh] min-h-[400px]">
