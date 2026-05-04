@@ -52,7 +52,7 @@ const MovieDetail = () => {
   return (
     <div className="relative min-h-screen">
       {(movie.backdrop_path || movie.poster_path) && (
-        <div aria-hidden className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
+        <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
           {movie.backdrop_path && (
             <img src={`https://image.tmdb.org/t/p/original${movie.backdrop_path}`} alt="" className="hidden sm:block absolute inset-0 h-full w-full object-cover object-center" />
           )}
