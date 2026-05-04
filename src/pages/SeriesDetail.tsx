@@ -44,8 +44,8 @@ const SeriesDetail = () => {
             <img src={`https://image.tmdb.org/t/p/original${show.backdrop_path}`} alt="" className="hidden sm:block absolute inset-0 h-full w-full object-cover object-center" />
           )}
           <img src={show.poster_path ? `https://image.tmdb.org/t/p/w780${show.poster_path}` : `https://image.tmdb.org/t/p/original${show.backdrop_path}`} alt="" className={`${show.backdrop_path ? "sm:hidden" : ""} absolute inset-0 h-full w-full object-cover object-top`} />
-          <div className="absolute inset-0 backdrop-blur-md" />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/10 via-background/25 to-background/60" />
+          <div className="absolute inset-0 backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/10 to-background/30" />
         </div>
       )}
       <Navbar />

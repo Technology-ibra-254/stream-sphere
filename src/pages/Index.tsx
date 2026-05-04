@@ -70,10 +70,10 @@ const Index = () => {
             <img
               src={`https://image.tmdb.org/t/p/original${heroBackdrop}`}
               alt=""
-              className="absolute inset-0 h-full w-full object-cover opacity-30"
+              className="absolute inset-0 h-full w-full object-cover"
             />
-            <div className="absolute inset-0 backdrop-blur-2xl bg-background/70" />
-            <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/80 to-background" />
+            <div className="absolute inset-0 backdrop-blur-sm" />
+            <div className="absolute inset-0 bg-background/30" />
           </div>
         )}
 
