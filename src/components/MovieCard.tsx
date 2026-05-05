@@ -60,7 +60,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-background/95 via-background/50 to-transparent pointer-events-none z-10" />
 
         {/* Title + actions overlay */}
-        <div className="absolute inset-x-0 bottom-0 p-2.5 z-10">
+        <div className="absolute inset-x-0 bottom-0 p-2.5 z-20">
           <p className="text-[13px] font-extrabold text-foreground line-clamp-1 mb-0.5 drop-shadow">
             {title}
           </p>
