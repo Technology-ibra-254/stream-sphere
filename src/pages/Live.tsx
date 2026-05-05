@@ -326,6 +326,7 @@ const Live = () => {
                   key={ch.id}
                   onClick={() => {
                     setActive(ch);
+                    try { localStorage.setItem("iblix:lastLiveChannel", ch.id); } catch {}
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
                   className="group relative rounded-xl overflow-hidden bg-card border border-border hover:border-primary/60 transition-all aspect-[4/3] flex flex-col items-center justify-center p-3 text-center"
