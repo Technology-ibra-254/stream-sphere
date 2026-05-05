@@ -168,7 +168,16 @@ const Live = () => {
           return a.name.localeCompare(b.name);
         });
 
-        if (!cancelled) setChannels(merged);
+        if (!cancelled) {
+          setChannels(merged);
+          try {
+            const savedId = localStorage.getItem("iblix:lastLiveChannel");
+            if (savedId) {
+              const found = merged.find((c) => c.id === savedId);
+              if (found) setActive(found);
+            }
+          } catch {}
+        }
       } catch (e) {
         if (!cancelled) setLoadError("Unable to load channels. Check your connection and try again.");
       } finally {
@@ -232,7 +241,10 @@ const Live = () => {
                 </span>
               </div>
               <button
-                onClick={() => setActive(null)}
+                onClick={() => {
+                  setActive(null);
+                  try { localStorage.removeItem("iblix:lastLiveChannel"); } catch {}
+                }}
                 aria-label="Close player"
                 className="flex items-center gap-1 text-xs font-extrabold text-muted-foreground hover:text-foreground"
               >
@@ -314,6 +326,7 @@ const Live = () => {
                   key={ch.id}
                   onClick={() => {
                     setActive(ch);
+                    try { localStorage.setItem("iblix:lastLiveChannel", ch.id); } catch {}
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
                   className="group relative rounded-xl overflow-hidden bg-card border border-border hover:border-primary/60 transition-all aspect-[4/3] flex flex-col items-center justify-center p-3 text-center"
