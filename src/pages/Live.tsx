@@ -241,7 +241,10 @@ const Live = () => {
                 </span>
               </div>
               <button
-                onClick={() => setActive(null)}
+                onClick={() => {
+                  setActive(null);
+                  try { localStorage.removeItem("iblix:lastLiveChannel"); } catch {}
+                }}
                 aria-label="Close player"
                 className="flex items-center gap-1 text-xs font-extrabold text-muted-foreground hover:text-foreground"
               >
