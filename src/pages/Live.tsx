@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Hls from "hls.js";
-import { Radio, Search, Tv, X, Loader2 } from "lucide-react";
+import { Radio, Search, Tv, X, Loader2, Youtube, Server } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 
