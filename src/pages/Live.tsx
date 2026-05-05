@@ -168,7 +168,16 @@ const Live = () => {
           return a.name.localeCompare(b.name);
         });
 
-        if (!cancelled) setChannels(merged);
+        if (!cancelled) {
+          setChannels(merged);
+          try {
+            const savedId = localStorage.getItem("iblix:lastLiveChannel");
+            if (savedId) {
+              const found = merged.find((c) => c.id === savedId);
+              if (found) setActive(found);
+            }
+          } catch {}
+        }
       } catch (e) {
         if (!cancelled) setLoadError("Unable to load channels. Check your connection and try again.");
       } finally {
