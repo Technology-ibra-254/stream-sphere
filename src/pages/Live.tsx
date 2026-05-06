@@ -187,7 +187,7 @@ const parseM3U = (text: string): Channel[] => {
 const ytLiveEmbed = (channelId: string) =>
   `https://www.youtube.com/embed/live_stream?channel=${channelId}&autoplay=1&mute=0&controls=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&showinfo=0`;
 
-const HlsPlayer = ({ src }: { src: string }) => {
+const HlsPlayer = ({ src, onUnavailable }: { src: string; onUnavailable?: () => void }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -196,6 +196,14 @@ const HlsPlayer = ({ src }: { src: string }) => {
     if (!video) return;
     setError(null);
     let hls: Hls | null = null;
+    let failed = false;
+    const fail = (msg: string) => {
+      if (failed) return;
+      failed = true;
+      setError(msg);
+      // Auto-switch to next source after a brief delay so user sees the message
+      if (onUnavailable) setTimeout(() => onUnavailable(), 1500);
+    };
     const isM3U8 = /\.m3u8(\?|$)/i.test(src);
 
     if (isM3U8 && Hls.isSupported()) {
@@ -204,23 +212,24 @@ const HlsPlayer = ({ src }: { src: string }) => {
       hls.attachMedia(video);
       hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); });
       hls.on(Hls.Events.ERROR, (_e, data) => {
-        if (data.fatal) setError("This source is unavailable. Try another server.");
+        if (data.fatal) fail("This source is unavailable. Switching server…");
       });
     } else if (video.canPlayType("application/vnd.apple.mpegurl") || !isM3U8) {
       video.src = src;
       video.play().catch(() => {});
-      video.onerror = () => setError("This source is unavailable. Try another server.");
+      video.onerror = () => fail("This source is unavailable. Switching server…");
     } else {
-      setError("Your browser cannot play this stream.");
+      fail("Your browser cannot play this stream.");
     }
     return () => { if (hls) hls.destroy(); };
-  }, [src]);
+  }, [src, onUnavailable]);
 
   return (
     <div className="relative w-full aspect-video bg-black">
       <video ref={videoRef} controls playsInline autoPlay className="w-full h-full bg-black" />
       {error && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/80 text-sm font-bold text-white px-4 text-center">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/85 text-sm font-bold text-white px-4 text-center">
+          <Loader2 className="h-6 w-6 animate-spin" />
           {error}
         </div>
       )}
