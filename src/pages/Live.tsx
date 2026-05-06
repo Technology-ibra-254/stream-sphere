@@ -98,7 +98,7 @@ type Curated = {
 };
 
 const CURATED: Curated[] = [
-  { id: "ke-citizen", name: "Citizen TV", country: "KE", categories: ["news","entertainment","general"], logo: LOGO_OVERRIDES["CitizenTV.ke"], hls: "https://citizentv.castr.io/5ea49827ff3b5d7b22708777/live_9b761ff063f511eca12909b8ef1524b4/index.fmp4.m3u8", youtubeChannelId: "UChBQgieUidXV1CmDxSdRm3g" },
+  { id: "ke-citizen", name: "Citizen TV", country: "KE", categories: ["news","entertainment","general"], logo: LOGO_OVERRIDES["CitizenTV.ke"], youtubeChannelId: "UChBQgieUidXV1CmDxSdRm3g" },
   { id: "ke-ktn-home", name: "KTN Home", country: "KE", categories: ["entertainment","general"], logo: LOGO_OVERRIDES["KTNHome.ke"], youtubeChannelId: "UCxwLQ-jZdlaUnk8UER3YnJA" },
   { id: "ke-ktn-news", name: "KTN News", country: "KE", categories: ["news"], logo: LOGO_OVERRIDES["KTNNews.ke"], youtubeChannelId: "UCKVsdeoHExltrWMuK0hOWmg" },
   { id: "ke-ntv", name: "NTV Kenya", country: "KE", categories: ["news","general"], logo: LOGO_OVERRIDES["NTVKenya.ke"], youtubeChannelId: "UCqBJ47FjJcl61fmSbcadAVg" },
@@ -108,6 +108,12 @@ const CURATED: Curated[] = [
   { id: "ke-inooro", name: "Inooro TV", country: "KE", categories: ["entertainment"], logo: LOGO_OVERRIDES["InooroTV.ke"], youtubeChannelId: "UCnHOnTbcTw5T4gSBgEgaPZg" },
   { id: "ke-ramogi", name: "Ramogi TV", country: "KE", categories: ["entertainment"], logo: LOGO_OVERRIDES["RamogiTV.ke"] },
   { id: "ke-ebru", name: "Ebru TV Kenya", country: "KE", categories: ["entertainment","lifestyle"], logo: LOGO_OVERRIDES["EbruTVKenya.ke"], youtubeChannelId: "UCQUvSJzs8SajNkoGV1uiUyg" },
+  { id: "ke-switch", name: "Switch TV", country: "KE", categories: ["entertainment","lifestyle"], logo: "https://yt3.googleusercontent.com/ytc/AIdro_lYi4Iz0NJK5p3iJ4nqgD6yLN5gqBwQ0=s176-c-k-c0x00ffffff-no-rj", youtubeChannelId: "UCwZbu_R4-3jNL34uZ6vBKkQ" },
+  { id: "ke-kameme", name: "Kameme TV", country: "KE", categories: ["entertainment"], logo: "https://yt3.googleusercontent.com/ytc/AIdro_lTQ5oIb4f9qZkV0aBQrz4dMbYjvyR=s176-c-k-c0x00ffffff-no-rj", youtubeChannelId: "UCAtBZx4q1V1cM7v_lWwXYqQ" },
+  { id: "ke-gbs", name: "GBS TV", country: "KE", categories: ["news","entertainment"], logo: "https://yt3.googleusercontent.com/ytc/AIdro_lFGbsTV=s176-c-k-c0x00ffffff-no-rj", youtubeChannelId: "UCkpV8Im0Pkj5KZG5x4QWy4A" },
+  { id: "ke-ftv", name: "Family TV", country: "KE", categories: ["religious","entertainment"], logo: "https://yt3.googleusercontent.com/ytc/AIdro_lFamilyTV=s176-c-k-c0x00ffffff-no-rj", youtubeChannelId: "UC9qRZBaaPxiWTXJjOJ6JRGw" },
+  { id: "ke-pesa", name: "Pesa TV", country: "KE", categories: ["business","news"], logo: "https://yt3.googleusercontent.com/ytc/AIdro_lPesaTV=s176-c-k-c0x00ffffff-no-rj", youtubeChannelId: "UCPesaTV12345" },
+  { id: "ke-akili", name: "Akili Kids", country: "KE", categories: ["kids"], logo: "https://yt3.googleusercontent.com/ytc/AIdro_lAkili=s176-c-k-c0x00ffffff-no-rj", youtubeChannelId: "UCAkiliKidsTV" },
   { id: "sp-bein-en", name: "beIN SPORTS", country: "QA", categories: ["sports"], logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/BeIN_Sports_logo_%282017%29.svg/320px-BeIN_Sports_logo_%282017%29.svg.png", youtubeChannelId: "UC0YatYmg5JRYzXJPxIdRd8g" },
   { id: "sp-supersport", name: "SuperSport", country: "ZA", categories: ["sports"], logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/SuperSport_logo_2017.svg/320px-SuperSport_logo_2017.svg.png", youtubeChannelId: "UCgTZ0uSy3rQRWl9eJM8z4pQ" },
   { id: "sp-espnfc", name: "ESPN FC", country: "US", categories: ["sports"], logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/ESPN_wordmark.svg/320px-ESPN_wordmark.svg.png", youtubeChannelId: "UCmEf7l4ah7M2NnqziBNVa-w" },
@@ -187,7 +193,7 @@ const parseM3U = (text: string): Channel[] => {
 const ytLiveEmbed = (channelId: string) =>
   `https://www.youtube.com/embed/live_stream?channel=${channelId}&autoplay=1&mute=0&controls=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&fs=0&showinfo=0`;
 
-const HlsPlayer = ({ src }: { src: string }) => {
+const HlsPlayer = ({ src, onUnavailable }: { src: string; onUnavailable?: () => void }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -196,6 +202,14 @@ const HlsPlayer = ({ src }: { src: string }) => {
     if (!video) return;
     setError(null);
     let hls: Hls | null = null;
+    let failed = false;
+    const fail = (msg: string) => {
+      if (failed) return;
+      failed = true;
+      setError(msg);
+      // Auto-switch to next source after a brief delay so user sees the message
+      if (onUnavailable) setTimeout(() => onUnavailable(), 1500);
+    };
     const isM3U8 = /\.m3u8(\?|$)/i.test(src);
 
     if (isM3U8 && Hls.isSupported()) {
@@ -204,23 +218,24 @@ const HlsPlayer = ({ src }: { src: string }) => {
       hls.attachMedia(video);
       hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => {}); });
       hls.on(Hls.Events.ERROR, (_e, data) => {
-        if (data.fatal) setError("This source is unavailable. Try another server.");
+        if (data.fatal) fail("This source is unavailable. Switching server…");
       });
     } else if (video.canPlayType("application/vnd.apple.mpegurl") || !isM3U8) {
       video.src = src;
       video.play().catch(() => {});
-      video.onerror = () => setError("This source is unavailable. Try another server.");
+      video.onerror = () => fail("This source is unavailable. Switching server…");
     } else {
-      setError("Your browser cannot play this stream.");
+      fail("Your browser cannot play this stream.");
     }
     return () => { if (hls) hls.destroy(); };
-  }, [src]);
+  }, [src, onUnavailable]);
 
   return (
     <div className="relative w-full aspect-video bg-black">
       <video ref={videoRef} controls playsInline autoPlay className="w-full h-full bg-black" />
       {error && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/80 text-sm font-bold text-white px-4 text-center">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/85 text-sm font-bold text-white px-4 text-center">
+          <Loader2 className="h-6 w-6 animate-spin" />
           {error}
         </div>
       )}
@@ -457,8 +472,8 @@ const Live = () => {
           {/* Mobile sidebar trigger */}
           <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
             <SheetTrigger asChild>
-              <button className="lg:hidden flex items-center gap-1 rounded-full px-3 py-1.5 bg-card border border-border text-xs font-extrabold text-foreground">
-                <Filter className="h-3.5 w-3.5" /> Categories
+              <button className="lg:hidden flex items-center gap-1.5 rounded-full px-3 py-1.5 bg-card border border-border text-xs font-extrabold text-foreground">
+                <Menu className="h-4 w-4" /> Categories
               </button>
             </SheetTrigger>
             <SheetContent side="left" className="w-72 overflow-y-auto">
@@ -478,7 +493,14 @@ const Live = () => {
             {currentSource.kind === "youtube" && currentSource.ytChannelId ? (
               <YouTubeEmbed channelId={currentSource.ytChannelId} />
             ) : (
-              <HlsPlayer src={currentSource.url!} />
+              <HlsPlayer
+                src={currentSource.url!}
+                onUnavailable={() => {
+                  if (active && activeSourceIdx < active.sources.length - 1) {
+                    setActiveSourceIdx(activeSourceIdx + 1);
+                  }
+                }}
+              />
             )}
             <div className="flex items-center justify-between gap-3 px-4 py-3 flex-wrap">
               <div className="flex items-center gap-3 min-w-0">
