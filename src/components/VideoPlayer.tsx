@@ -217,7 +217,7 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
       </div>
 
       <AnimatePresence>
-        {showServerMenu && !isLocked && (
+        {showServerMenu && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
