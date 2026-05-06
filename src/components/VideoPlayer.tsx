@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { AlertTriangle, RefreshCw, Server, Loader2, Lock, Unlock } from "lucide-react";
+import { AlertTriangle, RefreshCw, Server, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 
