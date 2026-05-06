@@ -204,48 +204,17 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
         />
       )}
 
-      {/* Lock button — left side */}
-      <div className="absolute left-2 top-1/2 -translate-y-1/2 z-40">
+      {/* Server switch button */}
+      <div className="absolute right-2 top-2 z-40 flex gap-2 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
         <button
           type="button"
-          onClick={() => setIsLocked((v) => !v)}
-          aria-label={isLocked ? "Unlock player" : "Lock player"}
-          className={`flex items-center justify-center rounded-full w-10 h-10 backdrop-blur-md border transition-all ${
-            isLocked
-              ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/40"
-              : "bg-background/70 text-foreground border-border opacity-70 hover:opacity-100"
-          }`}
+          onClick={() => setShowServerMenu(!showServerMenu)}
+          className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
         >
-          {isLocked ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
+          <Server className="h-3.5 w-3.5" />
+          <span className="text-xs font-bold">{provider.displayName}</span>
         </button>
       </div>
-
-      {/* Lock overlay — captures taps to prevent navigation when locked */}
-      {isLocked && (
-        <div
-          className="absolute inset-0 z-30"
-          style={{ pointerEvents: "auto" }}
-          onClick={(e) => e.stopPropagation()}
-          onTouchStart={(e) => e.stopPropagation()}
-          aria-hidden
-        >
-          {/* Transparent — only blocks outside taps (the lock button itself is z-40) */}
-        </div>
-      )}
-
-      {/* Server switch button */}
-      {!isLocked && (
-        <div className="absolute right-2 top-2 z-40 flex gap-2 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
-          <button
-            type="button"
-            onClick={() => setShowServerMenu(!showServerMenu)}
-            className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
-          >
-            <Server className="h-3.5 w-3.5" />
-            <span className="text-xs font-bold">{provider.displayName}</span>
-          </button>
-        </div>
-      )}
 
       <AnimatePresence>
         {showServerMenu && !isLocked && (
