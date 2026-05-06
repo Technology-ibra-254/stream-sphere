@@ -159,7 +159,6 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
   };
 
   const switchProvider = (index: number) => {
-    if (isLocked) return;
     providerIndexRef.current = index;
     setProviderIndex(index);
     setShowServerMenu(false);
