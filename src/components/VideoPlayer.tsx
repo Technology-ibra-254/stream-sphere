@@ -68,7 +68,6 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
   const [isLoading, setIsLoading] = useState(true);
   const [showServerMenu, setShowServerMenu] = useState(false);
   const [iframeReady, setIframeReady] = useState(false);
-  const [isLocked, setIsLocked] = useState(false);
   const loadTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const isLoadingRef = useRef(true);
   const providerIndexRef = useRef(0);
