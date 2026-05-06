@@ -98,7 +98,7 @@ type Curated = {
 };
 
 const CURATED: Curated[] = [
-  { id: "ke-citizen", name: "Citizen TV", country: "KE", categories: ["news","entertainment","general"], logo: LOGO_OVERRIDES["CitizenTV.ke"], hls: "https://citizentv.castr.io/5ea49827ff3b5d7b22708777/live_9b761ff063f511eca12909b8ef1524b4/index.fmp4.m3u8", youtubeChannelId: "UChBQgieUidXV1CmDxSdRm3g" },
+  { id: "ke-citizen", name: "Citizen TV", country: "KE", categories: ["news","entertainment","general"], logo: LOGO_OVERRIDES["CitizenTV.ke"], youtubeChannelId: "UChBQgieUidXV1CmDxSdRm3g" },
   { id: "ke-ktn-home", name: "KTN Home", country: "KE", categories: ["entertainment","general"], logo: LOGO_OVERRIDES["KTNHome.ke"], youtubeChannelId: "UCxwLQ-jZdlaUnk8UER3YnJA" },
   { id: "ke-ktn-news", name: "KTN News", country: "KE", categories: ["news"], logo: LOGO_OVERRIDES["KTNNews.ke"], youtubeChannelId: "UCKVsdeoHExltrWMuK0hOWmg" },
   { id: "ke-ntv", name: "NTV Kenya", country: "KE", categories: ["news","general"], logo: LOGO_OVERRIDES["NTVKenya.ke"], youtubeChannelId: "UCqBJ47FjJcl61fmSbcadAVg" },
