@@ -472,8 +472,8 @@ const Live = () => {
           {/* Mobile sidebar trigger */}
           <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
             <SheetTrigger asChild>
-              <button className="lg:hidden flex items-center gap-1 rounded-full px-3 py-1.5 bg-card border border-border text-xs font-extrabold text-foreground">
-                <Filter className="h-3.5 w-3.5" /> Categories
+              <button className="lg:hidden flex items-center gap-1.5 rounded-full px-3 py-1.5 bg-card border border-border text-xs font-extrabold text-foreground">
+                <Menu className="h-4 w-4" /> Categories
               </button>
             </SheetTrigger>
             <SheetContent side="left" className="w-72 overflow-y-auto">
