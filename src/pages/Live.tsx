@@ -487,7 +487,14 @@ const Live = () => {
             {currentSource.kind === "youtube" && currentSource.ytChannelId ? (
               <YouTubeEmbed channelId={currentSource.ytChannelId} />
             ) : (
-              <HlsPlayer src={currentSource.url!} />
+              <HlsPlayer
+                src={currentSource.url!}
+                onUnavailable={() => {
+                  if (active && activeSourceIdx < active.sources.length - 1) {
+                    setActiveSourceIdx(activeSourceIdx + 1);
+                  }
+                }}
+              />
             )}
             <div className="flex items-center justify-between gap-3 px-4 py-3 flex-wrap">
               <div className="flex items-center gap-3 min-w-0">
