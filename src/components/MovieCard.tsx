@@ -27,14 +27,10 @@ const MovieCard = ({ movie }: MovieCardProps) => {
 
   const handleDownload = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (isInstalledApp) {
-      const url = isTV
-        ? `https://dl.vidsrc.vip/tv/${movie.id}/1/1`
-        : `https://dl.vidsrc.vip/movie/${movie.id}`;
-      openUrl(url);
-    } else {
-      openInstallDialog();
-    }
+    const url = isTV
+      ? `https://dl.vidsrc.vip/tv/${movie.id}/1/1`
+      : `https://dl.vidsrc.vip/movie/${movie.id}`;
+    openUrl(url);
   };
 
   return (

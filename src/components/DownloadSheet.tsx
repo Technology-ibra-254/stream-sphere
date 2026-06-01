@@ -22,14 +22,8 @@ export const DownloadSheet = ({ open, onClose, title, posterUrl, downloadUrl }: 
   const { openInstallDialog } = useInstallDialog();
 
   const handleDownload = () => {
-    if (isInstalledApp) {
-      openUrl(downloadUrl);
-      onClose();
-    } else {
-      onClose();
-      // Slight delay so sheet exit animation finishes first
-      setTimeout(() => openInstallDialog(), 200);
-    }
+    openUrl(downloadUrl);
+    onClose();
   };
 
   return (
@@ -85,29 +79,15 @@ export const DownloadSheet = ({ open, onClose, title, posterUrl, downloadUrl }: 
                 </div>
               </div>
 
-              {!isInstalledApp ? (
-                <p className="text-sm text-muted-foreground font-semibold mb-4">
-                  Downloads are available in the iBlix app. Install the app to save movies & shows for offline viewing.
-                </p>
-              ) : (
-                <p className="text-sm text-muted-foreground font-semibold mb-4">
-                  We'll open the secure download link. Save it to your device to watch offline.
-                </p>
-              )}
+              <p className="text-sm text-muted-foreground font-semibold mb-4">
+                We'll open the secure download link in a new tab. Save it to your device to watch offline.
+              </p>
 
               <Button
                 onClick={handleDownload}
                 className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-extrabold gap-2"
               >
-                {isInstalledApp ? (
-                  <>
-                    <Download className="h-4 w-4" /> Start Download
-                  </>
-                ) : (
-                  <>
-                    <Smartphone className="h-4 w-4" /> Get the App
-                  </>
-                )}
+                <Download className="h-4 w-4" /> Start Download
               </Button>
 
               {/* Hidden hint — functionality intact via handleDownload */}

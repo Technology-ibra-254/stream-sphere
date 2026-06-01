@@ -22,32 +22,33 @@ interface StreamProvider {
 //   - AutoEmbed: posts player events from player.autoembed.cc
 const STREAM_PROVIDERS: StreamProvider[] = [
   {
-    name: "VidLink",
+    name: "VidKing",
     displayName: "iBlix1",
-    getMovieUrl: (id) =>
-      `https://vidlink.pro/movie/${id}?autoplay=true&autonext=true&muted=false`,
+    getMovieUrl: (id) => `https://www.vidking.net/embed/movie/${id}?autoPlay=true`,
     getTVUrl: (id, s, e) =>
-      `https://vidlink.pro/tv/${id}/${s}/${e}?autoplay=true&autonext=true&muted=false`,
-    readyOrigins: ["https://vidlink.pro"],
-    isReadyMessage: (data) => {
-      if (!data || typeof data !== "object") return false;
-      const t = (data as any).type;
-      return typeof t === "string" && t.startsWith("PLAYER_");
-    },
+      `https://www.vidking.net/embed/tv/${id}/${s}/${e}?autoPlay=true&nextEpisode=true&episodeSelector=true`,
+    readyOrigins: ["https://www.vidking.net", "https://vidking.net"],
   },
   {
-    name: "VidSrcTo",
+    name: "MoviesAPI",
     displayName: "iBlix2",
-    getMovieUrl: (id) => `https://vidsrc.to/embed/movie/${id}`,
-    getTVUrl: (id, s, e) => `https://vidsrc.to/embed/tv/${id}/${s}/${e}`,
-    readyOrigins: ["https://vidsrc.to", "https://vidsrc.xyz"],
+    getMovieUrl: (id) => `https://moviesapi.club/movie/${id}`,
+    getTVUrl: (id, s, e) => `https://moviesapi.club/tv/${id}-${s}-${e}`,
+    readyOrigins: ["https://moviesapi.club"],
   },
   {
-    name: "AutoEmbed",
+    name: "2Embed",
     displayName: "iBlix3",
-    getMovieUrl: (id) => `https://player.autoembed.cc/embed/movie/${id}`,
-    getTVUrl: (id, s, e) => `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}`,
-    readyOrigins: ["https://player.autoembed.cc", "https://autoembed.cc"],
+    getMovieUrl: (id) => `https://www.2embed.cc/embed/${id}`,
+    getTVUrl: (id, s, e) => `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}`,
+    readyOrigins: ["https://www.2embed.cc", "https://2embed.cc"],
+  },
+  {
+    name: "UpCloud",
+    displayName: "iBlix4",
+    getMovieUrl: (id) => `https://vidsrc.cc/v2/embed/movie/${id}?autoPlay=true`,
+    getTVUrl: (id, s, e) => `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}?autoPlay=true`,
+    readyOrigins: ["https://vidsrc.cc"],
   },
 ];
 
