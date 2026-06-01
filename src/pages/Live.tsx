@@ -109,11 +109,7 @@ const CURATED: Curated[] = [
   { id: "ke-ramogi", name: "Ramogi TV", country: "KE", categories: ["entertainment"], logo: LOGO_OVERRIDES["RamogiTV.ke"] },
   { id: "ke-ebru", name: "Ebru TV Kenya", country: "KE", categories: ["entertainment","lifestyle"], logo: LOGO_OVERRIDES["EbruTVKenya.ke"], youtubeChannelId: "UCQUvSJzs8SajNkoGV1uiUyg" },
   { id: "ke-switch", name: "Switch TV", country: "KE", categories: ["entertainment","lifestyle"], logo: "https://yt3.googleusercontent.com/ytc/AIdro_lYi4Iz0NJK5p3iJ4nqgD6yLN5gqBwQ0=s176-c-k-c0x00ffffff-no-rj", youtubeChannelId: "UCwZbu_R4-3jNL34uZ6vBKkQ" },
-  { id: "ke-kameme", name: "Kameme TV", country: "KE", categories: ["entertainment"], logo: "https://yt3.googleusercontent.com/ytc/AIdro_lTQ5oIb4f9qZkV0aBQrz4dMbYjvyR=s176-c-k-c0x00ffffff-no-rj", youtubeChannelId: "UCAtBZx4q1V1cM7v_lWwXYqQ" },
-  { id: "ke-gbs", name: "GBS TV", country: "KE", categories: ["news","entertainment"], logo: "https://yt3.googleusercontent.com/ytc/AIdro_lFGbsTV=s176-c-k-c0x00ffffff-no-rj", youtubeChannelId: "UCkpV8Im0Pkj5KZG5x4QWy4A" },
   { id: "ke-ftv", name: "Family TV", country: "KE", categories: ["religious","entertainment"], logo: "https://yt3.googleusercontent.com/ytc/AIdro_lFamilyTV=s176-c-k-c0x00ffffff-no-rj", youtubeChannelId: "UC9qRZBaaPxiWTXJjOJ6JRGw" },
-  { id: "ke-pesa", name: "Pesa TV", country: "KE", categories: ["business","news"], logo: "https://yt3.googleusercontent.com/ytc/AIdro_lPesaTV=s176-c-k-c0x00ffffff-no-rj", youtubeChannelId: "UCPesaTV12345" },
-  { id: "ke-akili", name: "Akili Kids", country: "KE", categories: ["kids"], logo: "https://yt3.googleusercontent.com/ytc/AIdro_lAkili=s176-c-k-c0x00ffffff-no-rj", youtubeChannelId: "UCAkiliKidsTV" },
   { id: "sp-bein-en", name: "beIN SPORTS", country: "QA", categories: ["sports"], logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/BeIN_Sports_logo_%282017%29.svg/320px-BeIN_Sports_logo_%282017%29.svg.png", youtubeChannelId: "UC0YatYmg5JRYzXJPxIdRd8g" },
   { id: "sp-supersport", name: "SuperSport", country: "ZA", categories: ["sports"], logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/SuperSport_logo_2017.svg/320px-SuperSport_logo_2017.svg.png", youtubeChannelId: "UCgTZ0uSy3rQRWl9eJM8z4pQ" },
   { id: "sp-espnfc", name: "ESPN FC", country: "US", categories: ["sports"], logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/ESPN_wordmark.svg/320px-ESPN_wordmark.svg.png", youtubeChannelId: "UCmEf7l4ah7M2NnqziBNVa-w" },
@@ -464,29 +460,35 @@ const Live = () => {
     <div className="relative min-h-screen">
       <Navbar />
       <div className="pt-20 pb-24 px-4 sm:px-6 max-w-7xl mx-auto">
-        <div className="flex items-center justify-between gap-2 mb-1">
-          <div className="flex items-center gap-2">
-            <Radio className="h-6 w-6 text-primary" />
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground">Live TV</h1>
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-3">
+            {/* Mobile sidebar trigger */}
+            <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
+              <SheetTrigger asChild>
+                <button
+                  aria-label="Open categories"
+                  className="lg:hidden flex items-center justify-center h-10 w-10 rounded-full bg-card border border-border text-foreground"
+                >
+                  <Menu className="h-5 w-5" />
+                </button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-72 overflow-y-auto">
+                <SheetHeader>
+                  <SheetTitle className="flex items-center gap-2"><Menu className="h-4 w-4" /> Live categories</SheetTitle>
+                </SheetHeader>
+                <div className="mt-4"><SidebarBody /></div>
+              </SheetContent>
+            </Sheet>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground leading-none flex items-center gap-2">
+                <Radio className="h-5 w-5 text-primary" /> Live
+              </h1>
+              <p className="text-[11px] sm:text-xs text-muted-foreground font-semibold mt-1">
+                {loading ? "Loading channels…" : `${channels.length.toLocaleString()} free channels`}
+              </p>
+            </div>
           </div>
-          {/* Mobile sidebar trigger */}
-          <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
-            <SheetTrigger asChild>
-              <button className="lg:hidden flex items-center gap-1.5 rounded-full px-3 py-1.5 bg-card border border-border text-xs font-extrabold text-foreground">
-                <Menu className="h-4 w-4" /> Categories
-              </button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-72 overflow-y-auto">
-              <SheetHeader>
-                <SheetTitle className="flex items-center gap-2"><Menu className="h-4 w-4" /> Live categories</SheetTitle>
-              </SheetHeader>
-              <div className="mt-4"><SidebarBody /></div>
-            </SheetContent>
-          </Sheet>
         </div>
-        <p className="text-xs sm:text-sm text-muted-foreground font-semibold mb-4">
-          {loading ? "Loading channels…" : `${channels.length.toLocaleString()} free channels with Kenyan & football coverage`}
-        </p>
 
         {active && currentSource && (
           <div className="mb-6 rounded-xl overflow-hidden border border-border bg-card shadow-xl">
