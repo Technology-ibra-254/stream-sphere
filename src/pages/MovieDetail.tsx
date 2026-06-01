@@ -75,7 +75,7 @@ const MovieDetail = () => {
   if (!movie) return null;
 
   const year = (movie.release_date || "").slice(0, 4);
-  const rating = movie.adult ? "18+" : "PG";
+  const rating = (movie as any).adult ? "18+" : "PG";
   const inList = isInWatchlist(movie.id, "movie");
   const runtimeLabel = movie.runtime ? `${Math.floor(movie.runtime / 60)}h ${movie.runtime % 60}m` : null;
 
