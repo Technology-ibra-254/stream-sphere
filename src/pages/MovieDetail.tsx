@@ -26,7 +26,7 @@ const TrailerHero = ({ youtubeId, fallback, title }: { youtubeId?: string; fallb
     <div className="relative w-full aspect-[4/3] sm:aspect-video bg-black overflow-hidden">
       <div className="absolute inset-0 scale-[1.35] origin-center pointer-events-none">
         <iframe
-          src={`https://www.youtube.com/embed/${youtubeId}?autoplay=1&mute=1&controls=0&modestbranding=1&showinfo=0&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&loop=1&playlist=${youtubeId}`}
+          src={`https://www.youtube.com/embed/${youtubeId}?autoplay=1&mute=0&controls=0&modestbranding=1&showinfo=0&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&loop=1&playlist=${youtubeId}`}
           title={title}
           className="absolute inset-0 h-full w-full"
           allow="autoplay; encrypted-media"
