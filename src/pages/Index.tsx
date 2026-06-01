@@ -95,7 +95,7 @@ const Index = () => {
           <h2 className="text-lg sm:text-xl font-extrabold text-foreground mb-3 flex items-center gap-2">
             <TrendingUp className="h-5 w-5 text-primary" /> Keep Exploring
           </h2>
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
             {discover.data?.pages.flatMap((p) => p.results).map((m, i) => (
               <motion.div
                 key={`${m.id}-${i}`}
