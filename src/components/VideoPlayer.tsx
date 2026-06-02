@@ -198,7 +198,7 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
 
 
   return (
-    <div className="group relative w-full aspect-video overflow-hidden border border-border bg-background">
+    <div ref={containerRef} className="group relative w-full aspect-video overflow-hidden border border-border bg-background">
       <AnimatePresence>
         {isLoading && !hasError && (
           <motion.div
