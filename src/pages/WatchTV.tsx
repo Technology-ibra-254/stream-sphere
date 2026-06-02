@@ -69,27 +69,8 @@ const WatchTV = () => {
   const poster = posterUrl(show.poster_path);
 
   return (
-    <div className="relative min-h-screen">
-      {(show.backdrop_path || show.poster_path) && (
-        <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-          {show.backdrop_path && (
-            <img
-              src={`https://image.tmdb.org/t/p/original${show.backdrop_path}`}
-              alt=""
-              className="hidden sm:block absolute inset-0 h-full w-full object-cover object-center"
-            />
-          )}
-          <img
-            src={show.poster_path ? `https://image.tmdb.org/t/p/w780${show.poster_path}` : `https://image.tmdb.org/t/p/original${show.backdrop_path}`}
-            alt=""
-            className={`${show.backdrop_path ? "sm:hidden" : ""} absolute inset-0 h-full w-full object-cover object-top`}
-          />
-          <div className="absolute inset-0 backdrop-blur-sm" />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/10 to-background/30" />
-          <div className="absolute inset-x-0 top-0 h-[env(safe-area-inset-top)] bg-background" />
-          <div className="absolute inset-x-0 bottom-0 h-[env(safe-area-inset-bottom)] bg-background" />
-        </div>
-      )}
+    <div className="relative min-h-screen bg-background">
+
       <Navbar />
       <div className="pt-16">
         <VideoPlayer tmdbId={show.id} type="tv" season={Number(season)} episode={Number(episode)} />

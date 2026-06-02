@@ -23,8 +23,9 @@ const TrailerHero = ({ youtubeId, fallback, title }: { youtubeId?: string; fallb
     );
   }
   return (
-    <div className="relative w-full aspect-[4/3] sm:aspect-video bg-black overflow-hidden">
-      <div className="absolute inset-0 scale-[1.35] origin-center pointer-events-none">
+    <div className="relative w-full aspect-[4/3] sm:aspect-video bg-background overflow-hidden">
+      {/* Scale large enough to push YouTube logo & chrome outside the visible frame */}
+      <div className="absolute inset-0 scale-[1.6] origin-center pointer-events-none">
         <iframe
           src={`https://www.youtube.com/embed/${youtubeId}?autoplay=1&mute=0&controls=0&modestbranding=1&showinfo=0&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&loop=1&playlist=${youtubeId}`}
           title={title}
@@ -33,10 +34,9 @@ const TrailerHero = ({ youtubeId, fallback, title }: { youtubeId?: string; fallb
           frameBorder={0}
         />
       </div>
-      {/* Mask YouTube chrome */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/80 to-transparent" />
-      <div className="pointer-events-none absolute bottom-0 right-0 h-16 w-44 bg-black" />
-      <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-background via-background/70 to-transparent" />
+      {/* Soft gradients only — no opaque black box */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-background/60 to-transparent" />
+      <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background via-background/70 to-transparent" />
     </div>
   );
 };
