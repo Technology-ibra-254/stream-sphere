@@ -1,9 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { Download, X, Smartphone, Globe } from "lucide-react";
+import { Download, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useInstalledApp } from "@/hooks/use-installed-app";
-import { useInstallDialog } from "@/components/InstallAppDialog";
-import { openUrl } from "@/lib/open-url";
 
 interface DownloadSheetProps {
   open: boolean;
@@ -15,14 +12,19 @@ interface DownloadSheetProps {
 
 /**
  * Half-screen bottom sheet that lets the user download.
- * Stays on top of the watch page so the player remains visible above it.
+ * Download links (vidsrc.vip etc.) block iframe embedding via X-Frame-Options,
+ * which makes the in-app webview render blank — so we always hand off to the
+ * system browser via a real anchor click. This works in PWAs, WebViews, and web.
  */
 export const DownloadSheet = ({ open, onClose, title, posterUrl, downloadUrl }: DownloadSheetProps) => {
-  const isInstalledApp = useInstalledApp();
-  const { openInstallDialog } = useInstallDialog();
-
   const handleDownload = () => {
-    openUrl(downloadUrl);
+    const a = document.createElement("a");
+    a.href = downloadUrl;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
     onClose();
   };
 
