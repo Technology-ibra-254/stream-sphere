@@ -164,9 +164,41 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
     setProviderIndex(index);
     setShowServerMenu(false);
   };
+  // Auto-fullscreen + landscape lock once the iframe is ready.
+  // Browsers require a user gesture: we attach to the first pointerdown on the
+  // document after mount, then release the listener. Errors are swallowed —
+  // desktop browsers and iOS Safari often refuse orientation.lock, that's fine.
+  const containerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const goFullscreen = async () => {
+      const el = containerRef.current;
+      if (!el) return;
+      try {
+        const anyEl = el as any;
+        if (!document.fullscreenElement) {
+          if (el.requestFullscreen) await el.requestFullscreen();
+          else if (anyEl.webkitRequestFullscreen) anyEl.webkitRequestFullscreen();
+        }
+        const orientation = (screen as any).orientation;
+        if (orientation?.lock) await orientation.lock("landscape").catch(() => {});
+      } catch {
+        /* user denied or unsupported */
+      }
+    };
+    const onFirstTap = () => {
+      goFullscreen();
+      window.removeEventListener("pointerdown", onFirstTap);
+    };
+    window.addEventListener("pointerdown", onFirstTap, { once: true });
+    // Also try immediately — works in some Android WebViews where the route
+    // transition click still counts as an active gesture.
+    goFullscreen();
+    return () => window.removeEventListener("pointerdown", onFirstTap);
+  }, [tmdbId, type, season, episode]);
+
 
   return (
-    <div className="group relative w-full aspect-video overflow-hidden border border-border bg-background">
+    <div ref={containerRef} className="group relative w-full aspect-video overflow-hidden border border-border bg-background">
       <AnimatePresence>
         {isLoading && !hasError && (
           <motion.div
