@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Play, Plus, Check, Download } from "lucide-react";
 import { motion } from "framer-motion";
@@ -5,13 +6,10 @@ import { useWatchlist } from "@/hooks/use-watchlist";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import MovieRow from "@/components/MovieRow";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMovieDetails, useMovieVideos, useSimilarMovies } from "@/hooks/use-tmdb";
 import { backdropUrl, posterUrl } from "@/lib/tmdb";
-import { openUrl } from "@/lib/open-url";
-import { useInstalledApp } from "@/hooks/use-installed-app";
-import { useInstallDialog } from "@/components/InstallAppDialog";
+import { DownloadSheet } from "@/components/DownloadSheet";
 
 const TrailerHero = ({ youtubeId, fallback, title }: { youtubeId?: string; fallback: string; title: string }) => {
   if (!youtubeId) {
