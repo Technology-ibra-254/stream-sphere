@@ -119,7 +119,7 @@ const MovieDetail = () => {
 
           {/* Download button — dark */}
           <button
-            onClick={handleDownload}
+            onClick={() => setShowDownload(true)}
             className="w-full flex items-center justify-center gap-2 bg-secondary text-foreground font-bold py-3 rounded-md mb-3 hover:bg-secondary/80 transition-colors"
           >
             <Download className="h-5 w-5" />
