@@ -14,15 +14,13 @@ import { DownloadSheet } from "@/components/DownloadSheet";
 const TrailerHero = ({ youtubeId, fallback, title }: { youtubeId?: string; fallback: string; title: string }) => {
   if (!youtubeId) {
     return (
-      <div className="relative w-full aspect-[4/3] sm:aspect-video bg-black overflow-hidden">
+      <div className="relative w-full aspect-[4/3] sm:aspect-video bg-background overflow-hidden">
         <img src={fallback} alt={title} className="absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background to-transparent" />
       </div>
     );
   }
   return (
     <div className="relative w-full aspect-[4/3] sm:aspect-video bg-background overflow-hidden">
-      {/* Scale large enough to push YouTube logo & chrome outside the visible frame */}
       <div className="absolute inset-0 scale-[1.6] origin-center pointer-events-none">
         <iframe
           src={`https://www.youtube.com/embed/${youtubeId}?autoplay=1&mute=0&controls=0&modestbranding=1&showinfo=0&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&loop=1&playlist=${youtubeId}`}
@@ -32,9 +30,12 @@ const TrailerHero = ({ youtubeId, fallback, title }: { youtubeId?: string; fallb
           frameBorder={0}
         />
       </div>
-      {/* Soft gradients only — no opaque black box */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-background/60 to-transparent" />
-      <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background via-background/70 to-transparent" />
+      {/* TRAILER badge */}
+      <div className="absolute top-3 left-3 z-10">
+        <span className="px-2.5 py-1 rounded-md bg-background/70 backdrop-blur-md text-foreground text-[10px] font-extrabold tracking-[0.18em] uppercase border border-border">
+          Trailer
+        </span>
+      </div>
     </div>
   );
 };
@@ -167,7 +168,7 @@ const MovieDetail = () => {
         onClose={() => setShowDownload(false)}
         title={movie.title || ""}
         posterUrl={posterUrl(movie.poster_path)}
-        downloadUrl={`https://dl.vidsrc.vip/movie/${movie.id}`}
+        downloadUrl={`https://www.vidking.net/embed/movie/${movie.id}?autoPlay=true&download=true`}
       />
 
       <BottomNav />
