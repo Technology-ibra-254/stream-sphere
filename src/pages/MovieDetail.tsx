@@ -162,6 +162,14 @@ const MovieDetail = () => {
         )}
       </div>
 
+      <DownloadSheet
+        open={showDownload}
+        onClose={() => setShowDownload(false)}
+        title={movie.title || ""}
+        posterUrl={posterUrl(movie.poster_path)}
+        downloadUrl={`https://dl.vidsrc.vip/movie/${movie.id}`}
+      />
+
       <BottomNav />
     </div>
   );
