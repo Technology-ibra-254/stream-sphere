@@ -30,25 +30,18 @@ const STREAM_PROVIDERS: StreamProvider[] = [
     readyOrigins: ["https://www.vidking.net", "https://vidking.net"],
   },
   {
-    name: "Vidsrc",
+    name: "2Embed",
     displayName: "iBlix2",
-    getMovieUrl: (id) => `https://vidsrc.xyz/embed/movie?tmdb=${id}`,
-    getTVUrl: (id, s, e) => `https://vidsrc.xyz/embed/tv?tmdb=${id}&season=${s}&episode=${e}`,
-    readyOrigins: ["https://vidsrc.xyz", "https://vidsrc.in", "https://vidsrc.net"],
+    getMovieUrl: (id) => `https://www.2embed.cc/embed/${id}`,
+    getTVUrl: (id, s, e) => `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}`,
+    readyOrigins: ["https://www.2embed.cc", "https://2embed.cc"],
   },
   {
-    name: "VidsrcPro",
+    name: "AutoEmbed",
     displayName: "iBlix3",
-    getMovieUrl: (id) => `https://vidsrc.pro/embed/movie/${id}`,
-    getTVUrl: (id, s, e) => `https://vidsrc.pro/embed/tv/${id}/${s}/${e}`,
-    readyOrigins: ["https://vidsrc.pro"],
-  },
-  {
-    name: "UpCloud",
-    displayName: "iBlix4",
-    getMovieUrl: (id) => `https://vidsrc.cc/v2/embed/movie/${id}?autoPlay=true`,
-    getTVUrl: (id, s, e) => `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}?autoPlay=true`,
-    readyOrigins: ["https://vidsrc.cc"],
+    getMovieUrl: (id) => `https://player.autoembed.cc/embed/movie/${id}?autoplay=true`,
+    getTVUrl: (id, s, e) => `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}?autoplay=true`,
+    readyOrigins: ["https://player.autoembed.cc", "https://autoembed.cc"],
   },
 ];
 

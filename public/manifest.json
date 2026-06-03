@@ -4,14 +4,20 @@
   "description": "Stream your favorite movies and TV series instantly",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0a0a",
+  "background_color": "#171717",
   "theme_color": "#dc2626",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/iblix-icon.png",
+      "src": "/__l5e/assets-v1/0367094d-ea3b-4c7b-a4c0-269f1a3a5b01/iblix-icon.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/__l5e/assets-v1/0367094d-ea3b-4c7b-a4c0-269f1a3a5b01/iblix-icon.jpg",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]

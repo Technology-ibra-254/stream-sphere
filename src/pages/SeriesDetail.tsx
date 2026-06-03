@@ -14,9 +14,8 @@ import { DownloadSheet } from "@/components/DownloadSheet";
 const TrailerHero = ({ youtubeId, fallback, title }: { youtubeId?: string; fallback: string; title: string }) => {
   if (!youtubeId) {
     return (
-      <div className="relative w-full aspect-[4/3] sm:aspect-video bg-black overflow-hidden">
+      <div className="relative w-full aspect-[4/3] sm:aspect-video bg-background overflow-hidden">
         <img src={fallback} alt={title} className="absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background to-transparent" />
       </div>
     );
   }
@@ -31,8 +30,11 @@ const TrailerHero = ({ youtubeId, fallback, title }: { youtubeId?: string; fallb
           frameBorder={0}
         />
       </div>
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-background/60 to-transparent" />
-      <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background via-background/70 to-transparent" />
+      <div className="absolute top-3 left-3 z-10">
+        <span className="px-2.5 py-1 rounded-md bg-background/70 backdrop-blur-md text-foreground text-[10px] font-extrabold tracking-[0.18em] uppercase border border-border">
+          Trailer
+        </span>
+      </div>
     </div>
   );
 };
@@ -207,7 +209,7 @@ const SeriesDetail = () => {
         onClose={() => setShowDownload(false)}
         title={show.name || ""}
         posterUrl={posterUrl(show.poster_path)}
-        downloadUrl={`https://dl.vidsrc.vip/tv/${show.id}/1/1`}
+        downloadUrl={`https://www.vidking.net/embed/tv/${show.id}/1/1?autoPlay=true&download=true`}
       />
 
       <BottomNav />
