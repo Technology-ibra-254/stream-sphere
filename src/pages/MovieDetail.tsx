@@ -46,20 +46,11 @@ const MovieDetail = () => {
   const { toggle, isInWatchlist } = useWatchlist();
   const { data: videos } = useMovieVideos(id!);
   const similar = useSimilarMovies(id!);
-  const isInstalledApp = useInstalledApp();
-  const { openInstallDialog } = useInstallDialog();
+  const [showDownload, setShowDownload] = useState(false);
 
   const trailer =
     videos?.results?.find((v) => v.type === "Trailer" && v.site === "YouTube") ||
     videos?.results?.find((v) => v.site === "YouTube");
-
-  const handleDownload = () => {
-    if (isInstalledApp) {
-      openUrl(`https://dl.vidsrc.vip/movie/${movie!.id}`);
-    } else {
-      openInstallDialog();
-    }
-  };
 
   if (isLoading) {
     return (
