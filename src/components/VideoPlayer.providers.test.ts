@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 
 /**
  * Smoke tests for stream provider URL builders.
- * Active lineup: iBlix1 (VidKing), iBlix2 (2Embed), iBlix3 (AutoEmbed).
+ * Active lineup: iBlix1 (VidKing), iBlix2 (Vidsrc.xyz), iBlix3 (Vidsrc.to).
  */
 
 type Provider = {
@@ -21,16 +21,16 @@ const PROVIDERS: Provider[] = [
       `https://www.vidking.net/embed/tv/${id}/${s}/${e}?autoPlay=true&nextEpisode=true&episodeSelector=true`,
   },
   {
-    name: "2Embed",
+    name: "VidsrcXyz",
     displayName: "iBlix2",
-    getMovieUrl: (id) => `https://www.2embed.cc/embed/${id}`,
-    getTVUrl: (id, s, e) => `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}`,
+    getMovieUrl: (id) => `https://vidsrc.xyz/embed/movie?tmdb=${id}`,
+    getTVUrl: (id, s, e) => `https://vidsrc.xyz/embed/tv?tmdb=${id}&season=${s}&episode=${e}`,
   },
   {
-    name: "AutoEmbed",
+    name: "VidsrcTo",
     displayName: "iBlix3",
-    getMovieUrl: (id) => `https://player.autoembed.cc/embed/movie/${id}?autoplay=true`,
-    getTVUrl: (id, s, e) => `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}?autoplay=true`,
+    getMovieUrl: (id) => `https://vidsrc.to/embed/movie/${id}`,
+    getTVUrl: (id, s, e) => `https://vidsrc.to/embed/tv/${id}/${s}/${e}`,
   },
 ];
 
