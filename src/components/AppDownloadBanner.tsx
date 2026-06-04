@@ -9,30 +9,12 @@ const APK_URL = "/downloads/iblix-app.apk";
 const DISMISSED_KEY = "iblix_banner_dismissed";
 
 const AppDownloadBanner = () => {
-  const [visible, setVisible] = useState(false);
-  const isInstalledApp = useInstalledApp();
+  // Disabled: we use the InstallAppDialog (PWA install) instead.
+  // The native APK download will be wired up once the APK build is published.
+  return null;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const _ = { useState, useEffect, X, Download, motion, AnimatePresence, Button, useInstalledApp, iblixLogo, APK_URL, DISMISSED_KEY };
 
-  useEffect(() => {
-    if (isInstalledApp) {
-      setVisible(false);
-      return;
-    }
-
-    const dismissed = sessionStorage.getItem(DISMISSED_KEY);
-    if (!dismissed) {
-      const timer = setTimeout(() => setVisible(true), 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [isInstalledApp]);
-
-  const dismiss = () => {
-    setVisible(false);
-    sessionStorage.setItem(DISMISSED_KEY, "true");
-  };
-
-  if (isInstalledApp) {
-    return null;
-  }
 
   return (
     <AnimatePresence>

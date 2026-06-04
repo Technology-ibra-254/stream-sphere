@@ -209,7 +209,7 @@ const SeriesDetail = () => {
         onClose={() => setShowDownload(false)}
         title={show.name || ""}
         posterUrl={posterUrl(show.poster_path)}
-        downloadUrl={`https://www.vidking.net/embed/tv/${show.id}/1/1?autoPlay=true&download=true`}
+        downloadUrl={`https://vidsrc.to/embed/tv/${show.id}/1/1`}
       />
 
       <BottomNav />
