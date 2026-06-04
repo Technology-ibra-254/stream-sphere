@@ -70,20 +70,7 @@ const Footer = () => {
           </div>
 
           <div>
-            {!isInstalledApp && (
-              <>
-                <h3 className="text-sm font-semibold text-foreground mb-3">Get the App</h3>
-                <a
-                  href="/downloads/iblix-app.apk"
-                  download
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors mb-4"
-                >
-                  <Download className="h-4 w-4" /> Download APK
-                </a>
-              </>
-            )}
-
-            <h3 className={`text-sm font-semibold text-foreground mb-3 ${isInstalledApp ? "" : "mt-4"}`}>Follow Us</h3>
+            <h3 className={`text-sm font-semibold text-foreground mb-3`}>Follow Us</h3>
             <div className="flex gap-3">
               {SOCIALS.map((s) => (
                 <ExternalAnchor

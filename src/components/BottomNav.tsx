@@ -7,7 +7,7 @@ const NAV_ITEMS = [
   { icon: Home, label: "Home", path: "/" },
   { icon: Film, label: "Movies", path: "/browse?type=movie" },
   { icon: Tv, label: "Series", path: "/browse?type=tv" },
-  { icon: Radio, label: "Live", path: "/live" },
+  { icon: Radio, label: "Live TV", path: "/live" },
   { icon: User, label: "Profile", path: "/profile" },
 ];
 

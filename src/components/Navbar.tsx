@@ -95,11 +95,7 @@ const Navbar = () => {
             </div>
 
             <div className="flex items-center gap-3 flex-shrink-0">
-              {!isInstalledApp && (
-                <a href="/downloads/iblix-app.apk" download className="hidden md:flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground hover:bg-primary/90 transition-colors">
-                  <Download className="h-3.5 w-3.5" /> Get App
-                </a>
-              )}
+
 
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
@@ -159,24 +155,8 @@ const Navbar = () => {
                       </Link>
                     </motion.div>
                   ))}
-                </div>
+              </div>
 
-                {!isInstalledApp && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 }}
-                    className="mt-6 pt-6 border-t border-border"
-                  >
-                    <a
-                      href="/downloads/iblix-app.apk"
-                      download
-                      className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-bold text-primary-foreground hover:bg-primary/90 transition-colors"
-                    >
-                      <Download className="h-4 w-4" /> Download App
-                    </a>
-                  </motion.div>
-                )}
               </div>
             </motion.div>
           </>

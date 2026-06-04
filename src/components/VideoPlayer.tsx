@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { AlertTriangle, RefreshCw, Server, Loader2 } from "lucide-react";
+import { AlertTriangle, RefreshCw, Server, Loader2, Lock, Unlock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -8,18 +8,12 @@ interface StreamProvider {
   displayName: string;
   getMovieUrl: (tmdbId: number) => string;
   getTVUrl: (tmdbId: number, season: number, episode: number) => string;
-  /** Origins that, when posting a message to us, count as a "ready" signal. */
   readyOrigins?: string[];
-  /** Optional payload predicate — used when origin alone is too broad. */
   isReadyMessage?: (data: unknown) => boolean;
   disabled?: boolean;
 }
 
-// Provider-specific ready detection: trust the embed when it announces itself
-// via postMessage instead of guessing via timeouts.
-//   - VidLink: posts { type: "PLAYER_EVENT", ... } from vidlink.pro
-//   - VidSrc.cc: posts player events from vidsrc.cc
-//   - AutoEmbed: posts player events from player.autoembed.cc
+// Active streaming providers (3 working sources).
 const STREAM_PROVIDERS: StreamProvider[] = [
   {
     name: "VidKing",
@@ -30,23 +24,22 @@ const STREAM_PROVIDERS: StreamProvider[] = [
     readyOrigins: ["https://www.vidking.net", "https://vidking.net"],
   },
   {
-    name: "2Embed",
+    name: "VidsrcXyz",
     displayName: "iBlix2",
-    getMovieUrl: (id) => `https://www.2embed.cc/embed/${id}`,
-    getTVUrl: (id, s, e) => `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}`,
-    readyOrigins: ["https://www.2embed.cc", "https://2embed.cc"],
+    getMovieUrl: (id) => `https://vidsrc.xyz/embed/movie?tmdb=${id}`,
+    getTVUrl: (id, s, e) => `https://vidsrc.xyz/embed/tv?tmdb=${id}&season=${s}&episode=${e}`,
+    readyOrigins: ["https://vidsrc.xyz", "https://www.vidsrc.xyz"],
   },
   {
-    name: "AutoEmbed",
+    name: "VidsrcTo",
     displayName: "iBlix3",
-    getMovieUrl: (id) => `https://player.autoembed.cc/embed/movie/${id}?autoplay=true`,
-    getTVUrl: (id, s, e) => `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}?autoplay=true`,
-    readyOrigins: ["https://player.autoembed.cc", "https://autoembed.cc"],
+    getMovieUrl: (id) => `https://vidsrc.to/embed/movie/${id}`,
+    getTVUrl: (id, s, e) => `https://vidsrc.to/embed/tv/${id}/${s}/${e}`,
+    readyOrigins: ["https://vidsrc.to", "https://www.vidsrc.to"],
   },
 ];
 
 const ACTIVE_PROVIDERS = STREAM_PROVIDERS.filter((p) => !p.disabled);
-// Initial-load fallback: switches only if neither onLoad nor a ready signal arrives.
 const FALLBACK_TIMEOUT_MS = 14000;
 
 interface VideoPlayerProps {
@@ -61,7 +54,7 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
   const [hasError, setHasError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [showServerMenu, setShowServerMenu] = useState(false);
-  const [iframeReady, setIframeReady] = useState(false);
+  const [locked, setLocked] = useState(false);
   const loadTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const isLoadingRef = useRef(true);
   const providerIndexRef = useRef(0);
@@ -72,12 +65,8 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
       ? provider.getMovieUrl(tmdbId)
       : provider.getTVUrl(tmdbId, season, episode);
 
-  const stallTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
-
   const handleFallback = useCallback(() => {
     if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
-    if (stallTimeoutRef.current) clearTimeout(stallTimeoutRef.current);
-    // Auto-switch runs even when locked — lock blocks UI taps, not background recovery
     const currentIndex = providerIndexRef.current;
     if (currentIndex < ACTIVE_PROVIDERS.length - 1) {
       setProviderIndex(currentIndex + 1);
@@ -98,30 +87,20 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
   useEffect(() => {
     setHasError(false);
     setIsLoading(true);
-    setIframeReady(false);
     setShowServerMenu(false);
     isLoadingRef.current = true;
-
     loadTimeoutRef.current = setTimeout(() => {
       if (isLoadingRef.current) handleFallback();
     }, FALLBACK_TIMEOUT_MS);
-
     return () => { if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current); };
   }, [providerIndex, tmdbId, type, season, episode, handleFallback]);
 
   const handleIframeLoad = useCallback(() => {
     isLoadingRef.current = false;
     setIsLoading(false);
-    setIframeReady(true);
     if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
-    if (stallTimeoutRef.current) clearTimeout(stallTimeoutRef.current);
   }, []);
 
-  // Provider-specific ready hook: when the active embed posts a message from
-  // its expected origin (and matches its payload predicate, if any), we treat
-  // it as confirmed alive and cancel any pending fallback timer. This stops
-  // iBlix2/3 from being prematurely switched on slow networks where the
-  // iframe `load` event races the player boot.
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       const p = ACTIVE_PROVIDERS[providerIndexRef.current];
@@ -131,23 +110,17 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
       if (p.isReadyMessage && !p.isReadyMessage(e.data)) return;
       isLoadingRef.current = false;
       setIsLoading(false);
-      setIframeReady(true);
       if (loadTimeoutRef.current) clearTimeout(loadTimeoutRef.current);
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
-  // Post-load stall detection intentionally omitted — iBlix2/3 don't emit
-  // reliable mid-playback signals, so a background watchdog produced false
-  // positives. We rely on initial-load fallback + ready hooks above.
-
   const handleRetry = () => {
     providerIndexRef.current = 0;
     setProviderIndex(0);
     setHasError(false);
     setIsLoading(true);
-    setIframeReady(false);
     setShowServerMenu(false);
     isLoadingRef.current = true;
   };
@@ -157,38 +130,8 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
     setProviderIndex(index);
     setShowServerMenu(false);
   };
-  // Auto-fullscreen + landscape lock once the iframe is ready.
-  // Browsers require a user gesture: we attach to the first pointerdown on the
-  // document after mount, then release the listener. Errors are swallowed —
-  // desktop browsers and iOS Safari often refuse orientation.lock, that's fine.
-  const containerRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const goFullscreen = async () => {
-      const el = containerRef.current;
-      if (!el) return;
-      try {
-        const anyEl = el as any;
-        if (!document.fullscreenElement) {
-          if (el.requestFullscreen) await el.requestFullscreen();
-          else if (anyEl.webkitRequestFullscreen) anyEl.webkitRequestFullscreen();
-        }
-        const orientation = (screen as any).orientation;
-        if (orientation?.lock) await orientation.lock("landscape").catch(() => {});
-      } catch {
-        /* user denied or unsupported */
-      }
-    };
-    const onFirstTap = () => {
-      goFullscreen();
-      window.removeEventListener("pointerdown", onFirstTap);
-    };
-    window.addEventListener("pointerdown", onFirstTap, { once: true });
-    // Also try immediately — works in some Android WebViews where the route
-    // transition click still counts as an active gesture.
-    goFullscreen();
-    return () => window.removeEventListener("pointerdown", onFirstTap);
-  }, [tmdbId, type, season, episode]);
 
+  const containerRef = useRef<HTMLDivElement>(null);
 
   return (
     <div ref={containerRef} className="group relative w-full aspect-video overflow-hidden border border-border bg-background">
@@ -230,25 +173,45 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
         />
       )}
 
-      {/* Server switch button */}
-      <div className="absolute right-2 top-2 z-40 flex gap-2 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
+      {/* Lock overlay — blocks taps but keeps playback going */}
+      {locked && (
+        <div
+          className="absolute inset-0 z-40 bg-transparent"
+          onClick={(e) => e.stopPropagation()}
+          aria-label="Screen locked"
+        />
+      )}
+
+      {/* Top-right controls */}
+      <div className="absolute right-2 top-2 z-50 flex gap-2 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
         <button
           type="button"
-          onClick={() => setShowServerMenu(!showServerMenu)}
+          onClick={() => setLocked((v) => !v)}
           className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
+          aria-label={locked ? "Unlock screen" : "Lock screen"}
         >
-          <Server className="h-3.5 w-3.5" />
-          <span className="text-xs font-bold">{provider.displayName}</span>
+          {locked ? <Lock className="h-3.5 w-3.5 text-primary" /> : <Unlock className="h-3.5 w-3.5" />}
+          <span className="text-xs font-bold">{locked ? "Locked" : "Lock"}</span>
         </button>
+        {!locked && (
+          <button
+            type="button"
+            onClick={() => setShowServerMenu(!showServerMenu)}
+            className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
+          >
+            <Server className="h-3.5 w-3.5" />
+            <span className="text-xs font-bold">{provider.displayName}</span>
+          </button>
+        )}
       </div>
 
       <AnimatePresence>
-        {showServerMenu && (
+        {showServerMenu && !locked && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="absolute top-12 right-2 z-40 bg-card border border-border rounded-lg shadow-xl overflow-hidden min-w-[160px] max-h-[70%] overflow-y-auto"
+            className="absolute top-12 right-2 z-50 bg-card border border-border rounded-lg shadow-xl overflow-hidden min-w-[160px] max-h-[70%] overflow-y-auto"
           >
             <div className="p-1">
               <p className="text-[10px] text-muted-foreground px-2 py-1 uppercase tracking-wider font-bold">

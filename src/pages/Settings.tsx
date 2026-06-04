@@ -22,9 +22,10 @@ const SETTINGS_SECTIONS = [
     ],
   },
   {
-    title: "Downloads",
+    title: "Legal",
     items: [
-      { icon: Download, label: "Download App (APK)", description: "Get the native Android experience", href: "/downloads/iblix-app.apk", download: true },
+      { icon: Shield, label: "Privacy Policy", description: "How we handle your data", to: "/privacy" },
+      { icon: FileText, label: "Terms of Service", description: "Usage terms and conditions", to: "/terms" },
     ],
   },
   {

@@ -168,7 +168,7 @@ const MovieDetail = () => {
         onClose={() => setShowDownload(false)}
         title={movie.title || ""}
         posterUrl={posterUrl(movie.poster_path)}
-        downloadUrl={`https://www.vidking.net/embed/movie/${movie.id}?autoPlay=true&download=true`}
+        downloadUrl={`https://vidsrc.to/embed/movie/${movie.id}`}
       />
 
       <BottomNav />

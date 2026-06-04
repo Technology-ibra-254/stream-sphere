@@ -98,7 +98,7 @@ const WatchMovie = () => {
         onClose={() => setShowDownload(false)}
         title={title}
         posterUrl={poster}
-        downloadUrl={`https://dl.vidsrc.vip/movie/${movie.id}`}
+        downloadUrl={`https://vidsrc.to/embed/movie/${movie.id}`}
       />
 
       {showTop && (

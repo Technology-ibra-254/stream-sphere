@@ -82,7 +82,7 @@ export const DownloadSheet = ({ open, onClose, title, posterUrl, downloadUrl }: 
               </div>
 
               <p className="text-sm text-muted-foreground font-semibold mb-4">
-                We'll open the secure download link in a new tab. Save it to your device to watch offline.
+                We'll open the download page in a new browser tab. Tap the <span className="font-extrabold text-foreground">Download</span> button there to save the file to your device.
               </p>
 
               <Button

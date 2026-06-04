@@ -481,7 +481,7 @@ const Live = () => {
             </Sheet>
             <div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground leading-none flex items-center gap-2">
-                <Radio className="h-5 w-5 text-primary" /> Live
+                <Radio className="h-5 w-5 text-primary" /> Live TV
               </h1>
               <p className="text-[11px] sm:text-xs text-muted-foreground font-semibold mt-1">
                 {loading ? "Loading channels…" : `${channels.length.toLocaleString()} free channels`}
