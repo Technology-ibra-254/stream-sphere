@@ -58,6 +58,15 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
   const loadTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const isLoadingRef = useRef(true);
   const providerIndexRef = useRef(0);
+  const wasLoadingRef = useRef(true);
+
+  // Auto-lock when video starts playing (loading finishes without error)
+  useEffect(() => {
+    if (wasLoadingRef.current && !isLoading && !hasError) {
+      setLocked(true);
+    }
+    wasLoadingRef.current = isLoading;
+  }, [isLoading, hasError]);
 
   const provider = ACTIVE_PROVIDERS[providerIndex] ?? ACTIVE_PROVIDERS[0];
   const embedUrl =
