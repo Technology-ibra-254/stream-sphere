@@ -714,31 +714,16 @@ const Live = () => {
               <>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
                   {filtered.slice(0, visible).map((ch) => (
-                    <button
+                    <ChannelCard
                       key={ch.id}
-                      onClick={() => {
+                      ch={ch}
+                      onOpen={() => {
                         setActive(ch);
                         setActiveSourceIdx(0);
                         try { localStorage.setItem("iblix:lastLiveChannel", ch.id); } catch {}
                         window.scrollTo({ top: 0, behavior: "smooth" });
                       }}
-                      className="group relative rounded-xl overflow-hidden bg-card border border-border hover:border-primary/60 transition-all aspect-[4/3] flex flex-col items-center justify-center p-3 text-center"
-                    >
-                      <ChannelLogo
-                        name={ch.name}
-                        logo={ch.logo}
-                        fallbackId={ch.id}
-                        className="h-12 w-auto max-w-[80%] object-contain mb-2 group-hover:scale-105 transition-transform"
-                      />
-                      <p className="text-xs font-extrabold text-foreground line-clamp-2">{ch.name}</p>
-                      <span className="mt-1 text-[10px] font-bold text-muted-foreground uppercase">
-                        {ch.flag} {ch.country}
-                      </span>
-                      {ch.featured && (
-                        <span className="absolute top-1.5 left-1.5 text-[8px] font-extrabold bg-primary text-primary-foreground rounded-full px-1.5 py-0.5">HD</span>
-                      )}
-                      <span className="absolute top-1.5 right-1.5 text-[9px] font-extrabold bg-red-600 text-white rounded-full px-1.5 py-0.5">LIVE</span>
-                    </button>
+                    />
                   ))}
                 </div>
                 {visible < filtered.length && (
