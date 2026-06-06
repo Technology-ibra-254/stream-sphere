@@ -294,6 +294,107 @@ const ChannelLogo = ({
   );
 };
 
+// ===== Dominant color extraction (for solid coloured Live TV cards) =====
+const COLOR_CACHE_KEY = "iblix:logoColor:v1";
+const loadColorCache = (): Record<string, string> => {
+  try { return JSON.parse(localStorage.getItem(COLOR_CACHE_KEY) || "{}"); } catch { return {}; }
+};
+const saveColorCache = (c: Record<string, string>) => {
+  try { localStorage.setItem(COLOR_CACHE_KEY, JSON.stringify(c)); } catch {}
+};
+
+const extractDominantColor = (img: HTMLImageElement): { r: number; g: number; b: number } | null => {
+  try {
+    const size = 32;
+    const canvas = document.createElement("canvas");
+    canvas.width = size; canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0, size, size);
+    const data = ctx.getImageData(0, 0, size, size).data;
+    const buckets: Record<string, { r: number; g: number; b: number; count: number }> = {};
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+      if (a < 200) continue;
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      if (mx > 240 && mn > 230) continue; // near-white
+      if (mx < 25) continue; // near-black
+      if (mx - mn < 22) continue; // greys
+      const key = `${r >> 5}-${g >> 5}-${b >> 5}`;
+      const b2 = buckets[key] || (buckets[key] = { r: 0, g: 0, b: 0, count: 0 });
+      b2.r += r; b2.g += g; b2.b += b; b2.count++;
+    }
+    let best: { r: number; g: number; b: number; count: number } | null = null;
+    for (const k in buckets) if (!best || buckets[k].count > best.count) best = buckets[k];
+    if (!best) return null;
+    return { r: Math.round(best.r / best.count), g: Math.round(best.g / best.count), b: Math.round(best.b / best.count) };
+  } catch { return null; }
+};
+
+const useDominantColor = (id: string, logo: string, name: string) => {
+  const [color, setColor] = useState<string | null>(() => {
+    const cache = loadColorCache();
+    return cache[id] || null;
+  });
+  useEffect(() => {
+    if (color) return;
+    const src = logo || clearbitFallback(name);
+    if (!src) return;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.referrerPolicy = "no-referrer";
+    img.onload = () => {
+      const c = extractDominantColor(img);
+      if (c) {
+        const rgb = `${c.r},${c.g},${c.b}`;
+        setColor(rgb);
+        const cache = loadColorCache();
+        cache[id] = rgb;
+        saveColorCache(cache);
+      }
+    };
+    img.src = src;
+  }, [id, logo, name, color]);
+  return color;
+};
+
+const ChannelCard = ({ ch, onOpen }: { ch: Channel; onOpen: () => void }) => {
+  const color = useDominantColor(ch.id, ch.logo, ch.name);
+  let bg = "hsl(var(--card))";
+  let fg = "hsl(var(--foreground))";
+  let sub = "hsl(var(--muted-foreground))";
+  if (color) {
+    const [r, g, b] = color.split(",").map(Number);
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    const dark = lum < 0.55;
+    bg = `rgb(${r},${g},${b})`;
+    fg = dark ? "#ffffff" : "#0a0a0a";
+    sub = dark ? "rgba(255,255,255,0.78)" : "rgba(0,0,0,0.65)";
+  }
+  return (
+    <button
+      onClick={onOpen}
+      style={{ backgroundColor: bg, color: fg }}
+      className="group relative rounded-xl overflow-hidden border border-black/10 dark:border-white/10 shadow-md hover:shadow-xl hover:scale-[1.02] transition-all aspect-[4/3] flex flex-col items-center justify-center p-3 text-center"
+    >
+      <ChannelLogo
+        name={ch.name}
+        logo={ch.logo}
+        fallbackId={ch.id}
+        className="h-12 w-auto max-w-[80%] object-contain mb-2 drop-shadow group-hover:scale-105 transition-transform"
+      />
+      <p className="text-xs font-extrabold line-clamp-2" style={{ color: fg }}>{ch.name}</p>
+      <span className="mt-1 text-[10px] font-bold uppercase" style={{ color: sub }}>
+        {ch.flag} {ch.country}
+      </span>
+      {ch.featured && (
+        <span className="absolute top-1.5 left-1.5 text-[8px] font-extrabold bg-white/90 text-black rounded-full px-1.5 py-0.5">HD</span>
+      )}
+      <span className="absolute top-1.5 right-1.5 text-[9px] font-extrabold bg-red-600 text-white rounded-full px-1.5 py-0.5 shadow">LIVE</span>
+    </button>
+  );
+};
+
 const M3U_URL = "https://iptv-org.github.io/iptv/index.m3u";
 
 const Live = () => {
