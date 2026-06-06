@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import iblixLogo from "@/assets/iblix-logo-full.png";
 
 const Profile = () => {
-  const { user, loading, signInWithGoogle, signInWithEmail, signUpWithEmail, signOut } = useAuth();
+  const { user, loading, signInWithEmail, signUpWithEmail, signOut } = useAuth();
   const { items: watchlist } = useWatchlist();
   const { items: continueWatching } = useContinueWatching();
   const navigate = useNavigate();
