@@ -1,11 +1,11 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { Home, Film, Tv, Radio, User, Search } from "lucide-react";
+import { Home, Clapperboard, Tv, Radio, User, Search } from "lucide-react";
 import { motion } from "framer-motion";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 
 const NAV_ITEMS = [
   { icon: Home, label: "Home", path: "/" },
-  { icon: Film, label: "Movies", path: "/browse?type=movie" },
+  { icon: Clapperboard, label: "Movies", path: "/browse?type=movie" },
   { icon: Tv, label: "Series", path: "/browse?type=tv" },
   { icon: Radio, label: "Live TV", path: "/live" },
   { icon: User, label: "Profile", path: "/profile" },
