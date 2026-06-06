@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { TrendingUp, Film, Tv, Star, Clapperboard, CalendarDays } from "lucide-react";
+import { Flame, Popcorn, Crown, PlayCircle, Rocket, MonitorPlay, Compass } from "lucide-react";
 import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import HeroSlider from "@/components/HeroSlider";
@@ -71,18 +71,18 @@ const Index = () => {
         <HeroSlider movies={trending.data?.results || []} />
         <div className="relative z-10 -mt-16 space-y-2 pb-8">
           <ContinueWatchingRow />
-          <MovieRow title="Trending Now" icon={<TrendingUp className="h-5 w-5 text-primary" />} movies={trending.data?.results} isLoading={trending.isLoading} />
-          <MovieRow title="Popular Movies" icon={<Film className="h-5 w-5 text-primary" />} movies={popular.data?.results} isLoading={popular.isLoading} />
-          <MovieRow title="Top Rated" icon={<Star className="h-5 w-5 text-primary" />} movies={topRated.data?.results} isLoading={topRated.isLoading} />
-          <MovieRow title="Now Playing" icon={<Clapperboard className="h-5 w-5 text-primary" />} movies={nowPlaying.data?.results} isLoading={nowPlaying.isLoading} />
-          <MovieRow title="Coming Soon" icon={<CalendarDays className="h-5 w-5 text-primary" />} movies={upcoming.data?.results} isLoading={upcoming.isLoading} />
-          <MovieRow title="Popular TV Series" icon={<Tv className="h-5 w-5 text-primary" />} movies={popularTV.data?.results} isLoading={popularTV.isLoading} />
+          <MovieRow title="Trending Now" icon={<Flame className="h-5 w-5 text-primary" />} movies={trending.data?.results} isLoading={trending.isLoading} />
+          <MovieRow title="Popular Movies" icon={<Popcorn className="h-5 w-5 text-primary" />} movies={popular.data?.results} isLoading={popular.isLoading} />
+          <MovieRow title="Top Rated" icon={<Crown className="h-5 w-5 text-primary" />} movies={topRated.data?.results} isLoading={topRated.isLoading} />
+          <MovieRow title="Now Playing" icon={<PlayCircle className="h-5 w-5 text-primary" />} movies={nowPlaying.data?.results} isLoading={nowPlaying.isLoading} />
+          <MovieRow title="Coming Soon" icon={<Rocket className="h-5 w-5 text-primary" />} movies={upcoming.data?.results} isLoading={upcoming.isLoading} />
+          <MovieRow title="Popular TV Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} movies={popularTV.data?.results} isLoading={popularTV.isLoading} />
         </div>
 
         {/* Endless discover grid */}
         <section className="px-4 sm:px-6 pb-24 max-w-7xl mx-auto">
           <h2 className="text-lg sm:text-xl font-extrabold text-foreground mb-3 flex items-center gap-2">
-            <TrendingUp className="h-5 w-5 text-primary" /> Keep Exploring
+            <Compass className="h-5 w-5 text-primary" /> Keep Exploring
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
             {discover.data?.pages.flatMap((p) => p.results).map((m, i) => (
