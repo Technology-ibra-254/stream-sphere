@@ -60,10 +60,19 @@ const VideoPlayer = ({ tmdbId, type, season = 1, episode = 1 }: VideoPlayerProps
   const providerIndexRef = useRef(0);
   const wasLoadingRef = useRef(true);
 
-  // Auto-lock when video starts playing (loading finishes without error)
+  // Auto-lock + auto-rotate to landscape when video starts playing
   useEffect(() => {
     if (wasLoadingRef.current && !isLoading && !hasError) {
       setLocked(true);
+      const el = containerRef.current;
+      const tryLockOrientation = () => {
+        try { (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.("landscape").catch(() => {}); } catch {}
+      };
+      if (el && (el as HTMLElement & { requestFullscreen?: () => Promise<void> }).requestFullscreen) {
+        (el as HTMLElement).requestFullscreen?.().then(tryLockOrientation).catch(tryLockOrientation);
+      } else {
+        tryLockOrientation();
+      }
     }
     wasLoadingRef.current = isLoading;
   }, [isLoading, hasError]);
