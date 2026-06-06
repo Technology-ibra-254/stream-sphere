@@ -35,30 +35,32 @@ const BottomNav = () => {
         <Search className="h-5 w-5" />
       </button>
       <nav className={`fixed bottom-0 left-0 right-0 z-50 md:hidden ${barClass}`}>
-        <div className="flex items-center justify-around h-14">
+        <div className="flex items-end justify-around h-20 pb-2 pt-3">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.path);
             const activeColor = "text-primary";
-            const inactiveColor = "text-foreground";
-            const indicatorColor = "bg-primary";
+            const inactiveColor = "text-muted-foreground";
             return (
               <button
                 key={item.label}
                 onClick={() => navigate(item.path)}
-                className="relative flex flex-col items-center justify-center gap-0.5 w-full h-full"
+                className="relative flex flex-col items-center justify-end gap-1 w-full h-full"
               >
-                {active && (
-                  <motion.div
-                    layoutId="bottomNavIndicator"
-                    className={`absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full ${indicatorColor}`}
-                    transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                {/* M3 active pill indicator behind icon */}
+                <div className="relative flex items-center justify-center h-8 w-16">
+                  {active && (
+                    <motion.div
+                      layoutId="bottomNavIndicator"
+                      className="absolute inset-0 rounded-full bg-primary/15"
+                      transition={{ type: "spring", stiffness: 500, damping: 32 }}
+                    />
+                  )}
+                  <item.icon
+                    strokeWidth={active ? 2.4 : 2}
+                    className={`relative h-6 w-6 transition-colors ${active ? activeColor : inactiveColor}`}
                   />
-                )}
-                <item.icon
-                  strokeWidth={active ? 2.8 : 2.4}
-                  className={`h-[22px] w-[22px] transition-colors ${active ? activeColor : inactiveColor}`}
-                />
-                <span className={`text-[10px] font-extrabold transition-colors ${active ? activeColor : inactiveColor}`}>
+                </div>
+                <span className={`text-[11px] font-medium tracking-[0.02em] transition-colors ${active ? activeColor : inactiveColor}`}>
                   {item.label}
                 </span>
               </button>
