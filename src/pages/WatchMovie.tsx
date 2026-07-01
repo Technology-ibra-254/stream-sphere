@@ -60,7 +60,12 @@ const WatchMovie = () => {
       <Navbar />
 
       <div className="pt-16">
-        <VideoPlayer tmdbId={movie.id} type="movie" />
+        <VideoPlayer
+          tmdbId={movie.id}
+          type="movie"
+          title={movie.title || movie.name || ""}
+          year={(movie.release_date || "").slice(0, 4)}
+        />
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-24">

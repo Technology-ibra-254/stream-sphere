@@ -73,7 +73,14 @@ const WatchTV = () => {
 
       <Navbar />
       <div className="pt-16">
-        <VideoPlayer tmdbId={show.id} type="tv" season={Number(season)} episode={Number(episode)} />
+        <VideoPlayer
+          tmdbId={show.id}
+          type="tv"
+          title={show.name || ""}
+          year={(show.first_air_date || "").slice(0, 4)}
+          season={Number(season)}
+          episode={Number(episode)}
+        />
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-24">
