@@ -171,7 +171,9 @@ const WatchTV = () => {
         onClose={() => setShowDownload(false)}
         title={`${show.name} — S${season}E${episode}`}
         posterUrl={poster}
-        downloadUrl={`https://vidsrc.to/embed/tv/${show.id}/${season}/${episode}`}
+        year={(show.first_air_date || "").slice(0, 4)}
+        season={Number(season)}
+        episode={Number(episode)}
       />
       {showTop && (
         <button

@@ -103,7 +103,7 @@ const WatchMovie = () => {
         onClose={() => setShowDownload(false)}
         title={title}
         posterUrl={poster}
-        downloadUrl={`https://vidsrc.to/embed/movie/${movie.id}`}
+        year={(movie.release_date || "").slice(0, 4)}
       />
 
       {showTop && (

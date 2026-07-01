@@ -209,7 +209,9 @@ const SeriesDetail = () => {
         onClose={() => setShowDownload(false)}
         title={show.name || ""}
         posterUrl={posterUrl(show.poster_path)}
-        downloadUrl={`https://vidsrc.to/embed/tv/${show.id}/1/1`}
+        year={(show.first_air_date || "").slice(0, 4)}
+        season={1}
+        episode={1}
       />
 
       <BottomNav />

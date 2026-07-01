@@ -168,7 +168,7 @@ const MovieDetail = () => {
         onClose={() => setShowDownload(false)}
         title={movie.title || ""}
         posterUrl={posterUrl(movie.poster_path)}
-        downloadUrl={`https://vidsrc.to/embed/movie/${movie.id}`}
+        year={(movie.release_date || "").slice(0, 4)}
       />
 
       <BottomNav />
