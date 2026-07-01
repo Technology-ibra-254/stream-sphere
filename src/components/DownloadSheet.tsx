@@ -1,25 +1,65 @@
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Download, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Download, X, Loader2, AlertTriangle } from "lucide-react";
+import { plexhd, type PlexHDStream } from "@/services/plexhd";
 
 interface DownloadSheetProps {
   open: boolean;
   onClose: () => void;
   title: string;
   posterUrl?: string;
-  downloadUrl: string;
+  /** For TV: pass season and episode so PlexHD resolves the right video. */
+  year?: string;
+  season?: number;
+  episode?: number;
+  /** Optional: skip resolution by passing streams already fetched by the player. */
+  streams?: PlexHDStream[];
 }
 
-/**
- * Half-screen bottom sheet that lets the user download.
- * Download links (vidsrc.vip etc.) block iframe embedding via X-Frame-Options,
- * which makes the in-app webview render blank — so we always hand off to the
- * system browser via a real anchor click. This works in PWAs, WebViews, and web.
- */
-export const DownloadSheet = ({ open, onClose, title, posterUrl, downloadUrl }: DownloadSheetProps) => {
-  const handleDownload = () => {
+export const DownloadSheet = ({
+  open, onClose, title, posterUrl, year, season, episode, streams: streamsProp,
+}: DownloadSheetProps) => {
+  const [streams, setStreams] = useState<PlexHDStream[]>(streamsProp ?? []);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string>("");
+
+  useEffect(() => {
+    if (!open) return;
+    if (streamsProp?.length) { setStreams(streamsProp); return; }
+    let cancelled = false;
+    (async () => {
+      setLoading(true); setError("");
+      try {
+        const resolved = await plexhd.resolveDetailPath(title, year);
+        if (!resolved) throw new Error("No PlexHD match for this title.");
+        const src = await plexhd.vidSource(
+          resolved.detailPath,
+          typeof season === "number" ? season : 0,
+          typeof episode === "number" ? episode : 0,
+        );
+        if (cancelled) return;
+        const sorted = [...(src.stream ?? [])].sort((a, b) => b.quality - a.quality);
+        setStreams(sorted);
+        if (!sorted.length) setError("No downloadable qualities available.");
+      } catch (e) {
+        if (!cancelled) setError(e instanceof Error ? e.message : "Failed to load download");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [open, title, year, season, episode, streamsProp]);
+
+  const handleDownload = (s: PlexHDStream) => {
+    const safe = title.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_") || "video";
+    const ep = typeof season === "number" && typeof episode === "number" && (season || episode)
+      ? `_S${season}E${episode}` : "";
+    const filename = `${safe}${ep}_${s.quality}p.mp4`;
+    // The downloadUrl already carries filename, but override to match user's title.
+    const url = new URL(s.downloadUrl, window.location.origin);
+    url.searchParams.set("filename", filename);
     const a = document.createElement("a");
-    a.href = downloadUrl;
+    a.href = url.toString();
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     document.body.appendChild(a);
@@ -32,22 +72,16 @@ export const DownloadSheet = ({ open, onClose, title, posterUrl, downloadUrl }: 
     <AnimatePresence>
       {open && (
         <>
-          {/* Dim only the bottom half */}
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={onClose}
             className="fixed inset-x-0 bottom-0 top-1/2 z-[80] bg-black/40 backdrop-blur-[2px]"
           />
           <motion.div
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
+            initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
             transition={{ type: "spring", stiffness: 320, damping: 32 }}
-            className="fixed inset-x-0 bottom-0 z-[81] h-1/2 bg-card border-t border-border rounded-t-2xl shadow-2xl flex flex-col safe-bottom"
+            className="fixed inset-x-0 bottom-0 z-[81] max-h-[70vh] bg-card border-t border-border rounded-t-2xl shadow-2xl flex flex-col safe-bottom"
           >
-            {/* Drag handle */}
             <div className="flex justify-center pt-2 pb-1">
               <div className="w-12 h-1.5 rounded-full bg-muted-foreground/40" />
             </div>
@@ -76,24 +110,43 @@ export const DownloadSheet = ({ open, onClose, title, posterUrl, downloadUrl }: 
                   />
                 )}
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm text-muted-foreground font-bold">Ready to download</p>
+                  <p className="text-sm text-muted-foreground font-bold">Choose quality</p>
                   <p className="font-extrabold text-foreground line-clamp-2">{title}</p>
                 </div>
               </div>
 
-              <p className="text-sm text-muted-foreground font-semibold mb-4">
-                We'll open the download page in a new browser tab. Tap the <span className="font-extrabold text-foreground">Download</span> button there to save the file to your device.
-              </p>
+              {loading && (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground py-6 justify-center">
+                  <Loader2 className="h-4 w-4 animate-spin" /> Resolving download sources…
+                </div>
+              )}
 
-              <Button
-                onClick={handleDownload}
-                className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-extrabold gap-2"
-              >
-                <Download className="h-4 w-4" /> Start Download
-              </Button>
+              {!loading && error && (
+                <div className="flex flex-col items-center gap-2 text-center py-6">
+                  <AlertTriangle className="h-8 w-8 text-destructive" />
+                  <p className="text-sm text-muted-foreground">{error}</p>
+                </div>
+              )}
 
-              {/* Hidden hint — functionality intact via handleDownload */}
-
+              {!loading && !error && streams.length > 0 && (
+                <div className="space-y-2">
+                  {streams.map((s) => (
+                    <button
+                      key={s.id}
+                      onClick={() => handleDownload(s)}
+                      className="w-full flex items-center justify-between gap-3 rounded-lg border border-border bg-background hover:bg-secondary transition-colors px-4 py-3 text-left"
+                    >
+                      <div className="flex items-center gap-3">
+                        <Download className="h-4 w-4 text-primary" />
+                        <span className="font-bold text-foreground">{s.quality}p</span>
+                      </div>
+                      {s.sizeMB ? (
+                        <span className="text-xs text-muted-foreground font-semibold">{s.sizeMB} MB</span>
+                      ) : null}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </motion.div>
         </>
