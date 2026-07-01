@@ -57,7 +57,9 @@ Deno.serve(async (req) => {
       if (action === "vid-source" && resp.ok) {
         try {
           const json = JSON.parse(text);
-          const origin = url.origin;
+          // Edge functions are always served over https; force scheme to avoid
+          // mixed-content blocks when the request URL is seen as http internally.
+          const origin = url.origin.replace(/^http:/, "https:");
           const base = `${origin}${url.pathname}`;
           const rewriteStream = (s: string, filename?: string) => {
             const q = new URLSearchParams({ action: "stream", url: s });
