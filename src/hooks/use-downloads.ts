@@ -173,7 +173,10 @@ export const downloadsManager = {
 
 export function useDownloads() {
   const [items, setItems] = useState<DownloadItem[]>(state);
-  useEffect(() => downloadsManager.subscribe(setItems), []);
+  useEffect(() => {
+    const unsub = downloadsManager.subscribe(setItems);
+    return () => { unsub; };
+  }, []);
   return items;
 }
 
