@@ -239,6 +239,24 @@ const VideoPlayer = ({
             <Subtitles className="h-3.5 w-3.5" />
             <span className="text-xs font-bold">CC</span>
           </button>
+        {!locked && (
+          <button
+            type="button"
+            onClick={async () => {
+              const v = videoRef.current;
+              if (!v) return;
+              try {
+                const doc = document as Document & { pictureInPictureElement?: Element; exitPictureInPicture?: () => Promise<void> };
+                if (doc.pictureInPictureElement) await doc.exitPictureInPicture?.();
+                else await (v as HTMLVideoElement & { requestPictureInPicture?: () => Promise<void> }).requestPictureInPicture?.();
+              } catch { /* ignore */ }
+            }}
+            aria-label="Picture in picture"
+            className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
+          >
+            <PictureInPicture2 className="h-3.5 w-3.5" />
+            <span className="text-xs font-bold">PiP</span>
+          </button>
         )}
       </div>
 
