@@ -21,7 +21,8 @@ const About = lazy(() => import("./pages/About"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
 const NotFound = lazy(() => import("./pages/NotFound"));
-const Live = lazy(() => import("./pages/Live"));
+const Downloads = lazy(() => import("./pages/Downloads"));
+const Me = lazy(() => import("./pages/Me"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -61,7 +62,8 @@ const App = () => (
                 <Route path="/about" element={<About />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/terms" element={<Terms />} />
-                <Route path="/live" element={<Live />} />
+                <Route path="/downloads" element={<Downloads />} />
+                <Route path="/me" element={<Me />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
