@@ -189,10 +189,12 @@ const SeriesDetail = () => {
                       key={ep.id}
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
-                      onClick={() => navigate(`/watch/tv/${id}?s=${selectedSeason}&e=${ep.episode_number}`)}
-                      className="flex gap-3 rounded-lg p-2 hover:bg-secondary/40 transition-colors cursor-pointer"
+                      className="flex gap-3 rounded-lg p-2 hover:bg-secondary/40 transition-colors"
                     >
-                      <div className="flex-shrink-0 w-32 aspect-video rounded-md overflow-hidden bg-secondary">
+                      <button
+                        onClick={() => navigate(`/watch/tv/${id}?s=${selectedSeason}&e=${ep.episode_number}`)}
+                        className="flex-shrink-0 w-32 aspect-video rounded-md overflow-hidden bg-secondary"
+                      >
                         {ep.still_path ? (
                           <img src={posterUrl(ep.still_path, "w300")} alt={ep.name} loading="lazy" className="h-full w-full object-cover" />
                         ) : (
@@ -200,12 +202,31 @@ const SeriesDetail = () => {
                             <Play className="h-6 w-6" />
                           </div>
                         )}
-                      </div>
+                      </button>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold text-foreground mb-1">
-                          E{ep.episode_number}. {ep.name}
-                        </p>
-                        <p className="text-xs text-muted-foreground line-clamp-2">{ep.overview}</p>
+                        <button
+                          onClick={() => navigate(`/watch/tv/${id}?s=${selectedSeason}&e=${ep.episode_number}`)}
+                          className="block text-left w-full"
+                        >
+                          <p className="text-sm font-bold text-foreground mb-1">
+                            E{ep.episode_number}. {ep.name}
+                          </p>
+                          <p className="text-xs text-muted-foreground line-clamp-2">{ep.overview}</p>
+                        </button>
+                        <div className="flex items-center gap-2 mt-2">
+                          <button
+                            onClick={() => { setDlEp({ s: Number(selectedSeason), e: ep.episode_number }); setShowDownload(true); }}
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-foreground bg-secondary hover:bg-secondary/70 px-2.5 py-1 rounded-md"
+                          >
+                            <Download className="h-3.5 w-3.5" /> Download
+                          </button>
+                          <button
+                            onClick={startCast}
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-foreground bg-secondary hover:bg-secondary/70 px-2.5 py-1 rounded-md"
+                          >
+                            <Cast className="h-3.5 w-3.5" /> Cast
+                          </button>
+                        </div>
                       </div>
                     </motion.div>
                   ))}
@@ -226,8 +247,8 @@ const SeriesDetail = () => {
         title={show.name || ""}
         posterUrl={posterUrl(show.poster_path)}
         year={(show.first_air_date || "").slice(0, 4)}
-        season={1}
-        episode={1}
+        season={dlEp?.s ?? Number(selectedSeason)}
+        episode={dlEp?.e ?? 1}
       />
 
       <BottomNav />
