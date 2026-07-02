@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
-import { AlertTriangle, Loader2, Lock, Unlock, RefreshCw, Settings2, Subtitles } from "lucide-react";
+import { AlertTriangle, Loader2, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
@@ -173,8 +173,11 @@ const VideoPlayer = ({
       <video
         ref={videoRef}
         className="absolute inset-0 h-full w-full bg-black"
+        style={{ accentColor: "hsl(var(--primary))", colorScheme: "dark" }}
         playsInline
         controls={!locked}
+        controlsList="nodownload noremoteplayback noplaybackrate"
+        disablePictureInPicture={false}
         crossOrigin="anonymous"
       />
 
@@ -238,6 +241,25 @@ const VideoPlayer = ({
           >
             <Subtitles className="h-3.5 w-3.5" />
             <span className="text-xs font-bold">CC</span>
+          </button>
+        )}
+        {!locked && (
+          <button
+            type="button"
+            onClick={async () => {
+              const v = videoRef.current;
+              if (!v) return;
+              try {
+                const doc = document as Document & { pictureInPictureElement?: Element; exitPictureInPicture?: () => Promise<void> };
+                if (doc.pictureInPictureElement) await doc.exitPictureInPicture?.();
+                else await (v as HTMLVideoElement & { requestPictureInPicture?: () => Promise<void> }).requestPictureInPicture?.();
+              } catch { /* ignore */ }
+            }}
+            aria-label="Picture in picture"
+            className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
+          >
+            <PictureInPicture2 className="h-3.5 w-3.5" />
+            <span className="text-xs font-bold">PiP</span>
           </button>
         )}
       </div>

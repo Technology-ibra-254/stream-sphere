@@ -1,14 +1,13 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { Home, Clapperboard, Tv, Radio, User, Search } from "lucide-react";
-import { motion } from "framer-motion";
+import { Home, Clapperboard, Tv, Download, User, Search } from "lucide-react";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 
 const NAV_ITEMS = [
   { icon: Home, label: "Home", path: "/" },
   { icon: Clapperboard, label: "Movies", path: "/browse?type=movie" },
   { icon: Tv, label: "Series", path: "/browse?type=tv" },
-  { icon: Radio, label: "Live TV", path: "/live" },
-  { icon: User, label: "Profile", path: "/profile" },
+  { icon: Download, label: "Downloads", path: "/downloads" },
+  { icon: User, label: "Me", path: "/me" },
 ];
 
 const BottomNav = () => {
@@ -18,15 +17,12 @@ const BottomNav = () => {
 
   const isActive = (path: string) => {
     if (path === "/") return location.pathname === "/";
-    return location.pathname + location.search === path || (location.pathname.startsWith(path.split("?")[0]) && path !== "/");
+    const base = path.split("?")[0];
+    return location.pathname === base || location.pathname.startsWith(base + "/");
   };
-
-  // Neutral bar with red active accents on all surfaces.
-  const barClass = "bg-background border-t border-border text-foreground";
 
   return (
     <>
-      {/* Floating search FAB — bottom-left, mobile only */}
       <button
         onClick={() => navigate("/search")}
         aria-label="Search"
@@ -34,7 +30,7 @@ const BottomNav = () => {
       >
         <Search className="h-5 w-5" />
       </button>
-      <nav className={`fixed bottom-0 left-0 right-0 z-50 md:hidden ${barClass}`}>
+      <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background border-t border-border text-foreground">
         <div className="flex items-end justify-around h-[72px] pb-2 pt-2.5">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.path);
