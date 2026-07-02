@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 import { Download, X, Loader2, AlertTriangle } from "lucide-react";
 import { plexhd, type PlexHDStream } from "@/services/plexhd";
+import { downloadsManager } from "@/hooks/use-downloads";
 
 interface DownloadSheetProps {
   open: boolean;
