@@ -9,6 +9,7 @@ import { InAppBrowserProvider } from "@/components/InAppBrowser";
 import { InstallDialogProvider } from "@/components/InstallAppDialog";
 import Index from "./pages/Index";
 import { LocalNotifications } from "@capacitor/local-notifications";
+import { createIBlixFolder } from "@/services/native/filesystem";
 const Browse = lazy(() => import("./pages/Browse"));
 const MovieDetail = lazy(() => import("./pages/MovieDetail"));
 const SeriesDetail = lazy(() => import("./pages/SeriesDetail"));
@@ -41,16 +42,22 @@ const Loading = () => (
 
 const App = () => {
   useEffect(() => {
-    const requestPermissions = async () => {
-      try {
-        await LocalNotifications.requestPermissions();
-      } catch (error) {
-        console.error("Notification permission error:", error);
-      }
-    };
+  const initializeApp = async () => {
+    try {
+      // Request notification permission
+      await LocalNotifications.requestPermissions();
 
-    requestPermissions();
-  }, []);
+      // Create iBlix Movie Streams folder
+      await createIBlixFolder();
+
+      console.log("✅ iBlix initialized successfully.");
+    } catch (error) {
+      console.error("Initialization error:", error);
+    }
+  };
+
+  initializeApp();
+}, []);
 
   return (
   <QueryClientProvider client={queryClient}>
