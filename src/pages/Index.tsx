@@ -1,3 +1,6 @@
+import { App as CapacitorApp } from "@capacitor/app";
+import { Dialog } from "@capacitor/dialog";
+import { Capacitor } from "@capacitor/core";
 import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Flame, Popcorn, Crown, PlayCircle, Rocket, MonitorPlay, Compass } from "lucide-react";
@@ -21,7 +24,28 @@ const SPLASH_SHOWN_KEY = "iblix_splash_shown";
 const Index = () => {
   const [showSplash, setShowSplash] = useState(() => !sessionStorage.getItem(SPLASH_SHOWN_KEY));
   const [showOnboarding, setShowOnboarding] = useState(false);
+useEffect(() => {
+  if (!Capacitor.isNativePlatform()) return;
 
+  const listener = CapacitorApp.addListener("backButton", async ({ canGoBack }) => {
+    if (canGoBack) return;
+
+    const { value } = await Dialog.confirm({
+      title: "Exit iBlix",
+      message: "Are you sure you want to exit the app?",
+      okButtonTitle: "Exit",
+      cancelButtonTitle: "Cancel",
+    });
+
+    if (value) {
+      CapacitorApp.exitApp();
+    }
+  });
+
+  return () => {
+    listener.then((l) => l.remove());
+  };
+}, []);
   const handleSplashComplete = () => {
     setShowSplash(false);
     sessionStorage.setItem(SPLASH_SHOWN_KEY, "true");
