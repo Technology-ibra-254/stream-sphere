@@ -30,7 +30,8 @@ export const DownloadSheet = ({
     (async () => {
       setLoading(true); setError("");
       try {
-        const resolved = await plexhd.resolveDetailPath(title, year);
+        const mediaType = typeof season === "number" && season > 0 ? "tv" : "movie";
+        const resolved = await plexhd.resolveDetailPath(title, year, mediaType);
         if (!resolved) throw new Error("No PlexHD match for this title.");
         const src = await plexhd.vidSource(
           resolved.detailPath,

@@ -44,7 +44,7 @@ const VideoPlayer = ({
     setStatus("loading");
     setErrorMsg("");
     try {
-      const resolved = await plexhd.resolveDetailPath(title, year);
+      const resolved = await plexhd.resolveDetailPath(title, year, type);
       if (!resolved) {
         setStatus("error");
         setErrorMsg("No PlexHD match found for this title.");
