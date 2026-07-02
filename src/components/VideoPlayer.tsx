@@ -239,6 +239,7 @@ const VideoPlayer = ({
             <Subtitles className="h-3.5 w-3.5" />
             <span className="text-xs font-bold">CC</span>
           </button>
+        )}
         {!locked && (
           <button
             type="button"
