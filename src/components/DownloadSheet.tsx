@@ -21,6 +21,7 @@ interface DownloadSheetProps {
 export const DownloadSheet = ({
   open, onClose, title, posterUrl, year, season, episode, streams: streamsProp,
 }: DownloadSheetProps) => {
+  const navigate = useNavigate();
   const [streams, setStreams] = useState<PlexHDStream[]>(streamsProp ?? []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>("");
@@ -55,20 +56,23 @@ export const DownloadSheet = ({
 
   const handleDownload = (s: PlexHDStream) => {
     const safe = title.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_") || "video";
-    const ep = typeof season === "number" && typeof episode === "number" && (season || episode)
+    const epSeg = typeof season === "number" && typeof episode === "number" && (season || episode)
       ? `_S${season}E${episode}` : "";
-    const filename = `${safe}${ep}_${s.quality}p.mp4`;
-    // The downloadUrl already carries filename, but override to match user's title.
+    const filename = `${safe}${epSeg}_${s.quality}p.mp4`;
     const url = new URL(s.downloadUrl, window.location.origin);
     url.searchParams.set("filename", filename);
-    const a = document.createElement("a");
-    a.href = url.toString();
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    const id = `${safe}${epSeg}_${s.quality}`;
+    downloadsManager.enqueue({
+      id,
+      title: title + epSeg.replace("_", " "),
+      posterUrl,
+      type: typeof season === "number" && season > 0 ? "tv" : "movie",
+      season, episode, quality: s.quality,
+      url: url.toString(),
+      sizeMB: s.sizeMB,
+    });
     onClose();
+    navigate("/downloads");
   };
 
   return (
