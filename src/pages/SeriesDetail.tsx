@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Play, Plus, Check, Download } from "lucide-react";
+import { Play, Plus, Check, Download, Cast } from "lucide-react";
 import { motion } from "framer-motion";
 import { useWatchlist } from "@/hooks/use-watchlist";
 import Navbar from "@/components/Navbar";
@@ -49,6 +49,22 @@ const SeriesDetail = () => {
   const [selectedSeason, setSelectedSeason] = useState("1");
   const episodes = useSeasonEpisodes(id!, selectedSeason);
   const [showDownload, setShowDownload] = useState(false);
+  const [dlEp, setDlEp] = useState<{ s: number; e: number } | null>(null);
+
+  const startCast = async () => {
+    // Presentation API + fallback: opens the current watch URL for casting devices.
+    try {
+      const w = window as unknown as {
+        PresentationRequest?: new (urls: string[]) => { start: () => Promise<unknown> };
+      };
+      if (w.PresentationRequest) {
+        const req = new w.PresentationRequest([`${window.location.origin}/watch/tv/${id}?s=${selectedSeason}&e=1`]);
+        await req.start().catch(() => {});
+      } else {
+        alert("Casting is not supported on this device/browser.");
+      }
+    } catch { /* ignore */ }
+  };
 
   const trailer =
     videos?.results?.find((v) => v.type === "Trailer" && v.site === "YouTube") ||
