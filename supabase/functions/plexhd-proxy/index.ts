@@ -57,10 +57,11 @@ Deno.serve(async (req) => {
       if (action === "vid-source" && resp.ok) {
         try {
           const json = JSON.parse(text);
-          // Edge functions are always served over https; force scheme to avoid
-          // mixed-content blocks when the request URL is seen as http internally.
+          // Edge functions are always served over https AND under /functions/v1/.
+          // Inside the runtime url.pathname is `/plexhd-proxy` (no `/functions/v1/`),
+          // so rewriting from that would 404. Force the public path.
           const origin = url.origin.replace(/^http:/, "https:");
-          const base = `${origin}${url.pathname}`;
+          const base = `${origin}/functions/v1/plexhd-proxy`;
           const rewriteStream = (s: string, filename?: string) => {
             const q = new URLSearchParams({ action: "stream", url: s });
             if (filename) q.set("filename", filename);
