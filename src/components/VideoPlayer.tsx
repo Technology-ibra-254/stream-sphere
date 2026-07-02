@@ -173,8 +173,11 @@ const VideoPlayer = ({
       <video
         ref={videoRef}
         className="absolute inset-0 h-full w-full bg-black"
+        style={{ accentColor: "hsl(var(--primary))", colorScheme: "dark" }}
         playsInline
         controls={!locked}
+        controlsList="nodownload noremoteplayback noplaybackrate"
+        disablePictureInPicture={false}
         crossOrigin="anonymous"
       />
 
