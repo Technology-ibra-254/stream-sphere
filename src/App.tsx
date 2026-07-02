@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -8,7 +8,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { InAppBrowserProvider } from "@/components/InAppBrowser";
 import { InstallDialogProvider } from "@/components/InstallAppDialog";
 import Index from "./pages/Index";
-
+import { LocalNotifications } from "@capacitor/local-notifications";
 const Browse = lazy(() => import("./pages/Browse"));
 const MovieDetail = lazy(() => import("./pages/MovieDetail"));
 const SeriesDetail = lazy(() => import("./pages/SeriesDetail"));
@@ -39,7 +39,20 @@ const Loading = () => (
 );
 
 
-const App = () => (
+const App = () => {
+  useEffect(() => {
+    const requestPermissions = async () => {
+      try {
+        await LocalNotifications.requestPermissions();
+      } catch (error) {
+        console.error("Notification permission error:", error);
+      }
+    };
+
+    requestPermissions();
+  }, []);
+
+  return (
   <QueryClientProvider client={queryClient}>
     <AuthProvider>
       <InstallDialogProvider>
@@ -73,6 +86,7 @@ const App = () => (
       </InstallDialogProvider>
     </AuthProvider>
   </QueryClientProvider>
-);
+  );
+};
 
 export default App;
