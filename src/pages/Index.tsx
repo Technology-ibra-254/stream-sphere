@@ -93,7 +93,7 @@ useEffect(() => {
         <Navbar />
 
         <HeroSlider movies={trending.data?.results || []} />
-        <div className="relative z-10 -mt-16 space-y-2 pb-8">
+        <div className="relative z-10 mt-4 space-y-2 pb-8">
           <ContinueWatchingRow />
           <MovieRow title="Trending Now" icon={<Flame className="h-5 w-5 text-primary" />} movies={trending.data?.results} isLoading={trending.isLoading} />
           <MovieRow title="Popular Movies" icon={<Popcorn className="h-5 w-5 text-primary" />} movies={popular.data?.results} isLoading={popular.isLoading} />
