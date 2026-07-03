@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useTVDetails, useTVVideos, useSimilarTV, useSeasonEpisodes } from "@/hooks/use-tmdb";
 import { backdropUrl, posterUrl } from "@/lib/tmdb";
 import { DownloadSheet } from "@/components/DownloadSheet";
+import CastRow from "@/components/CastRow";
 
 const TrailerHero = ({ youtubeId, fallback, title }: { youtubeId?: string; fallback: string; title: string }) => {
   if (!youtubeId) {
@@ -161,6 +162,8 @@ const SeriesDetail = () => {
             </p>
           )}
         </motion.div>
+
+        <CastRow id={String(show.id)} type="tv" />
 
         {/* Episodes */}
         {show.seasons && show.seasons.length > 0 && (

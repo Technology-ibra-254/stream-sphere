@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useMovieDetails, useMovieVideos, useSimilarMovies } from "@/hooks/use-tmdb";
 import { backdropUrl, posterUrl } from "@/lib/tmdb";
 import { DownloadSheet } from "@/components/DownloadSheet";
+import CastRow from "@/components/CastRow";
 
 const TrailerHero = ({ youtubeId, fallback, title }: { youtubeId?: string; fallback: string; title: string }) => {
   if (!youtubeId) {
@@ -155,6 +156,8 @@ const MovieDetail = () => {
             </p>
           )}
         </motion.div>
+
+        <CastRow id={String(movie.id)} type="movie" />
 
         {similar.data?.results && similar.data.results.length > 0 && (
           <div className="mt-10 -mx-5">
