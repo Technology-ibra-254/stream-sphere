@@ -8,6 +8,7 @@ import { downloadsManager } from "@/hooks/use-downloads";
 interface DownloadSheetProps {
   open: boolean;
   onClose: () => void;
+  tmdbId: number;
   title: string;
   posterUrl?: string;
   /** For TV: pass season and episode so PlexHD resolves the right video. */
