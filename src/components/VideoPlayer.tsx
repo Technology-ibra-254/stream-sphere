@@ -52,6 +52,33 @@ const [isOfflineMovie, setIsOfflineMovie] = useState(false);
   const loadSources = useCallback(async () => {
     setStatus("loading");
     setErrorMsg("");
+ // ---------- Check for offline copy first ----------
+const safe = title
+  .replace(/[^\w\s-]+/g, "")
+  .trim()
+  .replace(/\s+/g, "_");
+
+const epSeg =
+  type === "tv"
+    ? `_S${season}E${episode}`
+    : "";
+
+const filename = `${safe}${epSeg}_1080p.mp4`;
+
+try {
+  const local = await Offline.movieExists({
+    filename,
+  });
+
+  if (local.exists) {
+    setOfflinePath(local.path);
+    setIsOfflineMovie(true);
+    setStatus("ready");
+    return;
+  }
+} catch {
+  // ignore and continue online
+}
     try {
       const resolved = await plexhd.resolveDetailPath(title, year, type);
       if (!resolved) {
