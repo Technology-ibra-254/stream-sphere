@@ -114,8 +114,29 @@ try {
   // Attach current stream to the <video>.
   useEffect(() => {
     const video = videoRef.current;
+
+    if (!video) return;
+
+    // -------- OFFLINE PLAYBACK --------
+    if (isOfflineMovie && offlineWebPath) {
+        if (hlsRef.current) {
+            hlsRef.current.destroy();
+            hlsRef.current = null;
+        }
+
+        video.src = offlineWebPath;
+
+        video.oncanplay = () => {
+            setStatus("ready");
+            video.play().catch(() => {});
+        };
+
+        return;
+    }
+
     const current = streams[qualityIdx];
-    if (!video || !current) return;
+
+    if (!current) return;
 
     // Clean up any previous hls instance.
     if (hlsRef.current) {
