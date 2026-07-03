@@ -32,7 +32,7 @@ const HeroSlider = ({ movies }: HeroSliderProps) => {
     setCurrent((p) => (p + delta + items.length) % items.length);
 
   return (
-    <div className="relative w-full pt-6 pb-4">
+    <div className="relative z-0 w-full pt-20 pb-4 isolate overflow-hidden">
       {/* Ambient backdrop */}
       <AnimatePresence mode="wait">
         <motion.div
