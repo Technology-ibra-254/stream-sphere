@@ -69,14 +69,14 @@ const HeroSlider = ({ movies }: HeroSliderProps) => {
         </button>
 
         {/* Center card */}
-        <AnimatePresence mode="popLayout">
+        <AnimatePresence mode="popLayout" initial={false}>
           <motion.button
             key={movie.id}
             onClick={() => navigate(isTV ? `/series/${movie.id}` : `/movie/${movie.id}`)}
-            initial={{ opacity: 0, scale: 0.92, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
+            initial={{ opacity: 0, x: "70%", scale: 0.9 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: "-70%", scale: 0.9 }}
+            transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
             className="relative z-20 h-full aspect-[2/3] max-w-[62%] rounded-2xl overflow-hidden shadow-2xl shadow-black/60 ring-1 ring-white/10"
           >
             <img
