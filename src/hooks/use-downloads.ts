@@ -148,7 +148,7 @@ async function startDownload(item: DownloadItem) {
     }
     const blob = new Blob(chunks as BlobPart[], { type: "video/mp4" });
 
-const filename = `${item.title.replace(/[\\/:*?"<>|]/g, "_")}_${item.quality}p.mp4`;
+const filename = item.filename;
 
 if (isNative) {
   await saveToDevice(filename, blob);
@@ -156,9 +156,16 @@ if (isNative) {
   await idbPut(item.id, blob);
 }
     update(item.id, {
-      status: "done", progress: 1, received, total: total || received,
-      sizeMB: Math.round((received / (1024 * 1024)) * 10) / 10,
-    });
+  status: "done",
+  progress: 1,
+  received,
+  total: total || received,
+  sizeMB: Math.round((received / (1024 * 1024)) * 10) / 10,
+  downloadedAt: Date.now(),
+  localPath: isNative
+    ? `Documents/iBlix Movie Streams/${filename}`
+    : filename,
+});
   } catch (e) {
     if ((e as Error).name === "AbortError") {
       update(item.id, { status: "paused" });
