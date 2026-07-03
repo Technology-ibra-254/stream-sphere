@@ -31,6 +31,7 @@ async function saveToDevice(filename: string, blob: Blob): Promise<void> {
 const isNative = Capacitor.isNativePlatform();
 export interface DownloadItem {
   id: string;               // unique per video/quality/season/ep
+  tmdbId: number;
   title: string;
   posterUrl?: string;
   type: "movie" | "tv";
