@@ -2,7 +2,7 @@ import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { useCallback, useEffect, useState } from "react";
-async function saveToDevice(filename: string, blob: Blob): Promise<void> {
+async function saveToDevice(filename: string, blob: Blob): Promise<string> {
   if (!isNative) return;
 
   const buffer = await blob.arrayBuffer();
@@ -26,6 +26,12 @@ async function saveToDevice(filename: string, blob: Blob): Promise<void> {
     path: `iBlix Movie Streams/${filename}`,
     data: base64,
     directory: Directory.Documents,
+const uri = await Filesystem.getUri({
+  path: `iBlix Movie Streams/${filename}`,
+  directory: Directory.Documents,
+});
+
+return uri.uri;
   });
 }
 const isNative = Capacitor.isNativePlatform();
