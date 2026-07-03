@@ -6,6 +6,7 @@ interface OfflinePlugin {
   }): Promise<{
     exists: boolean;
     path: string;
+    webPath: string;
   }>;
 }
 
