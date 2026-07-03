@@ -1,3 +1,5 @@
+import { Capacitor } from "@capacitor/core";
+import { getOfflineMovie } from "@/services/offline";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
 import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2 } from "lucide-react";
@@ -52,7 +54,19 @@ const [isOfflineMovie, setIsOfflineMovie] = useState(false);
   const loadSources = useCallback(async () => {
     setStatus("loading");
     setErrorMsg("");
- // ---------- Check for offline copy first ----------
+const offlineMovie = getOfflineMovie(tmdbId);
+
+if (offlineMovie) {
+  const video = videoRef.current;
+
+  if (video && offlineMovie.localPath) {
+    video.src = Capacitor.convertFileSrc(offlineMovie.localPath);
+    setStatus("ready");
+    video.play().catch(() => {});
+    return;
+  }
+}
+    // ---------- Check for offline copy first ----------
 const safe = title
   .replace(/[^\w\s-]+/g, "")
   .trim()
