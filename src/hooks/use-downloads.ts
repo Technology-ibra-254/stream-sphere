@@ -37,6 +37,7 @@ export interface DownloadItem {
   season?: number;
   episode?: number;
   quality: number;          // 720, 1080…
+  filename: string;
   url: string;              // source url (proxied)
   sizeMB?: number;
   addedAt: number;
