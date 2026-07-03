@@ -1,14 +1,15 @@
-import { Capacitor } from "@capacitor/core";
+import { registerPlugin } from "@capacitor/core";
 
-export async function getOfflineMoviePath(
-  id: string,
-  quality: number
-): Promise<string | null> {
-
-  if (!Capacitor.isNativePlatform()) {
-    return null;
-  }
-
-  // Native implementation comes next.
-  return null;
+interface OfflinePlugin {
+  movieExists(options: {
+    filename: string;
+  }): Promise<{
+    exists: boolean;
+    path: string;
+  }>;
 }
+
+const Offline =
+  registerPlugin<OfflinePlugin>("OfflinePlugin");
+
+export default Offline;
