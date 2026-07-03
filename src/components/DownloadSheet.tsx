@@ -65,6 +65,7 @@ export const DownloadSheet = ({
     const id = `${safe}${epSeg}_${s.quality}`;
     downloadsManager.enqueue({
       id,
+      tmdbId,
       title: title + epSeg.replace("_", " "),
       posterUrl,
       type: typeof season === "number" && season > 0 ? "tv" : "movie",
