@@ -20,7 +20,7 @@ interface DownloadSheetProps {
 }
 
 export const DownloadSheet = ({
-  open, onClose, title, posterUrl, year, season, episode, streams: streamsProp,
+  open, onClose, tmdbId, title, posterUrl, year, season, episode, streams: streamsProp,
 }: DownloadSheetProps) => {
   const navigate = useNavigate();
   const [streams, setStreams] = useState<PlexHDStream[]>(streamsProp ?? []);
