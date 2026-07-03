@@ -2,6 +2,32 @@ import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { useCallback, useEffect, useState } from "react";
+async function saveToDevice(filename: string, blob: Blob): Promise<void> {
+  if (!isNative) return;
+
+  const buffer = await blob.arrayBuffer();
+
+  const bytes = new Uint8Array(buffer);
+
+  let binary = "";
+  bytes.forEach((b) => {
+    binary += String.fromCharCode(b);
+  });
+
+  const base64 = btoa(binary);
+
+  await Filesystem.mkdir({
+    path: "iBlix Movie Streams",
+    directory: Directory.Documents,
+    recursive: true,
+  }).catch(() => {});
+
+  await Filesystem.writeFile({
+    path: `iBlix Movie Streams/${filename}`,
+    data: base64,
+    directory: Directory.Documents,
+  });
+}
 const isNative = Capacitor.isNativePlatform();
 export interface DownloadItem {
   id: string;               // unique per video/quality/season/ep
