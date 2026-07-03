@@ -26,6 +26,7 @@ const HeroSlider = ({ movies }: HeroSliderProps) => {
   const next = items[(current + 1) % items.length];
   const title = movie.title || movie.name || "";
   const isTV = !!movie.name && !movie.title;
+  const year = (movie.release_date || movie.first_air_date || "").slice(0, 4);
   const genres = (movie.genre_ids || []).slice(0, 3).join(" · ");
 
   const go = (delta: number) =>
@@ -131,8 +132,13 @@ const HeroSlider = ({ movies }: HeroSliderProps) => {
             transition={{ duration: 0.35 }}
           >
             <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground truncate">{title}</h1>
-            <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
-              {isTV ? "TV Series" : "Movie"}{genres ? ` · ${genres}` : ""} · ⭐ {movie.vote_average.toFixed(1)}
+            <p className="mt-1 text-xs sm:text-sm text-muted-foreground flex items-center justify-center gap-2 flex-wrap">
+              {year && <span className="font-bold text-foreground/90">{year}</span>}
+              {year && <span>·</span>}
+              <span>{isTV ? "TV Series" : "Movie"}</span>
+              {genres && <><span>·</span><span>{genres}</span></>}
+              <span>·</span>
+              <span>⭐ {movie.vote_average.toFixed(1)}</span>
             </p>
 
             <div className="mt-4 flex items-center justify-center gap-3">

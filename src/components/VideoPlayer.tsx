@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
-import { AlertTriangle, Loader2, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2 } from "lucide-react";
+import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
@@ -39,6 +39,14 @@ const VideoPlayer = ({
   const [locked, setLocked] = useState(false);
   const [menuOpen, setMenuOpen] = useState<null | "quality" | "subtitle">(null);
   const [autoRotated, setAutoRotated] = useState(false);
+  const [controlsVisible, setControlsVisible] = useState(true);
+  const hideTimerRef = useRef<number | null>(null);
+
+  const revealControls = useCallback(() => {
+    setControlsVisible(true);
+    if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
+    hideTimerRef.current = window.setTimeout(() => setControlsVisible(false), 3500);
+  }, []);
 
   const loadSources = useCallback(async () => {
     setStatus("loading");
@@ -95,7 +103,8 @@ const VideoPlayer = ({
       video.play().catch(() => {});
       if (!autoRotated) {
         setAutoRotated(true);
-        setLocked(true);
+        // Auto-hide controls a moment after playback starts; user can tap to reveal.
+        window.setTimeout(() => setControlsVisible(false), 1800);
         const el = containerRef.current as HTMLElement & { requestFullscreen?: () => Promise<void> } | null;
         const tryLock = () => {
           try { (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.("landscape").catch(() => {}); } catch { /* ignore */ }
@@ -168,6 +177,7 @@ const VideoPlayer = ({
   return (
     <div
       ref={containerRef}
+      onClick={revealControls}
       className="group relative w-full aspect-video overflow-hidden border border-border bg-black"
     >
       <video
@@ -175,7 +185,7 @@ const VideoPlayer = ({
         className="absolute inset-0 h-full w-full bg-black"
         style={{ accentColor: "hsl(var(--primary))", colorScheme: "dark" }}
         playsInline
-        controls={!locked}
+        controls={controlsVisible && !locked}
         controlsList="nodownload noremoteplayback noplaybackrate"
         disablePictureInPicture={false}
         crossOrigin="anonymous"
@@ -185,10 +195,11 @@ const VideoPlayer = ({
         {status === "loading" && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-background/90"
+            className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-background/95"
           >
-            <Loader2 className="h-10 w-10 text-primary animate-spin" />
-            <p className="text-sm text-muted-foreground">Loading stream…</p>
+            <span className="font-black tracking-tighter text-primary text-4xl drop-shadow-[0_0_20px_rgba(220,38,38,0.5)]">iBlix</span>
+            <div className="h-8 w-8 rounded-full border-[3px] border-primary/25 border-t-primary animate-spin" />
+            <p className="text-xs text-muted-foreground font-bold tracking-widest uppercase">Preparing stream…</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -207,16 +218,20 @@ const VideoPlayer = ({
       {locked && (
         <div
           className="absolute inset-0 z-40 bg-transparent"
-          onClick={(e) => e.stopPropagation()}
+          onClick={(e) => { e.stopPropagation(); revealControls(); }}
           aria-label="Screen locked"
         />
       )}
 
-      {/* Controls */}
-      <div className="absolute right-2 top-2 z-50 flex gap-2 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
+      {/* Controls — auto-hide on play, reappear on tap */}
+      <div
+        className={`absolute right-2 top-2 z-50 flex gap-2 transition-opacity duration-300 ${
+          controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
+        }`}
+      >
         <button
           type="button"
-          onClick={() => setLocked((v) => !v)}
+          onClick={(e) => { e.stopPropagation(); setLocked((v) => !v); revealControls(); }}
           className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
           aria-label={locked ? "Unlock screen" : "Lock screen"}
         >

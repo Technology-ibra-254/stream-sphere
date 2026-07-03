@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { Home, Clapperboard, Tv, Download, User, Search } from "lucide-react";
 import { useInstalledApp } from "@/hooks/use-installed-app";
+import DesktopSidebar from "@/components/DesktopSidebar";
 
 const NAV_ITEMS = [
   { icon: Home, label: "Home", path: "/" },
@@ -23,6 +24,7 @@ const BottomNav = () => {
 
   return (
     <>
+      <DesktopSidebar />
       <button
         onClick={() => navigate("/search")}
         aria-label="Search"

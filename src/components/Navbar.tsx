@@ -125,38 +125,58 @@ const Navbar = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="fixed inset-0 z-40 bg-background/80 md:hidden"
+              transition={{ duration: 0.25 }}
+              className="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm md:hidden"
               onClick={() => setMobileOpen(false)}
             />
             <motion.div
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="fixed top-0 right-0 bottom-0 z-50 w-72 bg-card border-l border-border md:hidden overflow-y-auto"
+              transition={{ type: "spring", stiffness: 320, damping: 32 }}
+              className="fixed top-0 right-0 bottom-0 z-50 w-[85%] max-w-sm bg-gradient-to-b from-black via-neutral-950 to-black border-l border-white/10 md:hidden overflow-y-auto"
             >
-              <div className="p-6 pt-20">
-                <div className="space-y-1">
-                  {MENU_LINKS.map((link, i) => (
-                    <motion.div
-                      key={link.label}
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: i * 0.04 }}
+              {/* Hero header — Netflix style */}
+              <div className="relative px-6 pt-8 pb-6 border-b border-white/10">
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-md bg-primary/90 flex items-center justify-center text-white text-2xl font-black tracking-tighter shadow-lg">
+                    iB
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-white font-extrabold text-lg leading-tight">Welcome</p>
+                    <button
+                      onClick={() => { setMobileOpen(false); navigate("/me"); }}
+                      className="text-xs font-bold text-primary hover:underline"
                     >
-                      <Link
-                        to={link.to}
-                        onClick={() => setMobileOpen(false)}
-                        className="flex items-center gap-3 rounded-lg px-4 py-3 text-base font-extrabold text-foreground hover:bg-accent transition-colors"
-                      >
-                        <link.icon className="h-5 w-5 text-primary" />
-                        {link.label}
-                      </Link>
-                    </motion.div>
-                  ))}
+                      Manage Profile →
+                    </button>
+                  </div>
+                </div>
               </div>
 
+              {/* Large Netflix-style menu list */}
+              <div className="px-2 py-4">
+                {MENU_LINKS.map((link, i) => (
+                  <motion.div
+                    key={link.label}
+                    initial={{ opacity: 0, x: 30 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.035 }}
+                  >
+                    <Link
+                      to={link.to}
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center gap-4 px-5 py-4 text-white/90 hover:text-white hover:bg-white/5 rounded-lg transition-colors group"
+                    >
+                      <link.icon className="h-6 w-6 text-white/60 group-hover:text-primary transition-colors" />
+                      <span className="text-lg font-extrabold tracking-tight flex-1">{link.label}</span>
+                    </Link>
+                  </motion.div>
+                ))}
+              </div>
+
+              <div className="px-6 py-6 border-t border-white/10 mt-4">
+                <p className="text-[10px] tracking-[0.3em] uppercase text-white/40 font-bold">iBlix · Stream Freely</p>
               </div>
             </motion.div>
           </>
