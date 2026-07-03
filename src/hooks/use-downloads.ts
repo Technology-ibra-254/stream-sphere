@@ -143,7 +143,14 @@ async function startDownload(item: DownloadItem) {
       }
     }
     const blob = new Blob(chunks as BlobPart[], { type: "video/mp4" });
-    await idbPut(item.id, blob);
+
+const filename = `${item.title.replace(/[\\/:*?"<>|]/g, "_")}_${item.quality}p.mp4`;
+
+if (isNative) {
+  await saveToDevice(filename, blob);
+} else {
+  await idbPut(item.id, blob);
+}
     update(item.id, {
       status: "done", progress: 1, received, total: total || received,
       sizeMB: Math.round((received / (1024 * 1024)) * 10) / 10,
