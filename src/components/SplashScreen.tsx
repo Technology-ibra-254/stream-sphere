@@ -1,19 +1,30 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import splashLogo from "@/assets/iblix-splash-logo.png";
 
 interface SplashScreenProps {
   onComplete?: () => void;
 }
 
+const NAME = "iBlix";
+
 export const SplashScreen = ({ onComplete }: SplashScreenProps) => {
-  const [phase, setPhase] = useState<"logo" | "exit">("logo");
+  const [typed, setTyped] = useState("");
+  const [phase, setPhase] = useState<"typing" | "exit">("typing");
+
+  // Typewriter effect
+  useEffect(() => {
+    let i = 0;
+    const iv = setInterval(() => {
+      i += 1;
+      setTyped(NAME.slice(0, i));
+      if (i >= NAME.length) clearInterval(iv);
+    }, 180);
+    return () => clearInterval(iv);
+  }, []);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setPhase("exit");
-    }, 2200);
-    return () => clearTimeout(timer);
+    const t = setTimeout(() => setPhase("exit"), 2600);
+    return () => clearTimeout(t);
   }, []);
 
   return (
@@ -23,49 +34,26 @@ export const SplashScreen = ({ onComplete }: SplashScreenProps) => {
           key="splash"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.6, ease: "easeInOut" }}
-          className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-background"
+          transition={{ duration: 0.5, ease: "easeInOut" }}
+          className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-black"
         >
-          {/* Netflix-style logo zoom-in */}
-          <motion.div
-            initial={{ scale: 0.3, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{
-              scale: { duration: 1.2, ease: [0.25, 0.46, 0.45, 0.94] },
-              opacity: { duration: 0.8 },
-            }}
-          >
-            <img
-              src={splashLogo}
-              alt="iBlix"
-              className="h-28 w-auto md:h-40"
+          <div className="flex items-baseline">
+            <span className="font-black tracking-tighter text-red-600 text-6xl sm:text-8xl leading-none drop-shadow-[0_0_30px_rgba(220,38,38,0.55)]">
+              {typed}
+            </span>
+            <motion.span
+              animate={{ opacity: [1, 0, 1] }}
+              transition={{ duration: 0.8, repeat: Infinity }}
+              className="ml-1 inline-block w-[6px] h-10 sm:h-14 bg-red-600 rounded-sm"
             />
-          </motion.div>
+          </div>
 
-          {/* Powered by iBK - fades in after logo */}
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.0, duration: 0.5 }}
-            className="mt-4 text-sm font-medium tracking-wider text-muted-foreground"
-          >
-            powered by <span className="text-primary font-bold">iBK</span>
-          </motion.p>
+          {/* Red loading circle */}
+          <div className="mt-12 h-10 w-10 rounded-full border-[3px] border-red-600/25 border-t-red-600 animate-spin" />
 
-          {/* Subtle loading bar */}
-          <motion.div
-            className="mt-8 h-0.5 w-16 overflow-hidden rounded-full bg-secondary"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6 }}
-          >
-            <motion.div
-              className="h-full bg-primary"
-              initial={{ x: "-100%" }}
-              animate={{ x: "100%" }}
-              transition={{ repeat: Infinity, duration: 0.8, ease: "easeInOut" }}
-            />
-          </motion.div>
+          <p className="mt-6 text-xs font-semibold tracking-[0.35em] text-white/50 uppercase">
+            powered by iBK
+          </p>
         </motion.div>
       )}
     </AnimatePresence>
