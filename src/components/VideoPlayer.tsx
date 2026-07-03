@@ -41,7 +41,7 @@ const VideoPlayer = ({
   const [autoRotated, setAutoRotated] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   const hideTimerRef = useRef<number | null>(null);
-const [offlinePath, setOfflinePath] = useState<string | null>(null);
+const [offlineWebPath, setOfflineWebPath] = useState<string | null>(null);
 const [isOfflineMovie, setIsOfflineMovie] = useState(false);
   const revealControls = useCallback(() => {
     setControlsVisible(true);
@@ -71,7 +71,7 @@ try {
   });
 
   if (local.exists) {
-    setOfflinePath(local.path);
+    setOfflineWebPath(local.webPath);
     setIsOfflineMovie(true);
     setStatus("ready");
     return;
