@@ -41,7 +41,8 @@ const VideoPlayer = ({
   const [autoRotated, setAutoRotated] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   const hideTimerRef = useRef<number | null>(null);
-
+const [offlinePath, setOfflinePath] = useState<string | null>(null);
+const [isOfflineMovie, setIsOfflineMovie] = useState(false);
   const revealControls = useCallback(() => {
     setControlsVisible(true);
     if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
