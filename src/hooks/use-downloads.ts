@@ -1,5 +1,8 @@
+import { Capacitor } from "@capacitor/core";
+import { Filesystem, Directory } from "@capacitor/filesystem";
+import { LocalNotifications } from "@capacitor/local-notifications";
 import { useCallback, useEffect, useState } from "react";
-
+const isNative = Capacitor.isNativePlatform();
 export interface DownloadItem {
   id: string;               // unique per video/quality/season/ep
   title: string;
