@@ -70,49 +70,9 @@ const Me = () => {
     );
   }
 
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Navbar />
-        <div className="pt-20 pb-28 px-4 max-w-md mx-auto">
-          <div className="text-center mb-8">
-            <div className="w-20 h-20 rounded-full bg-white flex items-center justify-center mx-auto mb-4 overflow-hidden shadow-lg">
-              <img src={iblixLogo} alt="iBlix" className="w-14 h-14 object-contain" />
-            </div>
-            <h1 className="text-2xl font-extrabold text-foreground mb-2">Sign in to iBlix</h1>
-            <p className="text-sm text-muted-foreground">Sync your list, history and downloads.</p>
-          </div>
-          <form onSubmit={handleEmailAuth} className="space-y-3">
-            <input
-              type="email" placeholder="Email" value={email}
-              onChange={(e) => setEmail(e.target.value)} required
-              className="w-full h-12 rounded-xl border border-border bg-card px-4 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-            />
-            <input
-              type="password" placeholder="Password" value={password}
-              onChange={(e) => setPassword(e.target.value)} required minLength={6}
-              className="w-full h-12 rounded-xl border border-border bg-card px-4 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-            />
-            {error && <p className="text-xs text-destructive">{error}</p>}
-            <Button type="submit" disabled={authLoading} className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-bold">
-              {authLoading ? "Please wait..." : isSignUp ? "Create Account" : "Sign In"}
-            </Button>
-            <button
-              type="button"
-              onClick={() => { setIsSignUp(!isSignUp); setError(""); }}
-              className="w-full text-sm text-muted-foreground hover:text-foreground text-center"
-            >
-              {isSignUp ? "Already have an account? Sign in" : "Don't have an account? Sign up"}
-            </button>
-          </form>
-        </div>
-        <BottomNav />
-      </div>
-    );
-  }
-
-  const displayName = user.email?.split("@")[0] || "User";
-  const userId = (user.id || "").replace(/-/g, "").slice(0, 12).toUpperCase();
+  // Signed-out users see the SAME layout — nothing gets persisted server-side.
+  const displayName = user ? (user.email?.split("@")[0] || "User") : "Guest";
+  const userId = user ? (user.id || "").replace(/-/g, "").slice(0, 12).toUpperCase() : "GUEST";
 
   return (
     <div className="min-h-screen bg-background">
@@ -143,6 +103,33 @@ const Me = () => {
             <QrCode className="h-5 w-5" />
           </button>
         </div>
+
+        {/* Guest banner — invite to create account, but nothing is blocked */}
+        {!user && (
+          <div className="mb-3 rounded-2xl border border-primary/40 bg-primary/10 px-4 py-3.5">
+            <p className="text-sm font-extrabold text-foreground">You're browsing as Guest</p>
+            <p className="text-[11px] text-muted-foreground mt-0.5">
+              Nothing gets saved to your account until you sign up. Create one anytime — it takes seconds.
+            </p>
+            <div className="mt-2 flex gap-2">
+              <Button
+                size="sm"
+                onClick={() => navigate("/profile")}
+                className="h-8 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs"
+              >
+                Create account
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => navigate("/profile")}
+                className="h-8 font-bold text-xs"
+              >
+                Sign in
+              </Button>
+            </div>
+          </div>
+        )}
 
         {/* Premium banner */}
         <motion.button
@@ -228,12 +215,14 @@ const Me = () => {
           </Card>
         </div>
 
-        <button
-          onClick={signOut}
-          className="w-full mt-4 rounded-2xl border border-border bg-card px-4 py-3.5 flex items-center justify-center gap-2 text-sm font-bold text-destructive hover:bg-destructive/10"
-        >
-          <LogOut className="h-4 w-4" /> Sign Out
-        </button>
+        {user && (
+          <button
+            onClick={signOut}
+            className="w-full mt-4 rounded-2xl border border-border bg-card px-4 py-3.5 flex items-center justify-center gap-2 text-sm font-bold text-destructive hover:bg-destructive/10"
+          >
+            <LogOut className="h-4 w-4" /> Sign Out
+          </button>
+        )}
       </div>
       <BottomNav />
     </div>

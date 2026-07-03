@@ -16,8 +16,8 @@ interface OnboardingScreenProps {
 const SLIDES = [
   {
     icon: Film,
-    title: "Unlimited Movies & Shows",
-    description: "Stream thousands of movies and TV series in HD & 4K quality, completely free.",
+    title: "Unlimited entertainment. One app.",
+    description: "Thousands of movies and TV shows, streamed instantly — no fees, no limits.",
   },
   {
     icon: Tv,
