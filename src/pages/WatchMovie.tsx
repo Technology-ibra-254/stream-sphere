@@ -101,6 +101,7 @@ const WatchMovie = () => {
       <DownloadSheet
         open={showDownload}
         onClose={() => setShowDownload(false)}
+        tmdbId={movie.id}
         title={title}
         posterUrl={poster}
         year={(movie.release_date || "").slice(0, 4)}
