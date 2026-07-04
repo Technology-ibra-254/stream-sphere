@@ -156,10 +156,13 @@ async function startDownload(item: DownloadItem) {
 
 const filename = item.filename;
 
+let localPath = "";
+
 if (isNative) {
-  await saveToDevice(filename, blob);
+  localPath = await saveToDevice(filename, blob);
 } else {
   await idbPut(item.id, blob);
+  localPath = filename;
 }
     update(item.id, {
   status: "done",
@@ -168,9 +171,7 @@ if (isNative) {
   total: total || received,
   sizeMB: Math.round((received / (1024 * 1024)) * 10) / 10,
   downloadedAt: Date.now(),
-  localPath: isNative
-    ? `Documents/iBlix Movie Streams/${filename}`
-    : filename,
+  localPath,
 });
   } catch (e) {
     if ((e as Error).name === "AbortError") {
