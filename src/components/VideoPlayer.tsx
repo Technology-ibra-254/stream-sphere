@@ -4,6 +4,7 @@ import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureIn
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
+import { getSavedProgress, saveProgressToStore } from "@/hooks/use-watchlist";
 
 interface VideoPlayerProps {
   tmdbId: number;
