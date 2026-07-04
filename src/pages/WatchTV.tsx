@@ -169,6 +169,7 @@ const WatchTV = () => {
       <DownloadSheet
         open={showDownload}
         onClose={() => setShowDownload(false)}
+        tmdbId={show.id}
         title={`${show.name} — S${season}E${episode}`}
         posterUrl={poster}
         year={(show.first_air_date || "").slice(0, 4)}

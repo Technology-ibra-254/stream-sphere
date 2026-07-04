@@ -2,18 +2,17 @@ import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { useCallback, useEffect, useState } from "react";
-async function saveToDevice(filename: string, blob: Blob): Promise<string> {
+const isNative = Capacitor.isNativePlatform();
+
+async function saveToDevice(filename: string, blob: Blob): Promise<string | undefined> {
   if (!isNative) return;
 
   const buffer = await blob.arrayBuffer();
-
   const bytes = new Uint8Array(buffer);
-
   let binary = "";
   bytes.forEach((b) => {
     binary += String.fromCharCode(b);
   });
-
   const base64 = btoa(binary);
 
   await Filesystem.mkdir({
@@ -26,15 +25,16 @@ async function saveToDevice(filename: string, blob: Blob): Promise<string> {
     path: `iBlix Movie Streams/${filename}`,
     data: base64,
     directory: Directory.Documents,
-const uri = await Filesystem.getUri({
-  path: `iBlix Movie Streams/${filename}`,
-  directory: Directory.Documents,
-});
-
-return uri.uri;
   });
+
+  const uri = await Filesystem.getUri({
+    path: `iBlix Movie Streams/${filename}`,
+    directory: Directory.Documents,
+  });
+
+  return uri.uri;
 }
-const isNative = Capacitor.isNativePlatform();
+
 export interface DownloadItem {
   id: string;               // unique per video/quality/season/ep
   tmdbId: number;

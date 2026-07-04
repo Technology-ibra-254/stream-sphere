@@ -80,20 +80,8 @@ const epSeg =
 
 const filename = `${safe}${epSeg}_1080p.mp4`;
 
-try {
-  const local = await Offline.movieExists({
-    filename,
-  });
+// (offline movie handled above via getOfflineMovie)
 
-  if (local.exists) {
-    setOfflineWebPath(local.webPath);
-    setIsOfflineMovie(true);
-    setStatus("ready");
-    return;
-  }
-} catch {
-  // ignore and continue online
-}
     try {
       const resolved = await plexhd.resolveDetailPath(title, year, type);
       if (!resolved) {

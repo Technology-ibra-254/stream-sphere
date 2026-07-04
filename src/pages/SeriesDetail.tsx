@@ -247,6 +247,7 @@ const SeriesDetail = () => {
       <DownloadSheet
         open={showDownload}
         onClose={() => setShowDownload(false)}
+        tmdbId={show.id}
         title={show.name || ""}
         posterUrl={posterUrl(show.poster_path)}
         year={(show.first_air_date || "").slice(0, 4)}
