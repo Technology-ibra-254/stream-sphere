@@ -175,20 +175,38 @@ const Me = () => {
               </button>
               {history.length > 0 && (
                 <div className="px-3 pb-3 flex gap-2 overflow-x-auto scrollbar-hide">
-                  {history.slice(0, 8).map((h) => (
-                    <button
-                      key={`${h.type}-${h.id}`}
-                      onClick={() => navigate(h.type === "tv" ? `/series/${h.id}` : `/movie/${h.id}`)}
-                      className="flex-shrink-0 w-24"
-                    >
-                      <div className="aspect-video rounded-md overflow-hidden bg-secondary">
-                        {h.poster_path && (
-                          <img src={posterUrl(h.poster_path, "w300")} alt={h.title} className="h-full w-full object-cover" />
+                  {history.slice(0, 8).map((h) => {
+                    const to =
+                      h.type === "tv"
+                        ? `/watch/tv/${h.id}?s=${h.season || 1}&e=${h.episode || 1}`
+                        : `/watch/movie/${h.id}`;
+                    const pct =
+                      h.progress && h.duration
+                        ? Math.min(100, Math.max(2, (h.progress / h.duration) * 100))
+                        : 0;
+                    return (
+                      <button
+                        key={`${h.type}-${h.id}`}
+                        onClick={() => navigate(to)}
+                        className="flex-shrink-0 w-24"
+                      >
+                        <div className="relative aspect-video rounded-md overflow-hidden bg-secondary">
+                          {h.poster_path && (
+                            <img src={posterUrl(h.poster_path, "w300")} alt={h.title} className="h-full w-full object-cover" />
+                          )}
+                          {pct > 0 && (
+                            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-white/20">
+                              <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
+                            </div>
+                          )}
+                        </div>
+                        <p className="text-[10px] text-foreground truncate mt-1">{h.title}</p>
+                        {h.type === "tv" && h.season && h.episode && (
+                          <p className="text-[9px] text-muted-foreground">S{h.season} E{h.episode}</p>
                         )}
-                      </div>
-                      <p className="text-[10px] text-foreground truncate mt-1">{h.title}</p>
-                    </button>
-                  ))}
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </div>
