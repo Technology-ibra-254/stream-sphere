@@ -100,6 +100,11 @@ const VideoPlayer = ({
 
     const handleCanPlay = () => {
       setStatus("ready");
+      // Resume from saved position when available.
+      const saved = getSavedProgress(tmdbId, type, season, episode);
+      if (saved?.time && saved.time > 5 && (!saved.duration || saved.time < saved.duration - 15)) {
+        try { video.currentTime = saved.time; } catch { /* ignore */ }
+      }
       // Auto play + auto-rotate on first successful load.
       video.play().catch(() => {});
       if (!autoRotated) {
