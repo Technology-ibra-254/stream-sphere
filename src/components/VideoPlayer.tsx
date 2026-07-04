@@ -133,6 +133,23 @@ const VideoPlayer = ({
     video.addEventListener("canplay", handleCanPlay);
     video.addEventListener("error", handleError);
 
+    // Throttled progress persistence (every ~5s) + on pause/unload.
+    let lastSave = 0;
+    const persist = () => {
+      if (!video.duration || Number.isNaN(video.duration)) return;
+      saveProgressToStore(tmdbId, type, season, episode, video.currentTime, video.duration);
+    };
+    const handleTimeUpdate = () => {
+      const now = Date.now();
+      if (now - lastSave < 5000) return;
+      lastSave = now;
+      persist();
+    };
+    const handlePause = () => persist();
+    video.addEventListener("timeupdate", handleTimeUpdate);
+    video.addEventListener("pause", handlePause);
+    window.addEventListener("beforeunload", persist);
+
     if (isHls) {
       if (video.canPlayType("application/vnd.apple.mpegurl")) {
         video.src = current.url;
@@ -152,10 +169,14 @@ const VideoPlayer = ({
     }
 
     return () => {
+      persist();
       video.removeEventListener("canplay", handleCanPlay);
       video.removeEventListener("error", handleError);
+      video.removeEventListener("timeupdate", handleTimeUpdate);
+      video.removeEventListener("pause", handlePause);
+      window.removeEventListener("beforeunload", persist);
     };
-  }, [streams, qualityIdx, autoRotated]);
+  }, [streams, qualityIdx, autoRotated, tmdbId, type, season, episode]);
 
   // Attach subtitle track (WebVTT/SRT proxied through edge fn).
   useEffect(() => {
