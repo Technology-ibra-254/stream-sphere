@@ -4,6 +4,7 @@ import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureIn
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
+import { getSavedProgress, saveProgressToStore } from "@/hooks/use-watchlist";
 
 interface VideoPlayerProps {
   tmdbId: number;
@@ -99,6 +100,11 @@ const VideoPlayer = ({
 
     const handleCanPlay = () => {
       setStatus("ready");
+      // Resume from saved position when available.
+      const saved = getSavedProgress(tmdbId, type, season, episode);
+      if (saved?.time && saved.time > 5 && (!saved.duration || saved.time < saved.duration - 15)) {
+        try { video.currentTime = saved.time; } catch { /* ignore */ }
+      }
       // Auto play + auto-rotate on first successful load.
       video.play().catch(() => {});
       if (!autoRotated) {
@@ -127,6 +133,23 @@ const VideoPlayer = ({
     video.addEventListener("canplay", handleCanPlay);
     video.addEventListener("error", handleError);
 
+    // Throttled progress persistence (every ~5s) + on pause/unload.
+    let lastSave = 0;
+    const persist = () => {
+      if (!video.duration || Number.isNaN(video.duration)) return;
+      saveProgressToStore(tmdbId, type, season, episode, video.currentTime, video.duration);
+    };
+    const handleTimeUpdate = () => {
+      const now = Date.now();
+      if (now - lastSave < 5000) return;
+      lastSave = now;
+      persist();
+    };
+    const handlePause = () => persist();
+    video.addEventListener("timeupdate", handleTimeUpdate);
+    video.addEventListener("pause", handlePause);
+    window.addEventListener("beforeunload", persist);
+
     if (isHls) {
       if (video.canPlayType("application/vnd.apple.mpegurl")) {
         video.src = current.url;
@@ -146,10 +169,14 @@ const VideoPlayer = ({
     }
 
     return () => {
+      persist();
       video.removeEventListener("canplay", handleCanPlay);
       video.removeEventListener("error", handleError);
+      video.removeEventListener("timeupdate", handleTimeUpdate);
+      video.removeEventListener("pause", handlePause);
+      window.removeEventListener("beforeunload", persist);
     };
-  }, [streams, qualityIdx, autoRotated]);
+  }, [streams, qualityIdx, autoRotated, tmdbId, type, season, episode]);
 
   // Attach subtitle track (WebVTT/SRT proxied through edge fn).
   useEffect(() => {

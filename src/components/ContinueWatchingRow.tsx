@@ -34,6 +34,14 @@ const ContinueWatchingRow = () => {
                 <div className="absolute inset-0 bg-background/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                   <Play className="h-8 w-8 text-primary fill-primary" />
                 </div>
+                {item.progress && item.duration ? (
+                  <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/20">
+                    <div
+                      className="h-full bg-primary"
+                      style={{ width: `${Math.min(100, Math.max(2, (item.progress / item.duration) * 100))}%` }}
+                    />
+                  </div>
+                ) : null}
               </div>
               <p className="text-xs font-medium text-foreground truncate">{item.title}</p>
               {item.type === "tv" && item.season && item.episode && (
