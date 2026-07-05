@@ -129,12 +129,17 @@ export const plexhd = {
         scored.sort((a, b) => b.score - a.score);
         const best = scored[0];
         if (best && best.score >= 5) {
-          return { detailPath: best.it.detailPath, subjectId: best.it.subjectId };
+          const result = { detailPath: best.it.detailPath, subjectId: best.it.subjectId };
+          RESOLVE_CACHE.set(cacheKey, result);
+          ssSet(cacheKey, result);
+          return result;
         }
       } catch {
         // try next keyword
       }
     }
+    RESOLVE_CACHE.set(cacheKey, null);
     return null;
+
   },
 };
