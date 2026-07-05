@@ -59,39 +59,25 @@ const [isOfflineMovie, setIsOfflineMovie] = useState(false);
     setErrorMsg("");
     resumeAppliedRef.current = false;
     playAfterSeekRef.current = false;
-const offlineMovie = getOfflineMovie(tmdbId);
+    const offlineMovie = getOfflineMovie(tmdbId);
 
-if (offlineMovie) {
-  const video = videoRef.current;
-
-  if (video && offlineMovie.localPath) {
-    video.src = Capacitor.convertFileSrc(offlineMovie.localPath);
-    const saved = getSavedProgress(tmdbId, type, season, episode);
-    const resumeTime = saved?.time && saved.time > 5 && (!saved.duration || saved.time < saved.duration - 15)
-      ? saved.time
-      : 0;
-    const startOfflinePlayback = () => {
-      setStatus("ready");
-      video.play().catch(() => {});
-    };
-    const applyOfflineResume = () => {
-      if (resumeAppliedRef.current || !resumeTime) {
-        startOfflinePlayback();
+    if (offlineMovie?.localPath) {
+      const video = videoRef.current;
+      if (video) {
+        const saved = getSavedProgress(tmdbId, type, season, episode);
+        const resumeTime =
+          saved?.time && saved.time > 5 && (!saved.duration || saved.time < saved.duration - 15)
+            ? Math.floor(saved.time)
+            : 0;
+        const src = Capacitor.convertFileSrc(offlineMovie.localPath);
+        // Media Fragment `#t=` gives native, stutter-free start position.
+        video.src = resumeTime ? `${src}#t=${resumeTime}` : src;
+        setStatus("ready");
+        video.play().catch(() => {});
         return;
       }
-      resumeAppliedRef.current = true;
-      playAfterSeekRef.current = true;
-      video.currentTime = resumeTime;
-    };
+    }
 
-    video.addEventListener("loadedmetadata", applyOfflineResume, { once: true });
-    video.addEventListener("seeked", startOfflinePlayback, { once: true });
-    video.addEventListener("canplay", () => {
-      if (!playAfterSeekRef.current) startOfflinePlayback();
-    }, { once: true });
-    return;
-  }
-}
     // ---------- Check for offline copy first ----------
 const safe = title
   .replace(/[^\w\s-]+/g, "")
