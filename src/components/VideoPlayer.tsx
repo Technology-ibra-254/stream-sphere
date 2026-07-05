@@ -61,34 +61,20 @@ const [isOfflineMovie, setIsOfflineMovie] = useState(false);
     playAfterSeekRef.current = false;
     const offlineMovie = getOfflineMovie(tmdbId);
 
-    if (offlineMovie?.localPath) {
-      const video = videoRef.current;
-      if (video) {
-        const src = Capacitor.convertFileSrc(offlineMovie.localPath);
+if (offlineMovie?.localPath) {
+  setOfflineWebPath(
+    Capacitor.convertFileSrc(offlineMovie.localPath)
+  );
+  setIsOfflineMovie(true);
+  setStatus("ready");
+  return;
+}
 
-setOfflineWebPath(src);
-setIsOfflineMovie(true);
+setOfflineWebPath(null);
+setIsOfflineMovie(false);
 
-return;
-      }
-    }
-
-    // ---------- Check for offline copy first ----------
-const safe = title
-  .replace(/[^\w\s-]+/g, "")
-  .trim()
-  .replace(/\s+/g, "_");
-
-const epSeg =
-  type === "tv"
-    ? `_S${season}E${episode}`
-    : "";
-
-const filename = `${safe}${epSeg}_1080p.mp4`;
-
-// (offline movie handled above via getOfflineMovie)
-
-    try {
+    // ---------- Online playback ----------
+try {
       const resolved = await plexhd.resolveDetailPath(title, year, type);
       if (!resolved) {
         setStatus("error");
@@ -104,7 +90,9 @@ const filename = `${safe}${epSeg}_1080p.mp4`;
         return;
       }
       // Sort by quality descending, pick highest first.
-      const sorted = [...src.stream].sort((a, b) => b.quality - a.quality);
+   setIsOfflineMovie(false);
+setOfflineWebPath(null); 
+  const sorted = [...src.stream].sort((a, b) => b.quality - a.quality);
       setStreams(sorted);
       setCaptions(src.caption ?? []);
       // Default to English subtitle when present.
