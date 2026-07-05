@@ -91,6 +91,11 @@ export const plexhd = {
     year?: string,
     mediaType?: "movie" | "tv",
   ): Promise<{ detailPath: string; subjectId: string } | null> {
+    const cacheKey = `plexhd:resolve:${mediaType || "any"}:${title}:${year || ""}`;
+    if (RESOLVE_CACHE.has(cacheKey)) return RESOLVE_CACHE.get(cacheKey)!;
+    const cached = ssGet<{ detailPath: string; subjectId: string }>(cacheKey);
+    if (cached) { RESOLVE_CACHE.set(cacheKey, cached); return cached; }
+
     const norm = (s: string) =>
       s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     // Strip trailing season markers like "S1", "S1-S5" that PlexHD appends to TV titles.
