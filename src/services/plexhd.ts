@@ -57,12 +57,32 @@ async function callJson<T>(action: string, params: Record<string, string | numbe
   return res.json() as Promise<T>;
 }
 
+// In-memory + sessionStorage caches so revisiting a title skips network round-trips.
+const RESOLVE_CACHE = new Map<string, { detailPath: string; subjectId: string } | null>();
+const VID_CACHE = new Map<string, PlexHDVidSource>();
+
+function ssGet<T>(key: string): T | null {
+  try { const v = sessionStorage.getItem(key); return v ? (JSON.parse(v) as T) : null; } catch { return null; }
+}
+function ssSet(key: string, value: unknown) {
+  try { sessionStorage.setItem(key, JSON.stringify(value)); } catch { /* ignore */ }
+}
+
 export const plexhd = {
   search: (keyword: string, page = 1) =>
     callJson<{ items: PlexHDSearchItem[]; pager?: unknown }>("search", { keyword, page }),
 
-  vidSource: (detailPath: string, sea = 0, eps = 0) =>
-    callJson<PlexHDVidSource>("vid-source", { detailPath, sea, eps }),
+  async vidSource(detailPath: string, sea = 0, eps = 0): Promise<PlexHDVidSource> {
+    const key = `plexhd:vid:${detailPath}:${sea}:${eps}`;
+    if (VID_CACHE.has(key)) return VID_CACHE.get(key)!;
+    const cached = ssGet<PlexHDVidSource>(key);
+    if (cached) { VID_CACHE.set(key, cached); return cached; }
+    const res = await callJson<PlexHDVidSource>("vid-source", { detailPath, sea, eps });
+    VID_CACHE.set(key, res);
+    ssSet(key, res);
+    return res;
+  },
+
 
   // Given a TMDB title, find best matching PlexHD detailPath.
   // `mediaType`: "movie" (type=1) or "tv" (type=2) filters out music videos, clips, etc.
@@ -71,6 +91,11 @@ export const plexhd = {
     year?: string,
     mediaType?: "movie" | "tv",
   ): Promise<{ detailPath: string; subjectId: string } | null> {
+    const cacheKey = `plexhd:resolve:${mediaType || "any"}:${title}:${year || ""}`;
+    if (RESOLVE_CACHE.has(cacheKey)) return RESOLVE_CACHE.get(cacheKey)!;
+    const cached = ssGet<{ detailPath: string; subjectId: string }>(cacheKey);
+    if (cached) { RESOLVE_CACHE.set(cacheKey, cached); return cached; }
+
     const norm = (s: string) =>
       s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     // Strip trailing season markers like "S1", "S1-S5" that PlexHD appends to TV titles.
@@ -104,12 +129,17 @@ export const plexhd = {
         scored.sort((a, b) => b.score - a.score);
         const best = scored[0];
         if (best && best.score >= 5) {
-          return { detailPath: best.it.detailPath, subjectId: best.it.subjectId };
+          const result = { detailPath: best.it.detailPath, subjectId: best.it.subjectId };
+          RESOLVE_CACHE.set(cacheKey, result);
+          ssSet(cacheKey, result);
+          return result;
         }
       } catch {
         // try next keyword
       }
     }
+    RESOLVE_CACHE.set(cacheKey, null);
     return null;
+
   },
 };
