@@ -64,17 +64,12 @@ const [isOfflineMovie, setIsOfflineMovie] = useState(false);
     if (offlineMovie?.localPath) {
       const video = videoRef.current;
       if (video) {
-        const saved = getSavedProgress(tmdbId, type, season, episode);
-        const resumeTime =
-          saved?.time && saved.time > 5 && (!saved.duration || saved.time < saved.duration - 15)
-            ? Math.floor(saved.time)
-            : 0;
         const src = Capacitor.convertFileSrc(offlineMovie.localPath);
-        // Media Fragment `#t=` gives native, stutter-free start position.
-        video.src = resumeTime ? `${src}#t=${resumeTime}` : src;
-        setStatus("ready");
-        video.play().catch(() => {});
-        return;
+
+setOfflineWebPath(src);
+setIsOfflineMovie(true);
+
+return;
       }
     }
 
