@@ -57,12 +57,32 @@ async function callJson<T>(action: string, params: Record<string, string | numbe
   return res.json() as Promise<T>;
 }
 
+// In-memory + sessionStorage caches so revisiting a title skips network round-trips.
+const RESOLVE_CACHE = new Map<string, { detailPath: string; subjectId: string } | null>();
+const VID_CACHE = new Map<string, PlexHDVidSource>();
+
+function ssGet<T>(key: string): T | null {
+  try { const v = sessionStorage.getItem(key); return v ? (JSON.parse(v) as T) : null; } catch { return null; }
+}
+function ssSet(key: string, value: unknown) {
+  try { sessionStorage.setItem(key, JSON.stringify(value)); } catch { /* ignore */ }
+}
+
 export const plexhd = {
   search: (keyword: string, page = 1) =>
     callJson<{ items: PlexHDSearchItem[]; pager?: unknown }>("search", { keyword, page }),
 
-  vidSource: (detailPath: string, sea = 0, eps = 0) =>
-    callJson<PlexHDVidSource>("vid-source", { detailPath, sea, eps }),
+  async vidSource(detailPath: string, sea = 0, eps = 0): Promise<PlexHDVidSource> {
+    const key = `plexhd:vid:${detailPath}:${sea}:${eps}`;
+    if (VID_CACHE.has(key)) return VID_CACHE.get(key)!;
+    const cached = ssGet<PlexHDVidSource>(key);
+    if (cached) { VID_CACHE.set(key, cached); return cached; }
+    const res = await callJson<PlexHDVidSource>("vid-source", { detailPath, sea, eps });
+    VID_CACHE.set(key, res);
+    ssSet(key, res);
+    return res;
+  },
+
 
   // Given a TMDB title, find best matching PlexHD detailPath.
   // `mediaType`: "movie" (type=1) or "tv" (type=2) filters out music videos, clips, etc.
