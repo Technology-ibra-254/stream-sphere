@@ -32,6 +32,8 @@ const VideoPlayer = ({
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const hlsRef = useRef<Hls | null>(null);
+  const resumeAppliedRef = useRef(false);
+  const playAfterSeekRef = useRef(false);
 
   const [streams, setStreams] = useState<PlexHDStream[]>([]);
   const [captions, setCaptions] = useState<PlexHDCaption[]>([]);
@@ -55,6 +57,8 @@ const [isOfflineMovie, setIsOfflineMovie] = useState(false);
   const loadSources = useCallback(async () => {
     setStatus("loading");
     setErrorMsg("");
+    resumeAppliedRef.current = false;
+    playAfterSeekRef.current = false;
 const offlineMovie = getOfflineMovie(tmdbId);
 
 if (offlineMovie) {
@@ -62,8 +66,29 @@ if (offlineMovie) {
 
   if (video && offlineMovie.localPath) {
     video.src = Capacitor.convertFileSrc(offlineMovie.localPath);
-    setStatus("ready");
-    video.play().catch(() => {});
+    const saved = getSavedProgress(tmdbId, type, season, episode);
+    const resumeTime = saved?.time && saved.time > 5 && (!saved.duration || saved.time < saved.duration - 15)
+      ? saved.time
+      : 0;
+    const startOfflinePlayback = () => {
+      setStatus("ready");
+      video.play().catch(() => {});
+    };
+    const applyOfflineResume = () => {
+      if (resumeAppliedRef.current || !resumeTime) {
+        startOfflinePlayback();
+        return;
+      }
+      resumeAppliedRef.current = true;
+      playAfterSeekRef.current = true;
+      video.currentTime = resumeTime;
+    };
+
+    video.addEventListener("loadedmetadata", applyOfflineResume, { once: true });
+    video.addEventListener("seeked", startOfflinePlayback, { once: true });
+    video.addEventListener("canplay", () => {
+      if (!playAfterSeekRef.current) startOfflinePlayback();
+    }, { once: true });
     return;
   }
 }
@@ -151,13 +176,7 @@ const filename = `${safe}${epSeg}_1080p.mp4`;
 
     const handleCanPlay = () => {
       setStatus("ready");
-      // Resume from saved position when available.
-      const saved = getSavedProgress(tmdbId, type, season, episode);
-      if (saved?.time && saved.time > 5 && (!saved.duration || saved.time < saved.duration - 15)) {
-        try { video.currentTime = saved.time; } catch { /* ignore */ }
-      }
-      // Auto play + auto-rotate on first successful load.
-      video.play().catch(() => {});
+      if (!playAfterSeekRef.current) video.play().catch(() => {});
       if (!autoRotated) {
         setAutoRotated(true);
         // Auto-hide controls a moment after playback starts; user can tap to reveal.
@@ -171,6 +190,30 @@ const filename = `${safe}${epSeg}_1080p.mp4`;
       }
     };
 
+    const applyResumePosition = () => {
+      if (resumeAppliedRef.current) return;
+      resumeAppliedRef.current = true;
+
+      // Resume from saved position once only. Re-seeking on every canplay/buffer event
+      // causes choppy playback and audible scratching on some Android/WebView players.
+      const saved = getSavedProgress(tmdbId, type, season, episode);
+      if (saved?.time && saved.time > 5 && (!saved.duration || saved.time < saved.duration - 15)) {
+        try {
+          playAfterSeekRef.current = true;
+          video.currentTime = saved.time;
+        } catch {
+          playAfterSeekRef.current = false;
+        }
+      }
+    };
+
+    const handleSeeked = () => {
+      if (!playAfterSeekRef.current) return;
+      playAfterSeekRef.current = false;
+      setStatus("ready");
+      video.play().catch(() => {});
+    };
+
     const handleError = () => {
       // Try next lower quality automatically.
       if (qualityIdx < streams.length - 1) {
@@ -182,6 +225,8 @@ const filename = `${safe}${epSeg}_1080p.mp4`;
     };
 
     video.addEventListener("canplay", handleCanPlay);
+    video.addEventListener("loadedmetadata", applyResumePosition, { once: true });
+    video.addEventListener("seeked", handleSeeked);
     video.addEventListener("error", handleError);
 
     // Throttled progress persistence (every ~5s) + on pause/unload.
@@ -222,6 +267,8 @@ const filename = `${safe}${epSeg}_1080p.mp4`;
     return () => {
       persist();
       video.removeEventListener("canplay", handleCanPlay);
+      video.removeEventListener("loadedmetadata", applyResumePosition);
+      video.removeEventListener("seeked", handleSeeked);
       video.removeEventListener("error", handleError);
       video.removeEventListener("timeupdate", handleTimeUpdate);
       video.removeEventListener("pause", handlePause);
@@ -263,6 +310,7 @@ const filename = `${safe}${epSeg}_1080p.mp4`;
         className="absolute inset-0 h-full w-full bg-black"
         style={{ accentColor: "hsl(var(--primary))", colorScheme: "dark" }}
         playsInline
+        preload="metadata"
         controls={controlsVisible && !locked}
         controlsList="nodownload noremoteplayback noplaybackrate"
         disablePictureInPicture={false}
