@@ -91,7 +91,7 @@ try {
       const resolved = await plexhd.resolveDetailPath(title, year, type);
       if (!resolved) {
         setStatus("error");
-        setErrorMsg("No PlexHD match found for this title.");
+        setErrorMsg("iBlix source currently unavailable. Try after some time.");
         return;
       }
       const seaArg = type === "tv" ? season : 0;
@@ -99,7 +99,7 @@ try {
       const src = await plexhd.vidSource(resolved.detailPath, seaArg, epsArg);
       if (!src.stream?.length) {
         setStatus("error");
-        setErrorMsg("Stream unavailable for this title.");
+        setErrorMsg("iBlix source currently unavailable. Try after some time.");
         return;
       }
       // Sort by quality descending, pick highest first.
