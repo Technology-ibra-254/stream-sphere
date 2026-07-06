@@ -1,16 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  ArrowLeft, Download, Shield, FileText, Info, Mail,
-  MessageCircle, Globe, ChevronRight, Bell, Eye, Moon
+  ArrowLeft, Shield, FileText, Info, Mail,
+  MessageCircle, Globe, ChevronRight, Bell, Eye
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import { openUrl } from "@/lib/open-url";
-
-const DARK_MODE_KEY = "iblix_dark_mode";
 
 const SETTINGS_SECTIONS = [
   {
@@ -18,14 +16,6 @@ const SETTINGS_SECTIONS = [
     items: [
       { icon: Bell, label: "Notifications", description: "Manage push notifications", action: "toggle" },
       { icon: Eye, label: "Autoplay", description: "Auto-play next episode", action: "toggle" },
-      { icon: Moon, label: "Dark Mode", description: "Toggle dark/light theme", action: "toggle" },
-    ],
-  },
-  {
-    title: "Legal",
-    items: [
-      { icon: Shield, label: "Privacy Policy", description: "How we handle your data", to: "/privacy" },
-      { icon: FileText, label: "Terms of Service", description: "Usage terms and conditions", to: "/terms" },
     ],
   },
   {
@@ -55,26 +45,10 @@ const Settings = () => {
   const navigate = useNavigate();
   const isInstalledApp = useInstalledApp();
 
-  const [toggles, setToggles] = useState<Record<string, boolean>>(() => {
-    const isDark = localStorage.getItem(DARK_MODE_KEY) !== "light";
-    return {
-      Notifications: true,
-      Autoplay: true,
-      "Dark Mode": isDark,
-    };
+  const [toggles, setToggles] = useState<Record<string, boolean>>({
+    Notifications: true,
+    Autoplay: true,
   });
-
-  useEffect(() => {
-    if (toggles["Dark Mode"]) {
-      document.documentElement.classList.remove("light");
-      document.documentElement.classList.add("dark");
-      localStorage.setItem(DARK_MODE_KEY, "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      document.documentElement.classList.add("light");
-      localStorage.setItem(DARK_MODE_KEY, "light");
-    }
-  }, [toggles["Dark Mode"]]);
 
   const visibleSections = isInstalledApp
     ? SETTINGS_SECTIONS.filter((section) => section.title !== "Downloads")

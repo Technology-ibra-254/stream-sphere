@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Download, X, Loader2, AlertTriangle } from "lucide-react";
+import { Download, X, Loader2, AlertTriangle, Lock } from "lucide-react";
 import { plexhd, type PlexHDStream } from "@/services/plexhd";
 import { downloadsManager } from "@/hooks/use-downloads";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface DownloadSheetProps {
   open: boolean;
@@ -23,12 +24,13 @@ export const DownloadSheet = ({
   open, onClose, tmdbId, title, posterUrl, year, season, episode, streams: streamsProp,
 }: DownloadSheetProps) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [streams, setStreams] = useState<PlexHDStream[]>(streamsProp ?? []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>("");
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || !user) return;
     if (streamsProp?.length) { setStreams(streamsProp); return; }
     let cancelled = false;
     (async () => {
@@ -36,7 +38,7 @@ export const DownloadSheet = ({
       try {
         const mediaType = typeof season === "number" && season > 0 ? "tv" : "movie";
         const resolved = await plexhd.resolveDetailPath(title, year, mediaType);
-        if (!resolved) throw new Error("No PlexHD match for this title.");
+        if (!resolved) throw new Error("iBlix source currently unavailable. Try after some time.");
         const src = await plexhd.vidSource(
           resolved.detailPath,
           typeof season === "number" ? season : 0,
@@ -45,15 +47,15 @@ export const DownloadSheet = ({
         if (cancelled) return;
         const sorted = [...(src.stream ?? [])].sort((a, b) => b.quality - a.quality);
         setStreams(sorted);
-        if (!sorted.length) setError("No downloadable qualities available.");
+        if (!sorted.length) setError("iBlix source currently unavailable. Try after some time.");
       } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : "Failed to load download");
+        if (!cancelled) setError(e instanceof Error ? e.message : "iBlix source currently unavailable. Try after some time.");
       } finally {
         if (!cancelled) setLoading(false);
       }
     })();
     return () => { cancelled = true; };
-  }, [open, title, year, season, episode, streamsProp]);
+  }, [open, user, title, year, season, episode, streamsProp]);
 
   const handleDownload = (s: PlexHDStream) => {
     const safe = title.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_") || "video";
@@ -124,6 +126,20 @@ export const DownloadSheet = ({
                   <p className="font-extrabold text-foreground line-clamp-2">{title}</p>
                 </div>
               </div>
+
+              {!user && (
+                <div className="flex flex-col items-center gap-3 text-center py-6">
+                  <Lock className="h-8 w-8 text-primary" />
+                  <p className="text-sm font-bold text-foreground">Sign in required to download</p>
+                  <p className="text-xs text-muted-foreground">Create a free account to save movies and series for offline viewing.</p>
+                  <button
+                    onClick={() => { onClose(); navigate("/profile"); }}
+                    className="mt-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm px-5 py-2"
+                  >
+                    Sign in
+                  </button>
+                </div>
+              )}
 
               {loading && (
                 <div className="flex items-center gap-2 text-sm text-muted-foreground py-6 justify-center">
