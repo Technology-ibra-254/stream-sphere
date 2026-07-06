@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface SplashScreenProps {
@@ -7,19 +7,46 @@ interface SplashScreenProps {
 
 const NAME = "iBlix";
 
+/** Play a short mechanical-style tick for each keystroke via Web Audio. */
+const playTick = (ctx: AudioContext) => {
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "square";
+  // Slight pitch variation per key feels organic.
+  osc.frequency.value = 720 + Math.random() * 260;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.18, t + 0.005);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.07);
+};
+
 export const SplashScreen = ({ onComplete }: SplashScreenProps) => {
   const [typed, setTyped] = useState("");
   const [phase, setPhase] = useState<"typing" | "exit">("typing");
+  const audioCtxRef = useRef<AudioContext | null>(null);
 
-  // Typewriter effect
   useEffect(() => {
+    try {
+      const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      audioCtxRef.current = new AC();
+    } catch { /* audio not available */ }
+
     let i = 0;
     const iv = setInterval(() => {
       i += 1;
       setTyped(NAME.slice(0, i));
+      if (audioCtxRef.current) {
+        try { playTick(audioCtxRef.current); } catch { /* ignore */ }
+      }
       if (i >= NAME.length) clearInterval(iv);
     }, 180);
-    return () => clearInterval(iv);
+    return () => {
+      clearInterval(iv);
+      try { audioCtxRef.current?.close(); } catch { /* ignore */ }
+    };
   }, []);
 
   useEffect(() => {
@@ -48,7 +75,6 @@ export const SplashScreen = ({ onComplete }: SplashScreenProps) => {
             />
           </div>
 
-          {/* Red loading circle */}
           <div className="mt-12 h-10 w-10 rounded-full border-[3px] border-red-600/25 border-t-red-600 animate-spin" />
 
           <p className="mt-6 text-xs font-semibold tracking-[0.35em] text-white/50 uppercase">
