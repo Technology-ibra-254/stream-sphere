@@ -24,12 +24,13 @@ export const DownloadSheet = ({
   open, onClose, tmdbId, title, posterUrl, year, season, episode, streams: streamsProp,
 }: DownloadSheetProps) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [streams, setStreams] = useState<PlexHDStream[]>(streamsProp ?? []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>("");
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || !user) return;
     if (streamsProp?.length) { setStreams(streamsProp); return; }
     let cancelled = false;
     (async () => {
@@ -37,7 +38,7 @@ export const DownloadSheet = ({
       try {
         const mediaType = typeof season === "number" && season > 0 ? "tv" : "movie";
         const resolved = await plexhd.resolveDetailPath(title, year, mediaType);
-        if (!resolved) throw new Error("No PlexHD match for this title.");
+        if (!resolved) throw new Error("iBlix source currently unavailable. Try after some time.");
         const src = await plexhd.vidSource(
           resolved.detailPath,
           typeof season === "number" ? season : 0,
@@ -46,15 +47,15 @@ export const DownloadSheet = ({
         if (cancelled) return;
         const sorted = [...(src.stream ?? [])].sort((a, b) => b.quality - a.quality);
         setStreams(sorted);
-        if (!sorted.length) setError("No downloadable qualities available.");
+        if (!sorted.length) setError("iBlix source currently unavailable. Try after some time.");
       } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : "Failed to load download");
+        if (!cancelled) setError(e instanceof Error ? e.message : "iBlix source currently unavailable. Try after some time.");
       } finally {
         if (!cancelled) setLoading(false);
       }
     })();
     return () => { cancelled = true; };
-  }, [open, title, year, season, episode, streamsProp]);
+  }, [open, user, title, year, season, episode, streamsProp]);
 
   const handleDownload = (s: PlexHDStream) => {
     const safe = title.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_") || "video";
