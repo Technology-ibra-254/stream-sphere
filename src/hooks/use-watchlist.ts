@@ -34,9 +34,9 @@ export function progressKey(id: number, type: "movie" | "tv", season = 0, episod
   return `${type}:${id}:${season}:${episode}`;
 }
 
-type ProgressMap = Record<string, { time: number; duration: number; updated: number }>;
+export type ProgressMap = Record<string, { time: number; duration: number; updated: number }>;
 
-function readProgressMap(): ProgressMap {
+export function readProgressMap(): ProgressMap {
   try {
     return JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}");
   } catch {
@@ -44,7 +44,7 @@ function readProgressMap(): ProgressMap {
   }
 }
 
-function writeProgressMap(map: ProgressMap) {
+export function writeProgressMap(map: ProgressMap) {
   localStorage.setItem(PROGRESS_KEY, JSON.stringify(map));
 }
 
@@ -53,7 +53,8 @@ export function getSavedProgress(id: number, type: "movie" | "tv", season = 0, e
   return map[progressKey(id, type, season, episode)];
 }
 
-export function saveProgressToStore(
+/** Local-only write (no remote sync). Safe to call from server-sync merges. */
+export function saveProgressLocal(
   id: number,
   type: "movie" | "tv",
   season: number,
@@ -83,6 +84,22 @@ export function saveProgressToStore(
     /* ignore */
   }
 }
+
+export function saveProgressToStore(
+  id: number,
+  type: "movie" | "tv",
+  season: number,
+  episode: number,
+  time: number,
+  duration: number,
+) {
+  saveProgressLocal(id, type, season, episode, time, duration);
+  // Fire-and-forget remote sync for signed-in users (debounced inside).
+  void import("@/services/progress-sync").then((m) =>
+    m.queueRemoteProgress(id, type, season, episode, time, duration),
+  );
+}
+
 
 export function useWatchlist() {
   const [items, setItems] = useState<WatchProgress[]>(() => getStorage(WATCHLIST_KEY));
