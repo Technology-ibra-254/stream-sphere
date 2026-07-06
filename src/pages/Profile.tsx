@@ -1,18 +1,28 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { LogOut, User, Heart, Clock, Download, Settings, ChevronRight } from "lucide-react";
+import { LogOut, User as UserIcon, Heart, Clock, Download, Settings, ChevronRight, Camera, Apple } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
+import { useProfile } from "@/hooks/use-profile";
 import { posterUrl } from "@/lib/tmdb";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
-
 import { Button } from "@/components/ui/button";
-import iblixLogo from "@/assets/iblix-logo-full.png";
+import { toast } from "@/hooks/use-toast";
+
+const GoogleIcon = () => (
+  <svg viewBox="0 0 48 48" className="h-5 w-5">
+    <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.6-6 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 5.9 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
+    <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.9 19 13 24 13c3 0 5.8 1.1 7.9 3l5.7-5.7C34 5.9 29.3 4 24 4 16.3 4 9.6 8.3 6.3 14.7z"/>
+    <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.4-4.5 2.4-7.2 2.4-5.3 0-9.7-3.4-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+    <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.1 5.6l6.2 5.2C41 34.2 44 29.6 44 24c0-1.3-.1-2.4-.4-3.5z"/>
+  </svg>
+);
 
 const Profile = () => {
-  const { user, loading, signInWithEmail, signUpWithEmail, signOut } = useAuth();
+  const { user, loading, signInWithEmail, signUpWithEmail, signInWithGoogle, signOut } = useAuth();
+  const { profile, uploadAvatar } = useProfile();
   const { items: watchlist } = useWatchlist();
   const { items: continueWatching } = useContinueWatching();
   const navigate = useNavigate();
@@ -22,15 +32,26 @@ const Profile = () => {
   const [isSignUp, setIsSignUp] = useState(false);
   const [error, setError] = useState("");
   const [authLoading, setAuthLoading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
-    setAuthLoading(true);
+    setError(""); setAuthLoading(true);
     const fn = isSignUp ? signUpWithEmail : signInWithEmail;
     const { error } = await fn(email, password);
     if (error) setError(error.message);
     setAuthLoading(false);
+  };
+
+  const onAvatarPick = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      await uploadAvatar(file);
+      toast({ title: "Profile picture updated" });
+    } catch (err) {
+      toast({ title: "Upload failed", description: err instanceof Error ? err.message : "Try again", variant: "destructive" });
+    }
   };
 
   if (loading) {
@@ -41,70 +62,50 @@ const Profile = () => {
     );
   }
 
-  // Not signed in
   if (!user) {
     return (
-      <div className="min-h-screen bg-background">
-        <Navbar />
-        <div className="pt-20 pb-24 px-4 max-w-md mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center mb-8"
-          >
-            <div className="w-20 h-20 rounded-full bg-white flex items-center justify-center mx-auto mb-4 overflow-hidden shadow-lg">
-              <img src={iblixLogo} alt="iBlix" className="w-14 h-14 object-contain" />
-            </div>
-            <h1 className="text-2xl font-bold text-foreground mb-2">Sign in to iBlix</h1>
-            <p className="text-sm text-muted-foreground">
-              Save your watchlist, downloads, and bookmarks across devices
-            </p>
-          </motion.div>
+      <div className="min-h-screen bg-black text-foreground">
+        <div className="pt-6 pb-24 px-5 max-w-md mx-auto">
+          <button onClick={() => navigate(-1)} className="text-white/70 text-sm mb-6">✕</button>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="space-y-4"
-          >
+          <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-3xl font-extrabold text-white text-center">Welcome Back</motion.h1>
+          <p className="text-xs text-white/60 text-center mt-2 mb-6">
+            By clicking an option, you agree to our <span className="text-white">Terms of Service</span> and <span className="text-white">Privacy Policy</span>
+          </p>
+
+          <div className="space-y-3">
+            <Button onClick={signInWithGoogle} className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold gap-3">
+              <GoogleIcon /> CONTINUE WITH GOOGLE
+            </Button>
+            <Button disabled aria-disabled className="w-full h-12 bg-white text-black font-bold gap-3 opacity-40 cursor-not-allowed">
+              <Apple className="h-5 w-5 fill-current" /> CONTINUE WITH APPLE
+            </Button>
+
+            <div className="pt-2 pb-1 text-center text-xs text-white/50 uppercase tracking-widest">or</div>
+
             <form onSubmit={handleEmailAuth} className="space-y-3">
-              <input
-                type="email"
-                placeholder="Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="w-full h-12 rounded-xl border border-border bg-card px-4 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-              />
-              <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={6}
-                className="w-full h-12 rounded-xl border border-border bg-card px-4 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-              />
-              {error && <p className="text-xs text-destructive">{error}</p>}
-              <Button type="submit" disabled={authLoading} className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold">
-                {authLoading ? "Please wait..." : isSignUp ? "Create Account" : "Sign In"}
+              <input type="email" placeholder="Email" required value={email} onChange={(e) => setEmail(e.target.value)}
+                className="w-full h-12 rounded-lg bg-neutral-900 border border-neutral-800 px-4 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-red-600" />
+              <input type="password" placeholder="Password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)}
+                className="w-full h-12 rounded-lg bg-neutral-900 border border-neutral-800 px-4 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-red-600" />
+              {error && <p className="text-xs text-red-500">{error}</p>}
+              <Button type="submit" disabled={authLoading} className="w-full h-12 bg-red-600 hover:bg-red-700 text-white font-extrabold">
+                {authLoading ? "Please wait..." : isSignUp ? "CREATE AN ACCOUNT" : "SIGN IN"}
               </Button>
             </form>
 
-            <button
-              onClick={() => { setIsSignUp(!isSignUp); setError(""); }}
-              className="w-full text-sm text-muted-foreground hover:text-foreground text-center"
-            >
+            <button onClick={() => { setIsSignUp(!isSignUp); setError(""); }} className="w-full text-sm text-white/70 hover:text-white text-center">
               {isSignUp ? "Already have an account? Sign in" : "Don't have an account? Sign up"}
             </button>
-          </motion.div>
+            <button onClick={() => navigate("/")} className="w-full text-xs text-white/50 hover:text-white/80 text-center mt-2">
+              Skip for now
+            </button>
+          </div>
         </div>
-        <BottomNav />
       </div>
     );
   }
 
-  // Signed in
   const displayItems = tab === "watchlist" ? watchlist : tab === "history" ? continueWatching : [];
 
   return (
@@ -113,28 +114,30 @@ const Profile = () => {
       <div className="pt-20 pb-24 px-4 sm:px-6 max-w-7xl mx-auto">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
           <div className="flex items-center gap-4 mb-6">
-            <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center">
-              <User className="h-8 w-8 text-primary" />
-            </div>
+            <button onClick={() => fileRef.current?.click()} className="relative w-16 h-16 rounded-full bg-primary/20 overflow-hidden flex items-center justify-center group">
+              {profile?.avatar_url ? (
+                <img src={profile.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
+              ) : (
+                <UserIcon className="h-8 w-8 text-primary" />
+              )}
+              <span className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                <Camera className="h-5 w-5 text-white" />
+              </span>
+            </button>
+            <input ref={fileRef} type="file" accept="image/*" onChange={onAvatarPick} className="hidden" />
             <div>
-              <h1 className="text-xl font-bold text-foreground">{user.email}</h1>
+              <h1 className="text-xl font-bold text-foreground">{profile?.display_name || user.email}</h1>
               <p className="text-sm text-muted-foreground">iBlix Member</p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 mb-6">
-            <button
-              onClick={() => navigate("/settings")}
-              className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border hover:bg-accent transition-colors"
-            >
+            <button onClick={() => navigate("/settings")} className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border hover:bg-accent transition-colors">
               <Settings className="h-5 w-5 text-muted-foreground" />
               <span className="text-sm font-medium text-foreground">Settings</span>
               <ChevronRight className="h-4 w-4 text-muted-foreground ml-auto" />
             </button>
-            <button
-              onClick={signOut}
-              className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border hover:bg-destructive/10 transition-colors"
-            >
+            <button onClick={signOut} className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border hover:bg-destructive/10 transition-colors">
               <LogOut className="h-5 w-5 text-muted-foreground" />
               <span className="text-sm font-medium text-foreground">Sign Out</span>
             </button>
@@ -147,68 +150,40 @@ const Profile = () => {
             { key: "history", icon: Clock, label: "History" },
             { key: "downloads", icon: Download, label: "Downloads" },
           ] as const).map((t) => (
-            <button
-              key={t.key}
-              onClick={() => setTab(t.key)}
+            <button key={t.key} onClick={() => setTab(t.key)}
               className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 tab === t.key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <t.icon className="h-4 w-4" />
-              {t.label}
+              }`}>
+              <t.icon className="h-4 w-4" />{t.label}
             </button>
           ))}
         </div>
 
-        <motion.div
-          key={tab}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2 }}
-        >
+        <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
           {tab === "downloads" ? (
             <div className="text-center py-16">
               <Download className="h-12 w-12 text-muted-foreground/30 mx-auto mb-3" />
               <p className="text-muted-foreground">Your saved downloads will appear here</p>
-              <p className="text-xs text-muted-foreground mt-1">Download movies from the player page</p>
             </div>
           ) : displayItems.length === 0 ? (
             <div className="text-center py-16">
-              {tab === "watchlist" ? (
-                <Heart className="h-12 w-12 text-muted-foreground/30 mx-auto mb-3" />
-              ) : (
-                <Clock className="h-12 w-12 text-muted-foreground/30 mx-auto mb-3" />
-              )}
-              <p className="text-muted-foreground">
-                {tab === "watchlist" ? "Your watchlist is empty" : "No watch history yet"}
-              </p>
+              {tab === "watchlist" ? <Heart className="h-12 w-12 text-muted-foreground/30 mx-auto mb-3" /> : <Clock className="h-12 w-12 text-muted-foreground/30 mx-auto mb-3" />}
+              <p className="text-muted-foreground">{tab === "watchlist" ? "Your watchlist is empty" : "No watch history yet"}</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
               {displayItems.map((item) => (
-                <div
-                  key={`${item.type}-${item.id}`}
-                  onClick={() => navigate(item.type === "tv" ? `/series/${item.id}` : `/movie/${item.id}`)}
-                  className="cursor-pointer group"
-                >
+                <div key={`${item.type}-${item.id}`} onClick={() => navigate(item.type === "tv" ? `/series/${item.id}` : `/movie/${item.id}`)} className="cursor-pointer group">
                   <div className="aspect-[2/3] rounded-lg overflow-hidden bg-secondary">
-                    <img
-                      src={posterUrl(item.poster_path)}
-                      alt={item.title}
-                      loading="lazy"
-                      className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-300"
-                    />
+                    <img src={posterUrl(item.poster_path)} alt={item.title} loading="lazy" className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-300" />
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1 truncate group-hover:text-foreground transition-colors">
-                    {item.title}
-                  </p>
+                  <p className="text-xs text-muted-foreground mt-1 truncate group-hover:text-foreground transition-colors">{item.title}</p>
                 </div>
               ))}
             </div>
           )}
         </motion.div>
       </div>
-      
       <BottomNav />
     </div>
   );
