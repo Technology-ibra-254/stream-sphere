@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
 import { getSavedProgress, saveProgressToStore } from "@/hooks/use-watchlist";
+import { fetchRemoteProgress } from "@/services/progress-sync";
 
 interface VideoPlayerProps {
   tmdbId: number;
@@ -59,6 +60,18 @@ const [isOfflineMovie, setIsOfflineMovie] = useState(false);
     setErrorMsg("");
     resumeAppliedRef.current = false;
     playAfterSeekRef.current = false;
+
+    // Pull remote resume position for signed-in users (non-blocking failure OK).
+    try {
+      const remote = await fetchRemoteProgress(tmdbId, type, season, episode);
+      if (remote && remote.time > 5) {
+        const local = getSavedProgress(tmdbId, type, season, episode);
+        if (!local || remote.updated > (local.updated || 0)) {
+          saveProgressToStore(tmdbId, type, season, episode, remote.time, remote.duration || 0);
+        }
+      }
+    } catch { /* ignore */ }
+
     const offlineMovie = getOfflineMovie(tmdbId);
 
 if (offlineMovie?.localPath) {

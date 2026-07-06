@@ -14,7 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      watch_progress: {
+        Row: {
+          backdrop_path: string | null
+          created_at: string
+          duration_seconds: number
+          episode: number
+          episode_name: string | null
+          id: string
+          media_type: string
+          position_seconds: number
+          poster_path: string | null
+          season: number
+          title: string
+          tmdb_id: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          backdrop_path?: string | null
+          created_at?: string
+          duration_seconds?: number
+          episode?: number
+          episode_name?: string | null
+          id?: string
+          media_type: string
+          position_seconds?: number
+          poster_path?: string | null
+          season?: number
+          title: string
+          tmdb_id: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          backdrop_path?: string | null
+          created_at?: string
+          duration_seconds?: number
+          episode?: number
+          episode_name?: string | null
+          id?: string
+          media_type?: string
+          position_seconds?: number
+          poster_path?: string | null
+          season?: number
+          title?: string
+          tmdb_id?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
