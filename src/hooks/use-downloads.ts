@@ -6,7 +6,11 @@ const isNative = Capacitor.isNativePlatform();
 
 async function saveToDevice(filename: string, blob: Blob): Promise<string | undefined> {
   if (!isNative) return;
+const permission = await Filesystem.checkPermissions();
 
+if (permission.publicStorage !== "granted") {
+  await Filesystem.requestPermissions();
+}
   const buffer = await blob.arrayBuffer();
   const bytes = new Uint8Array(buffer);
   let binary = "";
@@ -159,6 +163,8 @@ const filename = item.filename;
 let localPath = "";
 
 if (isNative) {
+  await Filesystem.requestPermissions();
+
   localPath = await saveToDevice(filename, blob);
 } else {
   await idbPut(item.id, blob);
