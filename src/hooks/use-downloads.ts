@@ -1,9 +1,15 @@
+import { registerPlugin } from "@capacitor/core";
 import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { useCallback, useEffect, useState } from "react";
 const isNative = Capacitor.isNativePlatform();
-
+const DownloadPlugin = registerPlugin<{
+  downloadMovie(options: {
+    url: string;
+    filename: string;
+  }): Promise<void>;
+}>("DownloadPlugin");
 async function saveToDevice(filename: string, blob: Blob): Promise<string | undefined> {
   if (!isNative) return;
 const permission = await Filesystem.checkPermissions();
