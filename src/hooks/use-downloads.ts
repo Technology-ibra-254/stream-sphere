@@ -21,20 +21,22 @@ if (permission.publicStorage !== "granted") {
 
   await Filesystem.mkdir({
   path: "iBlix Movie Streams",
-  directory: Directory.ExternalStorage,
+  directory: Directory.Documents,
   recursive: true,
 }).catch(() => {});
 
 await Filesystem.writeFile({
   path: `iBlix Movie Streams/${filename}`,
   data: base64,
-  directory: Directory.ExternalStorage,
+  directory: Directory.Documents,
 });
 
 const uri = await Filesystem.getUri({
   path: `iBlix Movie Streams/${filename}`,
-  directory: Directory.ExternalStorage,
+  directory: Directory.Documents,
 });
+
+return uri.uri;
 
   return uri.uri;
 }
