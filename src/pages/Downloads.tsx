@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { Capacitor } from "@capacitor/core";
+import { useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
 import { Download, Trash2, Play, Pause, RefreshCw, HardDrive, AlertTriangle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -23,7 +24,11 @@ const StatusPill = ({ status }: { status: string }) => {
 
 const Downloads = () => {
   const items = useDownloads();
-  const { info } = useStorageEstimate();
+  const { info, refresh } = useStorageEstimate();
+
+useEffect(() => {
+  refresh();
+}, [refresh, items]);
   const navigate = useNavigate();
 
   const totalUsedByDownloads = useMemo(
@@ -32,9 +37,21 @@ const Downloads = () => {
   );
 
   const openBlob = async (id: string) => {
-    const url = await downloadsManager.getBlobUrl(id);
-    if (url) window.open(url, "_blank", "noopener");
-  };
+  const item = items.find((i) => i.id === id);
+
+  if (!item) return;
+
+  if (Capacitor.isNativePlatform() && item.localPath) {
+    window.open(Capacitor.convertFileSrc(item.localPath), "_blank");
+    return;
+  }
+
+  const url = await downloadsManager.getBlobUrl(id);
+
+  if (url) {
+    window.open(url, "_blank", "noopener");
+  }
+};
 
   return (
     <div className="min-h-screen bg-background">
