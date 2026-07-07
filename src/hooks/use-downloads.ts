@@ -141,10 +141,34 @@ function update(id: string, patch: Partial<DownloadItem>) {
 
 async function startDownload(item: DownloadItem) {
   const ctrl = new AbortController();
-  controllers.set(item.id, ctrl);
-  update(item.id, { status: "downloading", progress: 0, received: 0 });
-  try {
-    const res = await fetch(item.url, { signal: ctrl.signal });
+controllers.set(item.id, ctrl);
+
+update(item.id, {
+  status: "downloading",
+  progress: 0,
+});
+
+try {
+
+  if (isNative) {
+
+    await DownloadPlugin.downloadMovie({
+      url: item.url,
+      filename: item.filename,
+    });
+
+    update(item.id, {
+      status: "done",
+      progress: 1,
+      downloadedAt: Date.now(),
+      localPath:
+        "/storage/emulated/0/Download/iBlix Movie Streams/" + item.filename,
+    });
+
+    return;
+  }
+
+  // Web download continues below...
     if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
     const total = Number(res.headers.get("content-length") || 0);
     const reader = res.body.getReader();
