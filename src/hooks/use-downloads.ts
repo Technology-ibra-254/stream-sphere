@@ -10,6 +10,15 @@ const DownloadPlugin = registerPlugin<{
     filename: string;
   }): Promise<void>;
 }>("DownloadPlugin");
+const OfflinePlugin = registerPlugin<{
+  movieExists(options: {
+    filename: string;
+  }): Promise<{
+    exists: boolean;
+    path: string;
+    webPath: string;
+  }>;
+}>("OfflinePlugin");
 async function saveToDevice(filename: string, blob: Blob): Promise<string | undefined> {
   if (!isNative) return;
 const permission = await Filesystem.checkPermissions();
@@ -157,15 +166,31 @@ try {
       filename: item.filename,
     });
 
+    const checkDownload = async () => {
+
+  const result = await OfflinePlugin.movieExists({
+    filename: item.filename,
+  });
+
+  if (result.exists) {
+
     update(item.id, {
       status: "done",
       progress: 1,
       downloadedAt: Date.now(),
-      localPath:
-        "/storage/emulated/0/Download/iBlix Movie Streams/" + item.filename,
+      localPath: result.path,
     });
 
-    return;
+  } else {
+
+    setTimeout(checkDownload, 2000);
+
+  }
+};
+
+checkDownload();
+
+return;
   }
 
   // Web download continues below...
