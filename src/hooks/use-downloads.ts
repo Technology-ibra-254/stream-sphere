@@ -20,21 +20,21 @@ if (permission.publicStorage !== "granted") {
   const base64 = btoa(binary);
 
   await Filesystem.mkdir({
-    path: "iBlix Movie Streams",
-    directory: Directory.Documents,
-    recursive: true,
-  }).catch(() => {});
+  path: "iBlix Movie Streams",
+  directory: Directory.ExternalStorage,
+  recursive: true,
+}).catch(() => {});
 
-  await Filesystem.writeFile({
-    path: `iBlix Movie Streams/${filename}`,
-    data: base64,
-    directory: Directory.Documents,
-  });
+await Filesystem.writeFile({
+  path: `iBlix Movie Streams/${filename}`,
+  data: base64,
+  directory: Directory.ExternalStorage,
+});
 
-  const uri = await Filesystem.getUri({
-    path: `iBlix Movie Streams/${filename}`,
-    directory: Directory.Documents,
-  });
+const uri = await Filesystem.getUri({
+  path: `iBlix Movie Streams/${filename}`,
+  directory: Directory.ExternalStorage,
+});
 
   return uri.uri;
 }
