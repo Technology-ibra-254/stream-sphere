@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { InAppBrowserProvider } from "@/components/InAppBrowser";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import Index from "./pages/Index";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { createIBlixFolder } from "@/services/native/filesystem";
@@ -32,7 +33,7 @@ const queryClient = new QueryClient({
 
 const Loading = () => (
   <div className="min-h-screen bg-background flex items-center justify-center">
-    <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+    <LoadingSpinner size="lg" variant="primary" />
   </div>
 );
 
