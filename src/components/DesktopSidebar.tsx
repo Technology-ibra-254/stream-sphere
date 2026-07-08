@@ -1,5 +1,7 @@
 import { NavLink } from "react-router-dom";
-import { House, Film, Tv, ArrowDownToLine, CircleUser, Search, Compass, Settings } from "lucide-react";
+import { House, Film, Tv, ArrowDownToLine, CircleUser, Search, Compass } from "lucide-react";
+import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
+const Settings = SettingsGearIcon;
 
 const ITEMS = [
   { icon: House, label: "Home", path: "/" },

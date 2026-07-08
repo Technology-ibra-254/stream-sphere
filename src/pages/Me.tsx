@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import {
   ChevronRight, Crown, ListChecks, History,
-  Users, PlusCircle, Heart, MessageSquare, Settings as SettingsIcon,
+  Users, PlusCircle, Heart, MessageSquare,
   MessageCircle, LogOut, User as UserIcon, Camera, Search,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
