@@ -308,6 +308,7 @@ const Me = () => {
             <LogOut className="h-4 w-4" /> Sign Out
           </button>
         )}
+        </div>
       </div>
       <BottomNav />
     </div>
