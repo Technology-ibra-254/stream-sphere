@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Download, X, Loader2, AlertTriangle, Lock } from "lucide-react";
+import { Download, X, AlertTriangle, Lock } from "lucide-react";
 import { plexhd, type PlexHDStream } from "@/services/plexhd";
 import { downloadsManager } from "@/hooks/use-downloads";
 import { useAuth } from "@/contexts/AuthContext";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 interface DownloadSheetProps {
   open: boolean;
