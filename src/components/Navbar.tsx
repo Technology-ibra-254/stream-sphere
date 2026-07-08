@@ -166,10 +166,12 @@ const Navbar = () => {
                     <Link
                       to={link.to}
                       onClick={() => setMobileOpen(false)}
-                      className="flex items-center gap-4 px-5 py-4 text-white/90 hover:text-white hover:bg-white/5 rounded-lg transition-colors group"
+                      className="flex items-center gap-3.5 px-4 py-2.5 text-white/90 hover:text-white hover:bg-white/5 rounded-xl transition-colors"
                     >
-                      <link.icon className="h-6 w-6 text-white/60 group-hover:text-primary transition-colors" />
-                      <span className="text-lg font-extrabold tracking-tight flex-1">{link.label}</span>
+                      <span className={`flex-shrink-0 flex items-center justify-center h-9 w-9 rounded-[10px] ${link.tint} shadow-sm`}>
+                        <link.icon className="h-[18px] w-[18px] text-white" strokeWidth={2.4} />
+                      </span>
+                      <span className="text-[17px] font-bold tracking-tight flex-1">{link.label}</span>
                     </Link>
                   </motion.div>
                 ))}
