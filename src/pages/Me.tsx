@@ -16,20 +16,28 @@ import BottomNav from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 
 const MenuRow = ({
-  icon: Icon, label, value, onClick,
+  icon: Icon, label, value, onClick, tint = "bg-neutral-600",
 }: {
-  icon: React.ElementType; label: string; value?: string | number; onClick?: () => void;
+  icon: React.ElementType;
+  label: string;
+  value?: string | number;
+  onClick?: () => void;
+  tint?: string;
 }) => (
   <button
     onClick={onClick}
-    className="w-full flex items-center gap-4 py-4 text-left border-b border-white/5 last:border-b-0"
+    className="w-full flex items-center gap-3.5 py-2.5 text-left"
   >
-    <Icon className="h-5 w-5 text-white/80" strokeWidth={1.75} />
-    <span className="flex-1 text-[15px] font-semibold text-white">{label}</span>
-    {value !== undefined && (
-      <span className="text-sm text-white/60 font-medium">{value}</span>
-    )}
-    <ChevronRight className="h-4 w-4 text-white/40" />
+    <span className={`flex-shrink-0 flex items-center justify-center h-8 w-8 rounded-[8px] ${tint} shadow-sm`}>
+      <Icon className="h-[17px] w-[17px] text-white" strokeWidth={2.4} />
+    </span>
+    <span className="flex-1 text-[15px] font-semibold text-white border-b border-white/5 pb-2.5 pt-0 flex items-center">
+      <span className="flex-1">{label}</span>
+      {value !== undefined && (
+        <span className="text-sm text-white/60 font-medium mr-1.5">{value}</span>
+      )}
+      <ChevronRight className="h-4 w-4 text-white/40" />
+    </span>
   </button>
 );
 
@@ -186,22 +194,22 @@ const Me = () => {
           </div>
         )}
 
-        {/* Menu list */}
-        <div className="space-y-0">
-          <MenuRow icon={ListChecks} label="My List" value={watchlist.length} onClick={() => navigate("/profile?tab=watchlist")} />
-          <MenuRow icon={History} label="Watch History" onClick={() => navigate("/profile?tab=history")} />
+        {/* Menu list — iOS grouped style */}
+        <div className="rounded-2xl bg-neutral-800/70 px-3.5 mb-4">
+          <MenuRow icon={ListChecks} label="My List" value={watchlist.length} tint="bg-red-600" onClick={() => navigate("/profile?tab=watchlist")} />
+          <MenuRow icon={History} label="Watch History" tint="bg-orange-500" onClick={() => navigate("/profile?tab=history")} />
         </div>
 
-        <div className="mt-4 space-y-0">
-          <MenuRow icon={Users} label="Community" />
-          <MenuRow icon={PlusCircle} label="Posts" />
-          <MenuRow icon={Heart} label="My Likes" />
-          <MenuRow icon={MessageSquare} label="My Comments" />
+        <div className="rounded-2xl bg-neutral-800/70 px-3.5 mb-4">
+          <MenuRow icon={Users} label="Community" tint="bg-blue-500" />
+          <MenuRow icon={PlusCircle} label="Posts" tint="bg-emerald-600" />
+          <MenuRow icon={Heart} label="My Likes" tint="bg-pink-600" />
+          <MenuRow icon={MessageSquare} label="My Comments" tint="bg-purple-600" />
         </div>
 
-        <div className="mt-4 space-y-0">
-          <MenuRow icon={SettingsIcon} label="Settings" onClick={() => navigate("/settings")} />
-          <MenuRow icon={MessageCircle} label="Feedback" />
+        <div className="rounded-2xl bg-neutral-800/70 px-3.5">
+          <MenuRow icon={SettingsIcon} label="Settings" tint="bg-neutral-500" onClick={() => navigate("/settings")} />
+          <MenuRow icon={MessageCircle} label="Feedback" tint="bg-sky-600" />
         </div>
 
         {/* Sign out pill */}

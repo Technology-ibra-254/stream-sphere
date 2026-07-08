@@ -1,14 +1,14 @@
 import { NavLink } from "react-router-dom";
-import { Home, Clapperboard, Tv, Download, User, Search, Compass, Settings } from "lucide-react";
+import { House, Film, Tv, ArrowDownToLine, CircleUser, Search, Compass, Settings } from "lucide-react";
 
 const ITEMS = [
-  { icon: Home, label: "Home", path: "/" },
+  { icon: House, label: "Home", path: "/" },
   { icon: Search, label: "Search", path: "/search" },
-  { icon: Clapperboard, label: "Movies", path: "/browse?type=movie" },
+  { icon: Film, label: "Movies", path: "/browse?type=movie" },
   { icon: Tv, label: "Series", path: "/browse?type=tv" },
   { icon: Compass, label: "Browse", path: "/browse" },
-  { icon: Download, label: "Downloads", path: "/downloads" },
-  { icon: User, label: "Me", path: "/me" },
+  { icon: ArrowDownToLine, label: "Downloads", path: "/downloads" },
+  { icon: CircleUser, label: "Me", path: "/me" },
   { icon: Settings, label: "Settings", path: "/settings" },
 ];
 
@@ -36,7 +36,7 @@ const DesktopSidebar = () => {
               }`
             }
           >
-            <Icon className="h-5 w-5" strokeWidth={2} />
+            <Icon className="h-5 w-5" strokeWidth={2.4} absoluteStrokeWidth />
           </NavLink>
         );
       })}

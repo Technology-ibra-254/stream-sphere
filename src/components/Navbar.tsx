@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, Menu, X, Download, Settings, Shield, FileText, Info, Home, Film, Tv, Compass } from "lucide-react";
+import { Search, Menu, X, Settings, Shield, FileText, Info, House, Film, Tv, Compass } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import logo from "@/assets/logo.png";
 import { useInstalledApp } from "@/hooks/use-installed-app";
@@ -21,15 +21,15 @@ const NAV_LINKS = [
   { label: "Browse", to: "/browse" },
 ];
 
-const MENU_LINKS = [
-  { label: "Home", to: "/", icon: Home },
-  { label: "Movies", to: "/browse?type=movie", icon: Film },
-  { label: "TV Series", to: "/browse?type=tv", icon: Tv },
-  { label: "Browse", to: "/browse", icon: Compass },
-  { label: "Settings", to: "/settings", icon: Settings },
-  { label: "Privacy Policy", to: "/privacy", icon: Shield },
-  { label: "Terms of Service", to: "/terms", icon: FileText },
-  { label: "About", to: "/about", icon: Info },
+const MENU_LINKS: Array<{ label: string; to: string; icon: typeof House; tint: string }> = [
+  { label: "Home", to: "/", icon: House, tint: "bg-red-600" },
+  { label: "Movies", to: "/browse?type=movie", icon: Film, tint: "bg-orange-500" },
+  { label: "TV Series", to: "/browse?type=tv", icon: Tv, tint: "bg-purple-600" },
+  { label: "Browse", to: "/browse", icon: Compass, tint: "bg-blue-500" },
+  { label: "Settings", to: "/settings", icon: Settings, tint: "bg-neutral-500" },
+  { label: "Privacy Policy", to: "/privacy", icon: Shield, tint: "bg-emerald-600" },
+  { label: "Terms of Service", to: "/terms", icon: FileText, tint: "bg-sky-600" },
+  { label: "About", to: "/about", icon: Info, tint: "bg-pink-600" },
 ];
 
 const Navbar = () => {
@@ -166,10 +166,12 @@ const Navbar = () => {
                     <Link
                       to={link.to}
                       onClick={() => setMobileOpen(false)}
-                      className="flex items-center gap-4 px-5 py-4 text-white/90 hover:text-white hover:bg-white/5 rounded-lg transition-colors group"
+                      className="flex items-center gap-3.5 px-4 py-2.5 text-white/90 hover:text-white hover:bg-white/5 rounded-xl transition-colors"
                     >
-                      <link.icon className="h-6 w-6 text-white/60 group-hover:text-primary transition-colors" />
-                      <span className="text-lg font-extrabold tracking-tight flex-1">{link.label}</span>
+                      <span className={`flex-shrink-0 flex items-center justify-center h-9 w-9 rounded-[10px] ${link.tint} shadow-sm`}>
+                        <link.icon className="h-[18px] w-[18px] text-white" strokeWidth={2.4} />
+                      </span>
+                      <span className="text-[17px] font-bold tracking-tight flex-1">{link.label}</span>
                     </Link>
                   </motion.div>
                 ))}
