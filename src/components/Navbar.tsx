@@ -1,11 +1,14 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, X, Shield, FileText, Info, House, Film, Tv, Compass, Heart, Download, ChevronRight } from "lucide-react";
+import { Search, X, Info, Compass, Heart, ChevronRight } from "lucide-react";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
 import MenuIcon from "@/components/icons/MenuIcon";
 import HomeIcon from "@/components/icons/HomeIcon";
 import ClapperboardPlayIcon from "@/components/icons/ClapperboardPlayIcon";
 import SeriesStackIcon from "@/components/icons/SeriesStackIcon";
+import DownloadCloudIcon from "@/components/icons/DownloadCloudIcon";
+import PrivacyShieldIcon from "@/components/icons/PrivacyShieldIcon";
+import TermsClipboardIcon from "@/components/icons/TermsClipboardIcon";
 const Settings = SettingsGearIcon;
 import { motion, AnimatePresence } from "framer-motion";
 import logo from "@/assets/logo.png";
@@ -46,15 +49,15 @@ const MENU_SECTIONS: MenuSection[] = [
     title: "Library",
     items: [
       { label: "My List", to: "/me", icon: Heart },
-      { label: "Downloads", to: "/downloads", icon: Download },
+      { label: "Downloads", to: "/downloads", icon: DownloadCloudIcon },
       { label: "Settings", to: "/settings", icon: Settings },
     ],
   },
   {
     title: "Help",
     items: [
-      { label: "Privacy Policy", to: "/privacy", icon: Shield },
-      { label: "Terms of Service", to: "/terms", icon: FileText },
+      { label: "Privacy Policy", to: "/privacy", icon: PrivacyShieldIcon },
+      { label: "Terms of Service", to: "/terms", icon: TermsClipboardIcon },
       { label: "About", to: "/about", icon: Info },
     ],
   },
