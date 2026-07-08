@@ -25,7 +25,7 @@ const NAV_LINKS = [
 
 interface MenuSection {
   title?: string;
-  items: Array<{ label: string; to: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }>;
+  items: Array<{ label: string; to: string; icon: React.ComponentType<any> }>;
 }
 
 const MENU_SECTIONS: MenuSection[] = [
