@@ -21,15 +21,37 @@ const NAV_LINKS = [
   { label: "Browse", to: "/browse" },
 ];
 
-const MENU_LINKS: Array<{ label: string; to: string; icon: typeof House; tint: string }> = [
-  { label: "Home", to: "/", icon: House, tint: "bg-red-600" },
-  { label: "Movies", to: "/browse?type=movie", icon: Film, tint: "bg-orange-500" },
-  { label: "TV Series", to: "/browse?type=tv", icon: Tv, tint: "bg-purple-600" },
-  { label: "Browse", to: "/browse", icon: Compass, tint: "bg-blue-500" },
-  { label: "Settings", to: "/settings", icon: Settings, tint: "bg-neutral-500" },
-  { label: "Privacy Policy", to: "/privacy", icon: Shield, tint: "bg-emerald-600" },
-  { label: "Terms of Service", to: "/terms", icon: FileText, tint: "bg-sky-600" },
-  { label: "About", to: "/about", icon: Info, tint: "bg-pink-600" },
+interface MenuSection {
+  title?: string;
+  items: Array<{ label: string; to: string; icon: typeof House }>;
+}
+
+const MENU_SECTIONS: MenuSection[] = [
+  {
+    title: "Browse",
+    items: [
+      { label: "Home", to: "/", icon: House },
+      { label: "Movies", to: "/browse?type=movie", icon: Film },
+      { label: "TV Series", to: "/browse?type=tv", icon: Tv },
+      { label: "Browse All", to: "/browse", icon: Compass },
+    ],
+  },
+  {
+    title: "Library",
+    items: [
+      { label: "My List", to: "/me", icon: Heart },
+      { label: "Downloads", to: "/downloads", icon: Download },
+      { label: "Settings", to: "/settings", icon: Settings },
+    ],
+  },
+  {
+    title: "Help",
+    items: [
+      { label: "Privacy Policy", to: "/privacy", icon: Shield },
+      { label: "Terms of Service", to: "/terms", icon: FileText },
+      { label: "About", to: "/about", icon: Info },
+    ],
+  },
 ];
 
 const Navbar = () => {
