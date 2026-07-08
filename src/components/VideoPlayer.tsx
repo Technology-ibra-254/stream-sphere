@@ -287,13 +287,44 @@ setOfflineWebPath(null);
     }, 50);
   }, [captionIdx, captions, qualityIdx]);
 
+  // Custom controls: sync play state / time / buffered.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const onPlay = () => setIsPlaying(true);
+    const onPause = () => setIsPlaying(false);
+    const onTime = () => { if (!scrubbing) setCurrentTime(v.currentTime); };
+    const onDur = () => setDuration(v.duration || 0);
+    const onProgress = () => {
+      try {
+        if (v.buffered.length) setBuffered(v.buffered.end(v.buffered.length - 1));
+      } catch { /* ignore */ }
+    };
+    v.addEventListener("play", onPlay);
+    v.addEventListener("pause", onPause);
+    v.addEventListener("timeupdate", onTime);
+    v.addEventListener("durationchange", onDur);
+    v.addEventListener("loadedmetadata", onDur);
+    v.addEventListener("progress", onProgress);
+    return () => {
+      v.removeEventListener("play", onPlay);
+      v.removeEventListener("pause", onPause);
+      v.removeEventListener("timeupdate", onTime);
+      v.removeEventListener("durationchange", onDur);
+      v.removeEventListener("loadedmetadata", onDur);
+      v.removeEventListener("progress", onProgress);
+    };
+  }, [scrubbing]);
+
   const currentQuality = streams[qualityIdx]?.quality;
+  const progressPct = duration > 0 ? (currentTime / duration) * 100 : 0;
+  const bufferedPct = duration > 0 ? Math.min(100, (buffered / duration) * 100) : 0;
 
   return (
     <div
       ref={containerRef}
       onClick={revealControls}
-      className="group relative w-full aspect-video overflow-hidden border border-border bg-black"
+      className="group relative w-full aspect-video overflow-hidden bg-black select-none"
     >
       <video
         ref={videoRef}
@@ -301,11 +332,23 @@ setOfflineWebPath(null);
         style={{ accentColor: "hsl(var(--primary))", colorScheme: "dark" }}
         playsInline
         preload="metadata"
-        controls={controlsVisible && !locked}
         controlsList="nodownload noremoteplayback noplaybackrate"
         disablePictureInPicture={false}
         crossOrigin="anonymous"
+        onClick={(e) => { e.stopPropagation(); togglePlay(); }}
       />
+
+      {/* Netflix-style gradient scrims */}
+      <div
+        className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-300 ${
+          controlsVisible && !locked && status === "ready" ? "opacity-100" : "opacity-0"
+        }`}
+        style={{
+          background:
+            "linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.75) 100%)",
+        }}
+      />
+
 
       <AnimatePresence>
         {status === "loading" && (
