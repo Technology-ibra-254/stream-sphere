@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, Menu, X, Settings, Shield, FileText, Info, House, Film, Tv, Compass } from "lucide-react";
+import { Search, Menu, X, Settings, Shield, FileText, Info, House, Film, Tv, Compass, Heart, Download } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import logo from "@/assets/logo.png";
 import { useInstalledApp } from "@/hooks/use-installed-app";
