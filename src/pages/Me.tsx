@@ -16,6 +16,7 @@ import { toast } from "@/hooks/use-toast";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 const MenuRow = ({
   icon: Icon, label, value, onClick, tint = "bg-neutral-600",
