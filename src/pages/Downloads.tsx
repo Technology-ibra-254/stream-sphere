@@ -56,8 +56,14 @@ const Downloads = () => {
   const playMovie = (item: DownloadItem) => {
     if (!item.localPath || !item.tmdbId) return;
     // Route through the iBlix VideoPlayer — it auto-detects the offline copy
-    // via getOfflineMovie(tmdbId) and plays the local file.
-    navigate(`/watch/movie/${item.tmdbId}`);
+    // via getOfflineMovie(tmdbId, s?, e?) and plays the local file.
+    if (item.type === "tv") {
+      const s = item.season ?? 1;
+      const e = item.episode ?? 1;
+      navigate(`/watch/tv/${item.tmdbId}?s=${s}&e=${e}`);
+    } else {
+      navigate(`/watch/movie/${item.tmdbId}`);
+    }
   };
 
   const usagePct = info ? Math.min(100, (info.usage / (info.quota || 1)) * 100) : 0;
