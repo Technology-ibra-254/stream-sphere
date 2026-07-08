@@ -194,22 +194,22 @@ const Me = () => {
           </div>
         )}
 
-        {/* Menu list */}
-        <div className="space-y-0">
-          <MenuRow icon={ListChecks} label="My List" value={watchlist.length} onClick={() => navigate("/profile?tab=watchlist")} />
-          <MenuRow icon={History} label="Watch History" onClick={() => navigate("/profile?tab=history")} />
+        {/* Menu list — iOS grouped style */}
+        <div className="rounded-2xl bg-neutral-800/70 px-3.5 mb-4">
+          <MenuRow icon={ListChecks} label="My List" value={watchlist.length} tint="bg-red-600" onClick={() => navigate("/profile?tab=watchlist")} />
+          <MenuRow icon={History} label="Watch History" tint="bg-orange-500" onClick={() => navigate("/profile?tab=history")} />
         </div>
 
-        <div className="mt-4 space-y-0">
-          <MenuRow icon={Users} label="Community" />
-          <MenuRow icon={PlusCircle} label="Posts" />
-          <MenuRow icon={Heart} label="My Likes" />
-          <MenuRow icon={MessageSquare} label="My Comments" />
+        <div className="rounded-2xl bg-neutral-800/70 px-3.5 mb-4">
+          <MenuRow icon={Users} label="Community" tint="bg-blue-500" />
+          <MenuRow icon={PlusCircle} label="Posts" tint="bg-emerald-600" />
+          <MenuRow icon={Heart} label="My Likes" tint="bg-pink-600" />
+          <MenuRow icon={MessageSquare} label="My Comments" tint="bg-purple-600" />
         </div>
 
-        <div className="mt-4 space-y-0">
-          <MenuRow icon={SettingsIcon} label="Settings" onClick={() => navigate("/settings")} />
-          <MenuRow icon={MessageCircle} label="Feedback" />
+        <div className="rounded-2xl bg-neutral-800/70 px-3.5">
+          <MenuRow icon={SettingsIcon} label="Settings" tint="bg-neutral-500" onClick={() => navigate("/settings")} />
+          <MenuRow icon={MessageCircle} label="Feedback" tint="bg-sky-600" />
         </div>
 
         {/* Sign out pill */}
