@@ -2,46 +2,35 @@ import { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import {
-  ChevronRight, Crown, BookOpen, ListChecks, History, Bell,
+  ChevronRight, Crown, ListChecks, History,
   Users, PlusCircle, Heart, MessageSquare, Settings as SettingsIcon,
-  MessageCircle, LogOut, User as UserIcon, QrCode, Camera,
+  MessageCircle, LogOut, User as UserIcon, Camera, Search,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
 import { useProfile } from "@/hooks/use-profile";
-import { useTrending } from "@/hooks/use-tmdb";
-import { posterUrl, type Movie } from "@/lib/tmdb";
+import { posterUrl } from "@/lib/tmdb";
 import { toast } from "@/hooks/use-toast";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
-import iblixLogo from "@/assets/iblix-logo-full.png";
 
-const Row = ({
-  icon: Icon, label, value, onClick, right,
+const MenuRow = ({
+  icon: Icon, label, value, onClick,
 }: {
-  icon: React.ElementType; label: string; value?: string | number;
-  onClick?: () => void; right?: React.ReactNode;
+  icon: React.ElementType; label: string; value?: string | number; onClick?: () => void;
 }) => (
   <button
     onClick={onClick}
-    className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-accent/40 transition-colors"
+    className="w-full flex items-center gap-4 py-4 text-left border-b border-white/5 last:border-b-0"
   >
-    <Icon className="h-5 w-5 text-muted-foreground" />
-    <span className="flex-1 text-sm font-semibold text-foreground">{label}</span>
-    {right ?? (
-      <>
-        {value !== undefined && (
-          <span className="text-sm text-muted-foreground font-semibold">{value}</span>
-        )}
-        <ChevronRight className="h-4 w-4 text-muted-foreground" />
-      </>
+    <Icon className="h-5 w-5 text-white/80" strokeWidth={1.75} />
+    <span className="flex-1 text-[15px] font-semibold text-white">{label}</span>
+    {value !== undefined && (
+      <span className="text-sm text-white/60 font-medium">{value}</span>
     )}
+    <ChevronRight className="h-4 w-4 text-white/40" />
   </button>
-);
-
-const Card = ({ children }: { children: React.ReactNode }) => (
-  <div className="rounded-2xl bg-card border border-border overflow-hidden divide-y divide-border">{children}</div>
 );
 
 const Me = () => {
@@ -49,7 +38,6 @@ const Me = () => {
   const { items: watchlist } = useWatchlist();
   const { items: history } = useContinueWatching();
   const { profile, uploadAvatar } = useProfile();
-  const { data: trending } = useTrending();
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -71,244 +59,169 @@ const Me = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+      <div className="min-h-screen bg-black flex items-center justify-center">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-red-600 border-t-transparent" />
       </div>
     );
   }
 
   const displayName = profile?.display_name || (user ? (user.email?.split("@")[0] || "User") : "Guest");
-  const userId = user ? (user.id || "").replace(/-/g, "").slice(0, 12).toUpperCase() : "GUEST";
+  const userId = user ? (user.id || "").replace(/-/g, "").slice(0, 12).toUpperCase() : "GUEST0000000";
   const avatarUrl = profile?.avatar_url || "";
 
-  // Build a collage of posters for the hero background
-  const collage: Movie[] = ((trending?.results as Movie[] | undefined) || []).slice(0, 12);
-
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-black text-white">
       <Navbar />
-      <div className="pt-16 pb-28">
-        {/* Hero with movie-card collage background */}
-        <div className="relative overflow-hidden">
-          <div className="absolute inset-0 grid grid-cols-4 sm:grid-cols-6 gap-1.5 p-1.5 opacity-40">
-            {collage.map((m, i) => (
-              <motion.div
-                key={m.id}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.03, duration: 0.5 }}
-                className="aspect-[2/3] rounded-md overflow-hidden bg-secondary"
-              >
-                <img
-                  src={posterUrl(m.poster_path, "w300")}
-                  alt=""
-                  loading="lazy"
-                  className="h-full w-full object-cover"
-                />
-              </motion.div>
-            ))}
+      <div className="pt-16 pb-32 px-5 max-w-3xl mx-auto">
+        {/* Profile header */}
+        <div className="flex items-center gap-4 pt-4 pb-5">
+          <div className="relative">
+            <button
+              onClick={() => user && fileInputRef.current?.click()}
+              className="w-[68px] h-[68px] rounded-full overflow-hidden flex items-center justify-center ring-[2.5px] ring-red-600 bg-neutral-900"
+              aria-label="Change avatar"
+            >
+              {avatarUrl ? (
+                <img src={avatarUrl} alt={displayName} className="h-full w-full object-cover" />
+              ) : (
+                <UserIcon className="h-8 w-8 text-white/60" />
+              )}
+              {user && !avatarUrl && (
+                <span className="absolute bottom-0 right-0 h-5 w-5 rounded-full bg-red-600 flex items-center justify-center ring-2 ring-black">
+                  <Camera className="h-3 w-3 text-white" />
+                </span>
+              )}
+              {uploading && (
+                <span className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-red-600 border-t-transparent" />
+                </span>
+              )}
+            </button>
+            <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarPick} />
           </div>
-          {/* Gradient overlays for legibility */}
-          <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/80 to-background" />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/40" />
 
-          {/* Foreground content */}
-          <div className="relative px-4 sm:px-6 max-w-3xl mx-auto">
-            <div className="flex items-start justify-between pt-8 pb-6">
-              <div className="flex items-center gap-3">
-                <div className="relative">
-                  <button
-                    onClick={() => user && fileInputRef.current?.click()}
-                    className="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center overflow-hidden ring-4 ring-background shadow-2xl shadow-primary/30 relative"
-                    aria-label="Change avatar"
-                  >
-                    {avatarUrl ? (
-                      <img src={avatarUrl} alt={displayName} className="h-full w-full object-cover" />
-                    ) : (
-                      <UserIcon className="h-9 w-9 text-primary" />
-                    )}
-                    {user && (
-                      <span className="absolute bottom-0 right-0 h-6 w-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center ring-2 ring-background">
-                        <Camera className="h-3 w-3" />
-                      </span>
-                    )}
-                    {uploading && (
-                      <span className="absolute inset-0 bg-background/60 flex items-center justify-center">
-                        <span className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                      </span>
-                    )}
-                  </button>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handleAvatarPick}
-                  />
-                </div>
-                <div>
-                  <button
-                    onClick={() => navigate("/settings")}
-                    className="flex items-center gap-1 text-foreground font-extrabold text-xl drop-shadow"
-                  >
-                    {displayName} <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                  </button>
-                  <span className="inline-block mt-1 text-[11px] font-semibold text-muted-foreground bg-background/70 backdrop-blur px-2 py-0.5 rounded-md">
-                    ID: {userId}
-                  </span>
-                </div>
-              </div>
-              <button
-                aria-label="Scan"
-                className="w-9 h-9 rounded-lg flex items-center justify-center text-muted-foreground hover:bg-accent bg-background/40 backdrop-blur"
-              >
-                <QrCode className="h-5 w-5" />
-              </button>
-            </div>
+          <div className="flex-1 min-w-0">
+            <h1 className="text-xl font-extrabold text-white truncate">{displayName}</h1>
+            <p className="text-xs text-white/50 mt-0.5 tracking-wide">ID: {userId}</p>
           </div>
+
+          <button
+            onClick={() => navigate("/settings")}
+            aria-label="Settings"
+            className="w-10 h-10 flex items-center justify-center text-white/70"
+          >
+            <SettingsIcon className="h-6 w-6" strokeWidth={1.75} />
+          </button>
         </div>
 
-        <div className="px-4 sm:px-6 max-w-3xl mx-auto">
-
-
-        {/* Guest banner — invite to create account, but nothing is blocked */}
+        {/* Guest sign-in prompt */}
         {!user && (
-          <div className="mb-3 rounded-2xl border border-primary/40 bg-primary/10 px-4 py-3.5">
-            <p className="text-sm font-extrabold text-foreground">You're browsing as Guest</p>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
-              Nothing gets saved to your account until you sign up. Create one anytime — it takes seconds.
+          <div className="mb-4 rounded-2xl border border-red-600/40 bg-red-600/10 px-4 py-3.5">
+            <p className="text-sm font-extrabold">You're browsing as Guest</p>
+            <p className="text-[11px] text-white/60 mt-0.5">
+              Sign in to sync watchlist, history and downloads across devices.
             </p>
             <div className="mt-2 flex gap-2">
-              <Button
-                size="sm"
-                onClick={() => navigate("/profile")}
-                className="h-8 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs"
-              >
-                Create account
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => navigate("/profile")}
-                className="h-8 font-bold text-xs"
-              >
+              <Button size="sm" onClick={() => navigate("/profile")} className="h-8 bg-red-600 hover:bg-red-700 text-white font-bold text-xs">
                 Sign in
               </Button>
             </div>
           </div>
         )}
 
-        {/* Premium banner */}
+        {/* GET PREMIUM banner — red to gold gradient */}
         <motion.button
-          whileTap={{ scale: 0.99 }}
-          className="w-full mb-3 rounded-2xl border border-border bg-card px-4 py-3.5 flex items-center gap-3 text-left"
+          whileTap={{ scale: 0.98 }}
+          className="relative w-full mb-6 rounded-2xl overflow-hidden px-5 py-4 flex items-center gap-4 text-left shadow-lg"
+          style={{
+            background: "linear-gradient(90deg, #7a1a1a 0%, #b93838 30%, #d4a24a 70%, #e8c76a 100%)",
+          }}
         >
-          <Crown className="h-5 w-5 text-yellow-500" />
-          <div className="flex-1">
-            <p className="text-sm font-extrabold text-foreground">Get Premium</p>
-            <p className="text-[11px] text-muted-foreground">No ads · 1080P quality · Multi-downloads</p>
+          <div className="w-11 h-11 rounded-full bg-black/25 flex items-center justify-center flex-shrink-0">
+            <Crown className="h-6 w-6 text-yellow-300" strokeWidth={2} />
           </div>
-          <ChevronRight className="h-4 w-4 text-muted-foreground" />
+          <div className="flex-1">
+            <p className="text-base font-black tracking-wide text-yellow-200 drop-shadow">GET PREMIUM</p>
+            <p className="text-[11px] font-medium text-white/95">No ads | 1080P quality | Multi-downloads</p>
+          </div>
+          {/* shine sweep */}
+          <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/25 via-transparent to-transparent" />
         </motion.button>
 
-        {/* Hot novels-ish placeholder */}
-        <div className="mb-3 rounded-2xl border border-border bg-card px-4 py-3.5 flex items-center gap-3">
-          <BookOpen className="h-5 w-5 text-primary" />
-          <div className="flex-1">
-            <p className="text-sm font-extrabold text-foreground">Discover</p>
-            <p className="text-[11px] text-muted-foreground">New releases · Trending · Daily updates</p>
-          </div>
-          <button
-            onClick={() => navigate("/browse")}
-            className="text-xs font-bold bg-secondary text-foreground px-3 py-1.5 rounded-md"
-          >
-            Explore
-          </button>
-        </div>
-
-        {/* List / History / Messages */}
-        <div className="mb-3">
-          <Card>
-            <Row icon={ListChecks} label="My List" value={watchlist.length} onClick={() => navigate("/profile?tab=watchlist")} />
-
-            <div>
-              <button
-                onClick={() => navigate("/profile?tab=history")}
-                className="w-full flex items-center gap-3 px-4 py-3 text-left"
-              >
-                <History className="h-5 w-5 text-muted-foreground" />
-                <span className="flex-1 text-sm font-semibold text-foreground">Watch History</span>
-                <ChevronRight className="h-4 w-4 text-muted-foreground" />
-              </button>
-              {history.length > 0 && (
-                <div className="px-3 pb-3 flex gap-2 overflow-x-auto scrollbar-hide">
-                  {history.slice(0, 8).map((h) => {
-                    const to =
-                      h.type === "tv"
-                        ? `/watch/tv/${h.id}?s=${h.season || 1}&e=${h.episode || 1}`
-                        : `/watch/movie/${h.id}`;
-                    const pct =
-                      h.progress && h.duration
-                        ? Math.min(100, Math.max(2, (h.progress / h.duration) * 100))
-                        : 0;
-                    return (
-                      <button
-                        key={`${h.type}-${h.id}`}
-                        onClick={() => navigate(to)}
-                        className="flex-shrink-0 w-24"
-                      >
-                        <div className="relative aspect-video rounded-md overflow-hidden bg-secondary">
-                          {h.poster_path && (
-                            <img src={posterUrl(h.poster_path, "w300")} alt={h.title} className="h-full w-full object-cover" />
-                          )}
-                          {pct > 0 && (
-                            <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-white/20">
-                              <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
-                            </div>
-                          )}
+        {/* Continue Watching */}
+        {history.length > 0 && (
+          <div className="mb-6">
+            <h2 className="text-lg font-extrabold mb-3">Continue Watching</h2>
+            <div className="flex gap-2.5 overflow-x-auto scrollbar-hide -mx-5 px-5">
+              {history.slice(0, 10).map((h) => {
+                const to = h.type === "tv"
+                  ? `/watch/tv/${h.id}?s=${h.season || 1}&e=${h.episode || 1}`
+                  : `/watch/movie/${h.id}`;
+                const pct = h.progress && h.duration
+                  ? Math.min(100, Math.max(2, (h.progress / h.duration) * 100))
+                  : 0;
+                return (
+                  <button
+                    key={`${h.type}-${h.id}`}
+                    onClick={() => navigate(to)}
+                    className="flex-shrink-0 w-[120px]"
+                  >
+                    <div className="relative aspect-[3/4] rounded-lg overflow-hidden bg-neutral-900">
+                      {h.poster_path && (
+                        <img src={posterUrl(h.poster_path, "w300")} alt={h.title} className="h-full w-full object-cover" />
+                      )}
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-2">
+                        <p className="text-[11px] font-bold text-white truncate">{h.title}</p>
+                      </div>
+                      {pct > 0 && (
+                        <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-white/20">
+                          <div className="h-full bg-red-600" style={{ width: `${pct}%` }} />
                         </div>
-                        <p className="text-[10px] text-foreground truncate mt-1">{h.title}</p>
-                        {h.type === "tv" && h.season && h.episode && (
-                          <p className="text-[9px] text-muted-foreground">S{h.season} E{h.episode}</p>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
-
-            <Row icon={Bell} label="Messages" />
-          </Card>
-        </div>
-
-        {/* Community */}
-        <div className="mb-3">
-          <Card>
-            <Row icon={Users} label="Community" value={0} />
-            <Row icon={PlusCircle} label="Posts" value={0} />
-            <Row icon={Heart} label="My Likes" value={watchlist.length} />
-            <Row icon={MessageSquare} label="My Comments" value={0} />
-          </Card>
-        </div>
-
-        {/* Settings */}
-        <div className="mb-3">
-          <Card>
-            <Row icon={SettingsIcon} label="Settings" onClick={() => navigate("/settings")} />
-            <Row icon={MessageCircle} label="Feedback" />
-          </Card>
-        </div>
-
-        {user && (
-          <button
-            onClick={signOut}
-            className="w-full mt-4 rounded-2xl border border-border bg-card px-4 py-3.5 flex items-center justify-center gap-2 text-sm font-bold text-destructive hover:bg-destructive/10"
-          >
-            <LogOut className="h-4 w-4" /> Sign Out
-          </button>
+          </div>
         )}
+
+        {/* Menu list */}
+        <div className="space-y-0">
+          <MenuRow icon={ListChecks} label="My List" value={watchlist.length} onClick={() => navigate("/profile?tab=watchlist")} />
+          <MenuRow icon={History} label="Watch History" onClick={() => navigate("/profile?tab=history")} />
         </div>
+
+        <div className="mt-4 space-y-0">
+          <MenuRow icon={Users} label="Community" />
+          <MenuRow icon={PlusCircle} label="Posts" />
+          <MenuRow icon={Heart} label="My Likes" />
+          <MenuRow icon={MessageSquare} label="My Comments" />
+        </div>
+
+        <div className="mt-4 space-y-0">
+          <MenuRow icon={SettingsIcon} label="Settings" onClick={() => navigate("/settings")} />
+          <MenuRow icon={MessageCircle} label="Feedback" />
+        </div>
+
+        {/* Sign out pill */}
+        {user && (
+          <div className="mt-6 flex items-center gap-3 rounded-full bg-neutral-900/80 border border-white/5 pr-4 pl-1 py-1">
+            <button
+              onClick={() => navigate("/search")}
+              aria-label="Search"
+              className="w-11 h-11 rounded-full bg-red-600 flex items-center justify-center flex-shrink-0"
+            >
+              <Search className="h-5 w-5 text-white" />
+            </button>
+            <button
+              onClick={signOut}
+              className="flex-1 flex items-center justify-center gap-2 text-sm font-bold text-red-500"
+            >
+              <LogOut className="h-4 w-4" /> Sign Out
+            </button>
+          </div>
+        )}
       </div>
       <BottomNav />
     </div>
