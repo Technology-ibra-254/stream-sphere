@@ -65,6 +65,9 @@ const VideoPlayer = ({
   const [duration, setDuration] = useState(0);
   const [buffered, setBuffered] = useState(0);
   const [scrubbing, setScrubbing] = useState(false);
+  const [upNextVisible, setUpNextVisible] = useState(false);
+  const [upNextCountdown, setUpNextCountdown] = useState(10);
+  const [upNextDismissed, setUpNextDismissed] = useState(false);
   const revealControls = useCallback(() => {
     setControlsVisible(true);
     if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
