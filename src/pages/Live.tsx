@@ -231,9 +231,9 @@ const HlsPlayer = ({ src, onUnavailable }: { src: string; onUnavailable?: () => 
     <div className="relative w-full aspect-video bg-black">
       <video ref={videoRef} controls playsInline autoPlay className="w-full h-full bg-black" />
       {error && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/85 text-sm font-bold text-white px-4 text-center">
-          <Loader2 className="h-6 w-6 animate-spin" />
-          {error}
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/85 text-sm font-bold text-white px-4 text-center">
+            <LoadingSpinner size="md" variant="white" />
+            {error}
         </div>
       )}
     </div>
