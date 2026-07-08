@@ -2,7 +2,7 @@ import { Capacitor } from "@capacitor/core";
 import { getOfflineMovie } from "@/services/offline";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
-import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2 } from "lucide-react";
+import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
@@ -47,13 +47,43 @@ const VideoPlayer = ({
   const [autoRotated, setAutoRotated] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   const hideTimerRef = useRef<number | null>(null);
-const [offlineWebPath, setOfflineWebPath] = useState<string | null>(null);
-const [isOfflineMovie, setIsOfflineMovie] = useState(false);
+  const [offlineWebPath, setOfflineWebPath] = useState<string | null>(null);
+  const [isOfflineMovie, setIsOfflineMovie] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [buffered, setBuffered] = useState(0);
+  const [scrubbing, setScrubbing] = useState(false);
   const revealControls = useCallback(() => {
     setControlsVisible(true);
     if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
     hideTimerRef.current = window.setTimeout(() => setControlsVisible(false), 3500);
   }, []);
+
+  const togglePlay = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) v.play().catch(() => {});
+    else v.pause();
+    revealControls();
+  }, [revealControls]);
+
+  const skip = useCallback((delta: number) => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.currentTime = Math.max(0, Math.min((v.duration || 0), v.currentTime + delta));
+    revealControls();
+  }, [revealControls]);
+
+  const fmt = (s: number) => {
+    if (!isFinite(s) || s < 0) s = 0;
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = Math.floor(s % 60);
+    const mm = m.toString().padStart(h > 0 ? 2 : 1, "0");
+    const ss = sec.toString().padStart(2, "0");
+    return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+  };
 
   const loadSources = useCallback(async () => {
     setStatus("loading");
@@ -257,13 +287,44 @@ setOfflineWebPath(null);
     }, 50);
   }, [captionIdx, captions, qualityIdx]);
 
+  // Custom controls: sync play state / time / buffered.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const onPlay = () => setIsPlaying(true);
+    const onPause = () => setIsPlaying(false);
+    const onTime = () => { if (!scrubbing) setCurrentTime(v.currentTime); };
+    const onDur = () => setDuration(v.duration || 0);
+    const onProgress = () => {
+      try {
+        if (v.buffered.length) setBuffered(v.buffered.end(v.buffered.length - 1));
+      } catch { /* ignore */ }
+    };
+    v.addEventListener("play", onPlay);
+    v.addEventListener("pause", onPause);
+    v.addEventListener("timeupdate", onTime);
+    v.addEventListener("durationchange", onDur);
+    v.addEventListener("loadedmetadata", onDur);
+    v.addEventListener("progress", onProgress);
+    return () => {
+      v.removeEventListener("play", onPlay);
+      v.removeEventListener("pause", onPause);
+      v.removeEventListener("timeupdate", onTime);
+      v.removeEventListener("durationchange", onDur);
+      v.removeEventListener("loadedmetadata", onDur);
+      v.removeEventListener("progress", onProgress);
+    };
+  }, [scrubbing]);
+
   const currentQuality = streams[qualityIdx]?.quality;
+  const progressPct = duration > 0 ? (currentTime / duration) * 100 : 0;
+  const bufferedPct = duration > 0 ? Math.min(100, (buffered / duration) * 100) : 0;
 
   return (
     <div
       ref={containerRef}
       onClick={revealControls}
-      className="group relative w-full aspect-video overflow-hidden border border-border bg-black"
+      className="group relative w-full aspect-video overflow-hidden bg-black select-none"
     >
       <video
         ref={videoRef}
@@ -271,11 +332,23 @@ setOfflineWebPath(null);
         style={{ accentColor: "hsl(var(--primary))", colorScheme: "dark" }}
         playsInline
         preload="metadata"
-        controls={controlsVisible && !locked}
         controlsList="nodownload noremoteplayback noplaybackrate"
         disablePictureInPicture={false}
         crossOrigin="anonymous"
+        onClick={(e) => { e.stopPropagation(); togglePlay(); }}
       />
+
+      {/* Netflix-style gradient scrims */}
+      <div
+        className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-300 ${
+          controlsVisible && !locked && status === "ready" ? "opacity-100" : "opacity-0"
+        }`}
+        style={{
+          background:
+            "linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.75) 100%)",
+        }}
+      />
+
 
       <AnimatePresence>
         {status === "loading" && (
@@ -411,7 +484,109 @@ setOfflineWebPath(null);
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Center play/pause + skip controls (Netflix-style) */}
+      {status === "ready" && !locked && (
+        <div
+          className={`pointer-events-none absolute inset-0 z-40 flex items-center justify-center gap-8 sm:gap-14 transition-opacity duration-300 ${
+            controlsVisible ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); skip(-10); }}
+            className="pointer-events-auto relative flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-black/45 backdrop-blur-sm text-white transition-transform hover:scale-110 active:scale-95"
+            aria-label="Rewind 10 seconds"
+          >
+            <RotateCcw className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.4} />
+            <span className="absolute text-[9px] font-black mt-0.5">10</span>
+          </button>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); togglePlay(); }}
+            className="pointer-events-auto flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-white text-black shadow-2xl transition-transform hover:scale-110 active:scale-95"
+            aria-label={isPlaying ? "Pause" : "Play"}
+          >
+            {isPlaying
+              ? <Pause className="h-8 w-8 sm:h-10 sm:w-10 fill-current" strokeWidth={0} />
+              : <Play className="h-8 w-8 sm:h-10 sm:w-10 fill-current ml-1" strokeWidth={0} />}
+          </button>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); skip(10); }}
+            className="pointer-events-auto relative flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-black/45 backdrop-blur-sm text-white transition-transform hover:scale-110 active:scale-95"
+            aria-label="Forward 10 seconds"
+          >
+            <RotateCw className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.4} />
+            <span className="absolute text-[9px] font-black mt-0.5">10</span>
+          </button>
+        </div>
+      )}
+
+      {/* Bottom scrubber (Netflix-style) */}
+      {status === "ready" && !locked && (
+        <div
+          className={`absolute inset-x-0 bottom-0 z-40 px-3 sm:px-6 pb-3 sm:pb-4 transition-opacity duration-300 ${
+            controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Track */}
+          <div className="relative flex items-center h-6 group/scrub cursor-pointer">
+            {/* Buffered */}
+            <div className="absolute inset-x-0 h-[3px] rounded-full bg-white/25 overflow-hidden">
+              <div
+                className="absolute inset-y-0 left-0 bg-white/40"
+                style={{ width: `${bufferedPct}%` }}
+              />
+              <div
+                className="absolute inset-y-0 left-0 bg-primary"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+            {/* Thumb */}
+            <div
+              className="absolute h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-primary shadow-[0_0_0_4px_hsl(var(--primary)/0.25)] transition-transform group-hover/scrub:scale-125"
+              style={{ left: `${progressPct}%` }}
+            />
+            {/* Range input over the top for input handling */}
+            <input
+              type="range"
+              min={0}
+              max={duration || 0}
+              step={0.1}
+              value={currentTime}
+              onChange={(e) => {
+                const t = Number(e.target.value);
+                setCurrentTime(t);
+                if (!scrubbing) setScrubbing(true);
+              }}
+              onPointerDown={() => setScrubbing(true)}
+              onPointerUp={(e) => {
+                const t = Number((e.target as HTMLInputElement).value);
+                const v = videoRef.current;
+                if (v) v.currentTime = t;
+                setScrubbing(false);
+                revealControls();
+              }}
+              onTouchEnd={(e) => {
+                const t = Number((e.target as HTMLInputElement).value);
+                const v = videoRef.current;
+                if (v) v.currentTime = t;
+                setScrubbing(false);
+              }}
+              className="absolute inset-x-0 h-6 w-full cursor-pointer opacity-0"
+              aria-label="Seek"
+            />
+          </div>
+          <div className="mt-1.5 flex items-center justify-between text-[11px] sm:text-xs font-semibold text-white/90 tabular-nums">
+            <span>{fmt(currentTime)}</span>
+            <span>-{fmt(Math.max(0, (duration || 0) - currentTime))}</span>
+          </div>
+        </div>
+      )}
     </div>
+
   );
 };
 
