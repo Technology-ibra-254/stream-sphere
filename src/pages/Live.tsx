@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Hls from "hls.js";
-import { Radio, Search, Tv, X, Loader2, Youtube, Server, Menu, Filter } from "lucide-react";
+import { Radio, Search, Tv, X, Youtube, Server, Menu, Filter } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 type Source = { kind: "hls" | "youtube"; url?: string; ytChannelId?: string; label: string };
