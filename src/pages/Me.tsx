@@ -3,9 +3,11 @@ import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import {
   ChevronRight, Crown, ListChecks, History,
-  Users, PlusCircle, Heart, MessageSquare, Settings as SettingsIcon,
+  Users, PlusCircle, Heart, MessageSquare,
   MessageCircle, LogOut, User as UserIcon, Camera, Search,
 } from "lucide-react";
+import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
+const SettingsIcon = SettingsGearIcon;
 import { useAuth } from "@/contexts/AuthContext";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
 import { useProfile } from "@/hooks/use-profile";

@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, Menu, X, Settings, Shield, FileText, Info, House, Film, Tv, Compass, Heart, Download, ChevronRight } from "lucide-react";
+import { Search, Menu, X, Shield, FileText, Info, House, Film, Tv, Compass, Heart, Download, ChevronRight } from "lucide-react";
+import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
+const Settings = SettingsGearIcon;
 import { motion, AnimatePresence } from "framer-motion";
 import logo from "@/assets/logo.png";
 import { useInstalledApp } from "@/hooks/use-installed-app";
@@ -23,7 +25,7 @@ const NAV_LINKS = [
 
 interface MenuSection {
   title?: string;
-  items: Array<{ label: string; to: string; icon: typeof House }>;
+  items: Array<{ label: string; to: string; icon: React.ComponentType<any> }>;
 }
 
 const MENU_SECTIONS: MenuSection[] = [
