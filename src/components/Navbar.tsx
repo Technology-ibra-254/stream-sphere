@@ -21,15 +21,15 @@ const NAV_LINKS = [
   { label: "Browse", to: "/browse" },
 ];
 
-const MENU_LINKS = [
-  { label: "Home", to: "/", icon: Home },
-  { label: "Movies", to: "/browse?type=movie", icon: Film },
-  { label: "TV Series", to: "/browse?type=tv", icon: Tv },
-  { label: "Browse", to: "/browse", icon: Compass },
-  { label: "Settings", to: "/settings", icon: Settings },
-  { label: "Privacy Policy", to: "/privacy", icon: Shield },
-  { label: "Terms of Service", to: "/terms", icon: FileText },
-  { label: "About", to: "/about", icon: Info },
+const MENU_LINKS: Array<{ label: string; to: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; tint: string }> = [
+  { label: "Home", to: "/", icon: House, tint: "bg-red-600" },
+  { label: "Movies", to: "/browse?type=movie", icon: Film, tint: "bg-orange-500" },
+  { label: "TV Series", to: "/browse?type=tv", icon: Tv, tint: "bg-purple-600" },
+  { label: "Browse", to: "/browse", icon: Compass, tint: "bg-blue-500" },
+  { label: "Settings", to: "/settings", icon: Settings, tint: "bg-neutral-500" },
+  { label: "Privacy Policy", to: "/privacy", icon: Shield, tint: "bg-emerald-600" },
+  { label: "Terms of Service", to: "/terms", icon: FileText, tint: "bg-sky-600" },
+  { label: "About", to: "/about", icon: Info, tint: "bg-pink-600" },
 ];
 
 const Navbar = () => {
