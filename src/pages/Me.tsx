@@ -1,14 +1,17 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import {
   ChevronRight, Crown, BookOpen, ListChecks, History, Bell,
   Users, PlusCircle, Heart, MessageSquare, Settings as SettingsIcon,
-  MessageCircle, LogOut, User as UserIcon, QrCode,
+  MessageCircle, LogOut, User as UserIcon, QrCode, Camera,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
-import { posterUrl } from "@/lib/tmdb";
+import { useProfile } from "@/hooks/use-profile";
+import { useTrending } from "@/hooks/use-tmdb";
+import { posterUrl, type Movie } from "@/lib/tmdb";
+import { toast } from "@/hooks/use-toast";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
