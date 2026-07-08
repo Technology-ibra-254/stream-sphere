@@ -51,7 +51,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
               e.stopPropagation();
               setShowDownload(true);
             }}
-            className="absolute top-2 right-2 z-30 flex items-center justify-center w-8 h-8 rounded-full bg-black/60 hover:bg-primary hover:text-white text-white backdrop-blur-md transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+            className="absolute top-2 right-2 z-30 flex items-center justify-center w-8 h-8 rounded-full bg-black/60 hover:bg-primary hover:text-white text-white backdrop-blur-md transition-all"
             aria-label={isDownloaded ? "Downloaded" : "Download"}
           >
             {isDownloaded ? (
