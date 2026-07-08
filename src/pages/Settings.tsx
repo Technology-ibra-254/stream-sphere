@@ -2,10 +2,9 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  ArrowLeft, Shield, FileText, Info, Mail,
-  MessageCircle, Globe, ChevronRight, Bell, Eye
+  ChevronLeft, Shield, FileText, Info, Mail,
+  MessageCircle, Globe, ChevronRight, Bell, Eye,
 } from "lucide-react";
-import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import { openUrl } from "@/lib/open-url";
@@ -14,8 +13,8 @@ const SETTINGS_SECTIONS = [
   {
     title: "General",
     items: [
-      { icon: Bell, label: "Notifications", description: "Manage push notifications", action: "toggle" },
-      { icon: Eye, label: "Autoplay", description: "Auto-play next episode", action: "toggle" },
+      { icon: Bell, label: "Notifications", description: "Manage push notifications", action: "toggle" as const },
+      { icon: Eye, label: "Autoplay", description: "Auto-play next episode", action: "toggle" as const },
     ],
   },
   {
@@ -55,74 +54,79 @@ const Settings = () => {
     : SETTINGS_SECTIONS;
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      <div className="pt-20 pb-24 px-4 sm:px-6 max-w-2xl mx-auto">
-        <button
-          onClick={() => navigate(-1)}
-          className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4 transition-colors"
-        >
-          <ArrowLeft className="h-4 w-4" /> Back
-        </button>
+    <div className="min-h-screen bg-gradient-to-b from-neutral-900 via-neutral-800 to-neutral-900 text-white">
+      {/* Netflix-style header */}
+      <header className="sticky top-0 z-40 bg-neutral-900/85 backdrop-blur-xl border-b border-white/5">
+        <div className="max-w-2xl mx-auto flex items-center gap-3 px-4 h-14">
+          <button
+            onClick={() => navigate(-1)}
+            className="text-white/90 hover:text-white -ml-1 p-1"
+            aria-label="Back"
+          >
+            <ChevronLeft className="h-6 w-6" strokeWidth={2.4} />
+          </button>
+          <h1 className="text-[17px] font-extrabold tracking-tight">Settings</h1>
+        </div>
+      </header>
 
-        <h1 className="text-2xl font-bold text-foreground mb-6">Settings</h1>
-
+      <div className="max-w-2xl mx-auto px-4 pt-5 pb-28">
         <div className="space-y-6">
           {visibleSections.map((section, si) => (
-            <motion.div
+            <motion.section
               key={section.title}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: si * 0.05 }}
             >
-              <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-1">
+              <p className="px-3 mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/40">
                 {section.title}
-              </h2>
-              <div className="rounded-xl border border-border bg-card overflow-hidden divide-y divide-border">
-                {section.items.map((item: any) => {
+              </p>
+              <div className="bg-white/[0.04] rounded-2xl border border-white/5 overflow-hidden">
+                {section.items.map((item: any, idx: number) => {
                   const Icon = item.icon;
+                  const isToggle = item.action === "toggle";
+                  const rowClasses = `flex items-center gap-4 px-4 py-3.5 transition-colors ${
+                    idx !== section.items.length - 1 ? "border-b border-white/5" : ""
+                  } ${isToggle ? "" : "hover:bg-white/[0.04] active:bg-white/10 cursor-pointer"}`;
+
                   const content = (
-                    <div className="flex items-center gap-3 px-4 py-3 hover:bg-accent transition-colors cursor-pointer">
-                      <Icon className="h-5 w-5 text-muted-foreground flex-shrink-0" />
+                    <div className={rowClasses}>
+                      <span className="flex items-center justify-center w-9 h-9 rounded-lg bg-white/5 text-white/80 flex-shrink-0">
+                        <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
+                      </span>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-foreground">{item.label}</p>
-                        <p className="text-xs text-muted-foreground">{item.description}</p>
+                        <p className="text-[15px] font-semibold tracking-tight text-white">{item.label}</p>
+                        <p className="text-[12.5px] text-white/50 truncate">{item.description}</p>
                       </div>
-                      {item.action === "toggle" ? (
+                      {isToggle ? (
                         <button
+                          type="button"
                           onClick={(e) => {
                             e.preventDefault();
+                            e.stopPropagation();
                             setToggles((prev) => ({ ...prev, [item.label]: !prev[item.label] }));
                           }}
-                          className={`w-10 h-6 rounded-full transition-colors relative ${
-                            toggles[item.label] ? "bg-primary" : "bg-secondary"
+                          className={`relative w-11 h-[26px] rounded-full transition-colors flex-shrink-0 ${
+                            toggles[item.label] ? "bg-primary" : "bg-white/15"
                           }`}
+                          aria-pressed={!!toggles[item.label]}
                         >
-                          <div
-                            className={`absolute top-0.5 w-5 h-5 rounded-full bg-foreground transition-transform ${
-                              toggles[item.label] ? "translate-x-4" : "translate-x-0.5"
+                          <span
+                            className={`absolute top-0.5 w-[22px] h-[22px] rounded-full bg-white shadow-md transition-transform ${
+                              toggles[item.label] ? "translate-x-[22px]" : "translate-x-0.5"
                             }`}
                           />
                         </button>
                       ) : (
-                        <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                        <ChevronRight className="h-4 w-4 text-white/30 flex-shrink-0" />
                       )}
                     </div>
                   );
 
-                  if (item.to) {
-                    return <Link key={item.label} to={item.to}>{content}</Link>;
-                  }
+                  if (item.to) return <Link key={item.label} to={item.to}>{content}</Link>;
                   if (item.href) {
-                    if (item.download) {
-                      return (
-                        <a key={item.label} href={item.href} download={item.download || undefined}>
-                          {content}
-                        </a>
-                      );
-                    }
                     return (
-                      <div key={item.label} onClick={() => openUrl(item.href!)} className="cursor-pointer">
+                      <div key={item.label} onClick={() => openUrl(item.href!)}>
                         {content}
                       </div>
                     );
@@ -130,12 +134,16 @@ const Settings = () => {
                   return <div key={item.label}>{content}</div>;
                 })}
               </div>
-            </motion.div>
+            </motion.section>
           ))}
         </div>
 
-        <p className="text-center text-xs text-muted-foreground mt-8">iBlix v1.0.0 - Built with love by K.Ibrahim</p>
+        <div className="mt-10 text-center">
+          <p className="text-[10px] tracking-[0.3em] uppercase text-white/40 font-bold">iBlix · Stream Freely</p>
+          <p className="text-[11px] text-white/30 mt-2">v1.0.0 · Built by K.Ibrahim</p>
+        </div>
       </div>
+
       <BottomNav />
     </div>
   );
