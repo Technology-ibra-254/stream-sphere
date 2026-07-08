@@ -422,7 +422,7 @@ setOfflineWebPath(null);
             className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-background/95"
           >
             <span className="font-black tracking-tighter text-primary text-4xl drop-shadow-[0_0_20px_rgba(220,38,38,0.5)]">iBlix</span>
-            <div className="h-8 w-8 rounded-full border-[3px] border-primary/25 border-t-primary animate-spin" />
+            <LoadingSpinner size="lg" variant="primary" />
             <p className="text-xs text-muted-foreground font-bold tracking-widest uppercase">Preparing stream…</p>
           </motion.div>
         )}
