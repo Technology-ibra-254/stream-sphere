@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, Menu, X, Settings, Shield, FileText, Info, House, Film, Tv, Compass } from "lucide-react";
+import { Search, Menu, X, Settings, Shield, FileText, Info, House, Film, Tv, Compass, Heart, Download, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import logo from "@/assets/logo.png";
 import { useInstalledApp } from "@/hooks/use-installed-app";
@@ -21,15 +21,37 @@ const NAV_LINKS = [
   { label: "Browse", to: "/browse" },
 ];
 
-const MENU_LINKS: Array<{ label: string; to: string; icon: typeof House; tint: string }> = [
-  { label: "Home", to: "/", icon: House, tint: "bg-red-600" },
-  { label: "Movies", to: "/browse?type=movie", icon: Film, tint: "bg-orange-500" },
-  { label: "TV Series", to: "/browse?type=tv", icon: Tv, tint: "bg-purple-600" },
-  { label: "Browse", to: "/browse", icon: Compass, tint: "bg-blue-500" },
-  { label: "Settings", to: "/settings", icon: Settings, tint: "bg-neutral-500" },
-  { label: "Privacy Policy", to: "/privacy", icon: Shield, tint: "bg-emerald-600" },
-  { label: "Terms of Service", to: "/terms", icon: FileText, tint: "bg-sky-600" },
-  { label: "About", to: "/about", icon: Info, tint: "bg-pink-600" },
+interface MenuSection {
+  title?: string;
+  items: Array<{ label: string; to: string; icon: typeof House }>;
+}
+
+const MENU_SECTIONS: MenuSection[] = [
+  {
+    title: "Browse",
+    items: [
+      { label: "Home", to: "/", icon: House },
+      { label: "Movies", to: "/browse?type=movie", icon: Film },
+      { label: "TV Series", to: "/browse?type=tv", icon: Tv },
+      { label: "Browse All", to: "/browse", icon: Compass },
+    ],
+  },
+  {
+    title: "Library",
+    items: [
+      { label: "My List", to: "/me", icon: Heart },
+      { label: "Downloads", to: "/downloads", icon: Download },
+      { label: "Settings", to: "/settings", icon: Settings },
+    ],
+  },
+  {
+    title: "Help",
+    items: [
+      { label: "Privacy Policy", to: "/privacy", icon: Shield },
+      { label: "Terms of Service", to: "/terms", icon: FileText },
+      { label: "About", to: "/about", icon: Info },
+    ],
+  },
 ];
 
 const Navbar = () => {
@@ -154,26 +176,36 @@ const Navbar = () => {
                 </div>
               </div>
 
-              {/* Large Netflix-style menu list */}
-              <div className="px-2 py-4">
-                {MENU_LINKS.map((link, i) => (
-                  <motion.div
-                    key={link.label}
-                    initial={{ opacity: 0, x: 30 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.035 }}
-                  >
-                    <Link
-                      to={link.to}
-                      onClick={() => setMobileOpen(false)}
-                      className="flex items-center gap-3.5 px-4 py-2.5 text-white/90 hover:text-white hover:bg-white/5 rounded-xl transition-colors"
-                    >
-                      <span className={`flex-shrink-0 flex items-center justify-center h-9 w-9 rounded-[10px] ${link.tint} shadow-sm`}>
-                        <link.icon className="h-[18px] w-[18px] text-white" strokeWidth={2.4} />
-                      </span>
-                      <span className="text-[17px] font-bold tracking-tight flex-1">{link.label}</span>
-                    </Link>
-                  </motion.div>
+              {/* Netflix-style partitioned menu */}
+              <div className="px-4 py-5">
+                {MENU_SECTIONS.map((section, sectionIndex) => (
+                  <div key={section.title ?? `section-${sectionIndex}`} className="mb-5 last:mb-0">
+                    {section.title && (
+                      <p className="px-3 mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
+                        {section.title}
+                      </p>
+                    )}
+                    <div className="bg-white/5 rounded-2xl overflow-hidden border border-white/5">
+                      {section.items.map((link, i) => (
+                        <motion.div
+                          key={link.label}
+                          initial={{ opacity: 0, x: 20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: (sectionIndex * 0.08) + (i * 0.03) }}
+                        >
+                          <Link
+                            to={link.to}
+                            onClick={() => setMobileOpen(false)}
+                            className="flex items-center gap-4 px-4 py-3.5 text-white/90 hover:text-white hover:bg-white/5 active:bg-white/10 transition-colors border-b border-white/5 last:border-b-0"
+                          >
+                            <link.icon className="h-5 w-5 text-white/70" strokeWidth={2} />
+                            <span className="text-[15px] font-semibold tracking-tight flex-1">{link.label}</span>
+                            <ChevronRight className="h-4 w-4 text-white/30" />
+                          </Link>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </div>
                 ))}
               </div>
 
