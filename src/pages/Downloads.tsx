@@ -1,12 +1,17 @@
 import { Capacitor } from "@capacitor/core";
-import { useEffect, useMemo } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useMemo, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Download,
   Trash2,
   Play,
-  HardDrive,
+  Pause,
+  MoreVertical,
+  Smartphone,
+  CheckCircle2,
   AlertTriangle,
+  Sparkles,
+  ChevronRight,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -18,370 +23,324 @@ import {
   useDownloads,
   useStorageEstimate,
   formatBytes,
+  type DownloadItem,
 } from "@/hooks/use-downloads";
 
-const StatusPill = ({
-  status,
-}: {
-  status: string;
-}) => {
-
-  const styles: Record<string, string> = {
-    downloading: "bg-primary/20 text-primary",
-    queued: "bg-secondary text-muted-foreground",
-    done: "bg-emerald-500/20 text-emerald-400",
-    error: "bg-destructive/20 text-destructive",
-  };
-
-  return (
-    <span
-      className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${styles[status]}`}
-    >
-      {status}
-    </span>
-  );
-
+const statusLabel: Record<string, string> = {
+  downloading: "Downloading",
+  queued: "Queued",
+  paused: "Paused",
+  done: "Downloaded",
+  error: "Failed",
 };
 
 const Downloads = () => {
-
   const navigate = useNavigate();
-
   const items = useDownloads();
-
-  const {
-    info,
-    refresh,
-  } = useStorageEstimate();
+  const { info, refresh } = useStorageEstimate();
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
 
   useEffect(() => {
-
     refresh();
-
   }, [items, refresh]);
 
   const totalUsedByDownloads = useMemo(
-    () =>
-      items.reduce(
-        (sum, item) => sum + (item.received || 0),
-        0
-      ),
+    () => items.reduce((sum, item) => sum + (item.received || 0), 0),
     [items]
   );
 
-  const playMovie = async (
-    localPath?: string
-  ) => {
+  const inProgress = items.filter((d) => d.status !== "done");
+  const completed = items.filter((d) => d.status === "done");
 
+  const playMovie = async (localPath?: string) => {
     if (!localPath) return;
-
-    window.open(
-      Capacitor.convertFileSrc(localPath),
-      "_blank"
-    );
-
+    window.open(Capacitor.convertFileSrc(localPath), "_blank");
   };
 
-  return (
-    <div className="min-h-screen bg-background">
+  const usagePct = info ? Math.min(100, (info.usage / (info.quota || 1)) * 100) : 0;
+  const downloadsPct = info
+    ? Math.min(100, (totalUsedByDownloads / (info.quota || 1)) * 100)
+    : 0;
 
+  return (
+    <div className="min-h-screen bg-neutral-950 text-white">
       <Navbar />
 
-      <div className="pt-20 pb-28 px-4 sm:px-6 max-w-3xl mx-auto">
-
-        <div className="flex items-center gap-3 mb-5">
-
-          <div className="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center">
-
-            <Download className="h-5 w-5 text-primary" />
-
-          </div>
-
+      <div className="pt-20 pb-32 px-4 sm:px-6 max-w-3xl mx-auto">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-6">
           <div>
-
-            <h1 className="text-2xl font-extrabold">
-
-              Downloads
-
-            </h1>
-
-            <p className="text-xs text-muted-foreground">
-
-              Saved to this device
-
+            <h1 className="text-3xl font-extrabold tracking-tight">Downloads</h1>
+            <p className="text-xs text-neutral-400 mt-1">
+              {items.length === 0
+                ? "Nothing yet"
+                : `${completed.length} ready • ${inProgress.length} in progress`}
             </p>
-
           </div>
-
+          <div className="w-11 h-11 rounded-full bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center shadow-lg shadow-red-900/40">
+            <Download className="h-5 w-5" />
+          </div>
         </div>
-                {/* Storage Card */}
 
-        <div className="rounded-2xl border border-border bg-card p-4 mb-6">
-
-          <div className="flex items-center gap-2 mb-3">
-
-            <HardDrive className="h-4 w-4 text-primary" />
-
-            <p className="text-sm font-bold">
-
-              Device Storage
-
-            </p>
-
+        {/* Smart Downloads banner (Netflix-style) */}
+        <button
+          onClick={() => navigate("/")}
+          className="w-full flex items-center gap-4 rounded-xl bg-neutral-900 hover:bg-neutral-800/80 transition-colors p-4 mb-6 text-left"
+        >
+          <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center shrink-0">
+            <Sparkles className="h-6 w-6" />
           </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-bold text-sm">Find more to download</p>
+            <p className="text-xs text-neutral-400 truncate">
+              Browse iBlix and tap the download icon on any title
+            </p>
+          </div>
+          <ChevronRight className="h-5 w-5 text-neutral-500" />
+        </button>
 
-          {info ? (
-
-            <>
-
-              <div className="h-2 rounded-full bg-secondary overflow-hidden mb-2">
-
-                <div
-                  className="h-full bg-primary"
-                  style={{
-                    width: `${Math.min(
-                      100,
-                      (info.usage / (info.quota || 1)) * 100
-                    )}%`,
-                  }}
-                />
-
-              </div>
-
-              <div className="flex justify-between text-xs text-muted-foreground">
-
-                <span>
-
-                  Used{" "}
-
-                  <span className="font-semibold text-foreground">
-
-                    {formatBytes(info.usage)}
-
-                  </span>
-
-                </span>
-
-                <span>
-
-                  Free{" "}
-
-                  {formatBytes(
-                    Math.max(
-                      0,
-                      info.quota - info.usage
-                    )
-                  )}
-
-                </span>
-
-                <span>
-
-                  Total {formatBytes(info.quota)}
-
-                </span>
-
-              </div>
-
-              <p className="text-[11px] text-muted-foreground mt-2">
-
-                Downloaded:
-
-                {" "}
-
-                <span className="font-semibold text-foreground">
-
-                  {formatBytes(totalUsedByDownloads)}
-
-                </span>
-
+        {/* Device storage */}
+        {info && (
+          <div className="mb-8">
+            <div className="flex items-center gap-2 mb-3">
+              <Smartphone className="h-4 w-4 text-neutral-400" />
+              <p className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+                Device Storage
               </p>
-
-            </>
-
-          ) : (
-
-            <p className="text-xs text-muted-foreground">
-
-              Storage information unavailable.
-
-            </p>
-
-          )}
-
-        </div>
-
-        {items.length === 0 ? (
-
-          <div className="text-center py-16">
-
-            <Download className="h-12 w-12 mx-auto mb-3 text-muted-foreground/30" />
-
-            <p className="font-semibold">
-
-              No downloads yet
-
-            </p>
-
-            <p className="text-xs text-muted-foreground mt-1">
-
-              Download movies to watch offline.
-
-            </p>
-
-            <button
-              onClick={() => navigate("/")}
-              className="mt-4 px-4 py-2 rounded-lg bg-primary text-primary-foreground font-bold"
-            >
-
-              Browse Movies
-
-            </button>
-
+            </div>
+            <div className="h-2 rounded-full bg-neutral-800 overflow-hidden flex">
+              <div
+                className="h-full bg-neutral-500"
+                style={{ width: `${Math.max(0, usagePct - downloadsPct)}%` }}
+              />
+              <div className="h-full bg-red-600" style={{ width: `${downloadsPct}%` }} />
+            </div>
+            <div className="flex justify-between text-[11px] text-neutral-400 mt-2">
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-red-600" />
+                iBlix {formatBytes(totalUsedByDownloads)}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-neutral-500" />
+                Other apps
+              </span>
+              <span>{formatBytes(Math.max(0, info.quota - info.usage))} free</span>
+            </div>
           </div>
-
-        ) : (
-
-          <div className="space-y-3">
-                        {items.map((d) => (
-
-              <motion.div
-                key={d.id}
-                layout
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="flex gap-3 rounded-xl border border-border bg-card p-3"
-              >
-
-                {d.posterUrl ? (
-
-                  <img
-                    src={d.posterUrl}
-                    alt={d.title}
-                    className="w-16 h-24 rounded-lg object-cover"
-                  />
-
-                ) : (
-
-                  <div className="w-16 h-24 rounded-lg bg-secondary" />
-
-                )}
-
-                <div className="flex-1 min-w-0">
-
-                  <div className="flex justify-between gap-2">
-
-                    <div className="min-w-0">
-
-                      <p className="text-sm font-bold truncate">
-
-                        {d.title}
-
-                      </p>
-
-                      <p className="text-[11px] text-muted-foreground">
-
-                        {d.type === "tv" &&
-                        (d.season || d.episode)
-                          ? `S${d.season} • E${d.episode} • `
-                          : ""}
-
-                        {d.quality}p
-
-                        {" • "}
-
-                        {formatBytes(d.received)}
-
-                      </p>
-
-                    </div>
-
-                    <StatusPill status={d.status} />
-
-                  </div>
-
-                  <div className="mt-2 h-1.5 rounded-full bg-secondary overflow-hidden">
-
-                    <div
-                      className={`h-full ${
-                        d.status === "error"
-                          ? "bg-destructive"
-                          : "bg-primary"
-                      }`}
-                      style={{
-                        width: `${Math.round(
-                          (d.progress ||
-                            (d.status === "done" ? 1 : 0)) * 100
-                        )}%`,
-                      }}
-                    />
-
-                  </div>
-
-                  <div className="flex items-center mt-3">
-
-                    {d.status === "done" && (
-
-                      <button
-                        onClick={() =>
-                          playMovie(d.localPath)
-                        }
-                        className="inline-flex items-center gap-1 text-xs font-bold text-primary"
-                      >
-
-                        <Play className="h-4 w-4 fill-current" />
-
-                        Play
-
-                      </button>
-
-                    )}
-
-                    <button
-                      onClick={() =>
-                        downloadsManager.remove(d.id)
-                      }
-                      className="inline-flex items-center gap-1 text-xs font-bold text-destructive ml-auto"
-                    >
-
-                      <Trash2 className="h-4 w-4" />
-
-                      Remove
-
-                    </button>
-
-                  </div>
-
-                  {d.error && (
-
-                    <p className="mt-2 text-[11px] text-destructive flex items-center gap-1">
-
-                      <AlertTriangle className="h-3 w-3" />
-
-                      {d.error}
-
-                    </p>
-
-                  )}
-
-                </div>
-
-              </motion.div>
-
-            ))}
-
-          </div>
-
         )}
 
+        {items.length === 0 ? (
+          <div className="text-center py-20">
+            <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-neutral-900 flex items-center justify-center">
+              <Download className="h-9 w-9 text-neutral-600" />
+            </div>
+            <p className="font-bold text-lg">No downloads yet</p>
+            <p className="text-sm text-neutral-400 mt-1 max-w-xs mx-auto">
+              Save titles to watch offline — perfect for flights and commutes.
+            </p>
+            <button
+              onClick={() => navigate("/")}
+              className="mt-6 px-6 py-2.5 rounded-md bg-white text-black font-bold text-sm hover:bg-neutral-200 transition-colors"
+            >
+              Find Something to Download
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-8">
+            {inProgress.length > 0 && (
+              <Section title="In progress">
+                {inProgress.map((d) => (
+                  <DownloadRow
+                    key={d.id}
+                    item={d}
+                    onPlay={playMovie}
+                    menuOpen={openMenu === d.id}
+                    onToggleMenu={() =>
+                      setOpenMenu(openMenu === d.id ? null : d.id)
+                    }
+                    onRemove={() => {
+                      downloadsManager.remove(d.id);
+                      setOpenMenu(null);
+                    }}
+                  />
+                ))}
+              </Section>
+            )}
+
+            {completed.length > 0 && (
+              <Section title="Downloaded">
+                {completed.map((d) => (
+                  <DownloadRow
+                    key={d.id}
+                    item={d}
+                    onPlay={playMovie}
+                    menuOpen={openMenu === d.id}
+                    onToggleMenu={() =>
+                      setOpenMenu(openMenu === d.id ? null : d.id)
+                    }
+                    onRemove={() => {
+                      downloadsManager.remove(d.id);
+                      setOpenMenu(null);
+                    }}
+                  />
+                ))}
+              </Section>
+            )}
+          </div>
+        )}
       </div>
 
       <BottomNav />
-
     </div>
-
   );
+};
 
+const Section = ({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) => (
+  <div>
+    <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-3">
+      {title}
+    </h2>
+    <div className="space-y-3">{children}</div>
+  </div>
+);
+
+const DownloadRow = ({
+  item,
+  onPlay,
+  menuOpen,
+  onToggleMenu,
+  onRemove,
+}: {
+  item: DownloadItem;
+  onPlay: (path?: string) => void;
+  menuOpen: boolean;
+  onToggleMenu: () => void;
+  onRemove: () => void;
+}) => {
+  const pct = Math.round(
+    (item.progress || (item.status === "done" ? 1 : 0)) * 100
+  );
+  const isDone = item.status === "done";
+  const isError = item.status === "error";
+  const isActive = item.status === "downloading";
+
+  return (
+    <div className="relative flex gap-3 items-center group">
+      {/* Poster */}
+      <button
+        onClick={() => isDone && onPlay(item.localPath)}
+        className="relative w-24 h-16 rounded-md overflow-hidden bg-neutral-800 shrink-0"
+      >
+        {item.posterUrl ? (
+          <img
+            src={item.posterUrl}
+            alt={item.title}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div className="w-full h-full bg-neutral-800" />
+        )}
+        {isDone && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+            <Play className="h-7 w-7 fill-white text-white drop-shadow" />
+          </div>
+        )}
+        {isActive && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+            <div className="relative w-9 h-9">
+              <svg className="w-9 h-9 -rotate-90" viewBox="0 0 36 36">
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.2)"
+                  strokeWidth="3"
+                />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15"
+                  fill="none"
+                  stroke="#e50914"
+                  strokeWidth="3"
+                  strokeDasharray={`${(pct / 100) * 94.25} 94.25`}
+                  strokeLinecap="round"
+                />
+              </svg>
+              <Pause className="absolute inset-0 m-auto h-3.5 w-3.5 text-white" />
+            </div>
+          </div>
+        )}
+      </button>
+
+      {/* Info */}
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-bold truncate">{item.title}</p>
+        <p className="text-[11px] text-neutral-400 mt-0.5 flex items-center gap-1.5">
+          {isDone && <CheckCircle2 className="h-3 w-3 text-emerald-500" />}
+          {isError && <AlertTriangle className="h-3 w-3 text-red-500" />}
+          <span>
+            {isDone
+              ? `${formatBytes(item.received || 0)} • ${item.quality}p`
+              : isError
+                ? item.error || "Failed"
+                : `${statusLabel[item.status]} • ${pct}%`}
+          </span>
+        </p>
+        {!isDone && !isError && (
+          <div className="mt-1.5 h-0.5 rounded-full bg-neutral-800 overflow-hidden">
+            <motion.div
+              className="h-full bg-red-600"
+              animate={{ width: `${pct}%` }}
+              transition={{ ease: "linear" }}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Menu */}
+      <div className="relative shrink-0">
+        <button
+          onClick={onToggleMenu}
+          className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-neutral-800 transition-colors"
+          aria-label="Options"
+        >
+          <MoreVertical className="h-5 w-5 text-neutral-400" />
+        </button>
+        <AnimatePresence>
+          {menuOpen && (
+            <>
+              <div
+                className="fixed inset-0 z-30"
+                onClick={onToggleMenu}
+              />
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: -4 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="absolute right-0 top-10 z-40 min-w-[160px] rounded-lg bg-neutral-800 border border-neutral-700 shadow-xl overflow-hidden"
+              >
+                <button
+                  onClick={onRemove}
+                  className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-left text-red-400 hover:bg-neutral-700"
+                >
+                  <Trash2 className="h-4 w-4" />
+                  Delete download
+                </button>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
 };
 
 export default Downloads;
