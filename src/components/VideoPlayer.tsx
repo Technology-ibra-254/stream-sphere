@@ -9,6 +9,14 @@ import { plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd
 import { getSavedProgress, saveProgressToStore } from "@/hooks/use-watchlist";
 import { fetchRemoteProgress } from "@/services/progress-sync";
 
+interface NextEpisodeInfo {
+  season: number;
+  episode: number;
+  name?: string;
+  still?: string | null;
+  overview?: string;
+}
+
 interface VideoPlayerProps {
   tmdbId: number;
   type: "movie" | "tv";
@@ -17,6 +25,8 @@ interface VideoPlayerProps {
   season?: number;
   episode?: number;
   onSourcesResolved?: (sources: PlexHDStream[], captions: PlexHDCaption[]) => void;
+  nextEpisode?: NextEpisodeInfo | null;
+  onPlayNext?: () => void;
 }
 
 /**
