@@ -25,6 +25,7 @@ import {
   formatBytes,
   type DownloadItem,
 } from "@/hooks/use-downloads";
+import { getSavedProgress } from "@/hooks/use-watchlist";
 
 const statusLabel: Record<string, string> = {
   downloading: "Downloading",
@@ -55,8 +56,14 @@ const Downloads = () => {
   const playMovie = (item: DownloadItem) => {
     if (!item.localPath || !item.tmdbId) return;
     // Route through the iBlix VideoPlayer — it auto-detects the offline copy
-    // via getOfflineMovie(tmdbId) and plays the local file.
-    navigate(`/watch/movie/${item.tmdbId}`);
+    // via getOfflineMovie(tmdbId, s?, e?) and plays the local file.
+    if (item.type === "tv") {
+      const s = item.season ?? 1;
+      const e = item.episode ?? 1;
+      navigate(`/watch/tv/${item.tmdbId}?s=${s}&e=${e}`);
+    } else {
+      navigate(`/watch/movie/${item.tmdbId}`);
+    }
   };
 
   const usagePct = info ? Math.min(100, (info.usage / (info.quota || 1)) * 100) : 0;
@@ -233,6 +240,15 @@ const DownloadRow = ({
   const isError = item.status === "error";
   const isActive = item.status === "downloading";
 
+  // Playback progress (percentage watched) — only meaningful once download is complete.
+  const saved = isDone
+    ? getSavedProgress(item.tmdbId, item.type, item.season ?? 0, item.episode ?? 0)
+    : null;
+  const watchedPct = saved && saved.duration > 0
+    ? Math.min(100, Math.max(0, (saved.time / saved.duration) * 100))
+    : 0;
+  const finished = watchedPct >= 95;
+
   return (
     <div className="relative flex gap-3 items-center group rounded-xl bg-neutral-700/40 hover:bg-neutral-700/60 transition-colors p-2.5">
       {/* Poster */}
@@ -252,6 +268,11 @@ const DownloadRow = ({
         {isDone && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/40">
             <Play className="h-8 w-8 fill-white text-white drop-shadow" />
+          </div>
+        )}
+        {isDone && watchedPct > 0 && (
+          <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-white/25">
+            <div className="h-full bg-red-600" style={{ width: `${watchedPct}%` }} />
           </div>
         )}
         {isActive && (
@@ -292,7 +313,9 @@ const DownloadRow = ({
           {isError && <AlertTriangle className="h-3 w-3 text-red-500" />}
           <span>
             {isDone
-              ? `${formatBytes(item.received || 0)} • ${item.quality}p`
+              ? `${formatBytes(item.received || 0)} • ${item.quality}p${
+                  watchedPct > 0 ? ` • ${finished ? "Watched" : `${Math.round(watchedPct)}% watched`}` : ""
+                }`
               : isError
                 ? item.error || "Failed"
                 : `${statusLabel[item.status]} • ${pct}%`}
