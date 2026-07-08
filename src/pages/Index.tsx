@@ -128,7 +128,7 @@ useEffect(() => {
           </div>
           <div ref={sentinelRef} className="h-12 flex items-center justify-center mt-4">
             {discover.isFetchingNextPage && (
-              <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+              <LoadingSpinner size="md" variant="primary" />
             )}
             {!discover.hasNextPage && discover.data && (
               <p className="text-xs text-muted-foreground font-bold">You're all caught up</p>
