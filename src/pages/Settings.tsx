@@ -17,7 +17,7 @@ const SETTINGS_SECTIONS = [
   {
     title: "General",
     items: [
-      { icon: Bell, label: "Notifications", description: "Manage push notifications", action: "toggle" as const },
+      { icon: NotificationIcon, label: "Notifications", description: "Manage push notifications", action: "toggle" as const },
       { icon: Eye, label: "Autoplay", description: "Auto-play next episode", action: "toggle" as const },
     ],
   },
