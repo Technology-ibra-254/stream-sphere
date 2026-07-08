@@ -340,6 +340,22 @@ export function useStorageEstimate() {
 
   const refresh = useCallback(async () => {
 
+    // On native (Android/iOS), use real device storage
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const { Device } = await import("@capacitor/device");
+        const d = await Device.getInfo();
+        const total = (d as any).realDiskTotal ?? (d as any).diskTotal ?? 0;
+        const free = (d as any).realDiskFree ?? (d as any).diskFree ?? 0;
+        if (total > 0) {
+          setInfo({ usage: Math.max(0, total - free), quota: total });
+          return;
+        }
+      } catch (e) {
+        // fall through to browser estimate
+      }
+    }
+
     if (!navigator.storage?.estimate) return;
 
     const estimate =
