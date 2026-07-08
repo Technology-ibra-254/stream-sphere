@@ -47,13 +47,43 @@ const VideoPlayer = ({
   const [autoRotated, setAutoRotated] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   const hideTimerRef = useRef<number | null>(null);
-const [offlineWebPath, setOfflineWebPath] = useState<string | null>(null);
-const [isOfflineMovie, setIsOfflineMovie] = useState(false);
+  const [offlineWebPath, setOfflineWebPath] = useState<string | null>(null);
+  const [isOfflineMovie, setIsOfflineMovie] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [buffered, setBuffered] = useState(0);
+  const [scrubbing, setScrubbing] = useState(false);
   const revealControls = useCallback(() => {
     setControlsVisible(true);
     if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
     hideTimerRef.current = window.setTimeout(() => setControlsVisible(false), 3500);
   }, []);
+
+  const togglePlay = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) v.play().catch(() => {});
+    else v.pause();
+    revealControls();
+  }, [revealControls]);
+
+  const skip = useCallback((delta: number) => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.currentTime = Math.max(0, Math.min((v.duration || 0), v.currentTime + delta));
+    revealControls();
+  }, [revealControls]);
+
+  const fmt = (s: number) => {
+    if (!isFinite(s) || s < 0) s = 0;
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = Math.floor(s % 60);
+    const mm = m.toString().padStart(h > 0 ? 2 : 1, "0");
+    const ss = sec.toString().padStart(2, "0");
+    return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+  };
 
   const loadSources = useCallback(async () => {
     setStatus("loading");
