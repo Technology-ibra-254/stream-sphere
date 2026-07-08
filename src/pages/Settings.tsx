@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  ChevronLeft, Shield, FileText, Info, Mail,
+  ChevronLeft, Info, Mail,
   MessageCircle, Globe, ChevronRight, Bell, Eye,
 } from "lucide-react";
+import { PrivacyShieldIcon } from "@/components/icons/PrivacyShieldIcon";
+import { TermsClipboardIcon } from "@/components/icons/TermsClipboardIcon";
 import BottomNav from "@/components/BottomNav";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import { openUrl } from "@/lib/open-url";
@@ -20,8 +22,8 @@ const SETTINGS_SECTIONS = [
   {
     title: "Legal",
     items: [
-      { icon: Shield, label: "Privacy Policy", description: "How we handle your data", to: "/privacy" },
-      { icon: FileText, label: "Terms of Service", description: "Usage terms and conditions", to: "/terms" },
+      { icon: PrivacyShieldIcon, label: "Privacy Policy", description: "How we handle your data", to: "/privacy" },
+      { icon: TermsClipboardIcon, label: "Terms of Service", description: "Usage terms and conditions", to: "/terms" },
     ],
   },
   {
