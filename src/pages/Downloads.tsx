@@ -1,4 +1,4 @@
-import { Capacitor } from "@capacitor/core";
+
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
