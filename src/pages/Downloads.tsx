@@ -313,7 +313,9 @@ const DownloadRow = ({
           {isError && <AlertTriangle className="h-3 w-3 text-red-500" />}
           <span>
             {isDone
-              ? `${formatBytes(item.received || 0)} • ${item.quality}p`
+              ? `${formatBytes(item.received || 0)} • ${item.quality}p${
+                  watchedPct > 0 ? ` • ${finished ? "Watched" : `${Math.round(watchedPct)}% watched`}` : ""
+                }`
               : isError
                 ? item.error || "Failed"
                 : `${statusLabel[item.status]} • ${pct}%`}
