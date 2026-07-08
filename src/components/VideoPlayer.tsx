@@ -116,7 +116,7 @@ const VideoPlayer = ({
       }
     } catch { /* ignore */ }
 
-    const offlineMovie = getOfflineMovie(tmdbId);
+    const offlineMovie = getOfflineMovie(tmdbId, type === "tv" ? season : undefined, type === "tv" ? episode : undefined);
 
 if (offlineMovie?.localPath) {
   setOfflineWebPath(
