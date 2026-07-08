@@ -1,28 +1,8 @@
-import { registerPlugin } from "@capacitor/core";
 import { Capacitor } from "@capacitor/core";
+import { Filesystem, Directory } from "@capacitor/filesystem";
 import { useCallback, useEffect, useState } from "react";
 
 const isNative = Capacitor.isNativePlatform();
-
-/* ---------------- Plugins ---------------- */
-
-const DownloadPlugin = registerPlugin<{
-  downloadMovie(options: {
-    url: string;
-    filename: string;
-  }): Promise<{
-    downloadId: number;
-  }>;
-}>("DownloadPlugin");
-
-const OfflinePlugin = registerPlugin<{
-  movieExists(options: {
-    filename: string;
-  }): Promise<{
-    exists: boolean;
-    path: string;
-  }>;
-}>("OfflinePlugin");
 
 /* ---------------- Types ---------------- */
 
