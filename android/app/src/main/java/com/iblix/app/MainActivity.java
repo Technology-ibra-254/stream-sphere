@@ -13,9 +13,6 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        registerPlugin(OfflinePlugin.class);
-        registerPlugin(DownloadPlugin.class);
-
         createIBlixFolder();
     }
 
