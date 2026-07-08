@@ -134,7 +134,7 @@ const Navbar = () => {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", stiffness: 320, damping: 32 }}
-              className="fixed top-0 right-0 bottom-0 z-50 w-[85%] max-w-sm bg-gradient-to-b from-black via-neutral-950 to-black border-l border-white/10 md:hidden overflow-y-auto"
+              className="fixed top-0 right-0 bottom-0 z-50 w-[85%] max-w-sm bg-gradient-to-b from-neutral-900 via-neutral-800 to-neutral-900 border-l border-white/10 md:hidden overflow-y-auto"
             >
               {/* Hero header — Netflix style */}
               <div className="relative px-6 pt-8 pb-6 border-b border-white/10">
