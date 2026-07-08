@@ -16,6 +16,7 @@ import { toast } from "@/hooks/use-toast";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 const MenuRow = ({
   icon: Icon, label, value, onClick, tint = "bg-neutral-600",
@@ -70,7 +71,7 @@ const Me = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-red-600 border-t-transparent" />
+        <LoadingSpinner size="lg" variant="white" />
       </div>
     );
   }
@@ -103,7 +104,7 @@ const Me = () => {
               )}
               {uploading && (
                 <span className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-red-600 border-t-transparent" />
+                  <LoadingSpinner size="sm" variant="white" />
                 </span>
               )}
             </button>

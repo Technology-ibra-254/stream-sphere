@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Download, X, Loader2, AlertTriangle, Lock } from "lucide-react";
+import { Download, X, AlertTriangle, Lock } from "lucide-react";
 import { plexhd, type PlexHDStream } from "@/services/plexhd";
 import { downloadsManager } from "@/hooks/use-downloads";
 import { useAuth } from "@/contexts/AuthContext";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 interface DownloadSheetProps {
   open: boolean;
@@ -143,7 +144,7 @@ export const DownloadSheet = ({
 
               {loading && (
                 <div className="flex items-center gap-2 text-sm text-muted-foreground py-6 justify-center">
-                  <Loader2 className="h-4 w-4 animate-spin" /> Resolving download sources…
+                  <LoadingSpinner size="sm" variant="muted" /> Resolving download sources…
                 </div>
               )}
 

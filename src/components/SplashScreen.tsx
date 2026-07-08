@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 interface SplashScreenProps {
   onComplete?: () => void;
@@ -75,7 +76,9 @@ export const SplashScreen = ({ onComplete }: SplashScreenProps) => {
             />
           </div>
 
-          <div className="mt-12 h-10 w-10 rounded-full border-[3px] border-red-600/25 border-t-red-600 animate-spin" />
+          <div className="mt-12">
+            <LoadingSpinner size="xl" variant="white" />
+          </div>
 
           <p className="mt-6 text-xs font-semibold tracking-[0.35em] text-white/50 uppercase">
             powered by iBK

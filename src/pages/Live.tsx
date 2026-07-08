@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Hls from "hls.js";
-import { Radio, Search, Tv, X, Loader2, Youtube, Server, Menu, Filter } from "lucide-react";
+import { Radio, Search, Tv, X, Youtube, Server, Menu, Filter } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 type Source = { kind: "hls" | "youtube"; url?: string; ytChannelId?: string; label: string };
@@ -230,9 +231,9 @@ const HlsPlayer = ({ src, onUnavailable }: { src: string; onUnavailable?: () => 
     <div className="relative w-full aspect-video bg-black">
       <video ref={videoRef} controls playsInline autoPlay className="w-full h-full bg-black" />
       {error && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/85 text-sm font-bold text-white px-4 text-center">
-          <Loader2 className="h-6 w-6 animate-spin" />
-          {error}
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/85 text-sm font-bold text-white px-4 text-center">
+            <LoadingSpinner size="md" variant="white" />
+            {error}
         </div>
       )}
     </div>
@@ -704,7 +705,7 @@ const Live = () => {
 
             {loading ? (
               <div className="flex items-center justify-center py-20 text-muted-foreground">
-                <Loader2 className="h-6 w-6 animate-spin" />
+                <LoadingSpinner size="md" variant="muted" />
               </div>
             ) : loadError ? (
               <p className="text-sm text-destructive text-center py-10 font-semibold">{loadError}</p>
