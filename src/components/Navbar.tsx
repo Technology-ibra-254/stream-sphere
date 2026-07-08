@@ -21,7 +21,7 @@ const NAV_LINKS = [
   { label: "Browse", to: "/browse" },
 ];
 
-const MENU_LINKS: Array<{ label: string; to: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; tint: string }> = [
+const MENU_LINKS: Array<{ label: string; to: string; icon: typeof House; tint: string }> = [
   { label: "Home", to: "/", icon: House, tint: "bg-red-600" },
   { label: "Movies", to: "/browse?type=movie", icon: Film, tint: "bg-orange-500" },
   { label: "TV Series", to: "/browse?type=tv", icon: Tv, tint: "bg-purple-600" },
