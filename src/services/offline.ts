@@ -16,15 +16,19 @@ const Offline =
 export default Offline;
 import { downloadsManager } from "@/hooks/use-downloads";
 
-export function getOfflineMovie(tmdbId: number) {
-  const item = downloadsManager
+/**
+ * Find a completed offline download for a given TMDB id.
+ * For TV, optionally match a specific season/episode; falls back to any
+ * completed download for the show when s/e is omitted or no exact match exists.
+ */
+export function getOfflineMovie(tmdbId: number, season?: number, episode?: number) {
+  const all = downloadsManager
     .list()
-    .find(
-      (d) =>
-        d.tmdbId === tmdbId &&
-        d.status === "done" &&
-        d.localPath
-    );
+    .filter((d) => d.tmdbId === tmdbId && d.status === "done" && d.localPath);
 
-  return item ?? null;
+  if (season !== undefined && episode !== undefined) {
+    const exact = all.find((d) => d.season === season && d.episode === episode);
+    if (exact) return exact;
+  }
+  return all[0] ?? null;
 }
