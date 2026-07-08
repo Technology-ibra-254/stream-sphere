@@ -12,7 +12,7 @@ import {
   AlertTriangle,
   ChevronRight,
 } from "lucide-react";
-import logoMark from "@/assets/iblix-logo-mark.jpg.asset.json";
+const logoMark = { url: "/iblix-logo-mark.jpg" };
 import { useNavigate } from "react-router-dom";
 
 import Navbar from "@/components/Navbar";
