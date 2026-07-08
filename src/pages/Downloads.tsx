@@ -87,8 +87,8 @@ const Downloads = () => {
           onClick={() => navigate("/")}
           className="w-full flex items-center gap-4 rounded-xl bg-neutral-900 hover:bg-neutral-800/80 transition-colors p-4 mb-6 text-left"
         >
-          <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center shrink-0">
-            <Sparkles className="h-6 w-6" />
+          <div className="w-12 h-12 rounded-lg bg-black flex items-center justify-center shrink-0 overflow-hidden">
+            <img src={logoMark.url} alt="iBlix" className="w-full h-full object-cover" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-bold text-sm">Find more to download</p>
