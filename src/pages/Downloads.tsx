@@ -52,9 +52,11 @@ const Downloads = () => {
   const inProgress = items.filter((d) => d.status !== "done");
   const completed = items.filter((d) => d.status === "done");
 
-  const playMovie = async (localPath?: string) => {
-    if (!localPath) return;
-    window.open(Capacitor.convertFileSrc(localPath), "_blank");
+  const playMovie = (item: DownloadItem) => {
+    if (!item.localPath || !item.tmdbId) return;
+    // Route through the iBlix VideoPlayer — it auto-detects the offline copy
+    // via getOfflineMovie(tmdbId) and plays the local file.
+    navigate(`/watch/movie/${item.tmdbId}`);
   };
 
   const usagePct = info ? Math.min(100, (info.usage / (info.quota || 1)) * 100) : 0;
