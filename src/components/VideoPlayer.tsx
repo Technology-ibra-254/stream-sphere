@@ -330,6 +330,56 @@ setOfflineWebPath(null);
     };
   }, [scrubbing]);
 
+  // Reset Up Next when episode/source changes.
+  useEffect(() => {
+    setUpNextVisible(false);
+    setUpNextDismissed(false);
+    setUpNextCountdown(10);
+  }, [tmdbId, season, episode]);
+
+  // Show Up Next in the last 20s of an episode.
+  useEffect(() => {
+    if (type !== "tv" || !nextEpisode || upNextDismissed) return;
+    if (!duration || duration < 30) return;
+    const remaining = duration - currentTime;
+    if (remaining > 0 && remaining <= 20) {
+      if (!upNextVisible) setUpNextVisible(true);
+    } else if (remaining > 20 && upNextVisible) {
+      setUpNextVisible(false);
+    }
+  }, [currentTime, duration, type, nextEpisode, upNextVisible, upNextDismissed]);
+
+  // Auto-advance on ended.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const onEnded = () => {
+      if (type === "tv" && nextEpisode && onPlayNext && !upNextDismissed) {
+        onPlayNext();
+      }
+    };
+    v.addEventListener("ended", onEnded);
+    return () => v.removeEventListener("ended", onEnded);
+  }, [type, nextEpisode, onPlayNext, upNextDismissed]);
+
+  // Countdown when Up Next visible.
+  useEffect(() => {
+    if (!upNextVisible) return;
+    setUpNextCountdown(10);
+    const id = window.setInterval(() => {
+      setUpNextCountdown((c) => {
+        if (c <= 1) {
+          window.clearInterval(id);
+          if (onPlayNext && !upNextDismissed) onPlayNext();
+          return 0;
+        }
+        return c - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [upNextVisible, onPlayNext, upNextDismissed]);
+
+
   const currentQuality = streams[qualityIdx]?.quality;
   const progressPct = duration > 0 ? (currentTime / duration) * 100 : 0;
   const bufferedPct = duration > 0 ? Math.min(100, (buffered / duration) * 100) : 0;
