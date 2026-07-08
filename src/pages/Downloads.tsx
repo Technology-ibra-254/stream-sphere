@@ -88,7 +88,7 @@ const Downloads = () => {
         {/* Smart Downloads banner (Netflix-style) */}
         <button
           onClick={() => navigate("/")}
-          className="w-full flex items-center gap-4 rounded-xl bg-neutral-900 hover:bg-neutral-800/80 transition-colors p-4 mb-6 text-left"
+          className="w-full flex items-center gap-4 rounded-xl bg-neutral-700/50 hover:bg-neutral-700/70 transition-colors p-4 mb-6 text-left"
         >
           <div className="w-12 h-12 rounded-lg bg-black flex items-center justify-center shrink-0 overflow-hidden">
             <img src={logoMark.url} alt="iBlix" className="w-full h-full object-cover" />
