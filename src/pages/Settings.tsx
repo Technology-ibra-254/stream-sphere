@@ -108,14 +108,14 @@ const Settings = () => {
                             e.stopPropagation();
                             setToggles((prev) => ({ ...prev, [item.label]: !prev[item.label] }));
                           }}
-                          className={`relative w-[46px] h-[26px] rounded-full transition-colors flex-shrink-0 ${
+                          className={`relative w-[46px] h-[26px] rounded-full transition-colors duration-200 flex-shrink-0 ${
                             toggles[item.label] ? "bg-primary" : "bg-white/15"
                           }`}
                           aria-pressed={!!toggles[item.label]}
                         >
                           <span
-                            className={`absolute top-1/2 -translate-y-1/2 w-[20px] h-[20px] rounded-full bg-white shadow-md transition-transform ${
-                              toggles[item.label] ? "translate-x-[23px]" : "translate-x-[3px]"
+                            className={`absolute top-1/2 -translate-y-1/2 left-[3px] w-[20px] h-[20px] rounded-full bg-white shadow-md transition-transform duration-200 ease-in-out ${
+                              toggles[item.label] ? "translate-x-[20px]" : "translate-x-0"
                             }`}
                           />
                         </button>
