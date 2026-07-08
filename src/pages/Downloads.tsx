@@ -10,9 +10,9 @@ import {
   Smartphone,
   CheckCircle2,
   AlertTriangle,
-  Sparkles,
   ChevronRight,
 } from "lucide-react";
+import logoMark from "@/assets/iblix-logo-mark.jpg.asset.json";
 import { useNavigate } from "react-router-dom";
 
 import Navbar from "@/components/Navbar";
