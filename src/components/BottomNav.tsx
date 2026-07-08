@@ -1,13 +1,15 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { House, Tv, Download, CircleUser } from "lucide-react";
+import { Download, CircleUser } from "lucide-react";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import DesktopSidebar from "@/components/DesktopSidebar";
 import ClapperboardPlayIcon from "@/components/icons/ClapperboardPlayIcon";
+import HomeIcon from "@/components/icons/HomeIcon";
+import SeriesStackIcon from "@/components/icons/SeriesStackIcon";
 
 const NAV_ITEMS = [
-  { icon: House, label: "Home", path: "/" },
+  { icon: HomeIcon, label: "Home", path: "/" },
   { icon: ClapperboardPlayIcon, label: "Movies", path: "/browse?type=movie" },
-  { icon: Tv, label: "Series", path: "/browse?type=tv" },
+  { icon: SeriesStackIcon, label: "Series", path: "/browse?type=tv" },
   { icon: Download, label: "Downloads", path: "/downloads" },
   { icon: CircleUser, label: "Me", path: "/me" },
 ];
