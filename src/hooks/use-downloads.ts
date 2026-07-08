@@ -195,6 +195,18 @@ async function startDownload(item: DownloadItem) {
       }
     }
 
+    // Save the fetched blob to the user's device so it actually appears
+    // in their downloads (fetch alone doesn't trigger a browser save).
+    const blob = new Blob(chunks as BlobPart[]);
+    const objectUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = objectUrl;
+    a.download = item.filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+
     update(item.id, {
       status: "done",
       progress: 1,
