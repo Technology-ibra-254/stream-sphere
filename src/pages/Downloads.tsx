@@ -270,6 +270,11 @@ const DownloadRow = ({
             <Play className="h-8 w-8 fill-white text-white drop-shadow" />
           </div>
         )}
+        {isDone && watchedPct > 0 && (
+          <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-white/25">
+            <div className="h-full bg-red-600" style={{ width: `${watchedPct}%` }} />
+          </div>
+        )}
         {isActive && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/50">
             <div className="relative w-10 h-10">
