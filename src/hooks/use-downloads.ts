@@ -286,9 +286,15 @@ export const downloadsManager = {
 
     if (!isNative) return null;
 
-    return OfflinePlugin.movieExists({
-      filename,
-    });
+    try {
+      const stat = await Filesystem.stat({
+        path: filename,
+        directory: Directory.Documents,
+      });
+      return { exists: true, path: stat.uri };
+    } catch {
+      return { exists: false, path: "" };
+    }
 
   },
 
