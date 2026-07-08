@@ -587,6 +587,57 @@ setOfflineWebPath(null);
         </div>
       )}
 
+      {/* Up Next panel */}
+      <AnimatePresence>
+        {upNextVisible && nextEpisode && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className="absolute bottom-16 right-3 sm:bottom-20 sm:right-6 z-50 w-[min(92%,360px)] rounded-xl bg-black/85 backdrop-blur-md border border-white/10 shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex gap-3 p-3">
+              <div className="flex-shrink-0 w-24 aspect-video rounded-md overflow-hidden bg-white/10">
+                {nextEpisode.still ? (
+                  <img src={nextEpisode.still} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <div className="h-full w-full flex items-center justify-center text-white/40">
+                    <Play className="h-6 w-6" />
+                  </div>
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-white/60">Up Next</p>
+                <p className="text-sm font-bold text-white truncate">
+                  S{nextEpisode.season}·E{nextEpisode.episode}{nextEpisode.name ? ` · ${nextEpisode.name}` : ""}
+                </p>
+                <p className="text-[11px] text-white/60 line-clamp-2 mt-0.5">
+                  {nextEpisode.overview || "Continue watching"}
+                </p>
+              </div>
+            </div>
+            <div className="flex border-t border-white/10">
+              <button
+                type="button"
+                onClick={() => { setUpNextDismissed(true); setUpNextVisible(false); }}
+                className="flex-1 py-2.5 text-xs font-bold text-white/70 hover:bg-white/5 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => { if (onPlayNext) onPlayNext(); }}
+                className="flex-1 py-2.5 text-xs font-black uppercase tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center justify-center gap-1.5"
+              >
+                <Play className="h-3.5 w-3.5 fill-current" strokeWidth={0} />
+                Play Next{upNextCountdown > 0 ? ` · ${upNextCountdown}s` : ""}
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Bottom scrubber (Netflix-style) */}
       {status === "ready" && !locked && (
         <div
