@@ -3,19 +3,21 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ChevronLeft, Info, Mail,
-  MessageCircle, Globe, ChevronRight, Bell, Eye,
+  MessageCircle, Globe, ChevronRight, Eye,
 } from "lucide-react";
+import { NotificationIcon } from "@/components/icons/NotificationIcon";
 import { PrivacyShieldIcon } from "@/components/icons/PrivacyShieldIcon";
 import { TermsClipboardIcon } from "@/components/icons/TermsClipboardIcon";
 import BottomNav from "@/components/BottomNav";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import { openUrl } from "@/lib/open-url";
 
+
 const SETTINGS_SECTIONS = [
   {
     title: "General",
     items: [
-      { icon: Bell, label: "Notifications", description: "Manage push notifications", action: "toggle" as const },
+      { icon: NotificationIcon, label: "Notifications", description: "Manage push notifications", action: "toggle" as const },
       { icon: Eye, label: "Autoplay", description: "Auto-play next episode", action: "toggle" as const },
     ],
   },
