@@ -318,7 +318,7 @@ export function useDownloads() {
     const unsub =
       downloadsManager.subscribe(setItems);
 
-    return unsub;
+    return () => { unsub(); };
 
   }, []);
 
