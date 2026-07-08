@@ -25,6 +25,7 @@ import {
   formatBytes,
   type DownloadItem,
 } from "@/hooks/use-downloads";
+import { getSavedProgress } from "@/hooks/use-watchlist";
 
 const statusLabel: Record<string, string> = {
   downloading: "Downloading",
