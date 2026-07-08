@@ -144,7 +144,7 @@ export const DownloadSheet = ({
 
               {loading && (
                 <div className="flex items-center gap-2 text-sm text-muted-foreground py-6 justify-center">
-                  <Loader2 className="h-4 w-4 animate-spin" /> Resolving download sources…
+                  <LoadingSpinner size="sm" variant="muted" /> Resolving download sources…
                 </div>
               )}
 
