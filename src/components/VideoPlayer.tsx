@@ -9,6 +9,14 @@ import { plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd
 import { getSavedProgress, saveProgressToStore } from "@/hooks/use-watchlist";
 import { fetchRemoteProgress } from "@/services/progress-sync";
 
+interface NextEpisodeInfo {
+  season: number;
+  episode: number;
+  name?: string;
+  still?: string | null;
+  overview?: string;
+}
+
 interface VideoPlayerProps {
   tmdbId: number;
   type: "movie" | "tv";
@@ -17,6 +25,8 @@ interface VideoPlayerProps {
   season?: number;
   episode?: number;
   onSourcesResolved?: (sources: PlexHDStream[], captions: PlexHDCaption[]) => void;
+  nextEpisode?: NextEpisodeInfo | null;
+  onPlayNext?: () => void;
 }
 
 /**
@@ -29,6 +39,7 @@ interface VideoPlayerProps {
  */
 const VideoPlayer = ({
   tmdbId, type, title, year, season = 0, episode = 0, onSourcesResolved,
+  nextEpisode, onPlayNext,
 }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -54,6 +65,9 @@ const VideoPlayer = ({
   const [duration, setDuration] = useState(0);
   const [buffered, setBuffered] = useState(0);
   const [scrubbing, setScrubbing] = useState(false);
+  const [upNextVisible, setUpNextVisible] = useState(false);
+  const [upNextCountdown, setUpNextCountdown] = useState(10);
+  const [upNextDismissed, setUpNextDismissed] = useState(false);
   const revealControls = useCallback(() => {
     setControlsVisible(true);
     if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
@@ -316,6 +330,56 @@ setOfflineWebPath(null);
     };
   }, [scrubbing]);
 
+  // Reset Up Next when episode/source changes.
+  useEffect(() => {
+    setUpNextVisible(false);
+    setUpNextDismissed(false);
+    setUpNextCountdown(10);
+  }, [tmdbId, season, episode]);
+
+  // Show Up Next in the last 20s of an episode.
+  useEffect(() => {
+    if (type !== "tv" || !nextEpisode || upNextDismissed) return;
+    if (!duration || duration < 30) return;
+    const remaining = duration - currentTime;
+    if (remaining > 0 && remaining <= 20) {
+      if (!upNextVisible) setUpNextVisible(true);
+    } else if (remaining > 20 && upNextVisible) {
+      setUpNextVisible(false);
+    }
+  }, [currentTime, duration, type, nextEpisode, upNextVisible, upNextDismissed]);
+
+  // Auto-advance on ended.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const onEnded = () => {
+      if (type === "tv" && nextEpisode && onPlayNext && !upNextDismissed) {
+        onPlayNext();
+      }
+    };
+    v.addEventListener("ended", onEnded);
+    return () => v.removeEventListener("ended", onEnded);
+  }, [type, nextEpisode, onPlayNext, upNextDismissed]);
+
+  // Countdown when Up Next visible.
+  useEffect(() => {
+    if (!upNextVisible) return;
+    setUpNextCountdown(10);
+    const id = window.setInterval(() => {
+      setUpNextCountdown((c) => {
+        if (c <= 1) {
+          window.clearInterval(id);
+          if (onPlayNext && !upNextDismissed) onPlayNext();
+          return 0;
+        }
+        return c - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [upNextVisible, onPlayNext, upNextDismissed]);
+
+
   const currentQuality = streams[qualityIdx]?.quality;
   const progressPct = duration > 0 ? (currentTime / duration) * 100 : 0;
   const bufferedPct = duration > 0 ? Math.min(100, (buffered / duration) * 100) : 0;
@@ -522,6 +586,57 @@ setOfflineWebPath(null);
           </button>
         </div>
       )}
+
+      {/* Up Next panel */}
+      <AnimatePresence>
+        {upNextVisible && nextEpisode && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className="absolute bottom-16 right-3 sm:bottom-20 sm:right-6 z-50 w-[min(92%,360px)] rounded-xl bg-black/85 backdrop-blur-md border border-white/10 shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex gap-3 p-3">
+              <div className="flex-shrink-0 w-24 aspect-video rounded-md overflow-hidden bg-white/10">
+                {nextEpisode.still ? (
+                  <img src={nextEpisode.still} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <div className="h-full w-full flex items-center justify-center text-white/40">
+                    <Play className="h-6 w-6" />
+                  </div>
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-white/60">Up Next</p>
+                <p className="text-sm font-bold text-white truncate">
+                  S{nextEpisode.season}·E{nextEpisode.episode}{nextEpisode.name ? ` · ${nextEpisode.name}` : ""}
+                </p>
+                <p className="text-[11px] text-white/60 line-clamp-2 mt-0.5">
+                  {nextEpisode.overview || "Continue watching"}
+                </p>
+              </div>
+            </div>
+            <div className="flex border-t border-white/10">
+              <button
+                type="button"
+                onClick={() => { setUpNextDismissed(true); setUpNextVisible(false); }}
+                className="flex-1 py-2.5 text-xs font-bold text-white/70 hover:bg-white/5 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => { if (onPlayNext) onPlayNext(); }}
+                className="flex-1 py-2.5 text-xs font-black uppercase tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center justify-center gap-1.5"
+              >
+                <Play className="h-3.5 w-3.5 fill-current" strokeWidth={0} />
+                Play Next{upNextCountdown > 0 ? ` · ${upNextCountdown}s` : ""}
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Bottom scrubber (Netflix-style) */}
       {status === "ready" && !locked && (
