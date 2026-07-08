@@ -3,6 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { Search, X, Shield, FileText, Info, House, Film, Tv, Compass, Heart, Download, ChevronRight } from "lucide-react";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
 import MenuIcon from "@/components/icons/MenuIcon";
+import HomeIcon from "@/components/icons/HomeIcon";
+import ClapperboardPlayIcon from "@/components/icons/ClapperboardPlayIcon";
+import SeriesStackIcon from "@/components/icons/SeriesStackIcon";
 const Settings = SettingsGearIcon;
 import { motion, AnimatePresence } from "framer-motion";
 import logo from "@/assets/logo.png";
@@ -33,9 +36,9 @@ const MENU_SECTIONS: MenuSection[] = [
   {
     title: "Browse",
     items: [
-      { label: "Home", to: "/", icon: House },
-      { label: "Movies", to: "/browse?type=movie", icon: Film },
-      { label: "TV Series", to: "/browse?type=tv", icon: Tv },
+      { label: "Home", to: "/", icon: HomeIcon },
+      { label: "Movies", to: "/browse?type=movie", icon: ClapperboardPlayIcon },
+      { label: "TV Series", to: "/browse?type=tv", icon: SeriesStackIcon },
       { label: "Browse All", to: "/browse", icon: Compass },
     ],
   },
