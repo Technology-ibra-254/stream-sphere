@@ -121,33 +121,37 @@ async function startDownload(item: DownloadItem) {
 
     if (isNative) {
 
-      await DownloadPlugin.downloadMovie({
-        url: item.url,
-        filename: item.filename,
-      });
+      const progressListener = await Filesystem.addListener(
+        "progress",
+        (event: { url: string; bytes: number; contentLength: number }) => {
+          if (event.url !== item.url) return;
+          update(item.id, {
+            received: event.bytes,
+            total: event.contentLength,
+            progress: event.contentLength
+              ? event.bytes / event.contentLength
+              : 0,
+          });
+        }
+      );
 
-      const waitForDownload = async () => {
-
-        const result = await OfflinePlugin.movieExists({
-          filename: item.filename,
+      try {
+        const result = await Filesystem.downloadFile({
+          url: item.url,
+          path: item.filename,
+          directory: Directory.Documents,
+          progress: true,
         });
 
-        if (result.exists) {
-
-          update(item.id, {
-            status: "done",
-            progress: 1,
-            localPath: result.path,
-            downloadedAt: Date.now(),
-          });
-
-          return;
-        }
-
-        setTimeout(waitForDownload, 2000);
-      };
-
-      waitForDownload();
+        update(item.id, {
+          status: "done",
+          progress: 1,
+          localPath: result.path ?? "",
+          downloadedAt: Date.now(),
+        });
+      } finally {
+        await progressListener.remove();
+      }
 
       return;
     }
