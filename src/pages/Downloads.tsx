@@ -1,4 +1,4 @@
-import { Capacitor } from "@capacitor/core";
+
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -52,9 +52,11 @@ const Downloads = () => {
   const inProgress = items.filter((d) => d.status !== "done");
   const completed = items.filter((d) => d.status === "done");
 
-  const playMovie = async (localPath?: string) => {
-    if (!localPath) return;
-    window.open(Capacitor.convertFileSrc(localPath), "_blank");
+  const playMovie = (item: DownloadItem) => {
+    if (!item.localPath || !item.tmdbId) return;
+    // Route through the iBlix VideoPlayer — it auto-detects the offline copy
+    // via getOfflineMovie(tmdbId) and plays the local file.
+    navigate(`/watch/movie/${item.tmdbId}`);
   };
 
   const usagePct = info ? Math.min(100, (info.usage / (info.quota || 1)) * 100) : 0;
@@ -63,7 +65,8 @@ const Downloads = () => {
     : 0;
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-white">
+    <div className="min-h-screen bg-neutral-800 text-white">
+
       <Navbar />
 
       <div className="pt-20 pb-32 px-4 sm:px-6 max-w-3xl mx-auto">
@@ -85,7 +88,7 @@ const Downloads = () => {
         {/* Smart Downloads banner (Netflix-style) */}
         <button
           onClick={() => navigate("/")}
-          className="w-full flex items-center gap-4 rounded-xl bg-neutral-900 hover:bg-neutral-800/80 transition-colors p-4 mb-6 text-left"
+          className="w-full flex items-center gap-4 rounded-xl bg-neutral-700/50 hover:bg-neutral-700/70 transition-colors p-4 mb-6 text-left"
         >
           <div className="w-12 h-12 rounded-lg bg-black flex items-center justify-center shrink-0 overflow-hidden">
             <img src={logoMark.url} alt="iBlix" className="w-full h-full object-cover" />
@@ -218,7 +221,7 @@ const DownloadRow = ({
   onRemove,
 }: {
   item: DownloadItem;
-  onPlay: (path?: string) => void;
+  onPlay: (item: DownloadItem) => void;
   menuOpen: boolean;
   onToggleMenu: () => void;
   onRemove: () => void;
@@ -231,11 +234,11 @@ const DownloadRow = ({
   const isActive = item.status === "downloading";
 
   return (
-    <div className="relative flex gap-3 items-center group">
+    <div className="relative flex gap-3 items-center group rounded-xl bg-neutral-700/40 hover:bg-neutral-700/60 transition-colors p-2.5">
       {/* Poster */}
       <button
-        onClick={() => isDone && onPlay(item.localPath)}
-        className="relative w-24 h-16 rounded-md overflow-hidden bg-neutral-800 shrink-0"
+        onClick={() => isDone && onPlay(item)}
+        className="relative w-32 h-20 rounded-lg overflow-hidden bg-neutral-800 shrink-0 shadow-lg shadow-black/40"
       >
         {item.posterUrl ? (
           <img
@@ -247,14 +250,14 @@ const DownloadRow = ({
           <div className="w-full h-full bg-neutral-800" />
         )}
         {isDone && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-            <Play className="h-7 w-7 fill-white text-white drop-shadow" />
+          <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+            <Play className="h-8 w-8 fill-white text-white drop-shadow" />
           </div>
         )}
         {isActive && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-            <div className="relative w-9 h-9">
-              <svg className="w-9 h-9 -rotate-90" viewBox="0 0 36 36">
+            <div className="relative w-10 h-10">
+              <svg className="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
                 <circle
                   cx="18"
                   cy="18"
@@ -279,6 +282,7 @@ const DownloadRow = ({
           </div>
         )}
       </button>
+
 
       {/* Info */}
       <div className="flex-1 min-w-0">
