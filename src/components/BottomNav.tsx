@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { House, Film, Tv, ArrowDownToLine, CircleUser } from "lucide-react";
+import { House, Film, Tv, Download, CircleUser } from "lucide-react";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import DesktopSidebar from "@/components/DesktopSidebar";
 
@@ -7,7 +7,7 @@ const NAV_ITEMS = [
   { icon: House, label: "Home", path: "/" },
   { icon: Film, label: "Movies", path: "/browse?type=movie" },
   { icon: Tv, label: "Series", path: "/browse?type=tv" },
-  { icon: ArrowDownToLine, label: "Downloads", path: "/downloads" },
+  { icon: Download, label: "Downloads", path: "/downloads" },
   { icon: CircleUser, label: "Me", path: "/me" },
 ];
 
