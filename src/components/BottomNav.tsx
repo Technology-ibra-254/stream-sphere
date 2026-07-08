@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { Home, Clapperboard, Tv, Download, User, Search } from "lucide-react";
+import { Home, Clapperboard, Tv, Download, User } from "lucide-react";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import DesktopSidebar from "@/components/DesktopSidebar";
 
@@ -25,13 +25,6 @@ const BottomNav = () => {
   return (
     <>
       <DesktopSidebar />
-      <button
-        onClick={() => navigate("/search")}
-        aria-label="Search"
-        className="fixed md:hidden bottom-20 left-4 z-40 w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg shadow-primary/30 hover:bg-primary/90 active:scale-95 transition-all"
-      >
-        <Search className="h-5 w-5" />
-      </button>
       <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background border-t border-border text-foreground">
         <div className="flex items-end justify-around h-[72px] pb-2 pt-2.5">
           {NAV_ITEMS.map((item) => {
