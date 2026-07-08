@@ -240,6 +240,15 @@ const DownloadRow = ({
   const isError = item.status === "error";
   const isActive = item.status === "downloading";
 
+  // Playback progress (percentage watched) — only meaningful once download is complete.
+  const saved = isDone
+    ? getSavedProgress(item.tmdbId, item.type, item.season ?? 0, item.episode ?? 0)
+    : null;
+  const watchedPct = saved && saved.duration > 0
+    ? Math.min(100, Math.max(0, (saved.time / saved.duration) * 100))
+    : 0;
+  const finished = watchedPct >= 95;
+
   return (
     <div className="relative flex gap-3 items-center group rounded-xl bg-neutral-700/40 hover:bg-neutral-700/60 transition-colors p-2.5">
       {/* Poster */}
