@@ -39,6 +39,7 @@ interface VideoPlayerProps {
  */
 const VideoPlayer = ({
   tmdbId, type, title, year, season = 0, episode = 0, onSourcesResolved,
+  nextEpisode, onPlayNext,
 }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
