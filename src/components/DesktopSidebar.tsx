@@ -36,7 +36,7 @@ const DesktopSidebar = () => {
               }`
             }
           >
-            <Icon className="h-5 w-5" strokeWidth={2} />
+            <Icon className="h-5 w-5" strokeWidth={2.4} absoluteStrokeWidth />
           </NavLink>
         );
       })}
