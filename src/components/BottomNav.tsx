@@ -44,7 +44,11 @@ const BottomNav = () => {
                   strokeWidth={active ? 2.6 : 2.1}
                   absoluteStrokeWidth
                   fill={active ? "currentColor" : "none"}
-                  className={`h-[26px] w-[26px] transition-all duration-200 ${
+                  className={`transition-all duration-200 ${
+                    item.label === "Series"
+                      ? "h-[32px] w-[32px]"
+                      : "h-[26px] w-[26px]"
+                  } ${
                     active ? "text-primary scale-[1.08]" : "text-muted-foreground"
                   }`}
                 />
