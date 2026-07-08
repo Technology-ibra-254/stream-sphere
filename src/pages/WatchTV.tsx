@@ -49,9 +49,41 @@ const WatchTV = () => {
 
   const playEpisode = (s: number, e: number) => {
     setSearchParams({ s: String(s), e: String(e) });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // Compute the next episode: next in season, or E1 of next season.
+  const currentEpNum = Number(episode);
+  const currentSeasonNum = Number(season);
+  const epList = episodes.data?.episodes ?? [];
+  const nextInSeason = epList.find((e) => e.episode_number === currentEpNum + 1);
+  const nextSeasonMeta = show?.seasons
+    ?.filter((s) => s.season_number > 0)
+    .sort((a, b) => a.season_number - b.season_number)
+    .find((s) => s.season_number === currentSeasonNum + 1);
 
+  const nextEpisodeInfo = nextInSeason
+    ? {
+        season: currentSeasonNum,
+        episode: nextInSeason.episode_number,
+        name: nextInSeason.name,
+        still: nextInSeason.still_path ? posterUrl(nextInSeason.still_path, "w300") : null,
+        overview: nextInSeason.overview,
+      }
+    : nextSeasonMeta
+    ? {
+        season: nextSeasonMeta.season_number,
+        episode: 1,
+        name: `Season ${nextSeasonMeta.season_number} premiere`,
+        still: nextSeasonMeta.poster_path ? posterUrl(nextSeasonMeta.poster_path, "w300") : null,
+        overview: nextSeasonMeta.overview,
+      }
+    : null;
+
+  const handlePlayNext = () => {
+    if (nextInSeason) playEpisode(currentSeasonNum, nextInSeason.episode_number);
+    else if (nextSeasonMeta) playEpisode(nextSeasonMeta.season_number, 1);
+  };
 
   if (isLoading) {
     return (
@@ -80,6 +112,8 @@ const WatchTV = () => {
           year={(show.first_air_date || "").slice(0, 4)}
           season={Number(season)}
           episode={Number(episode)}
+          nextEpisode={nextEpisodeInfo}
+          onPlayNext={handlePlayNext}
         />
       </div>
 
