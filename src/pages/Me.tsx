@@ -104,7 +104,7 @@ const Me = () => {
               )}
               {uploading && (
                 <span className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-red-600 border-t-transparent" />
+                  <LoadingSpinner size="sm" variant="white" />
                 </span>
               )}
             </button>
