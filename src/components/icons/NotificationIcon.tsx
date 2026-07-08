@@ -12,7 +12,7 @@ export const NotificationIcon = ({ className, size = 24 }: Props) => (
   <img
     src={asset.url}
     alt=""
-    className={className}
+    className={`object-contain ${className ?? ""}`}
     width={size}
     height={size}
     style={{ display: "block" }}
