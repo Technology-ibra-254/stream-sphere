@@ -65,7 +65,8 @@ const Downloads = () => {
     : 0;
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-white">
+    <div className="min-h-screen bg-neutral-800 text-white">
+
       <Navbar />
 
       <div className="pt-20 pb-32 px-4 sm:px-6 max-w-3xl mx-auto">
