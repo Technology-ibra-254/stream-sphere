@@ -1,28 +1,8 @@
-import { registerPlugin } from "@capacitor/core";
 import { Capacitor } from "@capacitor/core";
+import { Filesystem, Directory } from "@capacitor/filesystem";
 import { useCallback, useEffect, useState } from "react";
 
 const isNative = Capacitor.isNativePlatform();
-
-/* ---------------- Plugins ---------------- */
-
-const DownloadPlugin = registerPlugin<{
-  downloadMovie(options: {
-    url: string;
-    filename: string;
-  }): Promise<{
-    downloadId: number;
-  }>;
-}>("DownloadPlugin");
-
-const OfflinePlugin = registerPlugin<{
-  movieExists(options: {
-    filename: string;
-  }): Promise<{
-    exists: boolean;
-    path: string;
-  }>;
-}>("OfflinePlugin");
 
 /* ---------------- Types ---------------- */
 
@@ -141,33 +121,37 @@ async function startDownload(item: DownloadItem) {
 
     if (isNative) {
 
-      await DownloadPlugin.downloadMovie({
-        url: item.url,
-        filename: item.filename,
-      });
+      const progressListener = await Filesystem.addListener(
+        "progress",
+        (event: { url: string; bytes: number; contentLength: number }) => {
+          if (event.url !== item.url) return;
+          update(item.id, {
+            received: event.bytes,
+            total: event.contentLength,
+            progress: event.contentLength
+              ? event.bytes / event.contentLength
+              : 0,
+          });
+        }
+      );
 
-      const waitForDownload = async () => {
-
-        const result = await OfflinePlugin.movieExists({
-          filename: item.filename,
+      try {
+        const result = await Filesystem.downloadFile({
+          url: item.url,
+          path: item.filename,
+          directory: Directory.Documents,
+          progress: true,
         });
 
-        if (result.exists) {
-
-          update(item.id, {
-            status: "done",
-            progress: 1,
-            localPath: result.path,
-            downloadedAt: Date.now(),
-          });
-
-          return;
-        }
-
-        setTimeout(waitForDownload, 2000);
-      };
-
-      waitForDownload();
+        update(item.id, {
+          status: "done",
+          progress: 1,
+          localPath: result.path ?? "",
+          downloadedAt: Date.now(),
+        });
+      } finally {
+        await progressListener.remove();
+      }
 
       return;
     }
@@ -210,6 +194,18 @@ async function startDownload(item: DownloadItem) {
         });
       }
     }
+
+    // Save the fetched blob to the user's device so it actually appears
+    // in their downloads (fetch alone doesn't trigger a browser save).
+    const blob = new Blob(chunks as BlobPart[]);
+    const objectUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = objectUrl;
+    a.download = item.filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
 
     update(item.id, {
       status: "done",
@@ -290,9 +286,15 @@ export const downloadsManager = {
 
     if (!isNative) return null;
 
-    return OfflinePlugin.movieExists({
-      filename,
-    });
+    try {
+      const stat = await Filesystem.stat({
+        path: filename,
+        directory: Directory.Documents,
+      });
+      return { exists: true, path: stat.uri };
+    } catch {
+      return { exists: false, path: "" };
+    }
 
   },
 
