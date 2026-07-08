@@ -705,7 +705,7 @@ const Live = () => {
 
             {loading ? (
               <div className="flex items-center justify-center py-20 text-muted-foreground">
-                <Loader2 className="h-6 w-6 animate-spin" />
+                <LoadingSpinner size="md" variant="muted" />
               </div>
             ) : loadError ? (
               <p className="text-sm text-destructive text-center py-10 font-semibold">{loadError}</p>
