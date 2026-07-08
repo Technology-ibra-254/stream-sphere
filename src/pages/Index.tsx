@@ -11,6 +11,7 @@ import MovieRow from "@/components/MovieRow";
 import MovieCard from "@/components/MovieCard";
 import ContinueWatchingRow from "@/components/ContinueWatchingRow";
 import BottomNav from "@/components/BottomNav";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 import { SplashScreen } from "@/components/SplashScreen";
 import { OnboardingScreen, shouldShowOnboarding } from "@/components/OnboardingScreen";
