@@ -1,14 +1,17 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import {
   ChevronRight, Crown, BookOpen, ListChecks, History, Bell,
   Users, PlusCircle, Heart, MessageSquare, Settings as SettingsIcon,
-  MessageCircle, LogOut, User as UserIcon, QrCode,
+  MessageCircle, LogOut, User as UserIcon, QrCode, Camera,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
-import { posterUrl } from "@/lib/tmdb";
+import { useProfile } from "@/hooks/use-profile";
+import { useTrending } from "@/hooks/use-tmdb";
+import { posterUrl, type Movie } from "@/lib/tmdb";
+import { toast } from "@/hooks/use-toast";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
@@ -42,24 +45,28 @@ const Card = ({ children }: { children: React.ReactNode }) => (
 );
 
 const Me = () => {
-  const { user, loading, signInWithEmail, signUpWithEmail, signOut } = useAuth();
+  const { user, loading, signOut } = useAuth();
   const { items: watchlist } = useWatchlist();
   const { items: history } = useContinueWatching();
+  const { profile, uploadAvatar } = useProfile();
+  const { data: trending } = useTrending();
   const navigate = useNavigate();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [isSignUp, setIsSignUp] = useState(false);
-  const [error, setError] = useState("");
-  const [authLoading, setAuthLoading] = useState(false);
-
-  const handleEmailAuth = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(""); setAuthLoading(true);
-    const fn = isSignUp ? signUpWithEmail : signInWithEmail;
-    const { error } = await fn(email, password);
-    if (error) setError(error.message);
-    setAuthLoading(false);
+  const handleAvatarPick = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+    try {
+      setUploading(true);
+      await uploadAvatar(file);
+      toast({ title: "Avatar updated" });
+    } catch (err) {
+      toast({ title: "Upload failed", description: (err as Error).message, variant: "destructive" });
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
   };
 
   if (loading) {
@@ -70,39 +77,99 @@ const Me = () => {
     );
   }
 
-  // Signed-out users see the SAME layout — nothing gets persisted server-side.
-  const displayName = user ? (user.email?.split("@")[0] || "User") : "Guest";
+  const displayName = profile?.display_name || (user ? (user.email?.split("@")[0] || "User") : "Guest");
   const userId = user ? (user.id || "").replace(/-/g, "").slice(0, 12).toUpperCase() : "GUEST";
+  const avatarUrl = profile?.avatar_url || "";
+
+  // Build a collage of posters for the hero background
+  const collage: Movie[] = ((trending?.results as Movie[] | undefined) || []).slice(0, 12);
 
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <div className="pt-16 pb-28 px-4 sm:px-6 max-w-3xl mx-auto">
-        {/* Header */}
-        <div className="flex items-start justify-between pt-4 pb-5">
-          <div className="flex items-center gap-3">
-            <div className="w-14 h-14 rounded-full bg-primary/20 flex items-center justify-center overflow-hidden">
-              <UserIcon className="h-7 w-7 text-primary" />
-            </div>
-            <div>
-              <button
-                onClick={() => navigate("/settings")}
-                className="flex items-center gap-1 text-foreground font-extrabold text-lg"
+      <div className="pt-16 pb-28">
+        {/* Hero with movie-card collage background */}
+        <div className="relative overflow-hidden">
+          <div className="absolute inset-0 grid grid-cols-4 sm:grid-cols-6 gap-1.5 p-1.5 opacity-40">
+            {collage.map((m, i) => (
+              <motion.div
+                key={m.id}
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: i * 0.03, duration: 0.5 }}
+                className="aspect-[2/3] rounded-md overflow-hidden bg-secondary"
               >
-                {displayName} <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                <img
+                  src={posterUrl(m.poster_path, "w300")}
+                  alt=""
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+              </motion.div>
+            ))}
+          </div>
+          {/* Gradient overlays for legibility */}
+          <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/80 to-background" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/40" />
+
+          {/* Foreground content */}
+          <div className="relative px-4 sm:px-6 max-w-3xl mx-auto">
+            <div className="flex items-start justify-between pt-8 pb-6">
+              <div className="flex items-center gap-3">
+                <div className="relative">
+                  <button
+                    onClick={() => user && fileInputRef.current?.click()}
+                    className="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center overflow-hidden ring-4 ring-background shadow-2xl shadow-primary/30 relative"
+                    aria-label="Change avatar"
+                  >
+                    {avatarUrl ? (
+                      <img src={avatarUrl} alt={displayName} className="h-full w-full object-cover" />
+                    ) : (
+                      <UserIcon className="h-9 w-9 text-primary" />
+                    )}
+                    {user && (
+                      <span className="absolute bottom-0 right-0 h-6 w-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center ring-2 ring-background">
+                        <Camera className="h-3 w-3" />
+                      </span>
+                    )}
+                    {uploading && (
+                      <span className="absolute inset-0 bg-background/60 flex items-center justify-center">
+                        <span className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+                      </span>
+                    )}
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleAvatarPick}
+                  />
+                </div>
+                <div>
+                  <button
+                    onClick={() => navigate("/settings")}
+                    className="flex items-center gap-1 text-foreground font-extrabold text-xl drop-shadow"
+                  >
+                    {displayName} <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                  </button>
+                  <span className="inline-block mt-1 text-[11px] font-semibold text-muted-foreground bg-background/70 backdrop-blur px-2 py-0.5 rounded-md">
+                    ID: {userId}
+                  </span>
+                </div>
+              </div>
+              <button
+                aria-label="Scan"
+                className="w-9 h-9 rounded-lg flex items-center justify-center text-muted-foreground hover:bg-accent bg-background/40 backdrop-blur"
+              >
+                <QrCode className="h-5 w-5" />
               </button>
-              <span className="inline-block mt-1 text-[11px] font-semibold text-muted-foreground bg-secondary px-2 py-0.5 rounded-md">
-                ID: {userId}
-              </span>
             </div>
           </div>
-          <button
-            aria-label="Scan"
-            className="w-9 h-9 rounded-lg flex items-center justify-center text-muted-foreground hover:bg-accent"
-          >
-            <QrCode className="h-5 w-5" />
-          </button>
         </div>
+
+        <div className="px-4 sm:px-6 max-w-3xl mx-auto">
+
 
         {/* Guest banner — invite to create account, but nothing is blocked */}
         {!user && (
@@ -241,6 +308,7 @@ const Me = () => {
             <LogOut className="h-4 w-4" /> Sign Out
           </button>
         )}
+        </div>
       </div>
       <BottomNav />
     </div>

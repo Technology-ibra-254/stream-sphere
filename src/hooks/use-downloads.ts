@@ -300,7 +300,7 @@ export const downloadsManager = {
 
     listeners.add(listener);
 
-    return () => listeners.delete(listener);
+    return () => { listeners.delete(listener); };
 
   },
 
@@ -318,7 +318,7 @@ export function useDownloads() {
     const unsub =
       downloadsManager.subscribe(setItems);
 
-    return unsub;
+    return () => { unsub(); };
 
   }, []);
 
