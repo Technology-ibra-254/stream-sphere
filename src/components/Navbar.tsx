@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, Menu, X, Shield, FileText, Info, House, Film, Tv, Compass, Heart, Download, ChevronRight } from "lucide-react";
+import { Search, X, Shield, FileText, Info, House, Film, Tv, Compass, Heart, Download, ChevronRight } from "lucide-react";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
+import MenuIcon from "@/components/icons/MenuIcon";
 const Settings = SettingsGearIcon;
 import { motion, AnimatePresence } from "framer-motion";
 import logo from "@/assets/logo.png";
@@ -132,7 +133,7 @@ const Navbar = () => {
                     </motion.div>
                   ) : (
                     <motion.div key="menu" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.2 }}>
-                      <Menu className="h-6 w-6" />
+                      <MenuIcon size={24} />
                     </motion.div>
                   )}
                 </AnimatePresence>
