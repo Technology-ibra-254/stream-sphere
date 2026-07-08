@@ -1,17 +1,18 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { Download, CircleUser } from "lucide-react";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import DesktopSidebar from "@/components/DesktopSidebar";
 import ClapperboardPlayIcon from "@/components/icons/ClapperboardPlayIcon";
 import HomeIcon from "@/components/icons/HomeIcon";
 import SeriesStackIcon from "@/components/icons/SeriesStackIcon";
+import MeIcon from "@/components/icons/MeIcon";
+import DownloadCloudIcon from "@/components/icons/DownloadCloudIcon";
 
 const NAV_ITEMS = [
-  { icon: HomeIcon, label: "Home", path: "/" },
-  { icon: ClapperboardPlayIcon, label: "Movies", path: "/browse?type=movie" },
-  { icon: SeriesStackIcon, label: "Series", path: "/browse?type=tv" },
-  { icon: Download, label: "Downloads", path: "/downloads" },
-  { icon: CircleUser, label: "Me", path: "/me" },
+  { icon: HomeIcon, label: "Home", path: "/", tint: true },
+  { icon: ClapperboardPlayIcon, label: "Movies", path: "/browse?type=movie", tint: true },
+  { icon: SeriesStackIcon, label: "Series", path: "/browse?type=tv", tint: true },
+  { icon: DownloadCloudIcon, label: "Downloads", path: "/downloads", tint: false },
+  { icon: MeIcon, label: "Me", path: "/me", tint: false },
 ];
 
 const BottomNav = () => {
