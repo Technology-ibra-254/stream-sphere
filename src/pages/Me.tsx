@@ -70,7 +70,7 @@ const Me = () => {
   const avatarUrl = profile?.avatar_url || "";
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-neutral-900 text-white">
       <Navbar />
       <div className="pt-16 pb-32 px-5 max-w-3xl mx-auto">
         {/* Profile header */}
