@@ -16,20 +16,28 @@ import BottomNav from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 
 const MenuRow = ({
-  icon: Icon, label, value, onClick,
+  icon: Icon, label, value, onClick, tint = "bg-neutral-600",
 }: {
-  icon: React.ElementType; label: string; value?: string | number; onClick?: () => void;
+  icon: React.ElementType;
+  label: string;
+  value?: string | number;
+  onClick?: () => void;
+  tint?: string;
 }) => (
   <button
     onClick={onClick}
-    className="w-full flex items-center gap-4 py-4 text-left border-b border-white/5 last:border-b-0"
+    className="w-full flex items-center gap-3.5 py-2.5 text-left"
   >
-    <Icon className="h-5 w-5 text-white/80" strokeWidth={1.75} />
-    <span className="flex-1 text-[15px] font-semibold text-white">{label}</span>
-    {value !== undefined && (
-      <span className="text-sm text-white/60 font-medium">{value}</span>
-    )}
-    <ChevronRight className="h-4 w-4 text-white/40" />
+    <span className={`flex-shrink-0 flex items-center justify-center h-8 w-8 rounded-[8px] ${tint} shadow-sm`}>
+      <Icon className="h-[17px] w-[17px] text-white" strokeWidth={2.4} />
+    </span>
+    <span className="flex-1 text-[15px] font-semibold text-white border-b border-white/5 pb-2.5 pt-0 flex items-center">
+      <span className="flex-1">{label}</span>
+      {value !== undefined && (
+        <span className="text-sm text-white/60 font-medium mr-1.5">{value}</span>
+      )}
+      <ChevronRight className="h-4 w-4 text-white/40" />
+    </span>
   </button>
 );
 
