@@ -9,15 +9,22 @@ interface Props {
 }
 
 export const DownloadCloudIcon = ({ className, size = 24 }: Props) => (
-  <img
-    src={asset.url}
-    alt=""
-    aria-hidden="true"
-    width={size}
-    height={size}
+  <div
     className={className}
-    style={{ width: size, height: size, objectFit: "contain" }}
-    draggable={false}
+    style={{
+      width: size,
+      height: size,
+      maskImage: `url(${asset.url})`,
+      WebkitMaskImage: `url(${asset.url})`,
+      maskSize: "contain",
+      WebkitMaskSize: "contain",
+      maskRepeat: "no-repeat",
+      WebkitMaskRepeat: "no-repeat",
+      maskPosition: "center",
+      WebkitMaskPosition: "center",
+      backgroundColor: "currentColor",
+    }}
+    aria-hidden="true"
   />
 );
 
