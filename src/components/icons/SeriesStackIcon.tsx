@@ -1,31 +1,8 @@
-import asset from "@/assets/series-icon.png.asset.json";
+import type { ComponentProps } from "react";
+import { Library } from "lucide-react";
 
-interface Props {
-  className?: string;
-  size?: number;
-  strokeWidth?: number;
-  absoluteStrokeWidth?: boolean;
-  fill?: string;
-}
+type Props = ComponentProps<typeof Library>;
 
-export const SeriesStackIcon = ({ className, size = 24 }: Props) => (
-  <div
-    className={className}
-    style={{
-      width: size,
-      height: size,
-      maskImage: `url(${asset.url})`,
-      WebkitMaskImage: `url(${asset.url})`,
-      maskSize: "contain",
-      WebkitMaskSize: "contain",
-      maskRepeat: "no-repeat",
-      WebkitMaskRepeat: "no-repeat",
-      maskPosition: "center",
-      WebkitMaskPosition: "center",
-      backgroundColor: "currentColor",
-    }}
-    aria-hidden="true"
-  />
-);
+export const SeriesStackIcon = (props: Props) => <Library {...props} aria-hidden="true" />;
 
 export default SeriesStackIcon;

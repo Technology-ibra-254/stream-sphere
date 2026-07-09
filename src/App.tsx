@@ -8,6 +8,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { InAppBrowserProvider } from "@/components/InAppBrowser";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import Index from "./pages/Index";
+import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { createIBlixFolder } from "@/services/native/filesystem";
 const Browse = lazy(() => import("./pages/Browse"));
@@ -44,6 +45,8 @@ const App = () => {
     document.documentElement.classList.add("dark");
 
     const initializeApp = async () => {
+      if (!Capacitor.isNativePlatform()) return;
+
       try {
         await LocalNotifications.requestPermissions();
         await createIBlixFolder();

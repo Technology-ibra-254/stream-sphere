@@ -43,7 +43,6 @@ const BottomNav = () => {
                 <Icon
                   strokeWidth={active ? 2.6 : 2.1}
                   absoluteStrokeWidth
-                  fill={active ? "currentColor" : "none"}
                   className={`transition-all duration-200 ${
                     item.label === "Series"
                       ? "h-[32px] w-[32px]"
