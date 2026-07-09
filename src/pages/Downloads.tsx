@@ -287,13 +287,13 @@ const DownloadRow = ({
   onPlay,
   menuOpen,
   onToggleMenu,
-  onRemove,
+  onRequestDelete,
 }: {
   item: DownloadItem;
   onPlay: (item: DownloadItem) => void;
   menuOpen: boolean;
   onToggleMenu: () => void;
-  onRemove: () => void;
+  onRequestDelete: () => void;
 }) => {
   const pct = Math.round(
     (item.progress || (item.status === "done" ? 1 : 0)) * 100
