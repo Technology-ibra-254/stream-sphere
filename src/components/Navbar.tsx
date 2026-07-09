@@ -72,7 +72,12 @@ const Navbar = () => {
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const navigate = useNavigate();
   const isInstalledApp = useInstalledApp();
+  const { user } = useAuth();
+  const { profile } = useProfile();
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const displayName = profile?.display_name || (user ? (user.email?.split("@")[0] || "User") : "Guest");
+  const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url || "";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
