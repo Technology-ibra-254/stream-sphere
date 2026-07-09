@@ -121,7 +121,7 @@ const Me = () => {
             aria-label="Settings"
             className="w-10 h-10 flex items-center justify-center text-white/70"
           >
-            <SettingsIcon className="h-6 w-6" strokeWidth={1.75} />
+            <SettingsIcon className="h-6 w-6" />
           </button>
         </div>
 
