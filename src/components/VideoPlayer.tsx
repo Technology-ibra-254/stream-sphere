@@ -108,6 +108,9 @@ const VideoPlayer = ({
   };
 
   const loadSources = useCallback(async () => {
+    const token = ++loadTokenRef.current;
+    const isStale = () => token !== loadTokenRef.current;
+
     setStatus("loading");
     setErrorMsg("");
     resumeAppliedRef.current = false;
@@ -116,6 +119,7 @@ const VideoPlayer = ({
     // Pull remote resume position for signed-in users (non-blocking failure OK).
     try {
       const remote = await fetchRemoteProgress(tmdbId, type, season, episode);
+      if (isStale()) return;
       if (remote && remote.time > 5) {
         const local = getSavedProgress(tmdbId, type, season, episode);
         if (!local || remote.updated > (local.updated || 0)) {
@@ -128,7 +132,20 @@ const VideoPlayer = ({
 
     if (offlineMovie?.localPath) {
       const src = await resolveOfflineSrc(offlineMovie);
+      if (isStale()) {
+        // A newer load started while we were resolving — throw away the
+        // freshly-created blob URL so it doesn't leak.
+        if (src && src.startsWith("blob:")) {
+          try { URL.revokeObjectURL(src); } catch { /* ignore */ }
+        }
+        return;
+      }
       if (src) {
+        // Revoke any previous blob before swapping in the new one.
+        if (activeBlobUrlRef.current && activeBlobUrlRef.current !== src && activeBlobUrlRef.current.startsWith("blob:")) {
+          try { URL.revokeObjectURL(activeBlobUrlRef.current); } catch { /* ignore */ }
+        }
+        activeBlobUrlRef.current = src.startsWith("blob:") ? src : null;
         setOfflineWebPath(src);
         setIsOfflineMovie(true);
         setStatus("ready");
@@ -136,12 +153,18 @@ const VideoPlayer = ({
       }
     }
 
+    // Switching to online — release any lingering offline blob.
+    if (activeBlobUrlRef.current) {
+      try { URL.revokeObjectURL(activeBlobUrlRef.current); } catch { /* ignore */ }
+      activeBlobUrlRef.current = null;
+    }
     setOfflineWebPath(null);
     setIsOfflineMovie(false);
 
     // ---------- Online playback ----------
-try {
+    try {
       const resolved = await plexhd.resolveDetailPath(title, year, type);
+      if (isStale()) return;
       if (!resolved) {
         setStatus("error");
         setErrorMsg("iBlix source currently unavailable. Try after some time.");
@@ -150,23 +173,21 @@ try {
       const seaArg = type === "tv" ? season : 0;
       const epsArg = type === "tv" ? episode : 0;
       const src = await plexhd.vidSource(resolved.detailPath, seaArg, epsArg);
+      if (isStale()) return;
       if (!src.stream?.length) {
         setStatus("error");
         setErrorMsg("iBlix source currently unavailable. Try after some time.");
         return;
       }
-      // Sort by quality descending, pick highest first.
-   setIsOfflineMovie(false);
-setOfflineWebPath(null); 
-  const sorted = [...src.stream].sort((a, b) => b.quality - a.quality);
+      const sorted = [...src.stream].sort((a, b) => b.quality - a.quality);
       setStreams(sorted);
       setCaptions(src.caption ?? []);
-      // Default to English subtitle when present.
       const enIdx = (src.caption ?? []).findIndex((c) => c.lan?.toLowerCase().startsWith("en"));
       setCaptionIdx(enIdx);
       setQualityIdx(0);
       onSourcesResolved?.(sorted, src.caption ?? []);
     } catch (e) {
+      if (isStale()) return;
       setStatus("error");
       setErrorMsg(e instanceof Error ? e.message : "Failed to load stream");
     }
@@ -174,7 +195,15 @@ setOfflineWebPath(null);
 
   useEffect(() => { void loadSources(); }, [loadSources]);
 
-  // Attach current stream to the <video>.
+  // Release any active blob URL on unmount.
+  useEffect(() => {
+    return () => {
+      if (activeBlobUrlRef.current) {
+        try { URL.revokeObjectURL(activeBlobUrlRef.current); } catch { /* ignore */ }
+        activeBlobUrlRef.current = null;
+      }
+    };
+  }, []);
   useEffect(() => {
     const video = videoRef.current;
 
