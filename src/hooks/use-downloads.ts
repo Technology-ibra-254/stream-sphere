@@ -196,23 +196,32 @@ async function startDownload(item: DownloadItem) {
       }
     }
 
-    // Save the fetched blob to the user's device so it actually appears
-    // in their downloads (fetch alone doesn't trigger a browser save).
-    const blob = new Blob(chunks as BlobPart[]);
-    const objectUrl = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = objectUrl;
-    a.download = item.filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    // Assemble the fetched blob.
+    const blob = new Blob(chunks as BlobPart[], { type: "video/mp4" });
+
+    // Persist the blob to IndexedDB so it can be played back offline
+    // through the iBlix VideoPlayer even after the tab is closed.
+    await putBlob(item.id, blob);
+
+    // Also trigger a browser "Save As" so the user has a copy in their
+    // OS downloads folder (best-effort — some in-app browsers block this).
+    try {
+      const objectUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = objectUrl;
+      a.download = item.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    } catch { /* ignore — offline copy in IDB is what matters */ }
 
     update(item.id, {
       status: "done",
       progress: 1,
       received,
       total,
+      localPath: `${OFFLINE_IDB_PREFIX}${item.id}`,
       downloadedAt: Date.now(),
     });
 
