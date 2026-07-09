@@ -250,12 +250,16 @@ const DownloadRow = ({
   const finished = watchedPct >= 95;
 
   return (
-    <div className="relative flex gap-3 items-center group rounded-xl bg-neutral-700/40 hover:bg-neutral-700/60 transition-colors p-2.5">
+    <div
+      role={isDone ? "button" : undefined}
+      tabIndex={isDone ? 0 : -1}
+      onClick={() => isDone && onPlay(item)}
+      className={`relative flex gap-3 items-center group rounded-xl bg-neutral-700/40 hover:bg-neutral-700/60 transition-colors p-2.5 ${
+        isDone ? "cursor-pointer active:bg-neutral-700/80" : ""
+      }`}
+    >
       {/* Poster */}
-      <button
-        onClick={() => isDone && onPlay(item)}
-        className="relative w-32 h-20 rounded-lg overflow-hidden bg-neutral-800 shrink-0 shadow-lg shadow-black/40"
-      >
+      <div className="relative w-32 h-20 rounded-lg overflow-hidden bg-neutral-800 shrink-0 shadow-lg shadow-black/40 pointer-events-none">
         {item.posterUrl ? (
           <img
             src={item.posterUrl}
@@ -302,7 +306,8 @@ const DownloadRow = ({
             </div>
           </div>
         )}
-      </button>
+      </div>
+
 
 
       {/* Info */}
@@ -333,9 +338,9 @@ const DownloadRow = ({
       </div>
 
       {/* Menu */}
-      <div className="relative shrink-0">
+      <div className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
         <button
-          onClick={onToggleMenu}
+          onClick={(e) => { e.stopPropagation(); onToggleMenu(); }}
           className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-neutral-800 transition-colors"
           aria-label="Options"
         >
@@ -346,7 +351,7 @@ const DownloadRow = ({
             <>
               <div
                 className="fixed inset-0 z-30"
-                onClick={onToggleMenu}
+                onClick={(e) => { e.stopPropagation(); onToggleMenu(); }}
               />
               <motion.div
                 initial={{ opacity: 0, scale: 0.95, y: -4 }}
@@ -355,7 +360,7 @@ const DownloadRow = ({
                 className="absolute right-0 top-10 z-40 min-w-[160px] rounded-lg bg-neutral-800 border border-neutral-700 shadow-xl overflow-hidden"
               >
                 <button
-                  onClick={onRemove}
+                  onClick={(e) => { e.stopPropagation(); onRemove(); }}
                   className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-left text-red-400 hover:bg-neutral-700"
                 >
                   <Trash2 className="h-4 w-4" />
