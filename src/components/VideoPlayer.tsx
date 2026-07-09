@@ -1,5 +1,5 @@
 import { Capacitor } from "@capacitor/core";
-import { getOfflineMovie } from "@/services/offline";
+import { getOfflineMovie, resolveOfflineSrc } from "@/services/offline";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
 import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw } from "lucide-react";
@@ -119,17 +119,18 @@ const VideoPlayer = ({
 
     const offlineMovie = getOfflineMovie(tmdbId, type === "tv" ? season : undefined, type === "tv" ? episode : undefined);
 
-if (offlineMovie?.localPath) {
-  setOfflineWebPath(
-    Capacitor.convertFileSrc(offlineMovie.localPath)
-  );
-  setIsOfflineMovie(true);
-  setStatus("ready");
-  return;
-}
+    if (offlineMovie?.localPath) {
+      const src = await resolveOfflineSrc(offlineMovie);
+      if (src) {
+        setOfflineWebPath(src);
+        setIsOfflineMovie(true);
+        setStatus("ready");
+        return;
+      }
+    }
 
-setOfflineWebPath(null);
-setIsOfflineMovie(false);
+    setOfflineWebPath(null);
+    setIsOfflineMovie(false);
 
     // ---------- Online playback ----------
 try {
@@ -188,7 +189,12 @@ setOfflineWebPath(null);
         setStatus("ready");
         video.play().catch(() => {});
       };
-      return;
+      return () => {
+        // Revoke blob: URLs created by resolveOfflineSrc so memory is freed.
+        if (offlineWebPath.startsWith("blob:")) {
+          try { URL.revokeObjectURL(offlineWebPath); } catch { /* ignore */ }
+        }
+      };
     }
 
     const current = streams[qualityIdx];
