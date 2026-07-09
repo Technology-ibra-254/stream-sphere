@@ -41,8 +41,6 @@ const BottomNav = () => {
                 className="group relative flex flex-col items-center justify-end gap-1 w-full h-full focus:outline-none"
               >
                 <Icon
-                  strokeWidth={active ? 2.6 : 2.1}
-                  absoluteStrokeWidth
                   className={`transition-all duration-200 ${
                     item.label === "Series"
                       ? "h-[32px] w-[32px]"
