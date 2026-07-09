@@ -1,6 +1,7 @@
 import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { useCallback, useEffect, useState } from "react";
+import { putBlob, deleteBlob, OFFLINE_IDB_PREFIX } from "@/services/offline-storage";
 
 const isNative = Capacitor.isNativePlatform();
 
