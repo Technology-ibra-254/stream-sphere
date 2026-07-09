@@ -1,4 +1,4 @@
-import menuAsset from "@/assets/menu-icon.png.asset.json";
+import { Menu } from "lucide-react";
 
 interface MenuIconProps {
   size?: number;
@@ -6,16 +6,7 @@ interface MenuIconProps {
 }
 
 const MenuIcon = ({ size = 24, className = "" }: MenuIconProps) => (
-  <img
-    src={menuAsset.url}
-    alt=""
-    aria-hidden="true"
-    loading="lazy"
-    width={size}
-    height={size}
-    style={{ width: size, height: size }}
-    className={`object-contain ${className}`}
-  />
+  <Menu size={size} className={className} aria-hidden="true" />
 );
 
 export default MenuIcon;

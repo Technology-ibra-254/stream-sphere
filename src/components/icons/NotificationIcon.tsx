@@ -1,23 +1,7 @@
-import asset from "@/assets/notification-icon.png.asset.json";
+import { Bell } from "lucide-react";
 
-interface Props {
-  className?: string;
-  size?: number;
-  strokeWidth?: number;
-  absoluteStrokeWidth?: boolean;
-  fill?: string;
-}
+type Props = React.ComponentProps<typeof Bell>;
 
-export const NotificationIcon = ({ className, size = 24 }: Props) => (
-  <img
-    src={asset.url}
-    alt=""
-    className={`object-contain ${className ?? ""}`}
-    width={size}
-    height={size}
-    style={{ display: "block" }}
-    aria-hidden="true"
-  />
-);
+export const NotificationIcon = (props: Props) => <Bell {...props} aria-hidden="true" />;
 
 export default NotificationIcon;

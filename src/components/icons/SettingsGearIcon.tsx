@@ -1,31 +1,7 @@
-import asset from "@/assets/settings-icon.png.asset.json";
+import { Settings } from "lucide-react";
 
-interface Props {
-  className?: string;
-  size?: number;
-  strokeWidth?: number;
-  absoluteStrokeWidth?: boolean;
-  fill?: string;
-}
+type Props = React.ComponentProps<typeof Settings>;
 
-export const SettingsGearIcon = ({ className, size = 24 }: Props) => (
-  <div
-    className={className}
-    style={{
-      width: size,
-      height: size,
-      maskImage: `url(${asset.url})`,
-      WebkitMaskImage: `url(${asset.url})`,
-      maskSize: "contain",
-      WebkitMaskSize: "contain",
-      maskRepeat: "no-repeat",
-      WebkitMaskRepeat: "no-repeat",
-      maskPosition: "center",
-      WebkitMaskPosition: "center",
-      backgroundColor: "currentColor",
-    }}
-    aria-hidden="true"
-  />
-);
+export const SettingsGearIcon = (props: Props) => <Settings {...props} aria-hidden="true" />;
 
 export default SettingsGearIcon;

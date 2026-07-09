@@ -1,36 +1,9 @@
-import asset from "@/assets/clapperboard-icon.png.asset.json";
+import { Clapperboard } from "lucide-react";
 
-interface ClapperboardPlayIconProps {
-  className?: string;
-  size?: number;
-  strokeWidth?: number;
-  absoluteStrokeWidth?: boolean;
-  fill?: string;
-}
+type ClapperboardPlayIconProps = React.ComponentProps<typeof Clapperboard>;
 
-export const ClapperboardPlayIcon = ({
-  className,
-  size = 24,
-}: ClapperboardPlayIconProps) => {
-  return (
-    <div
-      className={className}
-      style={{
-        width: size,
-        height: size,
-        maskImage: `url(${asset.url})`,
-        WebkitMaskImage: `url(${asset.url})`,
-        maskSize: "contain",
-        WebkitMaskSize: "contain",
-        maskRepeat: "no-repeat",
-        WebkitMaskRepeat: "no-repeat",
-        maskPosition: "center",
-        WebkitMaskPosition: "center",
-        backgroundColor: "currentColor",
-      }}
-      aria-hidden="true"
-    />
-  );
-};
+export const ClapperboardPlayIcon = (props: ClapperboardPlayIconProps) => (
+  <Clapperboard {...props} aria-hidden="true" />
+);
 
 export default ClapperboardPlayIcon;
