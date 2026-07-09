@@ -219,25 +219,74 @@ const VideoPlayer = ({
     // -------- OFFLINE PLAYBACK --------
     if (isOfflineMovie && offlineWebPath) {
       if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
-      video.src = offlineWebPath;
+
+      // Persist progress so backgrounding the app never loses the resume point.
+      let lastSave = 0;
+      const persist = () => {
+        if (!video.duration || Number.isNaN(video.duration)) return;
+        saveProgressToStore(tmdbId, type, season, episode, video.currentTime, video.duration);
+      };
+      const handleTimeUpdate = () => {
+        const now = Date.now();
+        if (now - lastSave < 3000) return;
+        lastSave = now;
+        persist();
+      };
+
+      const applySrc = (url: string) => {
+        video.src = url;
+        try { video.load(); } catch { /* ignore */ }
+      };
+      applySrc(offlineWebPath);
+
       // Seek programmatically once metadata is available — media-fragment `#t=`
       // is unreliable on blob: URLs and capacitor:// URLs.
-      video.onloadedmetadata = () => {
+      const handleLoadedMeta = () => {
         if (resumeTime > 0 && !resumeAppliedRef.current) {
           const target = Math.min(resumeTime, (video.duration || resumeTime) - 1);
           try { video.currentTime = target; } catch { /* ignore */ }
           resumeAppliedRef.current = true;
         }
       };
-      video.oncanplay = () => {
+      const handleCanPlay = () => {
         setStatus("ready");
         video.play().catch(() => {});
       };
-      return () => {
-        video.onloadedmetadata = null;
-        if (offlineWebPath.startsWith("blob:")) {
-          try { URL.revokeObjectURL(offlineWebPath); } catch { /* ignore */ }
+
+      // Android WebViews sometimes invalidate blob:/capacitor:// URLs after
+      // long backgrounding. If the current URL fails, ask loadSources to
+      // rebuild a fresh blob URL from IndexedDB / Filesystem.
+      const handleError = () => {
+        void loadSources();
+      };
+      const handleVisibility = () => {
+        if (document.visibilityState === "hidden") { persist(); return; }
+        // On resume: if the element has no readable metadata, force a reload.
+        if (video.readyState < 1 || video.error) {
+          void loadSources();
         }
+      };
+
+      video.addEventListener("loadedmetadata", handleLoadedMeta);
+      video.addEventListener("canplay", handleCanPlay);
+      video.addEventListener("error", handleError);
+      video.addEventListener("timeupdate", handleTimeUpdate);
+      video.addEventListener("pause", persist);
+      window.addEventListener("pagehide", persist);
+      document.addEventListener("visibilitychange", handleVisibility);
+
+      return () => {
+        persist();
+        video.removeEventListener("loadedmetadata", handleLoadedMeta);
+        video.removeEventListener("canplay", handleCanPlay);
+        video.removeEventListener("error", handleError);
+        video.removeEventListener("timeupdate", handleTimeUpdate);
+        video.removeEventListener("pause", persist);
+        window.removeEventListener("pagehide", persist);
+        document.removeEventListener("visibilitychange", handleVisibility);
+        // Note: blob URL ownership lives on activeBlobUrlRef; loadSources /
+        // unmount cleanup revokes it. Don't revoke here or a reload from
+        // handleError would race against its own src.
       };
     }
 
