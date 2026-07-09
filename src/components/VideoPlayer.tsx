@@ -255,16 +255,25 @@ const VideoPlayer = ({
 
       // Android WebViews sometimes invalidate blob:/capacitor:// URLs after
       // long backgrounding. If the current URL fails, ask loadSources to
-      // rebuild a fresh blob URL from IndexedDB / Filesystem.
-      const handleError = () => {
+      // rebuild a fresh source — but cap retries so a truly-broken file
+      // can't spin forever.
+      let offlineRetries = 0;
+      let lastReload = 0;
+      const requestReload = () => {
+        const now = Date.now();
+        if (offlineRetries >= 2 || now - lastReload < 1500) {
+          setStatus("error");
+          setErrorMsg("Couldn't open the offline file. Try re-downloading it.");
+          return;
+        }
+        offlineRetries += 1;
+        lastReload = now;
         void loadSources();
       };
+      const handleError = () => requestReload();
       const handleVisibility = () => {
         if (document.visibilityState === "hidden") { persist(); return; }
-        // On resume: if the element has no readable metadata, force a reload.
-        if (video.readyState < 1 || video.error) {
-          void loadSources();
-        }
+        if (video.error) requestReload();
       };
 
       video.addEventListener("loadedmetadata", handleLoadedMeta);
