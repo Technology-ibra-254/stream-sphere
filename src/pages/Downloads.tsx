@@ -422,7 +422,7 @@ const DownloadRow = ({
                 className="absolute right-0 top-10 z-40 min-w-[160px] rounded-lg bg-neutral-800 border border-neutral-700 shadow-xl overflow-hidden"
               >
                 <button
-                  onClick={(e) => { e.stopPropagation(); onRemove(); }}
+                  onClick={(e) => { e.stopPropagation(); onToggleMenu(); onRequestDelete(); }}
                   className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-left text-red-400 hover:bg-neutral-700"
                 >
                   <Trash2 className="h-4 w-4" />
