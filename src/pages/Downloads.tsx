@@ -313,8 +313,6 @@ const DownloadRow = ({
 
   return (
     <div
-      role={isDone ? "button" : undefined}
-      tabIndex={isDone ? 0 : -1}
       onClick={() => isDone && onPlay(item)}
       className={`relative flex gap-3 items-center group rounded-xl bg-neutral-700/40 hover:bg-neutral-700/60 transition-colors p-2.5 ${
         isDone ? "cursor-pointer active:bg-neutral-700/80" : ""
