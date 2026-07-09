@@ -286,9 +286,18 @@ export const downloadsManager = {
 
   remove(id: string) {
 
+    const item = state.find((d) => d.id === id);
     state = state.filter((d) => d.id !== id);
-
     emit();
+
+    // Purge the underlying file/blob so storage is actually freed.
+    if (item) {
+      if (isNative && item.localPath && !item.localPath.startsWith(OFFLINE_IDB_PREFIX)) {
+        Filesystem.deleteFile({ path: item.filename, directory: Directory.Documents }).catch(() => {});
+      } else {
+        void deleteBlob(id);
+      }
+    }
 
   },
 
