@@ -377,7 +377,7 @@ const VideoPlayer = ({
       window.removeEventListener("beforeunload", persist);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [streams, qualityIdx, autoRotated, tmdbId, type, season, episode, isOfflineMovie, offlineWebPath]);
+  }, [streams, qualityIdx, autoRotated, tmdbId, type, season, episode, isOfflineMovie, offlineWebPath, loadSources]);
 
 
   // Attach subtitle track (WebVTT/SRT proxied through edge fn).
