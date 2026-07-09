@@ -1,6 +1,7 @@
+import type { ComponentProps } from "react";
 import { Bell } from "lucide-react";
 
-type Props = React.ComponentProps<typeof Bell>;
+type Props = ComponentProps<typeof Bell>;
 
 export const NotificationIcon = (props: Props) => <Bell {...props} aria-hidden="true" />;
 

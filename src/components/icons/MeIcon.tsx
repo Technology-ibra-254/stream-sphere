@@ -1,6 +1,7 @@
+import type { ComponentProps } from "react";
 import { UserRound } from "lucide-react";
 
-type Props = React.ComponentProps<typeof UserRound>;
+type Props = ComponentProps<typeof UserRound>;
 
 export const MeIcon = (props: Props) => <UserRound {...props} aria-hidden="true" />;
 

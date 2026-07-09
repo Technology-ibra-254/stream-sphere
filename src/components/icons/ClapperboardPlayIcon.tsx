@@ -1,6 +1,7 @@
+import type { ComponentProps } from "react";
 import { Clapperboard } from "lucide-react";
 
-type ClapperboardPlayIconProps = React.ComponentProps<typeof Clapperboard>;
+type ClapperboardPlayIconProps = ComponentProps<typeof Clapperboard>;
 
 export const ClapperboardPlayIcon = (props: ClapperboardPlayIconProps) => (
   <Clapperboard {...props} aria-hidden="true" />
