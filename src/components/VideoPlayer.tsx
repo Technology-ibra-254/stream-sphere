@@ -183,14 +183,22 @@ setOfflineWebPath(null);
     // -------- OFFLINE PLAYBACK --------
     if (isOfflineMovie && offlineWebPath) {
       if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
-      // Media Fragment `#t=` lets the browser seek natively — no manual seek stutter.
-      video.src = resumeTime ? `${offlineWebPath}#t=${resumeTime}` : offlineWebPath;
+      video.src = offlineWebPath;
+      // Seek programmatically once metadata is available — media-fragment `#t=`
+      // is unreliable on blob: URLs and capacitor:// URLs.
+      video.onloadedmetadata = () => {
+        if (resumeTime > 0 && !resumeAppliedRef.current) {
+          const target = Math.min(resumeTime, (video.duration || resumeTime) - 1);
+          try { video.currentTime = target; } catch { /* ignore */ }
+          resumeAppliedRef.current = true;
+        }
+      };
       video.oncanplay = () => {
         setStatus("ready");
         video.play().catch(() => {});
       };
       return () => {
-        // Revoke blob: URLs created by resolveOfflineSrc so memory is freed.
+        video.onloadedmetadata = null;
         if (offlineWebPath.startsWith("blob:")) {
           try { URL.revokeObjectURL(offlineWebPath); } catch { /* ignore */ }
         }
