@@ -29,6 +29,7 @@ const WatchTV = () => {
   const inList = show ? isInWatchlist(show.id, "tv") : false;
   const [showTop, setShowTop] = useState(false);
   const [showDownload, setShowDownload] = useState(false);
+  const [downloadEp, setDownloadEp] = useState<{ season: number; episode: number; name?: string } | null>(null);
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 300);
