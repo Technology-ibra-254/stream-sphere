@@ -647,6 +647,17 @@ const VideoPlayer = ({
             <span className="text-xs font-bold">PiP</span>
           </button>
         )}
+        {!locked && (
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); void toggleRotate(); }}
+            aria-label="Rotate screen"
+            className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
+          >
+            <Smartphone className="h-3.5 w-3.5" />
+            <span className="text-xs font-bold">Rotate</span>
+          </button>
+        )}
       </div>
 
       <AnimatePresence>
