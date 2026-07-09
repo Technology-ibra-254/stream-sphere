@@ -1,8 +1,28 @@
-import type { ComponentProps } from "react";
-import { Home } from "lucide-react";
+import iconUrl from "@/assets/home-icon.png";
 
-type Props = ComponentProps<typeof Home>;
+interface Props {
+  className?: string;
+  size?: number;
+}
 
-export const HomeIcon = (props: Props) => <Home {...props} aria-hidden="true" />;
+export const HomeIcon = ({ className, size = 24 }: Props) => (
+  <div
+    className={className}
+    style={{
+      width: size,
+      height: size,
+      maskImage: `url(${iconUrl})`,
+      WebkitMaskImage: `url(${iconUrl})`,
+      maskSize: "contain",
+      WebkitMaskSize: "contain",
+      maskRepeat: "no-repeat",
+      WebkitMaskRepeat: "no-repeat",
+      maskPosition: "center",
+      WebkitMaskPosition: "center",
+      backgroundColor: "currentColor",
+    }}
+    aria-hidden="true"
+  />
+);
 
 export default HomeIcon;

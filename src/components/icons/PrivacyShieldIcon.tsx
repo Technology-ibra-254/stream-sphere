@@ -1,8 +1,28 @@
-import type { ComponentProps } from "react";
-import { ShieldCheck } from "lucide-react";
+import iconUrl from "@/assets/privacy-icon.png";
 
-type Props = ComponentProps<typeof ShieldCheck>;
+interface Props {
+  className?: string;
+  size?: number;
+}
 
-export const PrivacyShieldIcon = (props: Props) => <ShieldCheck {...props} aria-hidden="true" />;
+export const PrivacyShieldIcon = ({ className, size = 24 }: Props) => (
+  <div
+    className={className}
+    style={{
+      width: size,
+      height: size,
+      maskImage: `url(${iconUrl})`,
+      WebkitMaskImage: `url(${iconUrl})`,
+      maskSize: "contain",
+      WebkitMaskSize: "contain",
+      maskRepeat: "no-repeat",
+      WebkitMaskRepeat: "no-repeat",
+      maskPosition: "center",
+      WebkitMaskPosition: "center",
+      backgroundColor: "currentColor",
+    }}
+    aria-hidden="true"
+  />
+);
 
 export default PrivacyShieldIcon;
