@@ -250,12 +250,16 @@ const DownloadRow = ({
   const finished = watchedPct >= 95;
 
   return (
-    <div className="relative flex gap-3 items-center group rounded-xl bg-neutral-700/40 hover:bg-neutral-700/60 transition-colors p-2.5">
+    <div
+      role={isDone ? "button" : undefined}
+      tabIndex={isDone ? 0 : -1}
+      onClick={() => isDone && onPlay(item)}
+      className={`relative flex gap-3 items-center group rounded-xl bg-neutral-700/40 hover:bg-neutral-700/60 transition-colors p-2.5 ${
+        isDone ? "cursor-pointer active:bg-neutral-700/80" : ""
+      }`}
+    >
       {/* Poster */}
-      <button
-        onClick={() => isDone && onPlay(item)}
-        className="relative w-32 h-20 rounded-lg overflow-hidden bg-neutral-800 shrink-0 shadow-lg shadow-black/40"
-      >
+      <div className="relative w-32 h-20 rounded-lg overflow-hidden bg-neutral-800 shrink-0 shadow-lg shadow-black/40 pointer-events-none">
         {item.posterUrl ? (
           <img
             src={item.posterUrl}
@@ -302,7 +306,8 @@ const DownloadRow = ({
             </div>
           </div>
         )}
-      </button>
+      </div>
+
 
 
       {/* Info */}
