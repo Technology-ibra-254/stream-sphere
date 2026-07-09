@@ -192,6 +192,18 @@ const WatchTV = () => {
                       <p className="text-xs text-muted-foreground line-clamp-2">{ep.overview}</p>
                       {ep.runtime && <p className="text-xs text-muted-foreground mt-1">{ep.runtime} min</p>}
                     </div>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDownloadEp({ season: Number(season), episode: ep.episode_number, name: ep.name });
+                        setShowDownload(true);
+                      }}
+                      className="flex-shrink-0 self-center w-9 h-9 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground flex items-center justify-center transition-colors"
+                      aria-label={`Download episode ${ep.episode_number}`}
+                      title="Download episode"
+                    >
+                      <Download className="h-4 w-4" />
+                    </button>
                   </div>
                 );
               })}
