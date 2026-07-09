@@ -206,64 +206,85 @@ const Downloads = () => {
           </div>
         )}
 
-        {/* Delete confirmation dialog */}
+      </div>
+
+      <BottomNav />
+
+      {/* Delete confirmation dialog — portaled to body so it centers on the viewport
+          regardless of parent containers, and sits above BottomNav. */}
+      {typeof document !== "undefined" && createPortal(
         <AnimatePresence>
           {pendingDelete && (
-            <>
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="delete-download-title"
+              className="fixed inset-0 z-[200] flex items-center justify-center px-4"
+            >
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm"
+                transition={{ duration: 0.18 }}
+                className="absolute inset-0 bg-black/75 backdrop-blur-md"
                 onClick={cancelDelete}
               />
               <motion.div
-                initial={{ opacity: 0, scale: 0.92, y: 16 }}
+                initial={{ opacity: 0, scale: 0.9, y: 8 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.92, y: 16 }}
-                className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-neutral-800 p-5 shadow-2xl border border-neutral-700"
+                exit={{ opacity: 0, scale: 0.95, y: 8 }}
+                transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                className="relative w-full max-w-[360px] overflow-hidden rounded-3xl bg-gradient-to-b from-neutral-800 to-neutral-900 border border-white/10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7)]"
               >
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-full bg-red-600/20 flex items-center justify-center shrink-0">
-                    <Trash2 className="h-5 w-5 text-red-500" />
+                {/* Top accent glow */}
+                <div className="pointer-events-none absolute inset-x-0 -top-24 h-40 bg-gradient-to-b from-red-600/25 to-transparent blur-2xl" />
+
+                <div className="relative px-6 pt-7 pb-5 text-center">
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-600/15 ring-8 ring-red-600/5">
+                    <Trash2 className="h-7 w-7 text-red-500" strokeWidth={2.2} />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-base font-bold text-white leading-tight">
-                      Delete “{pendingDelete.title}”?
-                    </h3>
-                    <p className="text-sm text-neutral-400 mt-1">
-                      This will remove the downloaded video from your device.
-                    </p>
-                  </div>
-                  <button
-                    onClick={cancelDelete}
-                    className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full hover:bg-neutral-700 transition-colors"
-                    aria-label="Close"
+
+                  <h3
+                    id="delete-download-title"
+                    className="text-lg font-black tracking-tight text-white"
                   >
-                    <X className="h-4 w-4 text-neutral-400" />
-                  </button>
+                    Delete download?
+                  </h3>
+                  <p className="mt-1.5 text-sm text-neutral-400 line-clamp-2 px-2">
+                    <span className="font-semibold text-neutral-200">{pendingDelete.title}</span>
+                  </p>
+                  <p className="mt-2 text-xs text-neutral-500 px-2">
+                    This removes the file from your device. You can download it again anytime.
+                  </p>
+
+                  {pendingDelete.received ? (
+                    <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-[11px] font-bold text-neutral-300">
+                      <Smartphone className="h-3 w-3" />
+                      Frees {formatBytes(pendingDelete.received)}
+                    </div>
+                  ) : null}
                 </div>
-                <div className="flex gap-3 mt-6">
+
+                <div className="relative flex gap-2.5 px-5 pb-5">
                   <button
                     onClick={cancelDelete}
-                    className="flex-1 py-2.5 rounded-xl bg-neutral-700 text-white font-bold text-sm hover:bg-neutral-600 transition-colors"
+                    className="flex-1 py-3 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] active:bg-white/[0.15] text-white font-bold text-sm transition-colors"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={confirmDelete}
-                    className="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-bold text-sm hover:bg-red-700 transition-colors"
+                    className="flex-1 py-3 rounded-2xl bg-gradient-to-b from-red-500 to-red-700 hover:brightness-110 active:scale-[0.98] text-white font-black text-sm shadow-lg shadow-red-900/40 transition-all"
                   >
                     Delete
                   </button>
                 </div>
               </motion.div>
-            </>
+            </div>
           )}
-        </AnimatePresence>
-      </div>
-
-      <BottomNav />
+        </AnimatePresence>,
+        document.body,
+      )}
     </div>
   );
 };
