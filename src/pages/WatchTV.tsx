@@ -215,13 +215,17 @@ const WatchTV = () => {
       </div>
       <DownloadSheet
         open={showDownload}
-        onClose={() => setShowDownload(false)}
+        onClose={() => { setShowDownload(false); setDownloadEp(null); }}
         tmdbId={show.id}
-        title={`${show.name} — S${season}E${episode}`}
+        title={
+          downloadEp
+            ? `${show.name} — S${downloadEp.season}E${downloadEp.episode}${downloadEp.name ? ` · ${downloadEp.name}` : ""}`
+            : `${show.name} — S${season}E${episode}`
+        }
         posterUrl={poster}
         year={(show.first_air_date || "").slice(0, 4)}
-        season={Number(season)}
-        episode={Number(episode)}
+        season={downloadEp ? downloadEp.season : Number(season)}
+        episode={downloadEp ? downloadEp.episode : Number(episode)}
       />
       {showTop && (
         <button
