@@ -690,15 +690,29 @@ const VideoPlayer = ({
                     }`}
                   >Off</button>
                   {captions.map((c, i) => (
-                    <button
+                    <div
                       key={c.id}
-                      onClick={() => { setCaptionIdx(i); setMenuOpen(null); }}
-                      className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
-                        i === captionIdx ? "bg-primary/20 text-primary font-bold" : "text-foreground hover:bg-accent"
+                      className={`flex items-stretch rounded-md overflow-hidden ${
+                        i === captionIdx ? "bg-primary/20" : "hover:bg-accent"
                       }`}
                     >
-                      {c.lanName || c.lan}
-                    </button>
+                      <button
+                        onClick={() => { setCaptionIdx(i); setMenuOpen(null); }}
+                        className={`flex-1 text-left text-sm px-3 py-2 transition-colors ${
+                          i === captionIdx ? "text-primary font-bold" : "text-foreground"
+                        }`}
+                      >
+                        {c.lanName || c.lan}
+                      </button>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); void downloadCaption(c); }}
+                        className="px-2.5 flex items-center text-muted-foreground hover:text-primary"
+                        aria-label={`Download ${c.lanName || c.lan} subtitles`}
+                        title="Download subtitle"
+                      >
+                        <DownloadIcon className="h-4 w-4" />
+                      </button>
+                    </div>
                   ))}
                 </>
               )}
