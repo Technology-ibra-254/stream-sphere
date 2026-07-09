@@ -47,6 +47,13 @@ const VideoPlayer = ({
   const hlsRef = useRef<Hls | null>(null);
   const resumeAppliedRef = useRef(false);
   const playAfterSeekRef = useRef(false);
+  // Monotonic counter — bumped on every loadSources() call so stale async
+  // resolutions from a previous title/episode can no-op instead of clobbering
+  // state after navigation.
+  const loadTokenRef = useRef(0);
+  // Track the currently-active offline blob URL so we can revoke it even if
+  // the offline useEffect cleanup misses it (e.g. offline→online switch).
+  const activeBlobUrlRef = useRef<string | null>(null);
 
   const [streams, setStreams] = useState<PlexHDStream[]>([]);
   const [captions, setCaptions] = useState<PlexHDCaption[]>([]);
