@@ -180,10 +180,7 @@ const Downloads = () => {
                     onToggleMenu={() =>
                       setOpenMenu(openMenu === d.id ? null : d.id)
                     }
-                    onRemove={() => {
-                      downloadsManager.remove(d.id);
-                      setOpenMenu(null);
-                    }}
+                    onRequestDelete={() => setPendingDelete(d)}
                   />
                 ))}
               </Section>
@@ -200,16 +197,69 @@ const Downloads = () => {
                     onToggleMenu={() =>
                       setOpenMenu(openMenu === d.id ? null : d.id)
                     }
-                    onRemove={() => {
-                      downloadsManager.remove(d.id);
-                      setOpenMenu(null);
-                    }}
+                    onRequestDelete={() => setPendingDelete(d)}
                   />
                 ))}
               </Section>
             )}
           </div>
         )}
+
+        {/* Delete confirmation dialog */}
+        <AnimatePresence>
+          {pendingDelete && (
+            <>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm"
+                onClick={cancelDelete}
+              />
+              <motion.div
+                initial={{ opacity: 0, scale: 0.92, y: 16 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.92, y: 16 }}
+                className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-neutral-800 p-5 shadow-2xl border border-neutral-700"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-full bg-red-600/20 flex items-center justify-center shrink-0">
+                    <Trash2 className="h-5 w-5 text-red-500" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-base font-bold text-white leading-tight">
+                      Delete “{pendingDelete.title}”?
+                    </h3>
+                    <p className="text-sm text-neutral-400 mt-1">
+                      This will remove the downloaded video from your device.
+                    </p>
+                  </div>
+                  <button
+                    onClick={cancelDelete}
+                    className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full hover:bg-neutral-700 transition-colors"
+                    aria-label="Close"
+                  >
+                    <X className="h-4 w-4 text-neutral-400" />
+                  </button>
+                </div>
+                <div className="flex gap-3 mt-6">
+                  <button
+                    onClick={cancelDelete}
+                    className="flex-1 py-2.5 rounded-xl bg-neutral-700 text-white font-bold text-sm hover:bg-neutral-600 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={confirmDelete}
+                    className="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-bold text-sm hover:bg-red-700 transition-colors"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
       </div>
 
       <BottomNav />
