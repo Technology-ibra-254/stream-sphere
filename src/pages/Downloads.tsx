@@ -40,6 +40,7 @@ const Downloads = () => {
   const items = useDownloads();
   const { info, refresh } = useStorageEstimate();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<DownloadItem | null>(null);
 
   useEffect(() => {
     refresh();
@@ -64,6 +65,17 @@ const Downloads = () => {
     } else {
       navigate(`/watch/movie/${item.tmdbId}`);
     }
+  };
+
+  const confirmDelete = () => {
+    if (!pendingDelete) return;
+    downloadsManager.remove(pendingDelete.id);
+    setPendingDelete(null);
+    setOpenMenu(null);
+  };
+
+  const cancelDelete = () => {
+    setPendingDelete(null);
   };
 
   const usagePct = info ? Math.min(100, (info.usage / (info.quota || 1)) * 100) : 0;
