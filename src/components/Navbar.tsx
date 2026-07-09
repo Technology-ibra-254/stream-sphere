@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Search, X, Info, Compass, Heart, ChevronRight } from "lucide-react";
+import { Search, X, Info, Compass, Heart, ChevronRight, User as UserIcon } from "lucide-react";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
 import MenuIcon from "@/components/icons/MenuIcon";
 import HomeIcon from "@/components/icons/HomeIcon";
@@ -13,6 +13,8 @@ const Settings = SettingsGearIcon;
 import { motion, AnimatePresence } from "framer-motion";
 import logo from "@/assets/logo.png";
 import { useInstalledApp } from "@/hooks/use-installed-app";
+import { useAuth } from "@/contexts/AuthContext";
+import { useProfile } from "@/hooks/use-profile";
 
 const SEARCH_PLACEHOLDERS = [
   "Search movies...",
@@ -70,7 +72,12 @@ const Navbar = () => {
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const navigate = useNavigate();
   const isInstalledApp = useInstalledApp();
+  const { user } = useAuth();
+  const { profile } = useProfile();
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const displayName = profile?.display_name || (user ? (user.email?.split("@")[0] || "User") : "Guest");
+  const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url || "";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -169,12 +176,16 @@ const Navbar = () => {
             >
               {/* Hero header — Netflix style */}
               <div className="relative px-6 pt-8 pb-6 border-b border-white/10">
-                <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 rounded-md bg-primary/90 flex items-center justify-center text-white text-2xl font-black tracking-tighter shadow-lg">
-                    iB
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-white font-extrabold text-lg leading-tight">Welcome</p>
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-md bg-primary/90 flex items-center justify-center text-white shadow-lg overflow-hidden">
+                  {avatarUrl ? (
+                    <img src={avatarUrl} alt={displayName} className="h-full w-full object-cover" />
+                  ) : (
+                    <UserIcon className="h-8 w-8 text-white/80" />
+                  )}
+                </div>
+                <div className="flex-1">
+                  <p className="text-white font-extrabold text-lg leading-tight">{displayName}</p>
                     <button
                       onClick={() => { setMobileOpen(false); navigate("/me"); }}
                       className="text-xs font-bold text-primary hover:underline"
