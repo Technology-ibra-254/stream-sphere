@@ -143,6 +143,7 @@ const Me = () => {
         {/* GET PREMIUM banner — red to gold gradient */}
         <motion.button
           whileTap={{ scale: 0.98 }}
+          onClick={() => navigate("/premium")}
           className="relative w-full mb-6 rounded-2xl overflow-hidden px-5 py-4 flex items-center gap-4 text-left shadow-lg"
           style={{
             background: "linear-gradient(90deg, #7a1a1a 0%, #b93838 30%, #d4a24a 70%, #e8c76a 100%)",

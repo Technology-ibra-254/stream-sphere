@@ -29,6 +29,7 @@ const WatchTV = () => {
   const inList = show ? isInWatchlist(show.id, "tv") : false;
   const [showTop, setShowTop] = useState(false);
   const [showDownload, setShowDownload] = useState(false);
+  const [downloadEp, setDownloadEp] = useState<{ season: number; episode: number; name?: string } | null>(null);
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 300);
@@ -191,6 +192,18 @@ const WatchTV = () => {
                       <p className="text-xs text-muted-foreground line-clamp-2">{ep.overview}</p>
                       {ep.runtime && <p className="text-xs text-muted-foreground mt-1">{ep.runtime} min</p>}
                     </div>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDownloadEp({ season: Number(season), episode: ep.episode_number, name: ep.name });
+                        setShowDownload(true);
+                      }}
+                      className="flex-shrink-0 self-center w-9 h-9 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground flex items-center justify-center transition-colors"
+                      aria-label={`Download episode ${ep.episode_number}`}
+                      title="Download episode"
+                    >
+                      <Download className="h-4 w-4" />
+                    </button>
                   </div>
                 );
               })}
@@ -202,13 +215,17 @@ const WatchTV = () => {
       </div>
       <DownloadSheet
         open={showDownload}
-        onClose={() => setShowDownload(false)}
+        onClose={() => { setShowDownload(false); setDownloadEp(null); }}
         tmdbId={show.id}
-        title={`${show.name} — S${season}E${episode}`}
+        title={
+          downloadEp
+            ? `${show.name} — S${downloadEp.season}E${downloadEp.episode}${downloadEp.name ? ` · ${downloadEp.name}` : ""}`
+            : `${show.name} — S${season}E${episode}`
+        }
         posterUrl={poster}
         year={(show.first_air_date || "").slice(0, 4)}
-        season={Number(season)}
-        episode={Number(episode)}
+        season={downloadEp ? downloadEp.season : Number(season)}
+        episode={downloadEp ? downloadEp.episode : Number(episode)}
       />
       {showTop && (
         <button

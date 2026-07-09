@@ -2,7 +2,7 @@ import { Capacitor } from "@capacitor/core";
 import { getOfflineMovie, resolveOfflineSrc } from "@/services/offline";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
-import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw } from "lucide-react";
+import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
@@ -96,6 +96,44 @@ const VideoPlayer = ({
     v.currentTime = Math.max(0, Math.min((v.duration || 0), v.currentTime + delta));
     revealControls();
   }, [revealControls]);
+
+  const toggleRotate = useCallback(async () => {
+    const el = containerRef.current as (HTMLElement & { requestFullscreen?: () => Promise<void> }) | null;
+    const doc = document as Document & { fullscreenElement?: Element; exitFullscreen?: () => Promise<void> };
+    const orient = screen.orientation as unknown as { lock?: (o: string) => Promise<void>; unlock?: () => void; type?: string };
+    const isLandscape = (orient?.type || "").startsWith("landscape");
+    try {
+      if (!doc.fullscreenElement && el?.requestFullscreen) {
+        await el.requestFullscreen().catch(() => {});
+      }
+      if (isLandscape) {
+        try { await orient?.lock?.("portrait"); } catch { /* ignore */ }
+      } else {
+        try { await orient?.lock?.("landscape"); } catch { /* ignore */ }
+      }
+    } catch { /* ignore */ }
+    revealControls();
+  }, [revealControls]);
+
+  const downloadCaption = useCallback(async (c: PlexHDCaption) => {
+    try {
+      const res = await fetch(c.url);
+      if (!res.ok) throw new Error("fetch failed");
+      const blob = await res.blob();
+      const ext = /\.vtt(\?|$)/i.test(c.url) ? "vtt" : /\.srt(\?|$)/i.test(c.url) ? "srt" : "vtt";
+      const safe = (title || "subtitle").replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_");
+      const seg = season && episode ? `_S${season}E${episode}` : "";
+      const filename = `${safe}${seg}_${(c.lanName || c.lan || "sub").replace(/\s+/g, "_")}.${ext}`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    } catch { /* ignore */ }
+  }, [title, season, episode]);
 
   const fmt = (s: number) => {
     if (!isFinite(s) || s < 0) s = 0;
@@ -609,6 +647,17 @@ const VideoPlayer = ({
             <span className="text-xs font-bold">PiP</span>
           </button>
         )}
+        {!locked && (
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); void toggleRotate(); }}
+            aria-label="Rotate screen"
+            className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
+          >
+            <Smartphone className="h-3.5 w-3.5" />
+            <span className="text-xs font-bold">Rotate</span>
+          </button>
+        )}
       </div>
 
       <AnimatePresence>
@@ -641,15 +690,29 @@ const VideoPlayer = ({
                     }`}
                   >Off</button>
                   {captions.map((c, i) => (
-                    <button
+                    <div
                       key={c.id}
-                      onClick={() => { setCaptionIdx(i); setMenuOpen(null); }}
-                      className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
-                        i === captionIdx ? "bg-primary/20 text-primary font-bold" : "text-foreground hover:bg-accent"
+                      className={`flex items-stretch rounded-md overflow-hidden ${
+                        i === captionIdx ? "bg-primary/20" : "hover:bg-accent"
                       }`}
                     >
-                      {c.lanName || c.lan}
-                    </button>
+                      <button
+                        onClick={() => { setCaptionIdx(i); setMenuOpen(null); }}
+                        className={`flex-1 text-left text-sm px-3 py-2 transition-colors ${
+                          i === captionIdx ? "text-primary font-bold" : "text-foreground"
+                        }`}
+                      >
+                        {c.lanName || c.lan}
+                      </button>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); void downloadCaption(c); }}
+                        className="px-2.5 flex items-center text-muted-foreground hover:text-primary"
+                        aria-label={`Download ${c.lanName || c.lan} subtitles`}
+                        title="Download subtitle"
+                      >
+                        <DownloadIcon className="h-4 w-4" />
+                      </button>
+                    </div>
                   ))}
                 </>
               )}
