@@ -176,12 +176,16 @@ const Navbar = () => {
             >
               {/* Hero header — Netflix style */}
               <div className="relative px-6 pt-8 pb-6 border-b border-white/10">
-                <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 rounded-md bg-primary/90 flex items-center justify-center text-white text-2xl font-black tracking-tighter shadow-lg">
-                    iB
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-white font-extrabold text-lg leading-tight">Welcome</p>
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-md bg-primary/90 flex items-center justify-center text-white shadow-lg overflow-hidden">
+                  {avatarUrl ? (
+                    <img src={avatarUrl} alt={displayName} className="h-full w-full object-cover" />
+                  ) : (
+                    <UserIcon className="h-8 w-8 text-white/80" />
+                  )}
+                </div>
+                <div className="flex-1">
+                  <p className="text-white font-extrabold text-lg leading-tight">{displayName}</p>
                     <button
                       onClick={() => { setMobileOpen(false); navigate("/me"); }}
                       className="text-xs font-bold text-primary hover:underline"
