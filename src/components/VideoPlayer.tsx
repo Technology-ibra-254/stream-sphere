@@ -189,7 +189,12 @@ setOfflineWebPath(null);
         setStatus("ready");
         video.play().catch(() => {});
       };
-      return;
+      return () => {
+        // Revoke blob: URLs created by resolveOfflineSrc so memory is freed.
+        if (offlineWebPath.startsWith("blob:")) {
+          try { URL.revokeObjectURL(offlineWebPath); } catch { /* ignore */ }
+        }
+      };
     }
 
     const current = streams[qualityIdx];
