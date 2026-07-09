@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -11,6 +10,7 @@ import {
   CheckCircle2,
   AlertTriangle,
   ChevronRight,
+  X,
 } from "lucide-react";
 const logoMark = { url: "/iblix-logo-mark.jpg" };
 import { useNavigate } from "react-router-dom";
