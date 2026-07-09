@@ -97,6 +97,44 @@ const VideoPlayer = ({
     revealControls();
   }, [revealControls]);
 
+  const toggleRotate = useCallback(async () => {
+    const el = containerRef.current as (HTMLElement & { requestFullscreen?: () => Promise<void> }) | null;
+    const doc = document as Document & { fullscreenElement?: Element; exitFullscreen?: () => Promise<void> };
+    const orient = screen.orientation as unknown as { lock?: (o: string) => Promise<void>; unlock?: () => void; type?: string };
+    const isLandscape = (orient?.type || "").startsWith("landscape");
+    try {
+      if (!doc.fullscreenElement && el?.requestFullscreen) {
+        await el.requestFullscreen().catch(() => {});
+      }
+      if (isLandscape) {
+        try { await orient?.lock?.("portrait"); } catch { /* ignore */ }
+      } else {
+        try { await orient?.lock?.("landscape"); } catch { /* ignore */ }
+      }
+    } catch { /* ignore */ }
+    revealControls();
+  }, [revealControls]);
+
+  const downloadCaption = useCallback(async (c: PlexHDCaption) => {
+    try {
+      const res = await fetch(c.url);
+      if (!res.ok) throw new Error("fetch failed");
+      const blob = await res.blob();
+      const ext = /\.vtt(\?|$)/i.test(c.url) ? "vtt" : /\.srt(\?|$)/i.test(c.url) ? "srt" : "vtt";
+      const safe = (title || "subtitle").replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_");
+      const seg = season && episode ? `_S${season}E${episode}` : "";
+      const filename = `${safe}${seg}_${(c.lanName || c.lan || "sub").replace(/\s+/g, "_")}.${ext}`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    } catch { /* ignore */ }
+  }, [title, season, episode]);
+
   const fmt = (s: number) => {
     if (!isFinite(s) || s < 0) s = 0;
     const h = Math.floor(s / 3600);
