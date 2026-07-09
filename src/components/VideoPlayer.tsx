@@ -119,17 +119,18 @@ const VideoPlayer = ({
 
     const offlineMovie = getOfflineMovie(tmdbId, type === "tv" ? season : undefined, type === "tv" ? episode : undefined);
 
-if (offlineMovie?.localPath) {
-  setOfflineWebPath(
-    Capacitor.convertFileSrc(offlineMovie.localPath)
-  );
-  setIsOfflineMovie(true);
-  setStatus("ready");
-  return;
-}
+    if (offlineMovie?.localPath) {
+      const src = await resolveOfflineSrc(offlineMovie);
+      if (src) {
+        setOfflineWebPath(src);
+        setIsOfflineMovie(true);
+        setStatus("ready");
+        return;
+      }
+    }
 
-setOfflineWebPath(null);
-setIsOfflineMovie(false);
+    setOfflineWebPath(null);
+    setIsOfflineMovie(false);
 
     // ---------- Online playback ----------
 try {
