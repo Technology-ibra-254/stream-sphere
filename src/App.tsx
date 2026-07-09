@@ -25,6 +25,7 @@ const Terms = lazy(() => import("./pages/Terms"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Downloads = lazy(() => import("./pages/Downloads"));
 const Me = lazy(() => import("./pages/Me"));
+const Premium = lazy(() => import("./pages/Premium"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
