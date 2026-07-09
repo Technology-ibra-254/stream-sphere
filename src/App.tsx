@@ -82,6 +82,7 @@ const App = () => {
                   <Route path="/terms" element={<Terms />} />
                   <Route path="/downloads" element={<Downloads />} />
                   <Route path="/me" element={<Me />} />
+                  <Route path="/premium" element={<Premium />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
