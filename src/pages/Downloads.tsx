@@ -338,9 +338,9 @@ const DownloadRow = ({
       </div>
 
       {/* Menu */}
-      <div className="relative shrink-0">
+      <div className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
         <button
-          onClick={onToggleMenu}
+          onClick={(e) => { e.stopPropagation(); onToggleMenu(); }}
           className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-neutral-800 transition-colors"
           aria-label="Options"
         >
@@ -351,7 +351,7 @@ const DownloadRow = ({
             <>
               <div
                 className="fixed inset-0 z-30"
-                onClick={onToggleMenu}
+                onClick={(e) => { e.stopPropagation(); onToggleMenu(); }}
               />
               <motion.div
                 initial={{ opacity: 0, scale: 0.95, y: -4 }}
@@ -360,7 +360,7 @@ const DownloadRow = ({
                 className="absolute right-0 top-10 z-40 min-w-[160px] rounded-lg bg-neutral-800 border border-neutral-700 shadow-xl overflow-hidden"
               >
                 <button
-                  onClick={onRemove}
+                  onClick={(e) => { e.stopPropagation(); onRemove(); }}
                   className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-left text-red-400 hover:bg-neutral-700"
                 >
                   <Trash2 className="h-4 w-4" />
