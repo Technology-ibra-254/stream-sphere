@@ -166,14 +166,7 @@ const MovieDetail = () => {
         )}
       </div>
 
-      <DownloadSheet
-        open={showDownload}
-        onClose={() => setShowDownload(false)}
-        tmdbId={movie.id}
-        title={movie.title || ""}
-        posterUrl={posterUrl(movie.poster_path)}
-        year={(movie.release_date || "").slice(0, 4)}
-      />
+
 
       <BottomNav />
     </div>
