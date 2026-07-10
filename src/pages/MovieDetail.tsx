@@ -118,14 +118,15 @@ const MovieDetail = () => {
             Play
           </button>
 
-          {/* Download button — dark */}
-          <button
-            onClick={() => setShowDownload(true)}
-            className="w-full flex items-center justify-center gap-2 bg-secondary text-foreground font-bold py-3 rounded-md mb-3 hover:bg-secondary/80 transition-colors"
-          >
-            <Download className="h-5 w-5" />
-            Download
-          </button>
+          {/* Inline download quality picker — no bottom sheet */}
+          <div className="mb-3">
+            <InlineDownloadPicker
+              tmdbId={movie.id}
+              title={movie.title || ""}
+              posterUrl={posterUrl(movie.poster_path)}
+              year={year}
+            />
+          </div>
 
           {/* Watchlist */}
           <button
