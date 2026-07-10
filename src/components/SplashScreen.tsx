@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
@@ -6,52 +6,15 @@ interface SplashScreenProps {
   onComplete?: () => void;
 }
 
-const NAME = "iBlix";
-
-/** Play a short mechanical-style tick for each keystroke via Web Audio. */
-const playTick = (ctx: AudioContext) => {
-  const t = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = "square";
-  // Slight pitch variation per key feels organic.
-  osc.frequency.value = 720 + Math.random() * 260;
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(0.18, t + 0.005);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
-  osc.connect(gain).connect(ctx.destination);
-  osc.start(t);
-  osc.stop(t + 0.07);
-};
-
+/**
+ * Splash: iBlix zooms in from far/deep, bounces into place, then a spinner
+ * runs briefly before we hand off to the app. No audio, no typing effect.
+ */
 export const SplashScreen = ({ onComplete }: SplashScreenProps) => {
-  const [typed, setTyped] = useState("");
-  const [phase, setPhase] = useState<"typing" | "exit">("typing");
-  const audioCtxRef = useRef<AudioContext | null>(null);
+  const [phase, setPhase] = useState<"in" | "exit">("in");
 
   useEffect(() => {
-    try {
-      const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      audioCtxRef.current = new AC();
-    } catch { /* audio not available */ }
-
-    let i = 0;
-    const iv = setInterval(() => {
-      i += 1;
-      setTyped(NAME.slice(0, i));
-      if (audioCtxRef.current) {
-        try { playTick(audioCtxRef.current); } catch { /* ignore */ }
-      }
-      if (i >= NAME.length) clearInterval(iv);
-    }, 180);
-    return () => {
-      clearInterval(iv);
-      try { audioCtxRef.current?.close(); } catch { /* ignore */ }
-    };
-  }, []);
-
-  useEffect(() => {
-    const t = setTimeout(() => setPhase("exit"), 2600);
+    const t = setTimeout(() => setPhase("exit"), 2400);
     return () => clearTimeout(t);
   }, []);
 
@@ -61,28 +24,62 @@ export const SplashScreen = ({ onComplete }: SplashScreenProps) => {
         <motion.div
           key="splash"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.5, ease: "easeInOut" }}
-          className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-black"
+          exit={{ opacity: 0, scale: 1.05 }}
+          transition={{ duration: 0.55, ease: "easeInOut" }}
+          className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-black overflow-hidden"
         >
-          <div className="flex items-baseline">
-            <span className="font-black tracking-tighter text-red-600 text-6xl sm:text-8xl leading-none drop-shadow-[0_0_30px_rgba(220,38,38,0.55)]">
-              {typed}
+          {/* Radial pulse behind the logo — adds depth to the zoom-in */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.2 }}
+            animate={{ opacity: [0, 0.6, 0.3], scale: [0.2, 1.6, 2] }}
+            transition={{ duration: 1.8, ease: "easeOut" }}
+            className="absolute w-[420px] h-[420px] rounded-full bg-red-600/25 blur-3xl pointer-events-none"
+          />
+
+          {/* iBlix wordmark: starts tiny and far, zooms forward, then bounces */}
+          <motion.div
+            initial={{ scale: 0.05, opacity: 0, filter: "blur(24px)" }}
+            animate={{
+              scale: [0.05, 1.25, 0.92, 1.08, 1],
+              opacity: [0, 1, 1, 1, 1],
+              filter: [
+                "blur(24px)",
+                "blur(6px)",
+                "blur(0px)",
+                "blur(0px)",
+                "blur(0px)",
+              ],
+            }}
+            transition={{
+              duration: 1.4,
+              times: [0, 0.55, 0.72, 0.88, 1],
+              ease: [0.16, 1, 0.3, 1],
+            }}
+            className="relative"
+          >
+            <span className="font-black tracking-tighter text-red-600 text-7xl sm:text-8xl leading-none drop-shadow-[0_0_40px_rgba(220,38,38,0.6)]">
+              iBlix
             </span>
-            <motion.span
-              animate={{ opacity: [1, 0, 1] }}
-              transition={{ duration: 0.8, repeat: Infinity }}
-              className="ml-1 inline-block w-[6px] h-10 sm:h-14 bg-red-600 rounded-sm"
-            />
-          </div>
+          </motion.div>
 
-          <div className="mt-12">
-            <LoadingSpinner size="xl" variant="white" />
-          </div>
+          {/* Spinner appears after the logo settles */}
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.35, duration: 0.35 }}
+            className="mt-12"
+          >
+            <LoadingSpinner size="lg" variant="white" />
+          </motion.div>
 
-          <p className="mt-6 text-xs font-semibold tracking-[0.35em] text-white/50 uppercase">
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1.55, duration: 0.35 }}
+            className="mt-6 text-[10px] font-semibold tracking-[0.4em] text-white/50 uppercase"
+          >
             powered by iBK
-          </p>
+          </motion.p>
         </motion.div>
       )}
     </AnimatePresence>
