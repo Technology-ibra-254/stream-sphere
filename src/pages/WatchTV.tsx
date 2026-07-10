@@ -113,6 +113,13 @@ const WatchTV = () => {
           year={(show.first_air_date || "").slice(0, 4)}
           season={Number(season)}
           episode={Number(episode)}
+          posterUrl={
+            currentEp?.still_path
+              ? posterUrl(currentEp.still_path, "w780")
+              : show.backdrop_path
+              ? backdropUrl(show.backdrop_path)
+              : posterUrl(show.poster_path)
+          }
           nextEpisode={nextEpisodeInfo}
           onPlayNext={handlePlayNext}
         />
