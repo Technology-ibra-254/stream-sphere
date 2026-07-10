@@ -25,6 +25,7 @@ interface VideoPlayerProps {
   year?: string;
   season?: number;
   episode?: number;
+  posterUrl?: string;
   onSourcesResolved?: (sources: PlexHDStream[], captions: PlexHDCaption[]) => void;
   nextEpisode?: NextEpisodeInfo | null;
   onPlayNext?: () => void;
