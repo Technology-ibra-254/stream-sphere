@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMovieDetails, useSimilarMovies } from "@/hooks/use-tmdb";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
-import { posterUrl } from "@/lib/tmdb";
+import { posterUrl, backdropUrl } from "@/lib/tmdb";
 import { DownloadSheet } from "@/components/DownloadSheet";
 
 const WatchMovie = () => {
