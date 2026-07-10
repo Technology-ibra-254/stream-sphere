@@ -40,7 +40,7 @@ interface VideoPlayerProps {
  * - Optional lock overlay that blocks touches without pausing playback.
  */
 const VideoPlayer = ({
-  tmdbId, type, title, year, season = 0, episode = 0, onSourcesResolved,
+  tmdbId, type, title, year, season = 0, episode = 0, posterUrl, onSourcesResolved,
   nextEpisode, onPlayNext,
 }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
