@@ -8,7 +8,7 @@ import VideoPlayer from "@/components/VideoPlayer";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTVDetails, useSeasonEpisodes, useSimilarTV } from "@/hooks/use-tmdb";
-import { posterUrl } from "@/lib/tmdb";
+import { posterUrl, backdropUrl } from "@/lib/tmdb";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
 import { DownloadSheet } from "@/components/DownloadSheet";
 
