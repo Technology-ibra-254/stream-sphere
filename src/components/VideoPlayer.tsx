@@ -557,7 +557,7 @@ const VideoPlayer = ({
         controlsList="nodownload noremoteplayback noplaybackrate"
         disablePictureInPicture={false}
         crossOrigin="anonymous"
-        onClick={(e) => { e.stopPropagation(); togglePlay(); }}
+        onClick={(e) => { e.stopPropagation(); revealControls(); }}
       />
 
       {/* Netflix-style gradient scrims */}
