@@ -576,11 +576,21 @@ const VideoPlayer = ({
         {status === "loading" && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-background/95"
+            className="absolute inset-0 z-20 flex items-center justify-center bg-black overflow-hidden"
           >
-            <span className="font-black tracking-tighter text-primary text-4xl drop-shadow-[0_0_20px_rgba(220,38,38,0.5)]">iBlix</span>
-            <LoadingSpinner size="lg" variant="primary" />
-            <p className="text-xs text-muted-foreground font-bold tracking-widest uppercase">Preparing stream…</p>
+            {posterUrl && (
+              <>
+                <img
+                  src={posterUrl}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover opacity-70 blur-sm scale-110"
+                />
+                <div className="absolute inset-0 bg-black/40" />
+              </>
+            )}
+            <div className="relative">
+              <LoadingSpinner size="lg" variant="primary" />
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
