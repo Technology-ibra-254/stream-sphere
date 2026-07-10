@@ -65,6 +65,7 @@ const WatchMovie = () => {
           type="movie"
           title={movie.title || movie.name || ""}
           year={(movie.release_date || "").slice(0, 4)}
+          posterUrl={movie.backdrop_path ? backdropUrl(movie.backdrop_path) : posterUrl(movie.poster_path)}
         />
       </div>
 
