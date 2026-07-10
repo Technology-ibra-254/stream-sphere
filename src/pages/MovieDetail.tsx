@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Play, Plus, Check, Download } from "lucide-react";
+import { Play, Plus, Check } from "lucide-react";
 import { motion } from "framer-motion";
 import { useWatchlist } from "@/hooks/use-watchlist";
 import Navbar from "@/components/Navbar";
@@ -9,7 +8,7 @@ import MovieRow from "@/components/MovieRow";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMovieDetails, useMovieVideos, useSimilarMovies } from "@/hooks/use-tmdb";
 import { backdropUrl, posterUrl } from "@/lib/tmdb";
-import { DownloadSheet } from "@/components/DownloadSheet";
+import { InlineDownloadPicker } from "@/components/InlineDownloadPicker";
 import CastRow from "@/components/CastRow";
 
 const TrailerHero = ({ youtubeId, fallback, title }: { youtubeId?: string; fallback: string; title: string }) => {
@@ -48,7 +47,7 @@ const MovieDetail = () => {
   const { toggle, isInWatchlist } = useWatchlist();
   const { data: videos } = useMovieVideos(id!);
   const similar = useSimilarMovies(id!);
-  const [showDownload, setShowDownload] = useState(false);
+  
 
   const trailer =
     videos?.results?.find((v) => v.type === "Trailer" && v.site === "YouTube") ||
@@ -119,14 +118,15 @@ const MovieDetail = () => {
             Play
           </button>
 
-          {/* Download button — dark */}
-          <button
-            onClick={() => setShowDownload(true)}
-            className="w-full flex items-center justify-center gap-2 bg-secondary text-foreground font-bold py-3 rounded-md mb-3 hover:bg-secondary/80 transition-colors"
-          >
-            <Download className="h-5 w-5" />
-            Download
-          </button>
+          {/* Inline download quality picker — no bottom sheet */}
+          <div className="mb-3">
+            <InlineDownloadPicker
+              tmdbId={movie.id}
+              title={movie.title || ""}
+              posterUrl={posterUrl(movie.poster_path)}
+              year={year}
+            />
+          </div>
 
           {/* Watchlist */}
           <button
@@ -166,14 +166,7 @@ const MovieDetail = () => {
         )}
       </div>
 
-      <DownloadSheet
-        open={showDownload}
-        onClose={() => setShowDownload(false)}
-        tmdbId={movie.id}
-        title={movie.title || ""}
-        posterUrl={posterUrl(movie.poster_path)}
-        year={(movie.release_date || "").slice(0, 4)}
-      />
+
 
       <BottomNav />
     </div>

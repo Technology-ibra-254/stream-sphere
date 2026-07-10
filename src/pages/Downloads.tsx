@@ -12,6 +12,7 @@ import {
   AlertTriangle,
   ChevronRight,
   X,
+  RefreshCw,
 } from "lucide-react";
 const logoMark = { url: "/iblix-logo-mark.jpg" };
 import { useNavigate } from "react-router-dom";
@@ -416,6 +417,15 @@ const DownloadRow = ({
               transition={{ ease: "linear" }}
             />
           </div>
+        )}
+        {isError && (
+          <button
+            onClick={(e) => { e.stopPropagation(); downloadsManager.retry(item.id); }}
+            className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-red-600/15 hover:bg-red-600/25 text-red-400 text-[11px] font-bold px-3 py-1"
+          >
+            <RefreshCw className="h-3 w-3" />
+            {item.received ? `Resume ${Math.round(pct)}%` : "Retry"}
+          </button>
         )}
       </div>
 

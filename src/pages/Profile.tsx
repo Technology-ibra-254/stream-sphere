@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { LogOut, User as UserIcon, Heart, Clock, Download, Settings, ChevronRight, Camera, Apple } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { LogOut, User as UserIcon, Heart, Clock, Download, Settings, ChevronRight, Camera, Apple, Eye, EyeOff, ArrowLeft, Mail, KeyRound } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast as sonner } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
@@ -21,27 +23,67 @@ const GoogleIcon = () => (
   </svg>
 );
 
+type AuthView = "signin" | "signup" | "forgot-request" | "forgot-verify";
+
 const Profile = () => {
-  const { user, loading, signInWithEmail, signUpWithEmail, signInWithGoogle, signOut } = useAuth();
+  const { user, loading, signInWithEmail, signUpWithEmail, signOut } = useAuth();
   const { profile, uploadAvatar } = useProfile();
   const { items: watchlist } = useWatchlist();
   const { items: continueWatching } = useContinueWatching();
   const navigate = useNavigate();
   const [tab, setTab] = useState<"watchlist" | "history" | "downloads">("watchlist");
+  const [view, setView] = useState<AuthView>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   const [authLoading, setAuthLoading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const isSignUp = view === "signup";
+
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(""); setAuthLoading(true);
+    setError(""); setInfo(""); setAuthLoading(true);
     const fn = isSignUp ? signUpWithEmail : signInWithEmail;
     const { error } = await fn(email, password);
     if (error) setError(error.message);
     setAuthLoading(false);
+  };
+
+  const handleForgotRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(""); setInfo(""); setAuthLoading(true);
+    // Supabase sends a recovery email whose body includes a 6-digit code
+    // (the `{{ .Token }}` variable). The default Lovable auth email also
+    // contains a link; users only need to copy the numeric code shown.
+    const { error } = await supabase.auth.resetPasswordForEmail(email);
+    setAuthLoading(false);
+    if (error) { setError(error.message); return; }
+    setInfo("We sent a 6-digit code to your email. Paste it below to continue.");
+    setView("forgot-verify");
+  };
+
+  const handleForgotVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(""); setInfo(""); setAuthLoading(true);
+    const code = otp.replace(/\s+/g, "");
+    const { error: verifyErr } = await supabase.auth.verifyOtp({
+      email, token: code, type: "recovery",
+    });
+    if (verifyErr) {
+      setAuthLoading(false);
+      setError("That code didn't match. Double-check the email and try again.");
+      return;
+    }
+    const { error: updateErr } = await supabase.auth.updateUser({ password: newPassword });
+    setAuthLoading(false);
+    if (updateErr) { setError(updateErr.message); return; }
+    sonner.success("Password updated — you're signed in.");
   };
 
   const onAvatarPick = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -64,44 +106,181 @@ const Profile = () => {
   }
 
   if (!user) {
+    const googleUnavailable = () => {
+      sonner("Sign up with Google is coming soon.", {
+        description: "For now, please use email and password below.",
+      });
+    };
+
     return (
       <div className="min-h-screen bg-black text-foreground">
         <div className="pt-6 pb-24 px-5 max-w-md mx-auto">
           <button onClick={() => navigate(-1)} className="text-white/70 text-sm mb-6">✕</button>
 
-          <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-3xl font-extrabold text-white text-center">Welcome Back</motion.h1>
-          <p className="text-xs text-white/60 text-center mt-2 mb-6">
-            By clicking an option, you agree to our <span className="text-white">Terms of Service</span> and <span className="text-white">Privacy Policy</span>
-          </p>
+          <AnimatePresence mode="wait">
+            {(view === "signin" || view === "signup") && (
+              <motion.div key="auth" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+                <h1 className="text-3xl font-extrabold text-white text-center">
+                  {isSignUp ? "Create Account" : "Welcome Back"}
+                </h1>
+                <p className="text-xs text-white/60 text-center mt-2 mb-6">
+                  By clicking an option, you agree to our <span className="text-white">Terms of Service</span> and <span className="text-white">Privacy Policy</span>
+                </p>
 
-          <div className="space-y-3">
-            <Button onClick={signInWithGoogle} className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold gap-3">
-              <GoogleIcon /> CONTINUE WITH GOOGLE
-            </Button>
-            <Button disabled aria-disabled className="w-full h-12 bg-white text-black font-bold gap-3 opacity-40 cursor-not-allowed">
-              <Apple className="h-5 w-5 fill-current" /> CONTINUE WITH APPLE
-            </Button>
+                <div className="space-y-3">
+                  <Button
+                    onClick={googleUnavailable}
+                    className="w-full h-12 bg-blue-600 text-white font-bold gap-3 opacity-40 cursor-not-allowed hover:bg-blue-600"
+                  >
+                    <GoogleIcon /> CONTINUE WITH GOOGLE
+                  </Button>
+                  <p className="text-[11px] text-white/40 text-center -mt-1">
+                    Sign up with Google is coming soon
+                  </p>
+                  <Button disabled aria-disabled className="w-full h-12 bg-white text-black font-bold gap-3 opacity-40 cursor-not-allowed">
+                    <Apple className="h-5 w-5 fill-current" /> CONTINUE WITH APPLE
+                  </Button>
 
-            <div className="pt-2 pb-1 text-center text-xs text-white/50 uppercase tracking-widest">or</div>
+                  <div className="pt-2 pb-1 text-center text-xs text-white/50 uppercase tracking-widest">or</div>
 
-            <form onSubmit={handleEmailAuth} className="space-y-3">
-              <input type="email" placeholder="Email" required value={email} onChange={(e) => setEmail(e.target.value)}
-                className="w-full h-12 rounded-lg bg-neutral-900 border border-neutral-800 px-4 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-red-600" />
-              <input type="password" placeholder="Password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)}
-                className="w-full h-12 rounded-lg bg-neutral-900 border border-neutral-800 px-4 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-red-600" />
-              {error && <p className="text-xs text-red-500">{error}</p>}
-              <Button type="submit" disabled={authLoading} className="w-full h-12 bg-red-600 hover:bg-red-700 text-white font-extrabold">
-                {authLoading ? "Please wait..." : isSignUp ? "CREATE AN ACCOUNT" : "SIGN IN"}
-              </Button>
-            </form>
+                  <form onSubmit={handleEmailAuth} className="space-y-3">
+                    <input type="email" placeholder="Email" required value={email} onChange={(e) => setEmail(e.target.value)}
+                      className="w-full h-12 rounded-lg bg-neutral-900 border border-neutral-800 px-4 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-red-600" />
 
-            <button onClick={() => { setIsSignUp(!isSignUp); setError(""); }} className="w-full text-sm text-white/70 hover:text-white text-center">
-              {isSignUp ? "Already have an account? Sign in" : "Don't have an account? Sign up"}
-            </button>
-            <button onClick={() => navigate("/")} className="w-full text-xs text-white/50 hover:text-white/80 text-center mt-2">
-              Skip for now
-            </button>
-          </div>
+                    <div className="relative">
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        placeholder="Password"
+                        required
+                        minLength={6}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="w-full h-12 rounded-lg bg-neutral-900 border border-neutral-800 px-4 pr-12 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-red-600"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-md text-white/60 hover:text-white hover:bg-white/5"
+                      >
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
+
+                    {error && <p className="text-xs text-red-500">{error}</p>}
+                    <Button type="submit" disabled={authLoading} className="w-full h-12 bg-red-600 hover:bg-red-700 text-white font-extrabold">
+                      {authLoading ? "Please wait..." : isSignUp ? "CREATE AN ACCOUNT" : "SIGN IN"}
+                    </Button>
+                  </form>
+
+                  {!isSignUp && (
+                    <button
+                      onClick={() => { setView("forgot-request"); setError(""); setInfo(""); }}
+                      className="w-full text-sm text-white/70 hover:text-white text-center"
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+
+                  <button
+                    onClick={() => { setView(isSignUp ? "signin" : "signup"); setError(""); }}
+                    className="w-full text-sm text-white/70 hover:text-white text-center"
+                  >
+                    {isSignUp ? "Already have an account? Sign in" : "Don't have an account? Sign up"}
+                  </button>
+                  <button onClick={() => navigate("/")} className="w-full text-xs text-white/50 hover:text-white/80 text-center mt-2">
+                    Skip for now
+                  </button>
+                </div>
+              </motion.div>
+            )}
+
+            {view === "forgot-request" && (
+              <motion.div key="forgot-request" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+                <button onClick={() => { setView("signin"); setError(""); setInfo(""); }} className="inline-flex items-center gap-1.5 text-white/60 hover:text-white text-xs mb-4">
+                  <ArrowLeft className="h-3.5 w-3.5" /> Back to sign in
+                </button>
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-600/15 ring-8 ring-red-600/5">
+                  <Mail className="h-6 w-6 text-red-500" />
+                </div>
+                <h1 className="text-2xl font-extrabold text-white text-center">Reset your password</h1>
+                <p className="text-xs text-white/60 text-center mt-2 mb-6">
+                  Enter your email and we'll send you a 6-digit code to reset your password.
+                </p>
+                <form onSubmit={handleForgotRequest} className="space-y-3">
+                  <input type="email" placeholder="Email" required value={email} onChange={(e) => setEmail(e.target.value)}
+                    className="w-full h-12 rounded-lg bg-neutral-900 border border-neutral-800 px-4 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-red-600" />
+                  {error && <p className="text-xs text-red-500">{error}</p>}
+                  <Button type="submit" disabled={authLoading} className="w-full h-12 bg-red-600 hover:bg-red-700 text-white font-extrabold">
+                    {authLoading ? "Sending..." : "SEND CODE"}
+                  </Button>
+                </form>
+              </motion.div>
+            )}
+
+            {view === "forgot-verify" && (
+              <motion.div key="forgot-verify" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+                <button onClick={() => { setView("forgot-request"); setError(""); }} className="inline-flex items-center gap-1.5 text-white/60 hover:text-white text-xs mb-4">
+                  <ArrowLeft className="h-3.5 w-3.5" /> Change email
+                </button>
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-600/15 ring-8 ring-red-600/5">
+                  <KeyRound className="h-6 w-6 text-red-500" />
+                </div>
+                <h1 className="text-2xl font-extrabold text-white text-center">Enter your code</h1>
+                <p className="text-xs text-white/60 text-center mt-2 mb-1">
+                  Paste the 6-digit code we sent to
+                </p>
+                <p className="text-xs text-white text-center font-bold mb-5">{email}</p>
+                <form onSubmit={handleForgotVerify} className="space-y-3">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    placeholder="123456"
+                    required
+                    maxLength={10}
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    className="w-full h-14 rounded-lg bg-neutral-900 border border-neutral-800 px-4 text-white text-center tracking-[0.6em] font-black text-xl placeholder:text-white/25 placeholder:tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-red-600"
+                  />
+
+                  <div className="relative">
+                    <input
+                      type={showNewPassword ? "text" : "password"}
+                      placeholder="New password"
+                      required
+                      minLength={6}
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="w-full h-12 rounded-lg bg-neutral-900 border border-neutral-800 px-4 pr-12 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-red-600"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPassword((v) => !v)}
+                      aria-label={showNewPassword ? "Hide password" : "Show password"}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-md text-white/60 hover:text-white hover:bg-white/5"
+                    >
+                      {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+
+                  {info && <p className="text-xs text-emerald-400">{info}</p>}
+                  {error && <p className="text-xs text-red-500">{error}</p>}
+                  <Button type="submit" disabled={authLoading} className="w-full h-12 bg-red-600 hover:bg-red-700 text-white font-extrabold">
+                    {authLoading ? "Verifying..." : "RESET PASSWORD"}
+                  </Button>
+
+                  <button
+                    type="button"
+                    onClick={() => { setView("forgot-request"); setOtp(""); setNewPassword(""); }}
+                    className="w-full text-xs text-white/60 hover:text-white text-center"
+                  >
+                    Didn't get a code? Send another
+                  </button>
+                </form>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     );

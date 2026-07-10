@@ -111,12 +111,22 @@ export function formatBytes(bytes: number) {
 
 /* ---------------- Download Engine ---------------- */
 
-async function startDownload(item: DownloadItem) {
+// Partial chunk store keyed by download id — kept in memory so a network
+// blip can be resumed from where we left off (Range: bytes=received-)
+// without re-downloading what we already have.
+const partialChunks: Map<string, Uint8Array[]> = new Map();
+
+async function startDownload(item: DownloadItem, resume = false) {
 
   update(item.id, {
     status: "downloading",
-    progress: 0,
+    ...(resume ? {} : { progress: 0, received: 0, total: 0 }),
+    error: undefined,
   });
+
+  const current = state.find((d) => d.id === item.id) ?? item;
+  const resumeFrom = resume ? current.received || 0 : 0;
+  if (!resume) partialChunks.delete(item.id);
 
   try {
 
@@ -157,22 +167,40 @@ async function startDownload(item: DownloadItem) {
       return;
     }
 
-    /* ---------- Web fallback ---------- */
+    /* ---------- Web fallback with range-resume ---------- */
 
-    const response = await fetch(item.url);
+    const headers: Record<string, string> = {};
+    if (resumeFrom > 0) headers.Range = `bytes=${resumeFrom}-`;
+    const response = await fetch(item.url, { headers });
 
     if (!response.ok || !response.body) {
+      // If server ignored/refused the Range request, restart from scratch.
+      if (resumeFrom > 0 && response.status !== 206) {
+        partialChunks.delete(item.id);
+        update(item.id, { received: 0, progress: 0 });
+        return startDownload(item, false);
+      }
       throw new Error("Unable to download movie.");
     }
 
-    const total =
-      Number(response.headers.get("content-length")) || 0;
+    const partialContent = response.status === 206;
+    const contentLen = Number(response.headers.get("content-length")) || 0;
+    let total = current.total || 0;
+    if (partialContent) {
+      const cr = response.headers.get("content-range"); // bytes X-Y/Z
+      const match = cr?.match(/\/(\d+)/);
+      if (match) total = Number(match[1]);
+    } else if (contentLen) {
+      total = contentLen;
+    }
 
     const reader = response.body.getReader();
 
-    let received = 0;
-
-    const chunks: Uint8Array[] = [];
+    const chunks: Uint8Array[] = partialContent
+      ? (partialChunks.get(item.id) ?? [])
+      : [];
+    partialChunks.set(item.id, chunks);
+    let received = partialContent ? resumeFrom : 0;
 
     while (true) {
 
@@ -215,6 +243,8 @@ async function startDownload(item: DownloadItem) {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
     } catch { /* ignore — offline copy in IDB is what matters */ }
+
+    partialChunks.delete(item.id);
 
     update(item.id, {
       status: "done",
@@ -282,6 +312,17 @@ export const downloadsManager = {
 
     void startDownload(item);
 
+  },
+
+  /**
+   * Resume/retry a failed download. Uses HTTP Range on the web so the
+   * download continues from where it stopped instead of restarting.
+   */
+  retry(id: string) {
+    const item = state.find((d) => d.id === id);
+    if (!item) return;
+    if (item.status !== "error" && item.status !== "paused") return;
+    void startDownload(item, true);
   },
 
   remove(id: string) {
