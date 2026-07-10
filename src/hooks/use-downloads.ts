@@ -325,6 +325,7 @@ export const downloadsManager = {
     void startDownload(item, true);
   },
 
+  remove(id: string) {
 
     const item = state.find((d) => d.id === id);
     state = state.filter((d) => d.id !== id);
