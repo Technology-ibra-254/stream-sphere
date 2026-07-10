@@ -314,7 +314,17 @@ export const downloadsManager = {
 
   },
 
-  remove(id: string) {
+  /**
+   * Resume/retry a failed download. Uses HTTP Range on the web so the
+   * download continues from where it stopped instead of restarting.
+   */
+  retry(id: string) {
+    const item = state.find((d) => d.id === id);
+    if (!item) return;
+    if (item.status !== "error" && item.status !== "paused") return;
+    void startDownload(item, true);
+  },
+
 
     const item = state.find((d) => d.id === id);
     state = state.filter((d) => d.id !== id);
