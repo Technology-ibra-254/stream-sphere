@@ -351,7 +351,6 @@ const VideoPlayer = ({
       video.play().catch(() => {});
       if (!autoRotated) {
         setAutoRotated(true);
-        window.setTimeout(() => setControlsVisible(false), 1800);
         const el = containerRef.current as HTMLElement & { requestFullscreen?: () => Promise<void> } | null;
         const tryLock = () => {
           try { (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.("landscape").catch(() => {}); } catch { /* ignore */ }
