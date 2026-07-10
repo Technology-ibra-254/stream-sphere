@@ -477,6 +477,17 @@ const VideoPlayer = ({
     };
   }, [scrubbing]);
 
+  // Keep controls visible until playback actually starts, then auto-hide.
+  const firstPlayHandledRef = useRef(false);
+  useEffect(() => {
+    if (isPlaying && !firstPlayHandledRef.current) {
+      firstPlayHandledRef.current = true;
+      if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = window.setTimeout(() => setControlsVisible(false), 2500);
+    }
+    if (!isPlaying) setControlsVisible(true);
+  }, [isPlaying]);
+
   // Reset Up Next when episode/source changes.
   useEffect(() => {
     setUpNextVisible(false);
