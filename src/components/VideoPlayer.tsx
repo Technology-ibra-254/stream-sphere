@@ -25,6 +25,7 @@ interface VideoPlayerProps {
   year?: string;
   season?: number;
   episode?: number;
+  posterUrl?: string;
   onSourcesResolved?: (sources: PlexHDStream[], captions: PlexHDCaption[]) => void;
   nextEpisode?: NextEpisodeInfo | null;
   onPlayNext?: () => void;
@@ -39,7 +40,7 @@ interface VideoPlayerProps {
  * - Optional lock overlay that blocks touches without pausing playback.
  */
 const VideoPlayer = ({
-  tmdbId, type, title, year, season = 0, episode = 0, onSourcesResolved,
+  tmdbId, type, title, year, season = 0, episode = 0, posterUrl, onSourcesResolved,
   nextEpisode, onPlayNext,
 }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -350,7 +351,6 @@ const VideoPlayer = ({
       video.play().catch(() => {});
       if (!autoRotated) {
         setAutoRotated(true);
-        window.setTimeout(() => setControlsVisible(false), 1800);
         const el = containerRef.current as HTMLElement & { requestFullscreen?: () => Promise<void> } | null;
         const tryLock = () => {
           try { (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.("landscape").catch(() => {}); } catch { /* ignore */ }
@@ -477,6 +477,17 @@ const VideoPlayer = ({
     };
   }, [scrubbing]);
 
+  // Keep controls visible until playback actually starts, then auto-hide.
+  const firstPlayHandledRef = useRef(false);
+  useEffect(() => {
+    if (isPlaying && !firstPlayHandledRef.current) {
+      firstPlayHandledRef.current = true;
+      if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = window.setTimeout(() => setControlsVisible(false), 2500);
+    }
+    if (!isPlaying) setControlsVisible(true);
+  }, [isPlaying]);
+
   // Reset Up Next when episode/source changes.
   useEffect(() => {
     setUpNextVisible(false);
@@ -565,11 +576,21 @@ const VideoPlayer = ({
         {status === "loading" && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-background/95"
+            className="absolute inset-0 z-20 flex items-center justify-center bg-black overflow-hidden"
           >
-            <span className="font-black tracking-tighter text-primary text-4xl drop-shadow-[0_0_20px_rgba(220,38,38,0.5)]">iBlix</span>
-            <LoadingSpinner size="lg" variant="primary" />
-            <p className="text-xs text-muted-foreground font-bold tracking-widest uppercase">Preparing stream…</p>
+            {posterUrl && (
+              <>
+                <img
+                  src={posterUrl}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover opacity-70 blur-sm scale-110"
+                />
+                <div className="absolute inset-0 bg-black/40" />
+              </>
+            )}
+            <div className="relative">
+              <LoadingSpinner size="lg" variant="primary" />
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

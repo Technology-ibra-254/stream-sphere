@@ -8,7 +8,7 @@ import VideoPlayer from "@/components/VideoPlayer";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTVDetails, useSeasonEpisodes, useSimilarTV } from "@/hooks/use-tmdb";
-import { posterUrl } from "@/lib/tmdb";
+import { posterUrl, backdropUrl } from "@/lib/tmdb";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
 import { DownloadSheet } from "@/components/DownloadSheet";
 
@@ -113,6 +113,13 @@ const WatchTV = () => {
           year={(show.first_air_date || "").slice(0, 4)}
           season={Number(season)}
           episode={Number(episode)}
+          posterUrl={
+            currentEp?.still_path
+              ? posterUrl(currentEp.still_path, "w780")
+              : show.backdrop_path
+              ? backdropUrl(show.backdrop_path)
+              : posterUrl(show.poster_path)
+          }
           nextEpisode={nextEpisodeInfo}
           onPlayNext={handlePlayNext}
         />

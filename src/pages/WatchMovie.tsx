@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMovieDetails, useSimilarMovies } from "@/hooks/use-tmdb";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
-import { posterUrl } from "@/lib/tmdb";
+import { posterUrl, backdropUrl } from "@/lib/tmdb";
 import { DownloadSheet } from "@/components/DownloadSheet";
 
 const WatchMovie = () => {
@@ -65,6 +65,7 @@ const WatchMovie = () => {
           type="movie"
           title={movie.title || movie.name || ""}
           year={(movie.release_date || "").slice(0, 4)}
+          posterUrl={movie.backdrop_path ? backdropUrl(movie.backdrop_path) : posterUrl(movie.poster_path)}
         />
       </div>
 
