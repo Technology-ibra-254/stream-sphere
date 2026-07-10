@@ -47,7 +47,7 @@ const MovieDetail = () => {
   const { toggle, isInWatchlist } = useWatchlist();
   const { data: videos } = useMovieVideos(id!);
   const similar = useSimilarMovies(id!);
-  const [showDownload, setShowDownload] = useState(false);
+  
 
   const trailer =
     videos?.results?.find((v) => v.type === "Trailer" && v.site === "YouTube") ||
