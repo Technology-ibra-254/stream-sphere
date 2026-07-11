@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { Search as SearchIcon } from "lucide-react";
-import { motion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
-import MovieCard from "@/components/MovieCard";
+import { AnimatedPlexCard } from "@/components/PlexCard";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useSearch } from "@/hooks/use-tmdb";
+import { plexhd } from "@/services/plexhd";
 
 const Search = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -22,8 +22,13 @@ const Search = () => {
     return () => clearTimeout(timer);
   }, [query, setSearchParams]);
 
-  const { data, isLoading } = useSearch(debouncedQuery);
-  const results = data?.results?.filter((r) => r.media_type !== "person") || [];
+  const { data, isLoading } = useQuery({
+    queryKey: ["plex-search", debouncedQuery],
+    queryFn: () => plexhd.search(debouncedQuery),
+    enabled: debouncedQuery.trim().length >= 2,
+  });
+
+  const results = (data?.items ?? []).filter((r) => r.type === 1 || r.type === 2);
 
   return (
     <div className="min-h-screen bg-background">
@@ -35,7 +40,7 @@ const Search = () => {
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search movies, TV shows, actors..."
+            placeholder="Search movies and TV shows..."
             className="w-full h-12 rounded-xl border border-border bg-card pl-12 pr-4 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
@@ -48,10 +53,8 @@ const Search = () => {
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
               {isLoading
                 ? Array.from({ length: 12 }).map((_, i) => <Skeleton key={i} className="aspect-[2/3] rounded-lg" />)
-                : results.map((movie, i) => (
-                    <motion.div key={movie.id} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.02 }} className="w-full">
-                      <MovieCard movie={movie} />
-                    </motion.div>
+                : results.map((item, i) => (
+                    <AnimatedPlexCard key={item.detailPath} item={item} index={i} />
                   ))}
             </div>
           </>

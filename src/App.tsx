@@ -12,10 +12,6 @@ import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { createIBlixFolder } from "@/services/native/filesystem";
 const Browse = lazy(() => import("./pages/Browse"));
-const MovieDetail = lazy(() => import("./pages/MovieDetail"));
-const SeriesDetail = lazy(() => import("./pages/SeriesDetail"));
-const WatchMovie = lazy(() => import("./pages/WatchMovie"));
-const WatchTV = lazy(() => import("./pages/WatchTV"));
 const PlexMovieDetail = lazy(() => import("./pages/PlexMovieDetail"));
 const PlexSeriesDetail = lazy(() => import("./pages/PlexSeriesDetail"));
 const PlexWatch = lazy(() => import("./pages/PlexWatch"));
@@ -73,10 +69,7 @@ const App = () => {
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/browse" element={<Browse />} />
-                  <Route path="/movie/:id" element={<MovieDetail />} />
-                  <Route path="/series/:id" element={<SeriesDetail />} />
-                  <Route path="/watch/movie/:id" element={<WatchMovie />} />
-                  <Route path="/watch/tv/:id" element={<WatchTV />} />
+                  {/* Legacy TMDB routes removed — content now flows exclusively through PlexHD */}
                   <Route path="/p/movie/:detailPath" element={<PlexMovieDetail />} />
                   <Route path="/p/tv/:detailPath" element={<PlexSeriesDetail />} />
                   <Route path="/p/watch/movie/:detailPath" element={<PlexWatch mediaType="movie" />} />

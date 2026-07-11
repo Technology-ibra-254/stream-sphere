@@ -11,7 +11,7 @@ const SettingsIcon = SettingsGearIcon;
 import { useAuth } from "@/contexts/AuthContext";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
 import { useProfile } from "@/hooks/use-profile";
-import { posterUrl } from "@/lib/tmdb";
+import { encodeDetail } from "@/hooks/use-plexhd";
 import { toast } from "@/hooks/use-toast";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
@@ -161,26 +161,27 @@ const Me = () => {
         </motion.button>
 
         {/* Continue Watching */}
-        {history.length > 0 && (
+        {history.filter((h) => !!h.plexDetailPath).length > 0 && (
           <div className="mb-6">
             <h2 className="text-lg font-extrabold mb-3">Continue Watching</h2>
             <div className="flex gap-2.5 overflow-x-auto scrollbar-hide -mx-5 px-5">
-              {history.slice(0, 10).map((h) => {
+              {history.filter((h) => !!h.plexDetailPath).slice(0, 10).map((h) => {
+                const enc = encodeDetail(h.plexDetailPath!);
                 const to = h.type === "tv"
-                  ? `/watch/tv/${h.id}?s=${h.season || 1}&e=${h.episode || 1}`
-                  : `/watch/movie/${h.id}`;
+                  ? `/p/watch/tv/${enc}?s=${h.season || 1}&e=${h.episode || 1}`
+                  : `/p/watch/movie/${enc}`;
                 const pct = h.progress && h.duration
                   ? Math.min(100, Math.max(2, (h.progress / h.duration) * 100))
                   : 0;
                 return (
                   <button
-                    key={`${h.type}-${h.id}`}
+                    key={`${h.type}-${h.plexDetailPath}-${h.season || 0}-${h.episode || 0}`}
                     onClick={() => navigate(to)}
                     className="flex-shrink-0 w-[120px]"
                   >
                     <div className="relative aspect-[3/4] rounded-lg overflow-hidden bg-neutral-900">
                       {h.poster_path && (
-                        <img src={posterUrl(h.poster_path, "w300")} alt={h.title} className="h-full w-full object-cover" />
+                        <img src={h.poster_path} alt={h.title} className="h-full w-full object-cover" />
                       )}
                       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-2">
                         <p className="text-[11px] font-bold text-white truncate">{h.title}</p>

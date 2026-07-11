@@ -55,6 +55,7 @@ const PlexWatch = ({ mediaType }: Props) => {
       backdrop_path: item.imageUrl ?? null,
       season: mediaType === "tv" ? season : undefined,
       episode: mediaType === "tv" ? episode : undefined,
+      plexDetailPath: detailPath,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item?.detailPath, season, episode]);
