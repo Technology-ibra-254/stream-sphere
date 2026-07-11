@@ -234,7 +234,7 @@ const VideoPlayer = ({
       setStatus("error");
       setErrorMsg(e instanceof Error ? e.message : "Failed to load stream");
     }
-  }, [title, year, type, season, episode, onSourcesResolved]);
+  }, [title, year, type, season, episode, originalTitle, runtimeMinutes, onSourcesResolved]);
 
   useEffect(() => { void loadSources(); }, [loadSources]);
 
