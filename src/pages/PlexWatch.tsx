@@ -126,10 +126,11 @@ const PlexWatch = ({ mediaType }: Props) => {
     navigate(`/p/watch/tv/${encodeDetail(detailPath)}?s=${s}&e=${e}`, { state: { item } });
   };
 
-  const detailHref =
-    mediaType === "movie"
-      ? `/p/movie/${encodeDetail(detailPath)}`
-      : `/p/tv/${encodeDetail(detailPath)}`;
+  const showDetailsTab = () => {
+    setTab("details");
+    tabsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
 
   return (
     <div className="relative min-h-screen bg-background">
