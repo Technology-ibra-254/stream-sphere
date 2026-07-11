@@ -36,6 +36,35 @@ const PlexWatch = ({ mediaType }: Props) => {
   const { toggle, isInWatchlist } = useWatchlist();
   const { upsert } = useContinueWatching();
 
+  // Subtitles state — surfaced as a tab so users can pick captions outside the player overlay.
+  const [captions, setCaptions] = useState<PlexHDCaption[]>([]);
+  const [selectedCaptionUrl, setSelectedCaptionUrl] = useState<string | null>(null);
+  const [tab, setTab] = useState<"details" | "episodes" | "subtitles">("details");
+
+  const handleSourcesResolved = (_s: PlexHDStream[], caps: PlexHDCaption[]) => {
+    setCaptions(caps);
+    // Default to English if available, else Off.
+    const en = caps.find((c) => c.lan?.toLowerCase().startsWith("en"));
+    setSelectedCaptionUrl(en?.url ?? null);
+  };
+
+  const downloadCaption = async (c: PlexHDCaption) => {
+    try {
+      const res = await fetch(c.url);
+      if (!res.ok) throw new Error("fetch failed");
+      const blob = await res.blob();
+      const ext = /\.vtt(\?|$)/i.test(c.url) ? "vtt" : /\.srt(\?|$)/i.test(c.url) ? "srt" : "vtt";
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${(c.lanName || c.lan || "sub").replace(/\s+/g, "_")}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    } catch { /* ignore */ }
+  };
+
   useEffect(() => {
     if (item) return;
     const guess = detailPath.replace(/-[a-zA-Z0-9]{8,}$/, "").replace(/-/g, " ").trim();
