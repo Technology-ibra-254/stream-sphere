@@ -461,6 +461,16 @@ const VideoPlayer = ({
     }, 50);
   }, [captionIdx, captions, qualityIdx]);
 
+  // External subtitle control (from the Subtitles tab on the Watch page).
+  useEffect(() => {
+    if (selectedCaptionUrl === undefined) return; // uncontrolled — respect internal state
+    if (selectedCaptionUrl === null) { setCaptionIdx(-1); return; }
+    const idx = captions.findIndex((c) => c.url === selectedCaptionUrl);
+    if (idx >= 0) setCaptionIdx(idx);
+  }, [selectedCaptionUrl, captions]);
+
+
+
   // Custom controls: sync play state / time / buffered.
   useEffect(() => {
     const v = videoRef.current;
