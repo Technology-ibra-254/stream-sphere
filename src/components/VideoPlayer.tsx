@@ -29,6 +29,8 @@ interface VideoPlayerProps {
   /** Extra matching signals from TMDB — improve PlexHD resolution accuracy. */
   originalTitle?: string;
   runtimeMinutes?: number;
+  /** When set, skip title-matching entirely and use this PlexHD detailPath directly. */
+  plexDetailPath?: string;
   onSourcesResolved?: (sources: PlexHDStream[], captions: PlexHDCaption[]) => void;
   nextEpisode?: NextEpisodeInfo | null;
   onPlayNext?: () => void;
