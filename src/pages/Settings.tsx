@@ -60,6 +60,29 @@ const Settings = () => {
     Autoplay: true,
   });
 
+  // In-app update state (Android only).
+  const showUpdateRow = canCheckForNativeUpdates();
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateManifest, setUpdateManifest] = useState<UpdateManifest | undefined>();
+
+  const handleCheckForUpdate = async () => {
+    if (checkingUpdate) return;
+    setCheckingUpdate(true);
+    try {
+      const status = await checkForUpdate();
+      if (status.hasUpdate && status.manifest) {
+        setUpdateManifest(status.manifest);
+      } else {
+        toast.success("You're on the latest version");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Couldn't check for updates. Check your connection.");
+    } finally {
+      setCheckingUpdate(false);
+    }
+  };
+
   const visibleSections = isInstalledApp
     ? SETTINGS_SECTIONS.filter((section) => section.title !== "Downloads")
     : SETTINGS_SECTIONS;
