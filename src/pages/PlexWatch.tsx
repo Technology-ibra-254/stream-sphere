@@ -40,6 +40,7 @@ const PlexWatch = ({ mediaType }: Props) => {
   const [captions, setCaptions] = useState<PlexHDCaption[]>([]);
   const [selectedCaptionUrl, setSelectedCaptionUrl] = useState<string | null>(null);
   const [tab, setTab] = useState<"details" | "episodes" | "subtitles">("details");
+  const tabsRef = useRef<HTMLDivElement>(null);
 
   const handleSourcesResolved = (_s: PlexHDStream[], caps: PlexHDCaption[]) => {
     setCaptions(caps);
