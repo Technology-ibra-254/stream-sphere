@@ -140,6 +140,9 @@ export const plexhd = {
       page: params.page ?? 1,
     }),
 
+  details: (subjectId: string) =>
+    callJson<PlexHDDetails>("movie-details", { id: subjectId }),
+
   async vidSource(detailPath: string, sea = 0, eps = 0): Promise<PlexHDVidSource> {
     const key = `plexhd:vid:${detailPath}:${sea}:${eps}`;
     if (VID_CACHE.has(key)) return VID_CACHE.get(key)!;
