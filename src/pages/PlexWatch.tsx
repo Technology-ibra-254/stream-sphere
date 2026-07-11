@@ -1,12 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Plus, Check } from "lucide-react";
+import { ArrowLeft, Plus, Check, Star, Sparkles, ChevronDown, Play } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import VideoPlayer from "@/components/VideoPlayer";
+import PlexRow from "@/components/PlexRow";
+import PlexCastRow from "@/components/PlexCastRow";
 import { Button } from "@/components/ui/button";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
-import { decodeDetail, detailPathToId, type PlexItem } from "@/hooks/use-plexhd";
+import {
+  decodeDetail,
+  detailPathToId,
+  encodeDetail,
+  usePlexDetails,
+  usePlexByGenre,
+  type PlexItem,
+} from "@/hooks/use-plexhd";
 import { plexhd } from "@/services/plexhd";
 import { InlineDownloadPicker } from "@/components/InlineDownloadPicker";
 
@@ -39,11 +48,33 @@ const PlexWatch = ({ mediaType }: Props) => {
     })();
   }, [detailPath, item]);
 
+  const detailsQ = usePlexDetails(item?.subjectId);
+  const details = detailsQ.data;
+  const subj = details?.subject;
+
   const tmdbLikeId = detailPathToId(detailPath);
-  const title = item?.title || detailPath.replace(/-/g, " ");
-  const year = (item?.releaseDate || "").slice(0, 4);
-  const runtimeMin = item?.duration ? Math.round(Number(item.duration) / 60) : undefined;
+  const title = subj?.title || item?.title || detailPath.replace(/-/g, " ");
+  const description = subj?.description || item?.description;
+  const year = (subj?.releaseDate || item?.releaseDate || "").slice(0, 4);
+  const runtimeMin = subj?.duration
+    ? Math.round(Number(subj.duration) / 60)
+    : item?.duration
+    ? Math.round(Number(item.duration) / 60)
+    : undefined;
+  const rawRating = subj?.imdbRatingValue || item?.imdbRatingValue;
+  const rating = rawRating && Number(rawRating) > 0 ? Number(rawRating).toFixed(1) : null;
+  const genres = (subj?.genre || item?.genre || "").split(",").map((g) => g.trim()).filter(Boolean);
   const inList = isInWatchlist(tmdbLikeId, mediaType);
+
+  // Similar via first genre
+  const firstGenre = useMemo(() => genres[0] || "", [genres]);
+  const similarQ = usePlexByGenre(mediaType === "movie" ? 1 : 2, firstGenre, 1);
+  const similar = (similarQ.data || []).filter((i) => i.detailPath !== detailPath).slice(0, 20);
+
+  // TV: episodes for current season
+  const seasons = details?.resource?.seasons || [];
+  const activeSeason = seasons.find((s) => s.se === season) || seasons[0];
+  const epCount = activeSeason?.maxEp || 0;
 
   useEffect(() => {
     if (!item) return;
@@ -59,6 +90,15 @@ const PlexWatch = ({ mediaType }: Props) => {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item?.detailPath, season, episode]);
+
+  const openEpisode = (s: number, e: number) => {
+    navigate(`/p/watch/tv/${encodeDetail(detailPath)}?s=${s}&e=${e}`, { state: { item } });
+  };
+
+  const detailHref =
+    mediaType === "movie"
+      ? `/p/movie/${encodeDetail(detailPath)}`
+      : `/p/tv/${encodeDetail(detailPath)}`;
 
   return (
     <div className="relative min-h-screen bg-background">
@@ -77,7 +117,7 @@ const PlexWatch = ({ mediaType }: Props) => {
         />
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-24">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 pb-24">
         <button
           onClick={() => navigate(-1)}
           className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4 transition-colors"
@@ -85,18 +125,46 @@ const PlexWatch = ({ mediaType }: Props) => {
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
 
-        <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-1">{title}</h1>
-        {mediaType === "tv" && (
-          <p className="text-sm text-muted-foreground mb-2">Season {season} · Episode {episode}</p>
+        <h1 className="text-2xl sm:text-4xl font-black text-foreground mb-2 leading-tight">{title}</h1>
+
+        <div className="flex items-center gap-3 text-sm font-bold text-foreground/80 flex-wrap mb-4">
+          {year && <span>{year}</span>}
+          {mediaType === "tv" && (
+            <span className="text-primary">· S{season} · E{episode}</span>
+          )}
+          {mediaType === "movie" && runtimeMin ? <span>· {runtimeMin} min</span> : null}
+          {rating && (
+            <span className="inline-flex items-center gap-1 text-primary">
+              <Star className="h-4 w-4 fill-primary" /> {rating}
+            </span>
+          )}
+          {item?.countryName && <span className="text-muted-foreground">· {item.countryName}</span>}
+          <span className="rounded border border-border/70 px-1.5 text-[10px] uppercase tracking-widest text-muted-foreground">HD</span>
+        </div>
+
+        {genres.length > 0 && (
+          <div className="flex flex-wrap gap-2 mb-5">
+            {genres.map((g) => (
+              <span
+                key={g}
+                className="text-[11px] font-black uppercase tracking-widest bg-secondary text-foreground/80 rounded-sm px-3 py-1 border-l-2 border-primary"
+              >
+                {g}
+              </span>
+            ))}
+          </div>
         )}
-        {item?.description && (
-          <p className="text-sm text-muted-foreground leading-relaxed mb-5 max-w-3xl">{item.description}</p>
+
+        {description && (
+          <div className="max-w-3xl mb-6">
+            <h3 className="text-[11px] font-black uppercase tracking-widest text-primary mb-2">Overview</h3>
+            <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">{description}</p>
+          </div>
         )}
 
         <div className="flex flex-wrap gap-3 mb-8">
           <Button
-            variant="outline"
-            className="gap-2 border-transparent bg-white text-black hover:bg-white/90 font-extrabold"
+            className="gap-2 bg-primary text-primary-foreground hover:brightness-110 font-black uppercase tracking-wide rounded-md"
             onClick={() => toggle({
               id: tmdbLikeId,
               type: mediaType,
@@ -106,11 +174,68 @@ const PlexWatch = ({ mediaType }: Props) => {
             })}
           >
             {inList ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-            {inList ? "In Watchlist" : "Watchlist"}
+            {inList ? "In My List" : "My List"}
+          </Button>
+          <Button
+            variant="outline"
+            className="gap-2 font-black uppercase tracking-wide rounded-md"
+            onClick={() => navigate(detailHref, { state: { item } })}
+          >
+            Full Details
           </Button>
         </div>
 
-        <div className="max-w-2xl">
+        {/* TV: next episodes */}
+        {mediaType === "tv" && epCount > 0 && (
+          <section className="mb-10">
+            <h3 className="text-lg sm:text-xl font-black text-foreground mb-4 tracking-tight">
+              Season {activeSeason?.se ?? season} · Episodes
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {Array.from({ length: epCount }).map((_, i) => {
+                const e = i + 1;
+                const isCurrent = e === episode;
+                return (
+                  <button
+                    key={e}
+                    onClick={() => openEpisode(activeSeason?.se ?? season, e)}
+                    className={`group flex items-center gap-4 rounded-lg text-left p-3 transition border ${
+                      isCurrent
+                        ? "bg-primary/15 border-primary/50"
+                        : "bg-secondary/60 hover:bg-secondary border-transparent hover:border-primary/40"
+                    }`}
+                  >
+                    <div className="relative flex-shrink-0 w-28 aspect-video rounded-md overflow-hidden bg-background/50 flex items-center justify-center">
+                      {item?.imageUrl && (
+                        <img src={item.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+                      <Play className="relative h-6 w-6 text-foreground fill-foreground drop-shadow" />
+                      <span className="absolute bottom-1 left-1 text-[10px] font-black text-foreground bg-black/60 rounded px-1.5">
+                        S{activeSeason?.se ?? season}·E{e}
+                      </span>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-extrabold text-foreground truncate">
+                        Episode {e} {isCurrent && <span className="text-primary text-[10px] ml-1">NOW PLAYING</span>}
+                      </p>
+                      <p className="text-xs text-muted-foreground truncate">
+                        {title} · Season {activeSeason?.se ?? season}
+                      </p>
+                    </div>
+                    {!isCurrent && <ChevronDown className="h-4 w-4 -rotate-90 text-muted-foreground group-hover:text-foreground" />}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* Cast */}
+        {details?.star && <PlexCastRow cast={details.star} />}
+
+        {/* Downloads */}
+        <div className="max-w-2xl mt-8">
           <InlineDownloadPicker
             tmdbId={tmdbLikeId}
             title={title}
@@ -121,6 +246,18 @@ const PlexWatch = ({ mediaType }: Props) => {
             plexDetailPath={detailPath}
           />
         </div>
+
+        {/* Similar */}
+        {similar.length > 0 && (
+          <div className="mt-10 -mx-4 sm:-mx-6">
+            <PlexRow
+              title="More Like This"
+              icon={<Sparkles className="h-5 w-5 text-primary" />}
+              items={similar}
+              isLoading={similarQ.isLoading}
+            />
+          </div>
+        )}
       </div>
       <BottomNav />
     </div>
