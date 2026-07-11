@@ -358,6 +358,9 @@ export const downloadsManager = {
     state = state.filter((d) => d.id !== id);
     emit();
 
+    // Remove from remote library too.
+    void import("@/services/downloads-sync").then((m) => m.deleteRemoteDownload(id));
+
     // Purge the underlying file/blob so storage is actually freed.
     if (item) {
       if (isNative && item.localPath && !item.localPath.startsWith(OFFLINE_IDB_PREFIX)) {
