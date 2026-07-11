@@ -15,8 +15,9 @@ import {
   usePlexHome,
   usePlexTrending,
   usePlexRanking,
-  usePlexByGenre,
-  usePlexByCountry,
+  usePlexByGenreInfinite,
+  usePlexByCountryInfinite,
+  type PlexItem,
 } from "@/hooks/use-plexhd";
 
 const SPLASH_SHOWN_KEY = "iblix_splash_shown";
