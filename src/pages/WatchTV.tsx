@@ -230,6 +230,7 @@ const WatchTV = () => {
             ? `${show.name} — S${downloadEp.season}E${downloadEp.episode}${downloadEp.name ? ` · ${downloadEp.name}` : ""}`
             : `${show.name} — S${season}E${episode}`
         }
+        originalTitle={(show as { original_name?: string }).original_name}
         posterUrl={poster}
         year={(show.first_air_date || "").slice(0, 4)}
         season={downloadEp ? downloadEp.season : Number(season)}
