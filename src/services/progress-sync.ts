@@ -68,6 +68,7 @@ async function flushOne(
   let poster_path: string | null = null;
   let backdrop_path: string | null = null;
   let episode_name: string | null = null;
+  let plex_detail_path: string | null = null;
   try {
     const list: WatchProgress[] = JSON.parse(localStorage.getItem(CONTINUE_KEY) || "[]");
     const hit = list.find(
@@ -82,6 +83,7 @@ async function flushOne(
       poster_path = hit.poster_path;
       backdrop_path = hit.backdrop_path;
       episode_name = hit.episodeName ?? null;
+      plex_detail_path = hit.plexDetailPath ?? null;
     }
   } catch { /* ignore */ }
 
@@ -96,6 +98,7 @@ async function flushOne(
       poster_path,
       backdrop_path,
       episode_name,
+      plex_detail_path,
       position_seconds: time,
       duration_seconds: duration,
     },
