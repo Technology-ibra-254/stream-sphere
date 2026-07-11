@@ -60,6 +60,32 @@ export const usePlexByCountry = (
     enabled: !!country,
   });
 
+/** Infinite (endless-scroll) version of the genre filter. */
+export const usePlexByGenreInfinite = (type: 1 | 2, genre: string) =>
+  useInfiniteQuery({
+    queryKey: ["plex-genre-inf", type, genre],
+    initialPageParam: 1 as number | string,
+    queryFn: async ({ pageParam }) =>
+      plexhd.filter({ type, genre, page: pageParam ?? 1 }),
+    getNextPageParam: (last: { items: PlexHDSearchItem[]; pager?: PlexHDPager }) =>
+      last.pager?.hasMore ? last.pager?.nextPage ?? undefined : undefined,
+    staleTime: stale,
+    enabled: !!genre,
+  });
+
+/** Infinite (endless-scroll) version of the country filter. */
+export const usePlexByCountryInfinite = (type: 1 | 2, country: string) =>
+  useInfiniteQuery({
+    queryKey: ["plex-country-inf", type, country],
+    initialPageParam: 1 as number | string,
+    queryFn: async ({ pageParam }) =>
+      plexhd.filter({ type, country, page: pageParam ?? 1 }),
+    getNextPageParam: (last: { items: PlexHDSearchItem[]; pager?: PlexHDPager }) =>
+      last.pager?.hasMore ? last.pager?.nextPage ?? undefined : undefined,
+    staleTime: stale,
+    enabled: !!country,
+  });
+
 /** Encode PlexHD detailPath so it survives URL routing safely. */
 export const encodeDetail = (s: string) => encodeURIComponent(s);
 export const decodeDetail = (s: string) => decodeURIComponent(s);
