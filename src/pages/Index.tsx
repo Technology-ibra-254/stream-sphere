@@ -2,7 +2,11 @@ import { App as CapacitorApp } from "@capacitor/app";
 import { Dialog } from "@capacitor/dialog";
 import { Capacitor } from "@capacitor/core";
 import { useState, useEffect, useRef, useMemo, type ReactNode } from "react";
-import { Flame, Crown, MonitorPlay, Sparkles, Globe2, Layers } from "lucide-react";
+import {
+  Flame, Crown, MonitorPlay, Globe2, Layers, Shuffle, Star,
+  Swords, Skull, Rocket, Ghost, Mountain, Gavel, Fingerprint, Castle,
+  Laugh, Palette, Heart, Drama,
+} from "lucide-react";
 import Navbar from "@/components/Navbar";
 import PlexHero from "@/components/PlexHero";
 import PlexRow from "@/components/PlexRow";
