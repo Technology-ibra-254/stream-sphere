@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Plus, Check, Star, Zap, ChevronDown, Play } from "lucide-react";
+import { ArrowLeft, Plus, Check, Star, Zap, ChevronDown, Play, Subtitles, Download as DownloadIcon, Info, ListVideo } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import VideoPlayer from "@/components/VideoPlayer";
@@ -8,6 +8,7 @@ import PlexRow from "@/components/PlexRow";
 import PlexCastRow from "@/components/PlexCastRow";
 import { Button } from "@/components/ui/button";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
+import type { PlexHDCaption, PlexHDStream } from "@/services/plexhd";
 import {
   decodeDetail,
   detailPathToId,
@@ -34,6 +35,35 @@ const PlexWatch = ({ mediaType }: Props) => {
   const [item, setItem] = useState<PlexItem | null>(location.state?.item ?? null);
   const { toggle, isInWatchlist } = useWatchlist();
   const { upsert } = useContinueWatching();
+
+  // Subtitles state — surfaced as a tab so users can pick captions outside the player overlay.
+  const [captions, setCaptions] = useState<PlexHDCaption[]>([]);
+  const [selectedCaptionUrl, setSelectedCaptionUrl] = useState<string | null>(null);
+  const [tab, setTab] = useState<"details" | "episodes" | "subtitles">("details");
+
+  const handleSourcesResolved = (_s: PlexHDStream[], caps: PlexHDCaption[]) => {
+    setCaptions(caps);
+    // Default to English if available, else Off.
+    const en = caps.find((c) => c.lan?.toLowerCase().startsWith("en"));
+    setSelectedCaptionUrl(en?.url ?? null);
+  };
+
+  const downloadCaption = async (c: PlexHDCaption) => {
+    try {
+      const res = await fetch(c.url);
+      if (!res.ok) throw new Error("fetch failed");
+      const blob = await res.blob();
+      const ext = /\.vtt(\?|$)/i.test(c.url) ? "vtt" : /\.srt(\?|$)/i.test(c.url) ? "srt" : "vtt";
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${(c.lanName || c.lan || "sub").replace(/\s+/g, "_")}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    } catch { /* ignore */ }
+  };
 
   useEffect(() => {
     if (item) return;
@@ -114,6 +144,8 @@ const PlexWatch = ({ mediaType }: Props) => {
           episode={episode}
           posterUrl={item?.imageUrl}
           plexDetailPath={detailPath}
+          onSourcesResolved={handleSourcesResolved}
+          selectedCaptionUrl={selectedCaptionUrl}
         />
       </div>
 
@@ -185,8 +217,76 @@ const PlexWatch = ({ mediaType }: Props) => {
           </Button>
         </div>
 
-        {/* TV: next episodes */}
-        {mediaType === "tv" && epCount > 0 && (
+        {/* Tabs — Netflix-style row: Episodes (TV only) · Subtitles · Details */}
+        <div className="flex items-center gap-1 sm:gap-2 border-b border-border/60 mb-6 overflow-x-auto">
+          {mediaType === "tv" && (
+            <TabButton active={tab === "episodes"} onClick={() => setTab("episodes")} icon={<ListVideo className="h-4 w-4" />} label="Episodes" />
+          )}
+          <TabButton active={tab === "subtitles"} onClick={() => setTab("subtitles")} icon={<Subtitles className="h-4 w-4" />} label={`Subtitles${captions.length ? ` (${captions.length})` : ""}`} />
+          <TabButton active={tab === "details"} onClick={() => setTab("details")} icon={<Info className="h-4 w-4" />} label="Details" />
+        </div>
+
+        {/* Subtitles tab */}
+        {tab === "subtitles" && (
+          <section className="mb-10">
+            <h3 className="text-lg sm:text-xl font-black text-foreground mb-2 tracking-tight">Subtitles</h3>
+            <p className="text-xs text-muted-foreground mb-4">
+              Pick a language — it applies to the video above instantly. Click the download icon to save a copy for offline use.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-3xl">
+              <button
+                onClick={() => setSelectedCaptionUrl(null)}
+                className={`flex items-center justify-between gap-3 rounded-lg p-3 text-left border transition ${
+                  selectedCaptionUrl === null
+                    ? "bg-primary/15 border-primary/60 text-primary"
+                    : "bg-secondary/60 hover:bg-secondary border-transparent hover:border-primary/40 text-foreground"
+                }`}
+              >
+                <span className="flex items-center gap-3">
+                  <Subtitles className="h-4 w-4" />
+                  <span className="font-extrabold text-sm">Off</span>
+                </span>
+                {selectedCaptionUrl === null && <Check className="h-4 w-4" />}
+              </button>
+              {captions.map((c) => {
+                const active = selectedCaptionUrl === c.url;
+                return (
+                  <div
+                    key={c.id}
+                    className={`flex items-stretch rounded-lg overflow-hidden border transition ${
+                      active ? "bg-primary/15 border-primary/60" : "bg-secondary/60 hover:bg-secondary border-transparent hover:border-primary/40"
+                    }`}
+                  >
+                    <button
+                      onClick={() => setSelectedCaptionUrl(c.url)}
+                      className={`flex-1 flex items-center gap-3 p-3 text-left ${active ? "text-primary" : "text-foreground"}`}
+                    >
+                      <Subtitles className="h-4 w-4" />
+                      <span className="font-extrabold text-sm">{c.lanName || c.lan}</span>
+                      {active && <Check className="h-4 w-4 ml-auto" />}
+                    </button>
+                    <button
+                      onClick={() => downloadCaption(c)}
+                      className="px-3 flex items-center border-l border-border/60 text-muted-foreground hover:text-primary transition-colors"
+                      aria-label={`Download ${c.lanName || c.lan} subtitles`}
+                      title="Download subtitle file"
+                    >
+                      <DownloadIcon className="h-4 w-4" />
+                    </button>
+                  </div>
+                );
+              })}
+              {captions.length === 0 && (
+                <p className="col-span-full text-sm text-muted-foreground italic py-6">
+                  No subtitles available for this title yet.
+                </p>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* TV: next episodes — gated to the Episodes tab */}
+        {tab === "episodes" && mediaType === "tv" && epCount > 0 && (
           <section className="mb-10">
             <h3 className="text-lg sm:text-xl font-black text-foreground mb-4 tracking-tight">
               Season {activeSeason?.se ?? season} · Episodes
@@ -263,5 +363,25 @@ const PlexWatch = ({ mediaType }: Props) => {
     </div>
   );
 };
+
+interface TabButtonProps {
+  active: boolean;
+  onClick: () => void;
+  icon: React.ReactNode;
+  label: string;
+}
+const TabButton = ({ active, onClick, icon, label }: TabButtonProps) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className={`relative flex items-center gap-2 px-4 py-3 text-sm font-black uppercase tracking-wide transition-colors whitespace-nowrap ${
+      active ? "text-primary" : "text-muted-foreground hover:text-foreground"
+    }`}
+  >
+    {icon}
+    {label}
+    {active && <span className="absolute left-2 right-2 -bottom-px h-0.5 bg-primary rounded-full" />}
+  </button>
+);
 
 export default PlexWatch;

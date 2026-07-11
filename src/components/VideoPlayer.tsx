@@ -32,6 +32,8 @@ interface VideoPlayerProps {
   /** When set, skip title-matching entirely and use this PlexHD detailPath directly. */
   plexDetailPath?: string;
   onSourcesResolved?: (sources: PlexHDStream[], captions: PlexHDCaption[]) => void;
+  /** Externally-controlled subtitle selection. When provided, overrides the built-in CC menu. Use `null` for Off, or a caption URL from the resolved captions. */
+  selectedCaptionUrl?: string | null;
   nextEpisode?: NextEpisodeInfo | null;
   onPlayNext?: () => void;
 }
@@ -47,6 +49,7 @@ interface VideoPlayerProps {
 const VideoPlayer = ({
   tmdbId, type, title, year, season = 0, episode = 0, posterUrl,
   originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved,
+  selectedCaptionUrl,
   nextEpisode, onPlayNext,
 }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -457,6 +460,16 @@ const VideoPlayer = ({
       if (video.textTracks?.[0]) video.textTracks[0].mode = "showing";
     }, 50);
   }, [captionIdx, captions, qualityIdx]);
+
+  // External subtitle control (from the Subtitles tab on the Watch page).
+  useEffect(() => {
+    if (selectedCaptionUrl === undefined) return; // uncontrolled — respect internal state
+    if (selectedCaptionUrl === null) { setCaptionIdx(-1); return; }
+    const idx = captions.findIndex((c) => c.url === selectedCaptionUrl);
+    if (idx >= 0) setCaptionIdx(idx);
+  }, [selectedCaptionUrl, captions]);
+
+
 
   // Custom controls: sync play state / time / buffered.
   useEffect(() => {
