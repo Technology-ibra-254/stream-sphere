@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { plexhd, type PlexHDSearchItem } from "@/services/plexhd";
+import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
+import { plexhd, type PlexHDSearchItem, type PlexHDPager } from "@/services/plexhd";
 
 /**
  * PlexHD-native listing hooks. Every item returned by these endpoints has a
