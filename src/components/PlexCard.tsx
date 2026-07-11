@@ -1,0 +1,71 @@
+import { useNavigate } from "react-router-dom";
+import { Star } from "lucide-react";
+import { motion } from "framer-motion";
+import { encodeDetail, type PlexItem } from "@/hooks/use-plexhd";
+
+interface Props {
+  item: PlexItem;
+}
+
+const PlexCard = ({ item }: Props) => {
+  const navigate = useNavigate();
+  const isTV = item.type === 2;
+  const year = (item.releaseDate || "").slice(0, 4);
+  const to = isTV ? `/p/tv/${encodeDetail(item.detailPath)}` : `/p/movie/${encodeDetail(item.detailPath)}`;
+  const rating = item.imdbRatingValue && Number(item.imdbRatingValue) > 0 ? Number(item.imdbRatingValue).toFixed(1) : null;
+
+  return (
+    <div
+      onClick={() => navigate(to, { state: { item } })}
+      className="group relative flex-shrink-0 w-[150px] sm:w-[170px] cursor-pointer [.grid_&]:w-full"
+    >
+      <div className="relative overflow-hidden rounded-xl aspect-[2/3] bg-secondary shadow-lg ring-1 ring-border/50 transition-all duration-300 group-hover:ring-primary/60 group-hover:shadow-primary/20 group-hover:shadow-2xl">
+        {item.imageUrl ? (
+          <img
+            src={item.imageUrl}
+            alt={item.title}
+            loading="lazy"
+            className="absolute inset-0 z-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="absolute inset-0 z-0 flex items-center justify-center text-xs font-bold text-muted-foreground">
+            {item.title}
+          </div>
+        )}
+
+        {rating && (
+          <div className="absolute top-2 left-2 z-20 flex items-center gap-1 rounded-full bg-background/80 backdrop-blur-md px-2 py-0.5 text-[10px] font-extrabold text-foreground shadow">
+            <Star className="h-2.5 w-2.5 text-primary fill-primary" />
+            {rating}
+          </div>
+        )}
+
+        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background/95 via-background/40 to-transparent pointer-events-none z-10" />
+
+        <div className="absolute inset-x-0 bottom-0 p-3 z-20">
+          <p className="text-sm font-extrabold text-foreground line-clamp-1 drop-shadow">
+            {item.title}
+          </p>
+          {year && (
+            <p className="text-[11px] font-bold text-muted-foreground">
+              {year}{isTV ? " • Series" : ""}
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default PlexCard;
+
+export const AnimatedPlexCard = ({ item, index = 0 }: { item: PlexItem; index?: number }) => (
+  <motion.div
+    initial={{ opacity: 0, y: 12 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.25, delay: (index % 12) * 0.02 }}
+    className="w-full"
+  >
+    <PlexCard item={item} />
+  </motion.div>
+);
