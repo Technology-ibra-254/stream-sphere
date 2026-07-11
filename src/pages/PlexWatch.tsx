@@ -176,26 +176,6 @@ const PlexWatch = ({ mediaType }: Props) => {
           <span className="rounded border border-border/70 px-1.5 text-[10px] uppercase tracking-widest text-muted-foreground">HD</span>
         </div>
 
-        {genres.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-5">
-            {genres.map((g) => (
-              <span
-                key={g}
-                className="text-[11px] font-black uppercase tracking-widest bg-secondary text-foreground/80 rounded-sm px-3 py-1 border-l-2 border-primary"
-              >
-                {g}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {description && (
-          <div className="max-w-3xl mb-6">
-            <h3 className="text-[11px] font-black uppercase tracking-widest text-primary mb-2">Overview</h3>
-            <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">{description}</p>
-          </div>
-        )}
-
         <div className="flex flex-wrap gap-3 mb-8">
           <Button
             className="gap-2 bg-primary text-primary-foreground hover:brightness-110 font-black uppercase tracking-wide rounded-md"
@@ -213,9 +193,9 @@ const PlexWatch = ({ mediaType }: Props) => {
           <Button
             variant="outline"
             className="gap-2 font-black uppercase tracking-wide rounded-md"
-            onClick={() => navigate(detailHref, { state: { item } })}
+            onClick={showDetailsTab}
           >
-            Full Details
+            <Info className="h-4 w-4" /> Full Details
           </Button>
         </div>
 
