@@ -14,8 +14,8 @@ interface Props {
   items: HeroSlide[];
 }
 
-const badgeMeta: Record<HeroBadge, { icon: typeof Sparkles; className: string }> = {
-  Latest: { icon: Sparkles, className: "bg-emerald-500/90 text-white" },
+const badgeMeta: Record<HeroBadge, { icon: typeof Clock; className: string }> = {
+  Latest: { icon: Clock, className: "bg-emerald-500/90 text-white" },
   Trending: { icon: Flame, className: "bg-primary text-primary-foreground" },
   Popular: { icon: TrendingUp, className: "bg-amber-500/90 text-black" },
 };
