@@ -1,11 +1,12 @@
 import { App as CapacitorApp } from "@capacitor/app";
 import { Dialog } from "@capacitor/dialog";
 import { Capacitor } from "@capacitor/core";
-import { useState, useEffect, useRef, type ReactNode } from "react";
-import { Flame, Crown, MonitorPlay, Sparkles, Globe2 } from "lucide-react";
+import { useState, useEffect, useRef, useMemo, type ReactNode } from "react";
+import { Flame, Crown, MonitorPlay, Sparkles, Globe2, Layers } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import PlexHero from "@/components/PlexHero";
 import PlexRow from "@/components/PlexRow";
+import PlexCard from "@/components/PlexCard";
 import ContinueWatchingRow from "@/components/ContinueWatchingRow";
 import BottomNav from "@/components/BottomNav";
 
@@ -177,6 +178,63 @@ const Index = () => {
     return () => io.disconnect();
   }, [visibleCount, rows.length]);
 
+  // ---- Endless 2-column card grid, shown once all category rows are revealed ----
+  const allInfinite = [
+    action, thriller, sciFi, horror, adventure, crime, mystery, fantasy,
+    comedy, animation, romance,
+    seriesDrama, seriesComedy, seriesAction, seriesMystery,
+    fromUS, fromIndia, fromKorea, fromNigeria,
+  ];
+
+  const gridPool = useMemo(() => {
+    const seen = new Set<string>();
+    const pools = allInfinite.map(flat);
+    const out: PlexItem[] = [];
+    const max = Math.max(0, ...pools.map((p) => p.length));
+    for (let i = 0; i < max; i++) {
+      for (const pool of pools) {
+        const it = pool[i];
+        if (it && !seen.has(it.detailPath)) {
+          seen.add(it.detailPath);
+          out.push(it);
+        }
+      }
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, allInfinite.map((q) => q.data));
+
+  const gridSentinelRef = useRef<HTMLDivElement | null>(null);
+  const gridActive = visibleCount >= rows.length;
+  const anyHasMore = allInfinite.some((q) => q.hasNextPage);
+  const anyFetching = allInfinite.some((q) => q.isFetchingNextPage);
+
+  useEffect(() => {
+    if (!gridActive) return;
+    const el = gridSentinelRef.current;
+    if (!el) return;
+    if (!anyHasMore) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        // Trigger fetchNextPage on a few queries at a time to keep the grid growing
+        // without hammering the proxy.
+        let fired = 0;
+        for (const q of allInfinite) {
+          if (fired >= 4) break;
+          if (q.hasNextPage && !q.isFetchingNextPage) {
+            q.fetchNextPage();
+            fired++;
+          }
+        }
+      },
+      { rootMargin: "800px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gridActive, anyHasMore, anyFetching, gridPool.length]);
+
   return (
     <>
       {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
@@ -197,6 +255,25 @@ const Index = () => {
             <div ref={sentinelRef} className="h-16 flex items-center justify-center">
               <div className="h-6 w-6 rounded-full border-2 border-primary/40 border-t-primary animate-spin" />
             </div>
+          )}
+
+          {gridActive && gridPool.length > 0 && (
+            <section className="px-4 sm:px-6 max-w-7xl mx-auto pt-8">
+              <div className="flex items-center gap-2 mb-4">
+                <Layers className="h-5 w-5 text-primary" />
+                <h2 className="text-xl font-extrabold text-foreground">More to Explore</h2>
+              </div>
+              <div className="grid grid-cols-2 gap-4 sm:gap-5">
+                {gridPool.map((item) => (
+                  <PlexCard key={item.detailPath} item={item} />
+                ))}
+              </div>
+              {anyHasMore && (
+                <div ref={gridSentinelRef} className="h-20 flex items-center justify-center">
+                  <div className="h-6 w-6 rounded-full border-2 border-primary/40 border-t-primary animate-spin" />
+                </div>
+              )}
+            </section>
           )}
         </div>
 
