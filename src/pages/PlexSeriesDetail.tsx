@@ -9,7 +9,7 @@ import {
   Info,
   VolumeX,
   Volume2,
-  Sparkles,
+  Zap,
   ChevronDown,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -308,7 +308,7 @@ const PlexSeriesDetail = () => {
           <div className="mt-8 -mx-4 sm:-mx-8">
             <PlexRow
               title="More Like This"
-              icon={<Sparkles className="h-5 w-5 text-primary" />}
+              icon={<Zap className="h-5 w-5 text-primary" />}
               items={similar}
               isLoading={similarQ.isLoading}
             />

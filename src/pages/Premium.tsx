@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, Check, Crown, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, Crown, Star } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 
@@ -93,7 +93,7 @@ const Premium = () => {
 
         {/* Coming soon ribbon */}
         <div className="mb-6 rounded-2xl border border-yellow-400/30 bg-yellow-400/10 px-4 py-3 flex items-center gap-3">
-          <Sparkles className="h-5 w-5 text-yellow-300 flex-shrink-0" />
+          <Star className="h-5 w-5 text-yellow-300 flex-shrink-0" />
           <div>
             <p className="text-sm font-extrabold text-yellow-200">Coming soon</p>
             <p className="text-[11px] text-white/70">

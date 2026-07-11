@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Search, X, Info, Compass, Heart, ChevronRight, User as UserIcon } from "lucide-react";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
 import MenuIcon from "@/components/icons/MenuIcon";
@@ -67,10 +67,13 @@ const MENU_SECTIONS: MenuSection[] = [
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [scrolled, setScrolled] = useState(false);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const navigate = useNavigate();
+  const location = useLocation();
+  const isHome = location.pathname === "/";
   const isInstalledApp = useInstalledApp();
   const { user } = useAuth();
   const { profile } = useProfile();
@@ -110,19 +113,7 @@ const Navbar = () => {
               <img src={logo} alt="iBlix" className="h-8 w-auto" />
             </Link>
 
-            {/* Search bar - always visible, side by side with logo */}
-            <form onSubmit={handleSearch} className="flex-1 max-w-md">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <input
-                  ref={inputRef}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={SEARCH_PLACEHOLDERS[placeholderIndex]}
-                  className="w-full h-9 rounded-lg border border-border bg-secondary/50 pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary transition-all"
-                />
-              </div>
-            </form>
+            <div className="flex-1" />
 
             <div className="hidden md:flex items-center gap-6">
               {NAV_LINKS.map((link) => (
@@ -131,6 +122,56 @@ const Navbar = () => {
                 </Link>
               ))}
             </div>
+
+            {/* Netflix-style search — only on Home. Icon collapses to expanding input. */}
+            {isHome && (
+              <div className="flex items-center flex-shrink-0">
+                <AnimatePresence initial={false} mode="wait">
+                  {searchOpen ? (
+                    <motion.form
+                      key="search-input"
+                      onSubmit={handleSearch}
+                      initial={{ width: 40, opacity: 0 }}
+                      animate={{ width: 240, opacity: 1 }}
+                      exit={{ width: 40, opacity: 0 }}
+                      transition={{ duration: 0.25, ease: "easeOut" }}
+                      className="relative overflow-hidden"
+                    >
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/70" />
+                      <input
+                        ref={inputRef}
+                        autoFocus
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        onBlur={() => { if (!searchQuery) setSearchOpen(false); }}
+                        placeholder={SEARCH_PLACEHOLDERS[placeholderIndex]}
+                        className="w-full h-9 bg-black/70 border border-white/40 pl-9 pr-9 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-white"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => { setSearchQuery(""); setSearchOpen(false); }}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-white/70 hover:text-white"
+                        aria-label="Close search"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </motion.form>
+                  ) : (
+                    <motion.button
+                      key="search-btn"
+                      onClick={() => setSearchOpen(true)}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="h-9 w-9 flex items-center justify-center text-foreground/90 hover:text-foreground"
+                      aria-label="Open search"
+                    >
+                      <Search className="h-5 w-5" strokeWidth={2.4} />
+                    </motion.button>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
 
             <div className="flex items-center gap-3 flex-shrink-0">
 

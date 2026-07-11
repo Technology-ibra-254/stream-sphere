@@ -1,6 +1,6 @@
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Play, Plus, Check, Star, Info, VolumeX, Volume2, Sparkles } from "lucide-react";
+import { ArrowLeft, Play, Plus, Check, Star, Info, VolumeX, Volume2, Zap } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import PlexRow from "@/components/PlexRow";
@@ -266,7 +266,7 @@ const PlexMovieDetail = () => {
           <div className="mt-8 -mx-4 sm:-mx-8">
             <PlexRow
               title="More Like This"
-              icon={<Sparkles className="h-5 w-5 text-primary" />}
+              icon={<Zap className="h-5 w-5 text-primary" />}
               items={similar}
               isLoading={similarQ.isLoading}
             />

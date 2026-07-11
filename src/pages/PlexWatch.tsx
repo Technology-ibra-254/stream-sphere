@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Plus, Check, Star, Sparkles, ChevronDown, Play } from "lucide-react";
+import { ArrowLeft, Plus, Check, Star, Zap, ChevronDown, Play } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import VideoPlayer from "@/components/VideoPlayer";
@@ -252,7 +252,7 @@ const PlexWatch = ({ mediaType }: Props) => {
           <div className="mt-10 -mx-4 sm:-mx-6">
             <PlexRow
               title="More Like This"
-              icon={<Sparkles className="h-5 w-5 text-primary" />}
+              icon={<Zap className="h-5 w-5 text-primary" />}
               items={similar}
               isLoading={similarQ.isLoading}
             />
