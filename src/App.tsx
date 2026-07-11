@@ -11,6 +11,7 @@ import Index from "./pages/Index";
 import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { createIBlixFolder } from "@/services/native/filesystem";
+import UpdateChecker from "@/components/UpdateChecker";
 const Browse = lazy(() => import("./pages/Browse"));
 const PlexMovieDetail = lazy(() => import("./pages/PlexMovieDetail"));
 const PlexSeriesDetail = lazy(() => import("./pages/PlexSeriesDetail"));
@@ -64,6 +65,7 @@ const App = () => {
           <TooltipProvider>
             <Toaster />
             <Sonner />
+            <UpdateChecker />
             <BrowserRouter>
               <Suspense fallback={<Loading />}>
                 <Routes>
