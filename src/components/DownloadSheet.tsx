@@ -17,12 +17,16 @@ interface DownloadSheetProps {
   year?: string;
   season?: number;
   episode?: number;
+  /** Extra matching signals from TMDB. */
+  originalTitle?: string;
+  runtimeMinutes?: number;
   /** Optional: skip resolution by passing streams already fetched by the player. */
   streams?: PlexHDStream[];
 }
 
 export const DownloadSheet = ({
-  open, onClose, tmdbId, title, posterUrl, year, season, episode, streams: streamsProp,
+  open, onClose, tmdbId, title, posterUrl, year, season, episode,
+  originalTitle, runtimeMinutes, streams: streamsProp,
 }: DownloadSheetProps) => {
   const navigate = useNavigate();
   const { user } = useAuth();
