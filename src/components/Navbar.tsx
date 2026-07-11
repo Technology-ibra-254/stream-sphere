@@ -67,6 +67,15 @@ const MENU_SECTIONS: MenuSection[] = [
 
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [scrolled, setScrolled] = useState(false);
+  const [placeholderIndex, setPlaceholderIndex] = useState(0);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isHome = location.pathname === "/";
+  const isInstalledApp = useInstalledApp();
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [scrolled, setScrolled] = useState(false);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
