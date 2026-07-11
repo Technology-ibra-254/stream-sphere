@@ -208,16 +208,20 @@ const VideoPlayer = ({
 
     // ---------- Online playback ----------
     try {
-      const resolved = await plexhd.resolveDetailPath(title, year, type, { originalTitle, runtimeMinutes });
-      if (isStale()) return;
-      if (!resolved) {
-        setStatus("error");
-        setErrorMsg("iBlix source currently unavailable. Try after some time.");
-        return;
+      let dp = plexDetailPath;
+      if (!dp) {
+        const resolved = await plexhd.resolveDetailPath(title, year, type, { originalTitle, runtimeMinutes });
+        if (isStale()) return;
+        if (!resolved) {
+          setStatus("error");
+          setErrorMsg("iBlix source currently unavailable. Try after some time.");
+          return;
+        }
+        dp = resolved.detailPath;
       }
       const seaArg = type === "tv" ? season : 0;
       const epsArg = type === "tv" ? episode : 0;
-      const src = await plexhd.vidSource(resolved.detailPath, seaArg, epsArg);
+      const src = await plexhd.vidSource(dp, seaArg, epsArg);
       if (isStale()) return;
       if (!src.stream?.length) {
         setStatus("error");
