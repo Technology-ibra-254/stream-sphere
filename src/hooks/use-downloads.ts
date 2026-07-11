@@ -22,6 +22,9 @@ export interface DownloadItem {
 
   episode?: number;
 
+  /** PlexHD detailPath — required to route offline playback back through /p/watch. */
+  plexDetailPath?: string;
+
   quality: number;
 
   filename: string;

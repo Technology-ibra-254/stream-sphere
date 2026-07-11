@@ -85,6 +85,7 @@ export const InlineDownloadPicker = ({
       filename,
       url: url.toString(),
       sizeMB: s.sizeMB,
+      plexDetailPath,
     });
     setStartedId(id);
   };

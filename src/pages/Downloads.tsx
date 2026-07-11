@@ -57,9 +57,22 @@ const Downloads = () => {
   const completed = items.filter((d) => d.status === "done");
 
   const playMovie = (item: DownloadItem) => {
-    if (!item.localPath || !item.tmdbId) return;
-    // Route through the iBlix VideoPlayer — it auto-detects the offline copy
-    // via getOfflineMovie(tmdbId, s?, e?) and plays the local file.
+    if (!item.localPath) return;
+    // Prefer the PlexHD detailPath route — downloads originate from PlexHD so
+    // the VideoPlayer resolves the offline copy via detailPathToId(detailPath).
+    if (item.plexDetailPath) {
+      const dp = encodeURIComponent(item.plexDetailPath);
+      if (item.type === "tv") {
+        const s = item.season ?? 1;
+        const e = item.episode ?? 1;
+        navigate(`/p/watch/tv/${dp}?s=${s}&e=${e}`);
+      } else {
+        navigate(`/p/watch/movie/${dp}`);
+      }
+      return;
+    }
+    // Legacy fallback for any pre-existing TMDB-keyed downloads.
+    if (!item.tmdbId) return;
     if (item.type === "tv") {
       const s = item.season ?? 1;
       const e = item.episode ?? 1;
