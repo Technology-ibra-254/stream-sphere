@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Plus, Check, Star, Zap, ChevronDown, Play, Subtitles, Download as DownloadIcon, Info, ListVideo } from "lucide-react";
+import { ArrowLeft, Plus, Check, Star, Zap, ChevronDown, Play, Subtitles, Download as DownloadIcon, Info, ListVideo, Loader2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import VideoPlayer from "@/components/VideoPlayer";
@@ -37,34 +37,79 @@ const PlexWatch = ({ mediaType }: Props) => {
   const { upsert } = useContinueWatching();
 
   // Subtitles state — surfaced as a tab so users can pick captions outside the player overlay.
+  // Initially OFF. When a user picks/downloads a caption we fetch it, convert SRT→VTT if needed,
+  // and hand the player a same-origin blob URL so the <track> actually renders (remote .srt/.vtt
+  // often fail due to CORS or unsupported format).
   const [captions, setCaptions] = useState<PlexHDCaption[]>([]);
   const [selectedCaptionUrl, setSelectedCaptionUrl] = useState<string | null>(null);
+  const [loadingCaptionId, setLoadingCaptionId] = useState<string | number | null>(null);
+  // Map original caption id → resolved blob URL, so re-selecting a language is instant.
+  const captionBlobRef = useRef<Map<string | number, string>>(new Map());
   const [tab, setTab] = useState<"details" | "episodes" | "subtitles">("details");
   const tabsRef = useRef<HTMLDivElement>(null);
 
   const handleSourcesResolved = (_s: PlexHDStream[], caps: PlexHDCaption[]) => {
     setCaptions(caps);
-    // Default to English if available, else Off.
-    const en = caps.find((c) => c.lan?.toLowerCase().startsWith("en"));
-    setSelectedCaptionUrl(en?.url ?? null);
+    // Subtitles start OFF — user opts in from the Subtitles tab.
+    setSelectedCaptionUrl(null);
   };
 
-  const downloadCaption = async (c: PlexHDCaption) => {
+  // Convert SRT to WebVTT (browser <track> requires VTT). If already VTT, return as-is.
+  const toVtt = (text: string): string => {
+    const trimmed = text.replace(/^\uFEFF/, "").trimStart();
+    if (/^WEBVTT/i.test(trimmed)) return text;
+    // Normalise line endings, swap `,` for `.` in timestamps, prepend WEBVTT header.
+    const body = text.replace(/\r+/g, "").replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2");
+    return `WEBVTT\n\n${body}`;
+  };
+
+  // Fetch a caption, convert to VTT, cache the blob URL, and select it as the active subtitle.
+  // Optionally also saves a copy to disk (Download button).
+  const enableCaption = async (c: PlexHDCaption, alsoSaveToDisk = false) => {
     try {
+      // Cached — reuse the previously-generated blob URL.
+      const cached = captionBlobRef.current.get(c.id);
+      if (cached && !alsoSaveToDisk) {
+        setSelectedCaptionUrl(cached);
+        return;
+      }
+      setLoadingCaptionId(c.id);
       const res = await fetch(c.url);
       if (!res.ok) throw new Error("fetch failed");
-      const blob = await res.blob();
-      const ext = /\.vtt(\?|$)/i.test(c.url) ? "vtt" : /\.srt(\?|$)/i.test(c.url) ? "srt" : "vtt";
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${(c.lanName || c.lan || "sub").replace(/\s+/g, "_")}.${ext}`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 30_000);
-    } catch { /* ignore */ }
+      const text = await res.text();
+      const vtt = toVtt(text);
+      const blob = new Blob([vtt], { type: "text/vtt" });
+      const blobUrl = URL.createObjectURL(blob);
+      captionBlobRef.current.set(c.id, blobUrl);
+      // Swap the remote URL for the blob URL inside our captions list so the player
+      // can locate this caption by url and attach a working <track>.
+      setCaptions((prev) => prev.map((x) => (x.id === c.id ? { ...x, url: blobUrl } : x)));
+      setSelectedCaptionUrl(blobUrl);
+      if (alsoSaveToDisk) {
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = `${(c.lanName || c.lan || "sub").replace(/\s+/g, "_")}.vtt`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+    } catch {
+      /* ignore — user can retry */
+    } finally {
+      setLoadingCaptionId(null);
+    }
   };
+
+  // Revoke cached blob URLs on unmount / title change to avoid leaks.
+  useEffect(() => {
+    const cache = captionBlobRef.current;
+    return () => {
+      cache.forEach((url) => {
+        try { URL.revokeObjectURL(url); } catch { /* ignore */ }
+      });
+      cache.clear();
+    };
+  }, [detailPath, season, episode]);
 
   useEffect(() => {
     if (item) return;
@@ -213,7 +258,7 @@ const PlexWatch = ({ mediaType }: Props) => {
           <section className="mb-10">
             <h3 className="text-lg sm:text-xl font-black text-foreground mb-2 tracking-tight">Subtitles</h3>
             <p className="text-xs text-muted-foreground mb-4">
-              Pick a language — it applies to the video above instantly. Click the download icon to save a copy for offline use.
+              Subtitles start off. Tap a language to download and turn them on — the video keeps playing and captions appear over it. Use the download icon to also save a copy for offline use.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-3xl">
               <button
@@ -231,7 +276,9 @@ const PlexWatch = ({ mediaType }: Props) => {
                 {selectedCaptionUrl === null && <Check className="h-4 w-4" />}
               </button>
               {captions.map((c) => {
-                const active = selectedCaptionUrl === c.url;
+                const cachedUrl = captionBlobRef.current.get(c.id);
+                const active = !!cachedUrl && selectedCaptionUrl === cachedUrl;
+                const loading = loadingCaptionId === c.id;
                 return (
                   <div
                     key={c.id}
@@ -240,20 +287,22 @@ const PlexWatch = ({ mediaType }: Props) => {
                     }`}
                   >
                     <button
-                      onClick={() => setSelectedCaptionUrl(c.url)}
-                      className={`flex-1 flex items-center gap-3 p-3 text-left ${active ? "text-primary" : "text-foreground"}`}
+                      onClick={() => enableCaption(c, false)}
+                      disabled={loading}
+                      className={`flex-1 flex items-center gap-3 p-3 text-left ${active ? "text-primary" : "text-foreground"} disabled:opacity-70`}
                     >
-                      <Subtitles className="h-4 w-4" />
+                      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Subtitles className="h-4 w-4" />}
                       <span className="font-extrabold text-sm">{c.lanName || c.lan}</span>
                       {active && <Check className="h-4 w-4 ml-auto" />}
                     </button>
                     <button
-                      onClick={() => downloadCaption(c)}
-                      className="px-3 flex items-center border-l border-border/60 text-muted-foreground hover:text-primary transition-colors"
-                      aria-label={`Download ${c.lanName || c.lan} subtitles`}
-                      title="Download subtitle file"
+                      onClick={() => enableCaption(c, true)}
+                      disabled={loading}
+                      className="px-3 flex items-center border-l border-border/60 text-muted-foreground hover:text-primary transition-colors disabled:opacity-70"
+                      aria-label={`Download and enable ${c.lanName || c.lan} subtitles`}
+                      title="Download subtitle and turn it on"
                     >
-                      <DownloadIcon className="h-4 w-4" />
+                      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <DownloadIcon className="h-4 w-4" />}
                     </button>
                   </div>
                 );
