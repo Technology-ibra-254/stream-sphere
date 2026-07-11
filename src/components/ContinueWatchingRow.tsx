@@ -1,36 +1,43 @@
 import { useNavigate } from "react-router-dom";
 import { Play } from "lucide-react";
 import { useContinueWatching } from "@/hooks/use-watchlist";
-import { posterUrl } from "@/lib/tmdb";
+import { encodeDetail } from "@/hooks/use-plexhd";
 
 const ContinueWatchingRow = () => {
   const { items } = useContinueWatching();
   const navigate = useNavigate();
 
-  if (items.length === 0) return null;
+  // Only show entries that resolve to a PlexHD detail path — legacy TMDB entries
+  // (which have no plexDetailPath) would otherwise route to broken /watch/ routes.
+  const plexItems = items.filter((i) => !!i.plexDetailPath);
+
+  if (plexItems.length === 0) return null;
 
   return (
     <div className="px-4 sm:px-6 max-w-7xl mx-auto">
       <h2 className="text-lg font-bold text-foreground mb-3">▶️ Continue Watching</h2>
       <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-4">
-        {items.map((item) => {
+        {plexItems.map((item) => {
+          const enc = encodeDetail(item.plexDetailPath!);
           const path =
             item.type === "tv"
-              ? `/watch/tv/${item.id}?s=${item.season || 1}&e=${item.episode || 1}`
-              : `/watch/movie/${item.id}`;
+              ? `/p/watch/tv/${enc}?s=${item.season || 1}&e=${item.episode || 1}`
+              : `/p/watch/movie/${enc}`;
           return (
             <div
-              key={`${item.type}-${item.id}`}
+              key={`${item.type}-${item.plexDetailPath}-${item.season || 0}-${item.episode || 0}`}
               onClick={() => navigate(path)}
               className="flex-shrink-0 w-[200px] sm:w-[240px] cursor-pointer group"
             >
               <div className="relative aspect-video rounded-lg overflow-hidden bg-secondary mb-2">
-                <img
-                  src={posterUrl(item.backdrop_path || item.poster_path, "w500")}
-                  alt={item.title}
-                  loading="lazy"
-                  className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
+                {item.poster_path && (
+                  <img
+                    src={item.poster_path}
+                    alt={item.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                )}
                 <div className="absolute inset-0 bg-background/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                   <Play className="h-8 w-8 text-primary fill-primary" />
                 </div>
