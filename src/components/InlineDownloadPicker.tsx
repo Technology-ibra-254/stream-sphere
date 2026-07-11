@@ -17,6 +17,8 @@ interface Props {
   /** Extra matching signals from TMDB. */
   originalTitle?: string;
   runtimeMinutes?: number;
+  /** When set, skip resolution and use this PlexHD detailPath directly. */
+  plexDetailPath?: string;
 }
 
 /**
@@ -25,7 +27,7 @@ interface Props {
  * quality they want and the download starts.
  */
 export const InlineDownloadPicker = ({
-  tmdbId, title, posterUrl, year, season, episode, originalTitle, runtimeMinutes,
+  tmdbId, title, posterUrl, year, season, episode, originalTitle, runtimeMinutes, plexDetailPath,
 }: Props) => {
   const navigate = useNavigate();
   const { user } = useAuth();
