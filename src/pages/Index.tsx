@@ -127,6 +127,56 @@ const Index = () => {
     isFetchingMore: q.isFetchingNextPage,
   });
 
+  // Progressive vertical endless scroll: render an initial batch of rows and
+  // reveal more as the sentinel enters the viewport.
+  const rows: { key: string; node: ReactNode }[] = [
+    { key: "trending", node: <PlexRow title="Trending Now" icon={<Flame className="h-5 w-5 text-primary" />} items={trending.data} isLoading={trending.isLoading} /> },
+    { key: "mixed", node: <PlexRow title="Mixed Picks" icon={<Sparkles className="h-5 w-5 text-primary" />} items={mixedPicks} isLoading={action.isLoading && thriller.isLoading} /> },
+    { key: "featured", node: <PlexRow title="Featured" icon={<Sparkles className="h-5 w-5 text-primary" />} items={home.data} isLoading={home.isLoading} /> },
+    { key: "top-movies", node: <PlexRow title="Top Movies" icon={<Crown className="h-5 w-5 text-primary" />} items={topMovies.data} isLoading={topMovies.isLoading} /> },
+    { key: "top-series", node: <PlexRow title="Top Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} items={topSeries.data} isLoading={topSeries.isLoading} /> },
+    { key: "action", node: <PlexRow title="Action" {...rowProps(action)} /> },
+    { key: "thriller", node: <PlexRow title="Thriller" {...rowProps(thriller)} /> },
+    { key: "sci-fi", node: <PlexRow title="Sci-Fi" {...rowProps(sciFi)} /> },
+    { key: "horror", node: <PlexRow title="Horror" {...rowProps(horror)} /> },
+    { key: "adventure", node: <PlexRow title="Adventure" {...rowProps(adventure)} /> },
+    { key: "crime", node: <PlexRow title="Crime" {...rowProps(crime)} /> },
+    { key: "mystery", node: <PlexRow title="Mystery" {...rowProps(mystery)} /> },
+    { key: "fantasy", node: <PlexRow title="Fantasy" {...rowProps(fantasy)} /> },
+    { key: "comedy", node: <PlexRow title="Comedy" {...rowProps(comedy)} /> },
+    { key: "animation", node: <PlexRow title="Animation" {...rowProps(animation)} /> },
+    { key: "romance", node: <PlexRow title="Romance" {...rowProps(romance)} /> },
+    { key: "drama-series", node: <PlexRow title="Drama Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} {...rowProps(seriesDrama)} /> },
+    { key: "action-series", node: <PlexRow title="Action Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} {...rowProps(seriesAction)} /> },
+    { key: "mystery-series", node: <PlexRow title="Mystery Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} {...rowProps(seriesMystery)} /> },
+    { key: "comedy-series", node: <PlexRow title="Comedy Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} {...rowProps(seriesComedy)} /> },
+    { key: "from-us", node: <PlexRow title="From the United States" icon={<Globe2 className="h-5 w-5 text-primary" />} {...rowProps(fromUS)} /> },
+    { key: "from-india", node: <PlexRow title="From India" icon={<Globe2 className="h-5 w-5 text-primary" />} {...rowProps(fromIndia)} /> },
+    { key: "from-korea", node: <PlexRow title="From Korea" icon={<Globe2 className="h-5 w-5 text-primary" />} {...rowProps(fromKorea)} /> },
+    { key: "from-nigeria", node: <PlexRow title="From Nigeria" icon={<Globe2 className="h-5 w-5 text-primary" />} {...rowProps(fromNigeria)} /> },
+  ];
+
+  const INITIAL_ROWS = 4;
+  const STEP = 3;
+  const [visibleCount, setVisibleCount] = useState(INITIAL_ROWS);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+    if (visibleCount >= rows.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisibleCount((n) => Math.min(rows.length, n + STEP));
+        }
+      },
+      { rootMargin: "600px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [visibleCount, rows.length]);
+
   return (
     <>
       {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
@@ -139,33 +189,15 @@ const Index = () => {
         <div className="relative z-10 mt-4 space-y-2 pb-24">
           <ContinueWatchingRow />
 
-          <PlexRow title="Trending Now" icon={<Flame className="h-5 w-5 text-primary" />} items={trending.data} isLoading={trending.isLoading} />
-          <PlexRow title="Mixed Picks" icon={<Sparkles className="h-5 w-5 text-primary" />} items={mixedPicks} isLoading={action.isLoading && thriller.isLoading} />
-          <PlexRow title="Featured" icon={<Sparkles className="h-5 w-5 text-primary" />} items={home.data} isLoading={home.isLoading} />
-          <PlexRow title="Top Movies" icon={<Crown className="h-5 w-5 text-primary" />} items={topMovies.data} isLoading={topMovies.isLoading} />
-          <PlexRow title="Top Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} items={topSeries.data} isLoading={topSeries.isLoading} />
+          {rows.slice(0, visibleCount).map((r) => (
+            <div key={r.key}>{r.node}</div>
+          ))}
 
-          <PlexRow title="Action" {...rowProps(action)} />
-          <PlexRow title="Thriller" {...rowProps(thriller)} />
-          <PlexRow title="Sci-Fi" {...rowProps(sciFi)} />
-          <PlexRow title="Horror" {...rowProps(horror)} />
-          <PlexRow title="Adventure" {...rowProps(adventure)} />
-          <PlexRow title="Crime" {...rowProps(crime)} />
-          <PlexRow title="Mystery" {...rowProps(mystery)} />
-          <PlexRow title="Fantasy" {...rowProps(fantasy)} />
-          <PlexRow title="Comedy" {...rowProps(comedy)} />
-          <PlexRow title="Animation" {...rowProps(animation)} />
-          <PlexRow title="Romance" {...rowProps(romance)} />
-
-          <PlexRow title="Drama Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} {...rowProps(seriesDrama)} />
-          <PlexRow title="Action Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} {...rowProps(seriesAction)} />
-          <PlexRow title="Mystery Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} {...rowProps(seriesMystery)} />
-          <PlexRow title="Comedy Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} {...rowProps(seriesComedy)} />
-
-          <PlexRow title="From the United States" icon={<Globe2 className="h-5 w-5 text-primary" />} {...rowProps(fromUS)} />
-          <PlexRow title="From India" icon={<Globe2 className="h-5 w-5 text-primary" />} {...rowProps(fromIndia)} />
-          <PlexRow title="From Korea" icon={<Globe2 className="h-5 w-5 text-primary" />} {...rowProps(fromKorea)} />
-          <PlexRow title="From Nigeria" icon={<Globe2 className="h-5 w-5 text-primary" />} {...rowProps(fromNigeria)} />
+          {visibleCount < rows.length && (
+            <div ref={sentinelRef} className="h-16 flex items-center justify-center">
+              <div className="h-6 w-6 rounded-full border-2 border-primary/40 border-t-primary animate-spin" />
+            </div>
+          )}
         </div>
 
         <BottomNav />
