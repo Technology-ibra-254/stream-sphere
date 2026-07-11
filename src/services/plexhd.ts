@@ -167,7 +167,7 @@ export const plexhd = {
             // Runtime — strongest independent signal after title.
             // PlexHD `duration` is in seconds for movies.
             if (runtimeMin && it.duration && it.type === 1) {
-              const itMin = it.duration / 60;
+              const itMin = Number(it.duration) / 60;
               const diff = Math.abs(itMin - runtimeMin);
               if (diff <= 5) score += 12;
               else if (diff <= 15) score += 4;
