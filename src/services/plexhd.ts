@@ -79,7 +79,19 @@ function ssSet(key: string, value: unknown) {
 
 export const plexhd = {
   search: (keyword: string, page = 1) =>
-    callJson<{ items: PlexHDSearchItem[]; pager?: unknown }>("search", { keyword, page }),
+    callJson<{ items: PlexHDSearchItem[]; pager?: PlexHDPager }>("search", { keyword, page }),
+
+  // ---------- Native catalog endpoints ----------
+  home: () => callJson<{ data: PlexHDSearchItem[] }>("home", {}),
+  trending: () => callJson<{ response: PlexHDSearchItem[] }>("trending", {}),
+  rankingList: () => callJson<{ response: PlexHDSearchItem[] }>("ranking-list", {}),
+  filter: (params: { type?: 1 | 2; genre?: string; country?: string; page?: number | string }) =>
+    callJson<{ items: PlexHDSearchItem[]; pager?: PlexHDPager }>("filter", {
+      ...(params.type ? { type: params.type } : {}),
+      ...(params.genre ? { genre: params.genre } : {}),
+      ...(params.country ? { country: params.country } : {}),
+      page: params.page ?? 1,
+    }),
 
   async vidSource(detailPath: string, sea = 0, eps = 0): Promise<PlexHDVidSource> {
     const key = `plexhd:vid:${detailPath}:${sea}:${eps}`;
@@ -91,6 +103,7 @@ export const plexhd = {
     ssSet(key, res);
     return res;
   },
+
 
 
   // Given a TMDB title, find best matching PlexHD detailPath.
