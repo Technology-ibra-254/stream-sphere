@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Plus, Check, Star, Zap, ChevronDown, Play, Subtitles, Download as DownloadIcon, Info, ListVideo, Loader2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -48,11 +48,17 @@ const PlexWatch = ({ mediaType }: Props) => {
   const [tab, setTab] = useState<"details" | "episodes" | "subtitles">("details");
   const tabsRef = useRef<HTMLDivElement>(null);
 
-  const handleSourcesResolved = (_s: PlexHDStream[], caps: PlexHDCaption[]) => {
-    setCaptions(caps);
-    // Subtitles start OFF — user opts in from the Subtitles tab.
-    setSelectedCaptionUrl(null);
-  };
+  // Stable callback — VideoPlayer's source-resolve effect depends on this reference,
+  // so recreating it every render would cause captions to be reset (wiping our blob
+  // URLs and the user's active pick back to Off). Merge in remote captions while
+  // preserving any blob URLs we've already downloaded, and never touch the current
+  // selection here — only the user (or a title change) changes that.
+  const handleSourcesResolved = useCallback((_s: PlexHDStream[], caps: PlexHDCaption[]) => {
+    setCaptions((prev) => {
+      const patched = new Map(prev.map((c) => [c.id, c.url]));
+      return caps.map((c) => (patched.has(c.id) ? { ...c, url: patched.get(c.id)! } : c));
+    });
+  }, []);
 
   // Convert SRT to WebVTT (browser <track> requires VTT). If already VTT, return as-is.
   const toVtt = (text: string): string => {
@@ -100,8 +106,11 @@ const PlexWatch = ({ mediaType }: Props) => {
     }
   };
 
-  // Revoke cached blob URLs on unmount / title change to avoid leaks.
+  // On title/episode change: reset subtitle selection back to Off, clear cached
+  // captions, and revoke any blob URLs to avoid leaks.
   useEffect(() => {
+    setSelectedCaptionUrl(null);
+    setCaptions([]);
     const cache = captionBlobRef.current;
     return () => {
       cache.forEach((url) => {
