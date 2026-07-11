@@ -26,8 +26,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(session?.user ?? null);
       setLoading(false);
       if (session?.user && (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED")) {
-        // Sync watch progress from server to this device.
         void import("@/services/progress-sync").then((m) => m.pullAllRemoteProgress());
+        void import("@/services/downloads-sync").then(async (m) => {
+          await m.pushAllLocalDownloads();
+          await m.pullAllRemoteDownloads();
+        });
       }
     });
 
@@ -37,6 +40,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setLoading(false);
       if (session?.user) {
         void import("@/services/progress-sync").then((m) => m.pullAllRemoteProgress());
+        void import("@/services/downloads-sync").then(async (m) => {
+          await m.pushAllLocalDownloads();
+          await m.pullAllRemoteDownloads();
+        });
       }
     });
 
