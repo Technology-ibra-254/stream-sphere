@@ -182,6 +182,7 @@ export async function pullAllRemoteProgress() {
           season: r.season || undefined,
           episode: r.episode || undefined,
           episodeName: r.episode_name || undefined,
+          plexDetailPath: r.plex_detail_path || undefined,
           progress: Number(r.position_seconds) || 0,
           duration: Number(r.duration_seconds) || 0,
           timestamp: remoteTs,
