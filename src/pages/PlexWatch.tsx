@@ -313,32 +313,60 @@ const PlexWatch = ({ mediaType }: Props) => {
           </section>
         )}
 
-        {/* Cast */}
-        {details?.star && <PlexCastRow cast={details.star} />}
+        {/* Details tab — full info shown on this page instead of navigating away */}
+        {tab === "details" && (
+          <section className="mb-10 space-y-8">
+            {description && (
+              <div className="max-w-3xl">
+                <h3 className="text-[11px] font-black uppercase tracking-widest text-primary mb-2">Overview</h3>
+                <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">{description}</p>
+              </div>
+            )}
 
-        {/* Downloads */}
-        <div className="max-w-2xl mt-8">
-          <InlineDownloadPicker
-            tmdbId={tmdbLikeId}
-            title={title}
-            posterUrl={item?.imageUrl}
-            year={year}
-            season={mediaType === "tv" ? season : undefined}
-            episode={mediaType === "tv" ? episode : undefined}
-            plexDetailPath={detailPath}
-          />
-        </div>
+            {genres.length > 0 && (
+              <div>
+                <h3 className="text-[11px] font-black uppercase tracking-widest text-primary mb-2">Genres</h3>
+                <div className="flex flex-wrap gap-2">
+                  {genres.map((g) => (
+                    <span
+                      key={g}
+                      className="text-[11px] font-black uppercase tracking-widest bg-secondary text-foreground/80 rounded-sm px-3 py-1 border-l-2 border-primary"
+                    >
+                      {g}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
 
-        {/* Similar */}
-        {similar.length > 0 && (
-          <div className="mt-10 -mx-4 sm:-mx-6">
-            <PlexRow
-              title="More Like This"
-              icon={<Zap className="h-5 w-5 text-primary" />}
-              items={similar}
-              isLoading={similarQ.isLoading}
-            />
-          </div>
+            {/* Cast */}
+            {details?.star && <PlexCastRow cast={details.star} />}
+
+            {/* Downloads */}
+            <div className="max-w-2xl">
+              <InlineDownloadPicker
+                tmdbId={tmdbLikeId}
+                title={title}
+                posterUrl={item?.imageUrl}
+                year={year}
+                season={mediaType === "tv" ? season : undefined}
+                episode={mediaType === "tv" ? episode : undefined}
+                plexDetailPath={detailPath}
+              />
+            </div>
+
+            {/* Similar */}
+            {similar.length > 0 && (
+              <div className="-mx-4 sm:-mx-6">
+                <PlexRow
+                  title="More Like This"
+                  icon={<Zap className="h-5 w-5 text-primary" />}
+                  items={similar}
+                  isLoading={similarQ.isLoading}
+                />
+              </div>
+            )}
+          </section>
         )}
       </div>
       <BottomNav />
