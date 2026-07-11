@@ -206,7 +206,7 @@ const VideoPlayer = ({
 
     // ---------- Online playback ----------
     try {
-      const resolved = await plexhd.resolveDetailPath(title, year, type);
+      const resolved = await plexhd.resolveDetailPath(title, year, type, { originalTitle, runtimeMinutes });
       if (isStale()) return;
       if (!resolved) {
         setStatus("error");
