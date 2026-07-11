@@ -69,10 +69,7 @@ const App = () => {
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/browse" element={<Browse />} />
-                  <Route path="/movie/:id" element={<MovieDetail />} />
-                  <Route path="/series/:id" element={<SeriesDetail />} />
-                  <Route path="/watch/movie/:id" element={<WatchMovie />} />
-                  <Route path="/watch/tv/:id" element={<WatchTV />} />
+                  {/* Legacy TMDB routes removed — content now flows exclusively through PlexHD */}
                   <Route path="/p/movie/:detailPath" element={<PlexMovieDetail />} />
                   <Route path="/p/tv/:detailPath" element={<PlexSeriesDetail />} />
                   <Route path="/p/watch/movie/:detailPath" element={<PlexWatch mediaType="movie" />} />
