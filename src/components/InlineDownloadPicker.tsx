@@ -14,6 +14,9 @@ interface Props {
   year?: string;
   season?: number;
   episode?: number;
+  /** Extra matching signals from TMDB. */
+  originalTitle?: string;
+  runtimeMinutes?: number;
 }
 
 /**
@@ -22,7 +25,7 @@ interface Props {
  * quality they want and the download starts.
  */
 export const InlineDownloadPicker = ({
-  tmdbId, title, posterUrl, year, season, episode,
+  tmdbId, title, posterUrl, year, season, episode, originalTitle, runtimeMinutes,
 }: Props) => {
   const navigate = useNavigate();
   const { user } = useAuth();
