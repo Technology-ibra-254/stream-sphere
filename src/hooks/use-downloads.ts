@@ -279,6 +279,14 @@ export const downloadsManager = {
 
   list: () => state,
 
+  /** Insert a remote-only entry (from another device). Skips if already present. */
+  injectRemote(item: DownloadItem) {
+    if (state.some((d) => d.id === item.id)) return;
+    state = [...state, item];
+    emit();
+  },
+
+
   enqueue(
     meta: Omit<
       DownloadItem,
