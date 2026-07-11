@@ -110,6 +110,7 @@ const WatchTV = () => {
           tmdbId={show.id}
           type="tv"
           title={show.name || ""}
+          originalTitle={(show as { original_name?: string }).original_name}
           year={(show.first_air_date || "").slice(0, 4)}
           season={Number(season)}
           episode={Number(episode)}
