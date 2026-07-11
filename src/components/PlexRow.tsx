@@ -7,6 +7,8 @@ import type { PlexItem } from "@/hooks/use-plexhd";
 interface Props {
   title: string;
   icon?: ReactNode;
+  /** Optional small poster/artwork image shown in place of the Lucide icon. */
+  iconImage?: string;
   items: PlexItem[] | undefined;
   isLoading?: boolean;
   /** Called when the row is scrolled near its right edge. Enables endless scroll. */
