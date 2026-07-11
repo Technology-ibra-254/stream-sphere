@@ -1,5 +1,5 @@
-import { useRef, type ReactNode } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useRef, useEffect, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import PlexCard from "./PlexCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { PlexItem } from "@/hooks/use-plexhd";
@@ -9,16 +9,34 @@ interface Props {
   icon?: ReactNode;
   items: PlexItem[] | undefined;
   isLoading?: boolean;
+  /** Called when the row is scrolled near its right edge. Enables endless scroll. */
+  onLoadMore?: () => void;
+  hasMore?: boolean;
+  isFetchingMore?: boolean;
 }
 
-const PlexRow = ({ title, icon, items, isLoading }: Props) => {
+const PlexRow = ({ title, icon, items, isLoading, onLoadMore, hasMore, isFetchingMore }: Props) => {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
   const scroll = (dir: "left" | "right") => {
     if (!scrollRef.current) return;
     const amount = scrollRef.current.clientWidth * 0.75;
     scrollRef.current.scrollBy({ left: dir === "left" ? -amount : amount, behavior: "smooth" });
   };
+
+  useEffect(() => {
+    if (!onLoadMore || !sentinelRef.current || !scrollRef.current) return;
+    const el = sentinelRef.current;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && hasMore && !isFetchingMore) onLoadMore();
+      },
+      { root: scrollRef.current, rootMargin: "0px 400px 0px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [onLoadMore, hasMore, isFetchingMore, items?.length]);
 
   if (!isLoading && (!items || items.length === 0)) return null;
 
@@ -49,7 +67,22 @@ const PlexRow = ({ title, icon, items, isLoading }: Props) => {
                   <Skeleton className="aspect-[2/3] rounded-xl" />
                 </div>
               ))
-            : items?.map((it) => <PlexCard key={it.subjectId || it.detailPath} item={it} />)}
+            : items?.map((it, idx) => (
+                <PlexCard key={`${it.subjectId || it.detailPath}-${idx}`} item={it} />
+              ))}
+
+          {onLoadMore && hasMore && (
+            <div
+              ref={sentinelRef}
+              className="flex-shrink-0 w-[150px] sm:w-[170px] flex items-center justify-center"
+            >
+              {isFetchingMore ? (
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+              ) : (
+                <Skeleton className="w-full aspect-[2/3] rounded-xl" />
+              )}
+            </div>
+          )}
         </div>
       </div>
     </section>

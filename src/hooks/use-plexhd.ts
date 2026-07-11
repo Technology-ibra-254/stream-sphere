@@ -1,5 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { plexhd, type PlexHDSearchItem } from "@/services/plexhd";
+import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
+import { plexhd, type PlexHDSearchItem, type PlexHDPager } from "@/services/plexhd";
 
 /**
  * PlexHD-native listing hooks. Every item returned by these endpoints has a
@@ -56,6 +56,32 @@ export const usePlexByCountry = (
   useQuery({
     queryKey: ["plex-country", type, country, page],
     queryFn: async () => (await plexhd.filter({ type, country, page })).items ?? [],
+    staleTime: stale,
+    enabled: !!country,
+  });
+
+/** Infinite (endless-scroll) version of the genre filter. */
+export const usePlexByGenreInfinite = (type: 1 | 2, genre: string) =>
+  useInfiniteQuery({
+    queryKey: ["plex-genre-inf", type, genre],
+    initialPageParam: 1 as number | string,
+    queryFn: async ({ pageParam }) =>
+      plexhd.filter({ type, genre, page: pageParam ?? 1 }),
+    getNextPageParam: (last: { items: PlexHDSearchItem[]; pager?: PlexHDPager }) =>
+      last.pager?.hasMore ? last.pager?.nextPage ?? undefined : undefined,
+    staleTime: stale,
+    enabled: !!genre,
+  });
+
+/** Infinite (endless-scroll) version of the country filter. */
+export const usePlexByCountryInfinite = (type: 1 | 2, country: string) =>
+  useInfiniteQuery({
+    queryKey: ["plex-country-inf", type, country],
+    initialPageParam: 1 as number | string,
+    queryFn: async ({ pageParam }) =>
+      plexhd.filter({ type, country, page: pageParam ?? 1 }),
+    getNextPageParam: (last: { items: PlexHDSearchItem[]; pager?: PlexHDPager }) =>
+      last.pager?.hasMore ? last.pager?.nextPage ?? undefined : undefined,
     staleTime: stale,
     enabled: !!country,
   });

@@ -15,8 +15,9 @@ import {
   usePlexHome,
   usePlexTrending,
   usePlexRanking,
-  usePlexByGenre,
-  usePlexByCountry,
+  usePlexByGenreInfinite,
+  usePlexByCountryInfinite,
+  type PlexItem,
 } from "@/hooks/use-plexhd";
 
 const SPLASH_SHOWN_KEY = "iblix_splash_shown";
@@ -51,27 +52,43 @@ const Index = () => {
   const topMovies = usePlexRanking("movie");
   const topSeries = usePlexRanking("tv");
 
-  const action = usePlexByGenre(1, "Action");
-  const comedy = usePlexByGenre(1, "Comedy");
-  const horror = usePlexByGenre(1, "Horror");
-  const romance = usePlexByGenre(1, "Romance");
-  const thriller = usePlexByGenre(1, "Thriller");
-  const sciFi = usePlexByGenre(1, "Sci-Fi");
-  const animation = usePlexByGenre(1, "Animation");
+  const action = usePlexByGenreInfinite(1, "Action");
+  const comedy = usePlexByGenreInfinite(1, "Comedy");
+  const horror = usePlexByGenreInfinite(1, "Horror");
+  const romance = usePlexByGenreInfinite(1, "Romance");
+  const thriller = usePlexByGenreInfinite(1, "Thriller");
+  const sciFi = usePlexByGenreInfinite(1, "Sci-Fi");
+  const animation = usePlexByGenreInfinite(1, "Animation");
+  const adventure = usePlexByGenreInfinite(1, "Adventure");
+  const crime = usePlexByGenreInfinite(1, "Crime");
+  const mystery = usePlexByGenreInfinite(1, "Mystery");
+  const fantasy = usePlexByGenreInfinite(1, "Fantasy");
 
-  const seriesDrama = usePlexByGenre(2, "Drama");
-  const seriesComedy = usePlexByGenre(2, "Comedy");
+  const seriesDrama = usePlexByGenreInfinite(2, "Drama");
+  const seriesComedy = usePlexByGenreInfinite(2, "Comedy");
+  const seriesAction = usePlexByGenreInfinite(2, "Action");
+  const seriesMystery = usePlexByGenreInfinite(2, "Mystery");
 
-  const fromUS = usePlexByCountry(1, "United States");
-  const fromIndia = usePlexByCountry(1, "India");
-  const fromKorea = usePlexByCountry(2, "Korea");
-  const fromNigeria = usePlexByCountry(1, "Nigeria");
+  const fromUS = usePlexByCountryInfinite(1, "United States");
+  const fromIndia = usePlexByCountryInfinite(1, "India");
+  const fromKorea = usePlexByCountryInfinite(2, "Korea");
+  const fromNigeria = usePlexByCountryInfinite(1, "Nigeria");
 
-  const heroItems = (() => {
+  // Flatten `useInfiniteQuery` pages into a single array of items.
+  const flat = (q: { data?: { pages?: { items?: PlexItem[] }[] } }): PlexItem[] =>
+    q.data?.pages?.flatMap((p) => p.items ?? []) ?? [];
+
+  // Build a diversified "Mixed Picks" pool by interleaving across genres so no
+  // single genre (e.g. Romance) dominates the visible cards.
+  const mixedPicks = (() => {
     const seen = new Set<string>();
-    const out: typeof trending.data = [] as any;
-    const pools = [trending.data ?? [], topMovies.data ?? [], topSeries.data ?? [], home.data ?? []];
-    const max = Math.max(...pools.map((p) => p.length));
+    const pools: PlexItem[][] = [
+      flat(action), flat(thriller), flat(sciFi), flat(horror),
+      flat(adventure), flat(crime), flat(fantasy), flat(mystery),
+      flat(comedy), flat(animation), flat(romance),
+    ];
+    const out: PlexItem[] = [];
+    const max = Math.max(0, ...pools.map((p) => p.length));
     for (let i = 0; i < max; i++) {
       for (const pool of pools) {
         const it = pool[i];
@@ -83,6 +100,32 @@ const Index = () => {
     }
     return out;
   })();
+
+  const heroItems = (() => {
+    const seen = new Set<string>();
+    const out: PlexItem[] = [];
+    const pools = [trending.data ?? [], topMovies.data ?? [], topSeries.data ?? [], home.data ?? []];
+    const max = Math.max(0, ...pools.map((p) => p.length));
+    for (let i = 0; i < max; i++) {
+      for (const pool of pools) {
+        const it = pool[i];
+        if (it && !seen.has(it.detailPath)) {
+          seen.add(it.detailPath);
+          out.push(it);
+        }
+      }
+    }
+    return out;
+  })();
+
+  // Helper to wire an infinite-query hook into a PlexRow with endless scroll.
+  const rowProps = (q: ReturnType<typeof usePlexByGenreInfinite>) => ({
+    items: flat(q),
+    isLoading: q.isLoading,
+    onLoadMore: () => q.fetchNextPage(),
+    hasMore: !!q.hasNextPage,
+    isFetchingMore: q.isFetchingNextPage,
+  });
 
   return (
     <>
@@ -97,25 +140,32 @@ const Index = () => {
           <ContinueWatchingRow />
 
           <PlexRow title="Trending Now" icon={<Flame className="h-5 w-5 text-primary" />} items={trending.data} isLoading={trending.isLoading} />
+          <PlexRow title="Mixed Picks" icon={<Sparkles className="h-5 w-5 text-primary" />} items={mixedPicks} isLoading={action.isLoading && thriller.isLoading} />
           <PlexRow title="Featured" icon={<Sparkles className="h-5 w-5 text-primary" />} items={home.data} isLoading={home.isLoading} />
           <PlexRow title="Top Movies" icon={<Crown className="h-5 w-5 text-primary" />} items={topMovies.data} isLoading={topMovies.isLoading} />
           <PlexRow title="Top Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} items={topSeries.data} isLoading={topSeries.isLoading} />
 
-          <PlexRow title="Action" items={action.data} isLoading={action.isLoading} />
-          <PlexRow title="Comedy" items={comedy.data} isLoading={comedy.isLoading} />
-          <PlexRow title="Horror" items={horror.data} isLoading={horror.isLoading} />
-          <PlexRow title="Romance" items={romance.data} isLoading={romance.isLoading} />
-          <PlexRow title="Thriller" items={thriller.data} isLoading={thriller.isLoading} />
-          <PlexRow title="Sci-Fi" items={sciFi.data} isLoading={sciFi.isLoading} />
-          <PlexRow title="Animation" items={animation.data} isLoading={animation.isLoading} />
+          <PlexRow title="Action" {...rowProps(action)} />
+          <PlexRow title="Thriller" {...rowProps(thriller)} />
+          <PlexRow title="Sci-Fi" {...rowProps(sciFi)} />
+          <PlexRow title="Horror" {...rowProps(horror)} />
+          <PlexRow title="Adventure" {...rowProps(adventure)} />
+          <PlexRow title="Crime" {...rowProps(crime)} />
+          <PlexRow title="Mystery" {...rowProps(mystery)} />
+          <PlexRow title="Fantasy" {...rowProps(fantasy)} />
+          <PlexRow title="Comedy" {...rowProps(comedy)} />
+          <PlexRow title="Animation" {...rowProps(animation)} />
+          <PlexRow title="Romance" {...rowProps(romance)} />
 
-          <PlexRow title="Drama Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} items={seriesDrama.data} isLoading={seriesDrama.isLoading} />
-          <PlexRow title="Comedy Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} items={seriesComedy.data} isLoading={seriesComedy.isLoading} />
+          <PlexRow title="Drama Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} {...rowProps(seriesDrama)} />
+          <PlexRow title="Action Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} {...rowProps(seriesAction)} />
+          <PlexRow title="Mystery Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} {...rowProps(seriesMystery)} />
+          <PlexRow title="Comedy Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} {...rowProps(seriesComedy)} />
 
-          <PlexRow title="From the United States" icon={<Globe2 className="h-5 w-5 text-primary" />} items={fromUS.data} isLoading={fromUS.isLoading} />
-          <PlexRow title="From India" icon={<Globe2 className="h-5 w-5 text-primary" />} items={fromIndia.data} isLoading={fromIndia.isLoading} />
-          <PlexRow title="From Korea" icon={<Globe2 className="h-5 w-5 text-primary" />} items={fromKorea.data} isLoading={fromKorea.isLoading} />
-          <PlexRow title="From Nigeria" icon={<Globe2 className="h-5 w-5 text-primary" />} items={fromNigeria.data} isLoading={fromNigeria.isLoading} />
+          <PlexRow title="From the United States" icon={<Globe2 className="h-5 w-5 text-primary" />} {...rowProps(fromUS)} />
+          <PlexRow title="From India" icon={<Globe2 className="h-5 w-5 text-primary" />} {...rowProps(fromIndia)} />
+          <PlexRow title="From Korea" icon={<Globe2 className="h-5 w-5 text-primary" />} {...rowProps(fromKorea)} />
+          <PlexRow title="From Nigeria" icon={<Globe2 className="h-5 w-5 text-primary" />} {...rowProps(fromNigeria)} />
         </div>
 
         <BottomNav />
