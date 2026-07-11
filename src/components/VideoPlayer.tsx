@@ -46,7 +46,7 @@ interface VideoPlayerProps {
  */
 const VideoPlayer = ({
   tmdbId, type, title, year, season = 0, episode = 0, posterUrl,
-  originalTitle, runtimeMinutes, onSourcesResolved,
+  originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved,
   nextEpisode, onPlayNext,
 }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
