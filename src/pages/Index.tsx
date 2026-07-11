@@ -1,7 +1,7 @@
 import { App as CapacitorApp } from "@capacitor/app";
 import { Dialog } from "@capacitor/dialog";
 import { Capacitor } from "@capacitor/core";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import { Flame, Crown, MonitorPlay, Sparkles, Globe2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import PlexHero from "@/components/PlexHero";
