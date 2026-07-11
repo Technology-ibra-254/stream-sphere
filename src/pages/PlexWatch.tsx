@@ -144,6 +144,8 @@ const PlexWatch = ({ mediaType }: Props) => {
           episode={episode}
           posterUrl={item?.imageUrl}
           plexDetailPath={detailPath}
+          onSourcesResolved={handleSourcesResolved}
+          selectedCaptionUrl={selectedCaptionUrl}
         />
       </div>
 
