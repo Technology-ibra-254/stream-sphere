@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Plus, Check, Star, Zap, ChevronDown, Play } from "lucide-react";
+import { ArrowLeft, Plus, Check, Star, Zap, ChevronDown, Play, Subtitles, Download as DownloadIcon, Info, ListVideo } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import VideoPlayer from "@/components/VideoPlayer";
@@ -8,6 +8,7 @@ import PlexRow from "@/components/PlexRow";
 import PlexCastRow from "@/components/PlexCastRow";
 import { Button } from "@/components/ui/button";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
+import type { PlexHDCaption, PlexHDStream } from "@/services/plexhd";
 import {
   decodeDetail,
   detailPathToId,
