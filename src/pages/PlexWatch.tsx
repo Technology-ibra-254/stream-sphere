@@ -106,8 +106,11 @@ const PlexWatch = ({ mediaType }: Props) => {
     }
   };
 
-  // Revoke cached blob URLs on unmount / title change to avoid leaks.
+  // On title/episode change: reset subtitle selection back to Off, clear cached
+  // captions, and revoke any blob URLs to avoid leaks.
   useEffect(() => {
+    setSelectedCaptionUrl(null);
+    setCaptions([]);
     const cache = captionBlobRef.current;
     return () => {
       cache.forEach((url) => {
