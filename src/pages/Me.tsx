@@ -11,7 +11,7 @@ const SettingsIcon = SettingsGearIcon;
 import { useAuth } from "@/contexts/AuthContext";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
 import { useProfile } from "@/hooks/use-profile";
-import { posterUrl } from "@/lib/tmdb";
+import { encodeDetail } from "@/hooks/use-plexhd";
 import { toast } from "@/hooks/use-toast";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
