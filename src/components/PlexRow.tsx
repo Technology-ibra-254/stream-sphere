@@ -17,7 +17,7 @@ interface Props {
   isFetchingMore?: boolean;
 }
 
-const PlexRow = ({ title, icon, items, isLoading, onLoadMore, hasMore, isFetchingMore }: Props) => {
+const PlexRow = ({ title, icon, iconImage, items, isLoading, onLoadMore, hasMore, isFetchingMore }: Props) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
@@ -45,7 +45,16 @@ const PlexRow = ({ title, icon, items, isLoading, onLoadMore, hasMore, isFetchin
   return (
     <section className="relative py-4">
       <h2 className="text-lg sm:text-xl font-bold text-foreground mb-3 px-4 sm:px-6 flex items-center gap-2">
-        {icon}
+        {iconImage ? (
+          <img
+            src={iconImage}
+            alt=""
+            className="h-6 w-6 rounded-md object-cover shadow-sm"
+            loading="lazy"
+          />
+        ) : (
+          icon
+        )}
         {title}
       </h2>
       <div className="group relative">
