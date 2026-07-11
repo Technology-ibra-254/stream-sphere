@@ -12,6 +12,8 @@ export interface WatchProgress {
   episodeName?: string;
   progress?: number; // seconds
   duration?: number; // seconds
+  /** PlexHD detail path — presence marks the entry as coming from the PlexHD catalog. */
+  plexDetailPath?: string;
 }
 
 const WATCHLIST_KEY = "iblix_watchlist";
