@@ -17,12 +17,16 @@ interface DownloadSheetProps {
   year?: string;
   season?: number;
   episode?: number;
+  /** Extra matching signals from TMDB. */
+  originalTitle?: string;
+  runtimeMinutes?: number;
   /** Optional: skip resolution by passing streams already fetched by the player. */
   streams?: PlexHDStream[];
 }
 
 export const DownloadSheet = ({
-  open, onClose, tmdbId, title, posterUrl, year, season, episode, streams: streamsProp,
+  open, onClose, tmdbId, title, posterUrl, year, season, episode,
+  originalTitle, runtimeMinutes, streams: streamsProp,
 }: DownloadSheetProps) => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -38,7 +42,7 @@ export const DownloadSheet = ({
       setLoading(true); setError("");
       try {
         const mediaType = typeof season === "number" && season > 0 ? "tv" : "movie";
-        const resolved = await plexhd.resolveDetailPath(title, year, mediaType);
+        const resolved = await plexhd.resolveDetailPath(title, year, mediaType, { originalTitle, runtimeMinutes });
         if (!resolved) throw new Error("iBlix source currently unavailable. Try after some time.");
         const src = await plexhd.vidSource(
           resolved.detailPath,
@@ -56,7 +60,7 @@ export const DownloadSheet = ({
       }
     })();
     return () => { cancelled = true; };
-  }, [open, user, title, year, season, episode, streamsProp]);
+  }, [open, user, title, year, season, episode, originalTitle, runtimeMinutes, streamsProp]);
 
   const handleDownload = (s: PlexHDStream) => {
     const safe = title.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_") || "video";

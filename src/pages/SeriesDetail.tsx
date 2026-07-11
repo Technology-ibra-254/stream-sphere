@@ -249,6 +249,7 @@ const SeriesDetail = () => {
         onClose={() => setShowDownload(false)}
         tmdbId={show.id}
         title={show.name || ""}
+        originalTitle={(show as { original_name?: string }).original_name}
         posterUrl={posterUrl(show.poster_path)}
         year={(show.first_air_date || "").slice(0, 4)}
         season={dlEp?.s ?? Number(selectedSeason)}

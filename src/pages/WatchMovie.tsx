@@ -64,6 +64,8 @@ const WatchMovie = () => {
           tmdbId={movie.id}
           type="movie"
           title={movie.title || movie.name || ""}
+          originalTitle={(movie as { original_title?: string }).original_title}
+          runtimeMinutes={movie.runtime}
           year={(movie.release_date || "").slice(0, 4)}
           posterUrl={movie.backdrop_path ? backdropUrl(movie.backdrop_path) : posterUrl(movie.poster_path)}
         />
@@ -104,6 +106,8 @@ const WatchMovie = () => {
         onClose={() => setShowDownload(false)}
         tmdbId={movie.id}
         title={title}
+        originalTitle={(movie as { original_title?: string }).original_title}
+        runtimeMinutes={movie.runtime}
         posterUrl={poster}
         year={(movie.release_date || "").slice(0, 4)}
       />

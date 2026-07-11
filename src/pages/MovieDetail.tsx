@@ -123,6 +123,8 @@ const MovieDetail = () => {
             <InlineDownloadPicker
               tmdbId={movie.id}
               title={movie.title || ""}
+              originalTitle={(movie as { original_title?: string }).original_title}
+              runtimeMinutes={movie.runtime}
               posterUrl={posterUrl(movie.poster_path)}
               year={year}
             />
