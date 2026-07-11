@@ -150,6 +150,12 @@ const PlexHero = ({ items: allItems }: Props) => {
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.35 }}
           >
+            <div className="flex justify-center mb-2">
+              <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wider ${badgeMeta[badge].className}`}>
+                <BadgeIcon className="h-3 w-3" />
+                {badge}
+              </span>
+            </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground truncate">{item.title}</h1>
             <p className="mt-1 text-xs sm:text-sm text-muted-foreground flex items-center justify-center gap-2 flex-wrap">
               {year && <span className="font-bold text-foreground/90">{year}</span>}
