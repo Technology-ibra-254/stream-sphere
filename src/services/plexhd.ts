@@ -9,13 +9,22 @@ export interface PlexHDSearchItem {
   subjectId: string;
   type: number; // 1 movie, 2 series
   title: string;
+  description?: string;
   imdbRatingValue?: string;
   imageUrl?: string;
   releaseDate?: string;
   genre?: string;
-  duration?: number;
+  duration?: number | string;
   detailPath: string;
   countryName?: string;
+}
+
+export interface PlexHDPager {
+  hasMore: boolean;
+  nextPage?: string;
+  page?: string;
+  perPage?: number;
+  totalCount?: number;
 }
 
 export interface PlexHDStream {
@@ -70,7 +79,19 @@ function ssSet(key: string, value: unknown) {
 
 export const plexhd = {
   search: (keyword: string, page = 1) =>
-    callJson<{ items: PlexHDSearchItem[]; pager?: unknown }>("search", { keyword, page }),
+    callJson<{ items: PlexHDSearchItem[]; pager?: PlexHDPager }>("search", { keyword, page }),
+
+  // ---------- Native catalog endpoints ----------
+  home: () => callJson<{ data: PlexHDSearchItem[] }>("home", {}),
+  trending: () => callJson<{ response: PlexHDSearchItem[] }>("trending", {}),
+  rankingList: () => callJson<{ response: PlexHDSearchItem[] }>("ranking-list", {}),
+  filter: (params: { type?: 1 | 2; genre?: string; country?: string; page?: number | string }) =>
+    callJson<{ items: PlexHDSearchItem[]; pager?: PlexHDPager }>("filter", {
+      ...(params.type ? { type: params.type } : {}),
+      ...(params.genre ? { genre: params.genre } : {}),
+      ...(params.country ? { country: params.country } : {}),
+      page: params.page ?? 1,
+    }),
 
   async vidSource(detailPath: string, sea = 0, eps = 0): Promise<PlexHDVidSource> {
     const key = `plexhd:vid:${detailPath}:${sea}:${eps}`;
@@ -82,6 +103,7 @@ export const plexhd = {
     ssSet(key, res);
     return res;
   },
+
 
 
   // Given a TMDB title, find best matching PlexHD detailPath.
@@ -158,7 +180,7 @@ export const plexhd = {
             // Runtime — strongest independent signal after title.
             // PlexHD `duration` is in seconds for movies.
             if (runtimeMin && it.duration && it.type === 1) {
-              const itMin = it.duration / 60;
+              const itMin = Number(it.duration) / 60;
               const diff = Math.abs(itMin - runtimeMin);
               if (diff <= 5) score += 12;
               else if (diff <= 15) score += 4;

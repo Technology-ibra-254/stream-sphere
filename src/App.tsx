@@ -16,6 +16,9 @@ const MovieDetail = lazy(() => import("./pages/MovieDetail"));
 const SeriesDetail = lazy(() => import("./pages/SeriesDetail"));
 const WatchMovie = lazy(() => import("./pages/WatchMovie"));
 const WatchTV = lazy(() => import("./pages/WatchTV"));
+const PlexMovieDetail = lazy(() => import("./pages/PlexMovieDetail"));
+const PlexSeriesDetail = lazy(() => import("./pages/PlexSeriesDetail"));
+const PlexWatch = lazy(() => import("./pages/PlexWatch"));
 const Search = lazy(() => import("./pages/Search"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Settings = lazy(() => import("./pages/Settings"));
@@ -74,6 +77,10 @@ const App = () => {
                   <Route path="/series/:id" element={<SeriesDetail />} />
                   <Route path="/watch/movie/:id" element={<WatchMovie />} />
                   <Route path="/watch/tv/:id" element={<WatchTV />} />
+                  <Route path="/p/movie/:detailPath" element={<PlexMovieDetail />} />
+                  <Route path="/p/tv/:detailPath" element={<PlexSeriesDetail />} />
+                  <Route path="/p/watch/movie/:detailPath" element={<PlexWatch mediaType="movie" />} />
+                  <Route path="/p/watch/tv/:detailPath" element={<PlexWatch mediaType="tv" />} />
                   <Route path="/search" element={<Search />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/settings" element={<Settings />} />

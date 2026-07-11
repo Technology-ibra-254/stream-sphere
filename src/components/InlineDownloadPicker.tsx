@@ -17,6 +17,8 @@ interface Props {
   /** Extra matching signals from TMDB. */
   originalTitle?: string;
   runtimeMinutes?: number;
+  /** When set, skip resolution and use this PlexHD detailPath directly. */
+  plexDetailPath?: string;
 }
 
 /**
@@ -25,7 +27,7 @@ interface Props {
  * quality they want and the download starts.
  */
 export const InlineDownloadPicker = ({
-  tmdbId, title, posterUrl, year, season, episode, originalTitle, runtimeMinutes,
+  tmdbId, title, posterUrl, year, season, episode, originalTitle, runtimeMinutes, plexDetailPath,
 }: Props) => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -40,11 +42,15 @@ export const InlineDownloadPicker = ({
     (async () => {
       setLoading(true); setError("");
       try {
-        const mediaType = typeof season === "number" && season > 0 ? "tv" : "movie";
-        const resolved = await plexhd.resolveDetailPath(title, year, mediaType, { originalTitle, runtimeMinutes });
-        if (!resolved) throw new Error("iBlix source currently unavailable. Try after some time.");
+        let dp = plexDetailPath;
+        if (!dp) {
+          const mediaType = typeof season === "number" && season > 0 ? "tv" : "movie";
+          const resolved = await plexhd.resolveDetailPath(title, year, mediaType, { originalTitle, runtimeMinutes });
+          if (!resolved) throw new Error("iBlix source currently unavailable. Try after some time.");
+          dp = resolved.detailPath;
+        }
         const src = await plexhd.vidSource(
-          resolved.detailPath,
+          dp,
           typeof season === "number" ? season : 0,
           typeof episode === "number" ? episode : 0,
         );
@@ -59,7 +65,7 @@ export const InlineDownloadPicker = ({
       }
     })();
     return () => { cancelled = true; };
-  }, [user, title, year, season, episode, originalTitle, runtimeMinutes]);
+  }, [user, title, year, season, episode, originalTitle, runtimeMinutes, plexDetailPath]);
 
   const handleDownload = (s: PlexHDStream) => {
     const safe = title.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_") || "video";

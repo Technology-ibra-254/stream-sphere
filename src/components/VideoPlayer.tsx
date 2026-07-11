@@ -29,6 +29,8 @@ interface VideoPlayerProps {
   /** Extra matching signals from TMDB — improve PlexHD resolution accuracy. */
   originalTitle?: string;
   runtimeMinutes?: number;
+  /** When set, skip title-matching entirely and use this PlexHD detailPath directly. */
+  plexDetailPath?: string;
   onSourcesResolved?: (sources: PlexHDStream[], captions: PlexHDCaption[]) => void;
   nextEpisode?: NextEpisodeInfo | null;
   onPlayNext?: () => void;
@@ -44,7 +46,7 @@ interface VideoPlayerProps {
  */
 const VideoPlayer = ({
   tmdbId, type, title, year, season = 0, episode = 0, posterUrl,
-  originalTitle, runtimeMinutes, onSourcesResolved,
+  originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved,
   nextEpisode, onPlayNext,
 }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -206,16 +208,20 @@ const VideoPlayer = ({
 
     // ---------- Online playback ----------
     try {
-      const resolved = await plexhd.resolveDetailPath(title, year, type, { originalTitle, runtimeMinutes });
-      if (isStale()) return;
-      if (!resolved) {
-        setStatus("error");
-        setErrorMsg("iBlix source currently unavailable. Try after some time.");
-        return;
+      let dp = plexDetailPath;
+      if (!dp) {
+        const resolved = await plexhd.resolveDetailPath(title, year, type, { originalTitle, runtimeMinutes });
+        if (isStale()) return;
+        if (!resolved) {
+          setStatus("error");
+          setErrorMsg("iBlix source currently unavailable. Try after some time.");
+          return;
+        }
+        dp = resolved.detailPath;
       }
       const seaArg = type === "tv" ? season : 0;
       const epsArg = type === "tv" ? episode : 0;
-      const src = await plexhd.vidSource(resolved.detailPath, seaArg, epsArg);
+      const src = await plexhd.vidSource(dp, seaArg, epsArg);
       if (isStale()) return;
       if (!src.stream?.length) {
         setStatus("error");
@@ -234,7 +240,7 @@ const VideoPlayer = ({
       setStatus("error");
       setErrorMsg(e instanceof Error ? e.message : "Failed to load stream");
     }
-  }, [title, year, type, season, episode, originalTitle, runtimeMinutes, onSourcesResolved]);
+  }, [title, year, type, season, episode, originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved]);
 
   useEffect(() => { void loadSources(); }, [loadSources]);
 
