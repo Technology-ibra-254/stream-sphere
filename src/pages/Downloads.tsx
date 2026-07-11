@@ -13,7 +13,9 @@ import {
   ChevronRight,
   X,
   RefreshCw,
+  CloudDownload,
 } from "lucide-react";
+import { toast } from "sonner";
 const logoMark = { url: "/iblix-logo-mark.jpg" };
 import { useNavigate } from "react-router-dom";
 
@@ -222,14 +224,15 @@ const Downloads = () => {
             {cloudOnly.length > 0 && (
               <Section title="Available on your other devices">
                 {cloudOnly.map((d) => (
-                  <DownloadRow
+                  <CloudDownloadRow
                     key={d.id}
                     item={d}
-                    onPlay={() => downloadsManager.rehydrate(d.id)}
-                    menuOpen={openMenu === d.id}
-                    onToggleMenu={() =>
-                      setOpenMenu(openMenu === d.id ? null : d.id)
-                    }
+                    onRehydrate={() => {
+                      downloadsManager.rehydrate(d.id);
+                      toast.success("Downloading to this device", {
+                        description: `${d.title}${d.type === "tv" && d.season ? ` • S${d.season} E${d.episode}` : ""} • ${d.quality}p`,
+                      });
+                    }}
                     onRequestDelete={() => setPendingDelete(d)}
                   />
                 ))}
@@ -497,5 +500,62 @@ const DownloadRow = ({
     </div>
   );
 };
+
+const CloudDownloadRow = ({
+  item,
+  onRehydrate,
+  onRequestDelete,
+}: {
+  item: DownloadItem;
+  onRehydrate: () => void;
+  onRequestDelete: () => void;
+}) => {
+  const [starting, setStarting] = useState(false);
+  const size = item.sizeMB
+    ? `${item.sizeMB < 1024 ? `${Math.round(item.sizeMB)} MB` : `${(item.sizeMB / 1024).toFixed(1)} GB`}`
+    : null;
+
+  return (
+    <div className="relative flex gap-3 items-center rounded-xl bg-neutral-700/40 hover:bg-neutral-700/60 transition-colors p-2.5">
+      <div className="relative w-32 h-20 rounded-lg overflow-hidden bg-neutral-800 shrink-0 shadow-lg shadow-black/40">
+        {item.posterUrl ? (
+          <img src={item.posterUrl} alt={item.title} className="w-full h-full object-cover opacity-70" />
+        ) : (
+          <div className="w-full h-full bg-neutral-800" />
+        )}
+        <div className="absolute inset-0 flex items-center justify-center bg-black/50">
+          <CloudDownload className="h-7 w-7 text-white/90" strokeWidth={2} />
+        </div>
+      </div>
+
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-bold truncate">{item.title}</p>
+        <p className="text-[11px] text-neutral-400 mt-0.5 truncate">
+          {item.type === "tv" && item.season
+            ? `S${item.season} E${item.episode} • `
+            : ""}
+          {item.quality}p{size ? ` • ${size}` : ""}
+        </p>
+        <button
+          onClick={() => { setStarting(true); onRehydrate(); }}
+          disabled={starting}
+          className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-red-600 hover:bg-red-500 disabled:opacity-60 text-white text-[11px] font-bold px-3 py-1"
+        >
+          <Download className="h-3 w-3" />
+          {starting ? "Starting…" : "Download to this device"}
+        </button>
+      </div>
+
+      <button
+        onClick={onRequestDelete}
+        className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-neutral-800 transition-colors shrink-0"
+        aria-label="Remove from library"
+      >
+        <Trash2 className="h-4 w-4 text-neutral-400" />
+      </button>
+    </div>
+  );
+};
+
 
 export default Downloads;
