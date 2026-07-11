@@ -35,6 +35,7 @@ const statusLabel: Record<string, string> = {
   paused: "Paused",
   done: "Downloaded",
   error: "Failed",
+  cloud: "On another device",
 };
 
 const Downloads = () => {
@@ -53,8 +54,9 @@ const Downloads = () => {
     [items]
   );
 
-  const inProgress = items.filter((d) => d.status !== "done");
+  const inProgress = items.filter((d) => d.status !== "done" && d.status !== "cloud");
   const completed = items.filter((d) => d.status === "done");
+  const cloudOnly = items.filter((d) => d.status === "cloud");
 
   const playMovie = (item: DownloadItem) => {
     if (!item.localPath) return;
@@ -208,6 +210,22 @@ const Downloads = () => {
                     key={d.id}
                     item={d}
                     onPlay={playMovie}
+                    menuOpen={openMenu === d.id}
+                    onToggleMenu={() =>
+                      setOpenMenu(openMenu === d.id ? null : d.id)
+                    }
+                    onRequestDelete={() => setPendingDelete(d)}
+                  />
+                ))}
+              </Section>
+            )}
+            {cloudOnly.length > 0 && (
+              <Section title="Available on your other devices">
+                {cloudOnly.map((d) => (
+                  <DownloadRow
+                    key={d.id}
+                    item={d}
+                    onPlay={() => downloadsManager.rehydrate(d.id)}
                     menuOpen={openMenu === d.id}
                     onToggleMenu={() =>
                       setOpenMenu(openMenu === d.id ? null : d.id)

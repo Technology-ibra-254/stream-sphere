@@ -50,7 +50,8 @@ export interface DownloadItem {
     | "downloading"
     | "paused"
     | "done"
-    | "error";
+    | "error"
+    | "cloud";
 
   error?: string;
 }
@@ -85,6 +86,12 @@ function emit() {
   listeners.forEach((listener) => listener(state));
 }
 
+function syncItem(id: string) {
+  const item = state.find((d) => d.id === id);
+  if (!item || item.status === "cloud") return;
+  void import("@/services/downloads-sync").then((m) => m.queueRemoteDownload(item));
+}
+
 function update(id: string, patch: Partial<DownloadItem>) {
   state = state.map((item) =>
     item.id === id
@@ -96,6 +103,7 @@ function update(id: string, patch: Partial<DownloadItem>) {
   );
 
   emit();
+  syncItem(id);
 }
 
 /* ---------------- Helpers ---------------- */
@@ -278,6 +286,14 @@ export const downloadsManager = {
 
   list: () => state,
 
+  /** Insert a remote-only entry (from another device). Skips if already present. */
+  injectRemote(item: DownloadItem) {
+    if (state.some((d) => d.id === item.id)) return;
+    state = [...state, item];
+    emit();
+  },
+
+
   enqueue(
     meta: Omit<
       DownloadItem,
@@ -312,9 +328,17 @@ export const downloadsManager = {
     state = [item, ...state];
 
     emit();
+    syncItem(item.id);
 
     void startDownload(item);
 
+  },
+
+  /** Start (or restart) a download for a cloud-only entry from another device. */
+  rehydrate(id: string) {
+    const item = state.find((d) => d.id === id);
+    if (!item || item.status !== "cloud") return;
+    void startDownload({ ...item, status: "queued", progress: 0, received: 0, total: 0 });
   },
 
   /**
@@ -333,6 +357,9 @@ export const downloadsManager = {
     const item = state.find((d) => d.id === id);
     state = state.filter((d) => d.id !== id);
     emit();
+
+    // Remove from remote library too.
+    void import("@/services/downloads-sync").then((m) => m.deleteRemoteDownload(id));
 
     // Purge the underlying file/blob so storage is actually freed.
     if (item) {
