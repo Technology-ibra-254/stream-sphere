@@ -256,6 +256,25 @@ const Index = () => {
               <div className="h-6 w-6 rounded-full border-2 border-primary/40 border-t-primary animate-spin" />
             </div>
           )}
+
+          {gridActive && gridPool.length > 0 && (
+            <section className="px-4 sm:px-6 max-w-7xl mx-auto pt-8">
+              <div className="flex items-center gap-2 mb-4">
+                <Layers className="h-5 w-5 text-primary" />
+                <h2 className="text-xl font-extrabold text-foreground">More to Explore</h2>
+              </div>
+              <div className="grid grid-cols-2 gap-4 sm:gap-5">
+                {gridPool.map((item) => (
+                  <PlexCard key={item.detailPath} item={item} />
+                ))}
+              </div>
+              {anyHasMore && (
+                <div ref={gridSentinelRef} className="h-20 flex items-center justify-center">
+                  <div className="h-6 w-6 rounded-full border-2 border-primary/40 border-t-primary animate-spin" />
+                </div>
+              )}
+            </section>
+          )}
         </div>
 
         <BottomNav />
