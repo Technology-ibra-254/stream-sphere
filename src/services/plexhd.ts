@@ -9,13 +9,22 @@ export interface PlexHDSearchItem {
   subjectId: string;
   type: number; // 1 movie, 2 series
   title: string;
+  description?: string;
   imdbRatingValue?: string;
   imageUrl?: string;
   releaseDate?: string;
   genre?: string;
-  duration?: number;
+  duration?: number | string;
   detailPath: string;
   countryName?: string;
+}
+
+export interface PlexHDPager {
+  hasMore: boolean;
+  nextPage?: string;
+  page?: string;
+  perPage?: number;
+  totalCount?: number;
 }
 
 export interface PlexHDStream {
