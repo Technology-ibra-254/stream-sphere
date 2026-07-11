@@ -219,6 +219,22 @@ const Downloads = () => {
                 ))}
               </Section>
             )}
+            {cloudOnly.length > 0 && (
+              <Section title="Available on your other devices">
+                {cloudOnly.map((d) => (
+                  <DownloadRow
+                    key={d.id}
+                    item={d}
+                    onPlay={() => downloadsManager.rehydrate(d.id)}
+                    menuOpen={openMenu === d.id}
+                    onToggleMenu={() =>
+                      setOpenMenu(openMenu === d.id ? null : d.id)
+                    }
+                    onRequestDelete={() => setPendingDelete(d)}
+                  />
+                ))}
+              </Section>
+            )}
           </div>
         )}
 
