@@ -1,0 +1,59 @@
+import { useRef, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import PlexCard from "./PlexCard";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { PlexItem } from "@/hooks/use-plexhd";
+
+interface Props {
+  title: string;
+  icon?: ReactNode;
+  items: PlexItem[] | undefined;
+  isLoading?: boolean;
+}
+
+const PlexRow = ({ title, icon, items, isLoading }: Props) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const scroll = (dir: "left" | "right") => {
+    if (!scrollRef.current) return;
+    const amount = scrollRef.current.clientWidth * 0.75;
+    scrollRef.current.scrollBy({ left: dir === "left" ? -amount : amount, behavior: "smooth" });
+  };
+
+  if (!isLoading && (!items || items.length === 0)) return null;
+
+  return (
+    <section className="relative py-4">
+      <h2 className="text-lg sm:text-xl font-bold text-foreground mb-3 px-4 sm:px-6 flex items-center gap-2">
+        {icon}
+        {title}
+      </h2>
+      <div className="group relative">
+        <button
+          onClick={() => scroll("left")}
+          className="absolute left-0 top-0 bottom-0 z-10 w-10 hidden md:flex items-center justify-center bg-gradient-to-r from-background/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
+        >
+          <ChevronLeft className="h-6 w-6 text-foreground" />
+        </button>
+        <button
+          onClick={() => scroll("right")}
+          className="absolute right-0 top-0 bottom-0 z-10 w-10 hidden md:flex items-center justify-center bg-gradient-to-l from-background/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
+        >
+          <ChevronRight className="h-6 w-6 text-foreground" />
+        </button>
+
+        <div ref={scrollRef} className="flex gap-3 overflow-x-auto scrollbar-hide px-4 sm:px-6">
+          {isLoading
+            ? Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="flex-shrink-0 w-[150px] sm:w-[170px]">
+                  <Skeleton className="aspect-[2/3] rounded-xl" />
+                </div>
+              ))
+            : items?.map((it) => <PlexCard key={it.subjectId || it.detailPath} item={it} />)}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default PlexRow;
