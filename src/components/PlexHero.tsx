@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Play, Info, ChevronLeft, ChevronRight, Sparkles, Flame, TrendingUp } from "lucide-react";
+import { Play, Info, ChevronLeft, ChevronRight, Clock, Flame, TrendingUp } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { encodeDetail, type PlexItem } from "@/hooks/use-plexhd";
 
