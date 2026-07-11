@@ -26,6 +26,9 @@ interface VideoPlayerProps {
   season?: number;
   episode?: number;
   posterUrl?: string;
+  /** Extra matching signals from TMDB — improve PlexHD resolution accuracy. */
+  originalTitle?: string;
+  runtimeMinutes?: number;
   onSourcesResolved?: (sources: PlexHDStream[], captions: PlexHDCaption[]) => void;
   nextEpisode?: NextEpisodeInfo | null;
   onPlayNext?: () => void;
@@ -40,7 +43,8 @@ interface VideoPlayerProps {
  * - Optional lock overlay that blocks touches without pausing playback.
  */
 const VideoPlayer = ({
-  tmdbId, type, title, year, season = 0, episode = 0, posterUrl, onSourcesResolved,
+  tmdbId, type, title, year, season = 0, episode = 0, posterUrl,
+  originalTitle, runtimeMinutes, onSourcesResolved,
   nextEpisode, onPlayNext,
 }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
