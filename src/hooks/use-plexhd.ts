@@ -10,6 +10,15 @@ export type PlexItem = PlexHDSearchItem;
 
 const stale = 10 * 60 * 1000;
 
+export const usePlexDetails = (subjectId: string | undefined) =>
+  useQuery({
+    queryKey: ["plex-details", subjectId],
+    queryFn: async () => plexhd.details(subjectId!),
+    staleTime: stale,
+    enabled: !!subjectId,
+    retry: 1,
+  });
+
 export const usePlexHome = () =>
   useQuery({
     queryKey: ["plex-home"],
