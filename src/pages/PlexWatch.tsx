@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Plus, Check, Star, Zap, ChevronDown, Play, Subtitles, Download as DownloadIcon, Info, ListVideo } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -40,6 +40,7 @@ const PlexWatch = ({ mediaType }: Props) => {
   const [captions, setCaptions] = useState<PlexHDCaption[]>([]);
   const [selectedCaptionUrl, setSelectedCaptionUrl] = useState<string | null>(null);
   const [tab, setTab] = useState<"details" | "episodes" | "subtitles">("details");
+  const tabsRef = useRef<HTMLDivElement>(null);
 
   const handleSourcesResolved = (_s: PlexHDStream[], caps: PlexHDCaption[]) => {
     setCaptions(caps);
@@ -125,10 +126,11 @@ const PlexWatch = ({ mediaType }: Props) => {
     navigate(`/p/watch/tv/${encodeDetail(detailPath)}?s=${s}&e=${e}`, { state: { item } });
   };
 
-  const detailHref =
-    mediaType === "movie"
-      ? `/p/movie/${encodeDetail(detailPath)}`
-      : `/p/tv/${encodeDetail(detailPath)}`;
+  const showDetailsTab = () => {
+    setTab("details");
+    tabsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
 
   return (
     <div className="relative min-h-screen bg-background">
@@ -174,26 +176,6 @@ const PlexWatch = ({ mediaType }: Props) => {
           <span className="rounded border border-border/70 px-1.5 text-[10px] uppercase tracking-widest text-muted-foreground">HD</span>
         </div>
 
-        {genres.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-5">
-            {genres.map((g) => (
-              <span
-                key={g}
-                className="text-[11px] font-black uppercase tracking-widest bg-secondary text-foreground/80 rounded-sm px-3 py-1 border-l-2 border-primary"
-              >
-                {g}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {description && (
-          <div className="max-w-3xl mb-6">
-            <h3 className="text-[11px] font-black uppercase tracking-widest text-primary mb-2">Overview</h3>
-            <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">{description}</p>
-          </div>
-        )}
-
         <div className="flex flex-wrap gap-3 mb-8">
           <Button
             className="gap-2 bg-primary text-primary-foreground hover:brightness-110 font-black uppercase tracking-wide rounded-md"
@@ -211,14 +193,14 @@ const PlexWatch = ({ mediaType }: Props) => {
           <Button
             variant="outline"
             className="gap-2 font-black uppercase tracking-wide rounded-md"
-            onClick={() => navigate(detailHref, { state: { item } })}
+            onClick={showDetailsTab}
           >
-            Full Details
+            <Info className="h-4 w-4" /> Full Details
           </Button>
         </div>
 
         {/* Tabs — Netflix-style row: Episodes (TV only) · Subtitles · Details */}
-        <div className="flex items-center gap-1 sm:gap-2 border-b border-border/60 mb-6 overflow-x-auto">
+        <div ref={tabsRef} className="flex items-center gap-1 sm:gap-2 border-b border-border/60 mb-6 overflow-x-auto">
           {mediaType === "tv" && (
             <TabButton active={tab === "episodes"} onClick={() => setTab("episodes")} icon={<ListVideo className="h-4 w-4" />} label="Episodes" />
           )}
@@ -331,32 +313,60 @@ const PlexWatch = ({ mediaType }: Props) => {
           </section>
         )}
 
-        {/* Cast */}
-        {details?.star && <PlexCastRow cast={details.star} />}
+        {/* Details tab — full info shown on this page instead of navigating away */}
+        {tab === "details" && (
+          <section className="mb-10 space-y-8">
+            {description && (
+              <div className="max-w-3xl">
+                <h3 className="text-[11px] font-black uppercase tracking-widest text-primary mb-2">Overview</h3>
+                <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">{description}</p>
+              </div>
+            )}
 
-        {/* Downloads */}
-        <div className="max-w-2xl mt-8">
-          <InlineDownloadPicker
-            tmdbId={tmdbLikeId}
-            title={title}
-            posterUrl={item?.imageUrl}
-            year={year}
-            season={mediaType === "tv" ? season : undefined}
-            episode={mediaType === "tv" ? episode : undefined}
-            plexDetailPath={detailPath}
-          />
-        </div>
+            {genres.length > 0 && (
+              <div>
+                <h3 className="text-[11px] font-black uppercase tracking-widest text-primary mb-2">Genres</h3>
+                <div className="flex flex-wrap gap-2">
+                  {genres.map((g) => (
+                    <span
+                      key={g}
+                      className="text-[11px] font-black uppercase tracking-widest bg-secondary text-foreground/80 rounded-sm px-3 py-1 border-l-2 border-primary"
+                    >
+                      {g}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
 
-        {/* Similar */}
-        {similar.length > 0 && (
-          <div className="mt-10 -mx-4 sm:-mx-6">
-            <PlexRow
-              title="More Like This"
-              icon={<Zap className="h-5 w-5 text-primary" />}
-              items={similar}
-              isLoading={similarQ.isLoading}
-            />
-          </div>
+            {/* Cast */}
+            {details?.star && <PlexCastRow cast={details.star} />}
+
+            {/* Downloads */}
+            <div className="max-w-2xl">
+              <InlineDownloadPicker
+                tmdbId={tmdbLikeId}
+                title={title}
+                posterUrl={item?.imageUrl}
+                year={year}
+                season={mediaType === "tv" ? season : undefined}
+                episode={mediaType === "tv" ? episode : undefined}
+                plexDetailPath={detailPath}
+              />
+            </div>
+
+            {/* Similar */}
+            {similar.length > 0 && (
+              <div className="-mx-4 sm:-mx-6">
+                <PlexRow
+                  title="More Like This"
+                  icon={<Zap className="h-5 w-5 text-primary" />}
+                  items={similar}
+                  isLoading={similarQ.isLoading}
+                />
+              </div>
+            )}
+          </section>
         )}
       </div>
       <BottomNav />
