@@ -35,6 +35,7 @@ const statusLabel: Record<string, string> = {
   paused: "Paused",
   done: "Downloaded",
   error: "Failed",
+  cloud: "On another device",
 };
 
 const Downloads = () => {
