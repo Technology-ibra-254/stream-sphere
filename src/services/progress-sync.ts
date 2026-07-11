@@ -26,6 +26,7 @@ interface RemoteRow {
   position_seconds: number;
   duration_seconds: number;
   updated_at: string;
+  plex_detail_path: string | null;
 }
 
 async function getUserId(): Promise<string | null> {
