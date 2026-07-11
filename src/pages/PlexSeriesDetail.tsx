@@ -70,7 +70,7 @@ const PlexSeriesDetail = () => {
   const similarQ = usePlexByGenre(2, firstGenre, 1);
   const similar = (similarQ.data || []).filter((i) => i.detailPath !== detailPath).slice(0, 20);
 
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(false);
   const [trailerReady, setTrailerReady] = useState(false);
   const [trailerEnded, setTrailerEnded] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);

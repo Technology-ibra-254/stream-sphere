@@ -51,7 +51,7 @@ const PlexMovieDetail = () => {
   const similar = (similarQ.data || []).filter((i) => i.detailPath !== detailPath).slice(0, 20);
 
   // Trailer state
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(false);
   const [trailerReady, setTrailerReady] = useState(false);
   const [trailerEnded, setTrailerEnded] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
