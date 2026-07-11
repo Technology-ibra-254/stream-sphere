@@ -106,6 +106,8 @@ const WatchMovie = () => {
         onClose={() => setShowDownload(false)}
         tmdbId={movie.id}
         title={title}
+        originalTitle={(movie as { original_title?: string }).original_title}
+        runtimeMinutes={movie.runtime}
         posterUrl={poster}
         year={(movie.release_date || "").slice(0, 4)}
       />
