@@ -200,7 +200,7 @@ const PlexWatch = ({ mediaType }: Props) => {
         </div>
 
         {/* Tabs — Netflix-style row: Episodes (TV only) · Subtitles · Details */}
-        <div className="flex items-center gap-1 sm:gap-2 border-b border-border/60 mb-6 overflow-x-auto">
+        <div ref={tabsRef} className="flex items-center gap-1 sm:gap-2 border-b border-border/60 mb-6 overflow-x-auto">
           {mediaType === "tv" && (
             <TabButton active={tab === "episodes"} onClick={() => setTab("episodes")} icon={<ListVideo className="h-4 w-4" />} label="Episodes" />
           )}
