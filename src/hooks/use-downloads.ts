@@ -50,7 +50,8 @@ export interface DownloadItem {
     | "downloading"
     | "paused"
     | "done"
-    | "error";
+    | "error"
+    | "cloud";
 
   error?: string;
 }
