@@ -41,7 +41,7 @@ export const InlineDownloadPicker = ({
       setLoading(true); setError("");
       try {
         const mediaType = typeof season === "number" && season > 0 ? "tv" : "movie";
-        const resolved = await plexhd.resolveDetailPath(title, year, mediaType);
+        const resolved = await plexhd.resolveDetailPath(title, year, mediaType, { originalTitle, runtimeMinutes });
         if (!resolved) throw new Error("iBlix source currently unavailable. Try after some time.");
         const src = await plexhd.vidSource(
           resolved.detailPath,
@@ -59,7 +59,7 @@ export const InlineDownloadPicker = ({
       }
     })();
     return () => { cancelled = true; };
-  }, [user, title, year, season, episode]);
+  }, [user, title, year, season, episode, originalTitle, runtimeMinutes]);
 
   const handleDownload = (s: PlexHDStream) => {
     const safe = title.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_") || "video";
