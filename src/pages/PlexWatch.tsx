@@ -285,7 +285,15 @@ const PlexWatch = ({ mediaType }: Props) => {
           </section>
         )}
 
-        {/* TV: next episodes */}
+        {/* TV: next episodes — gated to the Episodes tab */}
+        {tab === "episodes" && mediaType === "tv" && epCount > 0 && (
+          <section className="mb-10">
+            <h3 className="text-lg sm:text-xl font-black text-foreground mb-4 tracking-tight">
+              Season {activeSeason?.se ?? season} · Episodes
+            </h3>
+          </section>
+        )}
+        {tab === "episodes" && (
         {mediaType === "tv" && epCount > 0 && (
           <section className="mb-10">
             <h3 className="text-lg sm:text-xl font-black text-foreground mb-4 tracking-tight">
