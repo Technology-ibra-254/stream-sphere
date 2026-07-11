@@ -178,6 +178,63 @@ const Index = () => {
     return () => io.disconnect();
   }, [visibleCount, rows.length]);
 
+  // ---- Endless 2-column card grid, shown once all category rows are revealed ----
+  const allInfinite = [
+    action, thriller, sciFi, horror, adventure, crime, mystery, fantasy,
+    comedy, animation, romance,
+    seriesDrama, seriesComedy, seriesAction, seriesMystery,
+    fromUS, fromIndia, fromKorea, fromNigeria,
+  ];
+
+  const gridPool = useMemo(() => {
+    const seen = new Set<string>();
+    const pools = allInfinite.map(flat);
+    const out: PlexItem[] = [];
+    const max = Math.max(0, ...pools.map((p) => p.length));
+    for (let i = 0; i < max; i++) {
+      for (const pool of pools) {
+        const it = pool[i];
+        if (it && !seen.has(it.detailPath)) {
+          seen.add(it.detailPath);
+          out.push(it);
+        }
+      }
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, allInfinite.map((q) => q.data));
+
+  const gridSentinelRef = useRef<HTMLDivElement | null>(null);
+  const gridActive = visibleCount >= rows.length;
+  const anyHasMore = allInfinite.some((q) => q.hasNextPage);
+  const anyFetching = allInfinite.some((q) => q.isFetchingNextPage);
+
+  useEffect(() => {
+    if (!gridActive) return;
+    const el = gridSentinelRef.current;
+    if (!el) return;
+    if (!anyHasMore) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        // Trigger fetchNextPage on a few queries at a time to keep the grid growing
+        // without hammering the proxy.
+        let fired = 0;
+        for (const q of allInfinite) {
+          if (fired >= 4) break;
+          if (q.hasNextPage && !q.isFetchingNextPage) {
+            q.fetchNextPage();
+            fired++;
+          }
+        }
+      },
+      { rootMargin: "800px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gridActive, anyHasMore, anyFetching, gridPool.length]);
+
   return (
     <>
       {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
