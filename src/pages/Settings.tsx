@@ -3,14 +3,21 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ChevronLeft, Info, Mail,
-  MessageCircle, Globe, ChevronRight, Eye,
+  MessageCircle, Globe, ChevronRight, Eye, Download, Loader2,
 } from "lucide-react";
 import { NotificationIcon } from "@/components/icons/NotificationIcon";
 import { PrivacyShieldIcon } from "@/components/icons/PrivacyShieldIcon";
 import { TermsClipboardIcon } from "@/components/icons/TermsClipboardIcon";
 import BottomNav from "@/components/BottomNav";
+import UpdateDialog from "@/components/UpdateDialog";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import { openUrl } from "@/lib/open-url";
+import {
+  canCheckForNativeUpdates,
+  checkForUpdate,
+  type UpdateManifest,
+} from "@/services/app-updater";
+import { toast } from "sonner";
 
 
 const SETTINGS_SECTIONS = [
@@ -52,6 +59,29 @@ const Settings = () => {
     Notifications: true,
     Autoplay: true,
   });
+
+  // In-app update state (Android only).
+  const showUpdateRow = canCheckForNativeUpdates();
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateManifest, setUpdateManifest] = useState<UpdateManifest | undefined>();
+
+  const handleCheckForUpdate = async () => {
+    if (checkingUpdate) return;
+    setCheckingUpdate(true);
+    try {
+      const status = await checkForUpdate();
+      if (status.hasUpdate && status.manifest) {
+        setUpdateManifest(status.manifest);
+      } else {
+        toast.success("You're on the latest version");
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error("Couldn't check for updates. Check your connection.");
+    } finally {
+      setCheckingUpdate(false);
+    }
+  };
 
   const visibleSections = isInstalledApp
     ? SETTINGS_SECTIONS.filter((section) => section.title !== "Downloads")
@@ -140,6 +170,44 @@ const Settings = () => {
               </div>
             </motion.section>
           ))}
+
+          {/* App update — Android install only */}
+          {showUpdateRow && (
+            <motion.section
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.05 * visibleSections.length }}
+            >
+              <p className="px-3 mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/40">
+                App
+              </p>
+              <div className="bg-white/[0.04] rounded-2xl border border-white/5 overflow-hidden">
+                <button
+                  type="button"
+                  onClick={handleCheckForUpdate}
+                  disabled={checkingUpdate}
+                  className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-white/[0.04] active:bg-white/10 disabled:opacity-60 transition-colors text-left"
+                >
+                  <span className="flex items-center justify-center w-9 h-9 rounded-lg bg-white/5 text-white/80 flex-shrink-0">
+                    {checkingUpdate ? (
+                      <Loader2 className="h-[18px] w-[18px] animate-spin" />
+                    ) : (
+                      <Download className="h-[18px] w-[18px]" strokeWidth={2} />
+                    )}
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[15px] font-semibold tracking-tight text-white">
+                      Check for updates
+                    </p>
+                    <p className="text-[12.5px] text-white/50 truncate">
+                      {checkingUpdate ? "Checking…" : "Install the latest iBlix build"}
+                    </p>
+                  </div>
+                  <ChevronRight className="h-4 w-4 text-white/30 flex-shrink-0" />
+                </button>
+              </div>
+            </motion.section>
+          )}
         </div>
 
         <div className="mt-10 text-center">
@@ -147,6 +215,14 @@ const Settings = () => {
           <p className="text-[11px] text-white/30 mt-2">v1.0.0 · Built by K.Ibrahim</p>
         </div>
       </div>
+
+      {updateManifest && (
+        <UpdateDialog
+          forceOpen
+          initialManifest={updateManifest}
+          onClose={() => setUpdateManifest(undefined)}
+        />
+      )}
 
       <BottomNav />
     </div>
