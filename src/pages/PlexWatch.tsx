@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Plus, Check, Star, Zap, ChevronDown, Play, Subtitles, Download as DownloadIcon, Info, ListVideo, Loader2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
