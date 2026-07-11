@@ -258,7 +258,7 @@ const PlexWatch = ({ mediaType }: Props) => {
           <section className="mb-10">
             <h3 className="text-lg sm:text-xl font-black text-foreground mb-2 tracking-tight">Subtitles</h3>
             <p className="text-xs text-muted-foreground mb-4">
-              Pick a language — it applies to the video above instantly. Click the download icon to save a copy for offline use.
+              Subtitles start off. Tap a language to download and turn them on — the video keeps playing and captions appear over it. Use the download icon to also save a copy for offline use.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-3xl">
               <button
@@ -276,7 +276,9 @@ const PlexWatch = ({ mediaType }: Props) => {
                 {selectedCaptionUrl === null && <Check className="h-4 w-4" />}
               </button>
               {captions.map((c) => {
-                const active = selectedCaptionUrl === c.url;
+                const cachedUrl = captionBlobRef.current.get(c.id);
+                const active = !!cachedUrl && selectedCaptionUrl === cachedUrl;
+                const loading = loadingCaptionId === c.id;
                 return (
                   <div
                     key={c.id}
@@ -285,20 +287,22 @@ const PlexWatch = ({ mediaType }: Props) => {
                     }`}
                   >
                     <button
-                      onClick={() => setSelectedCaptionUrl(c.url)}
-                      className={`flex-1 flex items-center gap-3 p-3 text-left ${active ? "text-primary" : "text-foreground"}`}
+                      onClick={() => enableCaption(c, false)}
+                      disabled={loading}
+                      className={`flex-1 flex items-center gap-3 p-3 text-left ${active ? "text-primary" : "text-foreground"} disabled:opacity-70`}
                     >
-                      <Subtitles className="h-4 w-4" />
+                      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Subtitles className="h-4 w-4" />}
                       <span className="font-extrabold text-sm">{c.lanName || c.lan}</span>
                       {active && <Check className="h-4 w-4 ml-auto" />}
                     </button>
                     <button
-                      onClick={() => downloadCaption(c)}
-                      className="px-3 flex items-center border-l border-border/60 text-muted-foreground hover:text-primary transition-colors"
-                      aria-label={`Download ${c.lanName || c.lan} subtitles`}
-                      title="Download subtitle file"
+                      onClick={() => enableCaption(c, true)}
+                      disabled={loading}
+                      className="px-3 flex items-center border-l border-border/60 text-muted-foreground hover:text-primary transition-colors disabled:opacity-70"
+                      aria-label={`Download and enable ${c.lanName || c.lan} subtitles`}
+                      title="Download subtitle and turn it on"
                     >
-                      <DownloadIcon className="h-4 w-4" />
+                      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <DownloadIcon className="h-4 w-4" />}
                     </button>
                   </div>
                 );
