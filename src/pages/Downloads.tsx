@@ -54,8 +54,9 @@ const Downloads = () => {
     [items]
   );
 
-  const inProgress = items.filter((d) => d.status !== "done");
+  const inProgress = items.filter((d) => d.status !== "done" && d.status !== "cloud");
   const completed = items.filter((d) => d.status === "done");
+  const cloudOnly = items.filter((d) => d.status === "cloud");
 
   const playMovie = (item: DownloadItem) => {
     if (!item.localPath) return;
