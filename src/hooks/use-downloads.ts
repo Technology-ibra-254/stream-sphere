@@ -86,6 +86,12 @@ function emit() {
   listeners.forEach((listener) => listener(state));
 }
 
+function syncItem(id: string) {
+  const item = state.find((d) => d.id === id);
+  if (!item || item.status === "cloud") return;
+  void import("@/services/downloads-sync").then((m) => m.queueRemoteDownload(item));
+}
+
 function update(id: string, patch: Partial<DownloadItem>) {
   state = state.map((item) =>
     item.id === id
@@ -97,6 +103,7 @@ function update(id: string, patch: Partial<DownloadItem>) {
   );
 
   emit();
+  syncItem(id);
 }
 
 /* ---------------- Helpers ---------------- */
