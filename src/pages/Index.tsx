@@ -67,7 +67,22 @@ const Index = () => {
   const fromKorea = usePlexByCountry(2, "Korea");
   const fromNigeria = usePlexByCountry(1, "Nigeria");
 
-  const heroItems = trending.data && trending.data.length > 0 ? trending.data : home.data;
+  const heroItems = (() => {
+    const seen = new Set<string>();
+    const out: typeof trending.data = [] as any;
+    const pools = [trending.data ?? [], topMovies.data ?? [], topSeries.data ?? [], home.data ?? []];
+    const max = Math.max(...pools.map((p) => p.length));
+    for (let i = 0; i < max; i++) {
+      for (const pool of pools) {
+        const it = pool[i];
+        if (it && !seen.has(it.detailPath)) {
+          seen.add(it.detailPath);
+          out.push(it);
+        }
+      }
+    }
+    return out;
+  })();
 
   return (
     <>
