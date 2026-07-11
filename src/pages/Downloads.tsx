@@ -224,14 +224,15 @@ const Downloads = () => {
             {cloudOnly.length > 0 && (
               <Section title="Available on your other devices">
                 {cloudOnly.map((d) => (
-                  <DownloadRow
+                  <CloudDownloadRow
                     key={d.id}
                     item={d}
-                    onPlay={() => downloadsManager.rehydrate(d.id)}
-                    menuOpen={openMenu === d.id}
-                    onToggleMenu={() =>
-                      setOpenMenu(openMenu === d.id ? null : d.id)
-                    }
+                    onRehydrate={() => {
+                      downloadsManager.rehydrate(d.id);
+                      toast.success("Downloading to this device", {
+                        description: `${d.title}${d.type === "tv" && d.season ? ` • S${d.season} E${d.episode}` : ""} • ${d.quality}p`,
+                      });
+                    }}
                     onRequestDelete={() => setPendingDelete(d)}
                   />
                 ))}
