@@ -51,6 +51,53 @@ export interface PlexHDVidSource {
   caption: PlexHDCaption[];
 }
 
+export interface PlexHDStar {
+  staffId: string;
+  staffType: number;
+  name: string;
+  character?: string;
+  avatarUrl?: string;
+  detailPath?: string;
+}
+
+export interface PlexHDSeasonRes {
+  resolution: number;
+  epNum: number;
+}
+
+export interface PlexHDSeason {
+  se: number;
+  maxEp: number;
+  allEp?: string;
+  resolutions?: PlexHDSeasonRes[];
+}
+
+export interface PlexHDDetails {
+  subject: {
+    subjectId: string;
+    subjectType: number;
+    title: string;
+    description?: string;
+    releaseDate?: string;
+    duration?: number;
+    genre?: string;
+    countryName?: string;
+    imdbRatingValue?: string;
+    imdbRatingCount?: number;
+    detailPath: string;
+    cover?: { url: string };
+    trailer?: { videoAddress?: { url: string }; cover?: { url: string } };
+    subtitles?: string;
+    postTitle?: string;
+  };
+  star?: PlexHDStar[];
+  resource?: {
+    seasons?: PlexHDSeason[];
+    source?: unknown;
+    uploadBy?: unknown;
+  };
+}
+
 async function callJson<T>(action: string, params: Record<string, string | number>): Promise<T> {
   const q = new URLSearchParams({ action });
   for (const [k, v] of Object.entries(params)) q.set(k, String(v));
