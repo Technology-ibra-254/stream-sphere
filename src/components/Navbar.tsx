@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Search, X, Info, Compass, Heart, ChevronRight, User as UserIcon } from "lucide-react";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
 import MenuIcon from "@/components/icons/MenuIcon";
