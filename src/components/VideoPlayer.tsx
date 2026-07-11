@@ -32,6 +32,8 @@ interface VideoPlayerProps {
   /** When set, skip title-matching entirely and use this PlexHD detailPath directly. */
   plexDetailPath?: string;
   onSourcesResolved?: (sources: PlexHDStream[], captions: PlexHDCaption[]) => void;
+  /** Externally-controlled subtitle selection. When provided, overrides the built-in CC menu. Use `null` for Off, or a caption URL from the resolved captions. */
+  selectedCaptionUrl?: string | null;
   nextEpisode?: NextEpisodeInfo | null;
   onPlayNext?: () => void;
 }
