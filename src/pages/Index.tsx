@@ -136,10 +136,6 @@ const Index = () => {
   // reveal more as the sentinel enters the viewport.
   const rows: { key: string; node: ReactNode }[] = [
     { key: "trending", node: <PlexRow title="Trending Now" icon={<Flame className="h-5 w-5 text-primary" />} items={trending.data} isLoading={trending.isLoading} /> },
-    { key: "mixed", node: <PlexRow title="Mixed Picks" icon={<Sparkles className="h-5 w-5 text-primary" />} items={mixedPicks} isLoading={action.isLoading && thriller.isLoading} /> },
-    { key: "featured", node: <PlexRow title="Featured" icon={<Sparkles className="h-5 w-5 text-primary" />} items={home.data} isLoading={home.isLoading} /> },
-    { key: "top-movies", node: <PlexRow title="Top Movies" icon={<Crown className="h-5 w-5 text-primary" />} items={topMovies.data} isLoading={topMovies.isLoading} /> },
-    { key: "top-series", node: <PlexRow title="Top Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} items={topSeries.data} isLoading={topSeries.isLoading} /> },
     { key: "mixed", node: <PlexRow title="Mixed Picks" icon={<Shuffle className="h-5 w-5 text-primary" />} items={mixedPicks} isLoading={action.isLoading && thriller.isLoading} /> },
     { key: "featured", node: <PlexRow title="Featured" icon={<Star className="h-5 w-5 text-primary" />} items={home.data} isLoading={home.isLoading} /> },
     { key: "top-movies", node: <PlexRow title="Top Movies" icon={<Crown className="h-5 w-5 text-primary" />} items={topMovies.data} isLoading={topMovies.isLoading} /> },
