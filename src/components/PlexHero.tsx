@@ -1,17 +1,29 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Play, Info, ChevronLeft, ChevronRight } from "lucide-react";
+import { Play, Info, ChevronLeft, ChevronRight, Sparkles, Flame, TrendingUp } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { encodeDetail, type PlexItem } from "@/hooks/use-plexhd";
 
-interface Props {
-  items: PlexItem[];
+export type HeroBadge = "Latest" | "Trending" | "Popular";
+export interface HeroSlide {
+  item: PlexItem;
+  badge: HeroBadge;
 }
+
+interface Props {
+  items: HeroSlide[];
+}
+
+const badgeMeta: Record<HeroBadge, { icon: typeof Sparkles; className: string }> = {
+  Latest: { icon: Sparkles, className: "bg-emerald-500/90 text-white" },
+  Trending: { icon: Flame, className: "bg-primary text-primary-foreground" },
+  Popular: { icon: TrendingUp, className: "bg-amber-500/90 text-black" },
+};
 
 const PlexHero = ({ items: allItems }: Props) => {
   const [current, setCurrent] = useState(0);
   const navigate = useNavigate();
-  const items = allItems.slice(0, 10);
+  const items = allItems.slice(0, 12);
 
   useEffect(() => {
     if (!items.length) return;
@@ -21,9 +33,12 @@ const PlexHero = ({ items: allItems }: Props) => {
 
   if (!items.length) return null;
 
-  const item = items[current];
-  const prev = items[(current - 1 + items.length) % items.length];
-  const next = items[(current + 1) % items.length];
+  const slide = items[current];
+  const item = slide.item;
+  const badge = slide.badge;
+  const BadgeIcon = badgeMeta[badge].icon;
+  const prev = items[(current - 1 + items.length) % items.length].item;
+  const next = items[(current + 1) % items.length].item;
   const isTV = item.type === 2;
   const year = (item.releaseDate || "").slice(0, 4);
   const genres = (item.genre || "").split(",").slice(0, 3).join(" · ");
@@ -135,6 +150,12 @@ const PlexHero = ({ items: allItems }: Props) => {
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.35 }}
           >
+            <div className="flex justify-center mb-2">
+              <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-wider ${badgeMeta[badge].className}`}>
+                <BadgeIcon className="h-3 w-3" />
+                {badge}
+              </span>
+            </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground truncate">{item.title}</h1>
             <p className="mt-1 text-xs sm:text-sm text-muted-foreground flex items-center justify-center gap-2 flex-wrap">
               {year && <span className="font-bold text-foreground/90">{year}</span>}

@@ -106,17 +106,23 @@ const Index = () => {
     return out;
   })();
 
+  // Hero shows the latest, trending, and popular titles interleaved so each
+  // slide is clearly categorized with a badge.
   const heroItems = (() => {
     const seen = new Set<string>();
-    const out: PlexItem[] = [];
-    const pools = [trending.data ?? [], topMovies.data ?? [], topSeries.data ?? [], home.data ?? []];
-    const max = Math.max(0, ...pools.map((p) => p.length));
+    const out: { item: PlexItem; badge: "Latest" | "Trending" | "Popular" }[] = [];
+    const pools: { pool: PlexItem[]; badge: "Latest" | "Trending" | "Popular" }[] = [
+      { pool: home.data ?? [], badge: "Latest" },
+      { pool: trending.data ?? [], badge: "Trending" },
+      { pool: [...(topMovies.data ?? []), ...(topSeries.data ?? [])], badge: "Popular" },
+    ];
+    const max = Math.max(0, ...pools.map((p) => p.pool.length));
     for (let i = 0; i < max; i++) {
-      for (const pool of pools) {
+      for (const { pool, badge } of pools) {
         const it = pool[i];
         if (it && !seen.has(it.detailPath)) {
           seen.add(it.detailPath);
-          out.push(it);
+          out.push({ item: it, badge });
         }
       }
     }
