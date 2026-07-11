@@ -328,9 +328,17 @@ export const downloadsManager = {
     state = [item, ...state];
 
     emit();
+    syncItem(item.id);
 
     void startDownload(item);
 
+  },
+
+  /** Start (or restart) a download for a cloud-only entry from another device. */
+  rehydrate(id: string) {
+    const item = state.find((d) => d.id === id);
+    if (!item || item.status !== "cloud") return;
+    void startDownload({ ...item, status: "queued", progress: 0, received: 0, total: 0 });
   },
 
   /**
