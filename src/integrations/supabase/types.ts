@@ -149,6 +149,66 @@ export type Database = {
         }
         Relationships: []
       }
+      user_downloads: {
+        Row: {
+          created_at: string
+          download_id: string
+          downloaded_at: string | null
+          episode: number
+          filename: string
+          id: string
+          media_type: string
+          plex_detail_path: string | null
+          poster_url: string | null
+          quality: number
+          season: number
+          size_mb: number | null
+          source_url: string
+          title: string
+          tmdb_id: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          download_id: string
+          downloaded_at?: string | null
+          episode?: number
+          filename: string
+          id?: string
+          media_type: string
+          plex_detail_path?: string | null
+          poster_url?: string | null
+          quality?: number
+          season?: number
+          size_mb?: number | null
+          source_url: string
+          title: string
+          tmdb_id: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          download_id?: string
+          downloaded_at?: string | null
+          episode?: number
+          filename?: string
+          id?: string
+          media_type?: string
+          plex_detail_path?: string | null
+          poster_url?: string | null
+          quality?: number
+          season?: number
+          size_mb?: number | null
+          source_url?: string
+          title?: string
+          tmdb_id?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       watch_progress: {
         Row: {
           backdrop_path: string | null
@@ -158,6 +218,7 @@ export type Database = {
           episode_name: string | null
           id: string
           media_type: string
+          plex_detail_path: string | null
           position_seconds: number
           poster_path: string | null
           season: number
@@ -174,6 +235,7 @@ export type Database = {
           episode_name?: string | null
           id?: string
           media_type: string
+          plex_detail_path?: string | null
           position_seconds?: number
           poster_path?: string | null
           season?: number
@@ -190,6 +252,7 @@ export type Database = {
           episode_name?: string | null
           id?: string
           media_type?: string
+          plex_detail_path?: string | null
           position_seconds?: number
           poster_path?: string | null
           season?: number
