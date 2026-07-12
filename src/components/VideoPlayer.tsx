@@ -892,6 +892,68 @@ const VideoPlayer = ({
             <span>{fmt(currentTime)}</span>
             <span>-{fmt(Math.max(0, (duration || 0) - currentTime))}</span>
           </div>
+
+          {/* Netflix-style bottom control row */}
+          <div className="mt-2 flex items-center justify-end gap-2 flex-wrap">
+            {streams.length > 0 && (
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setMenuOpen(menuOpen === "quality" ? null : "quality"); }}
+                className="flex items-center gap-1 rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75"
+                aria-label="Quality"
+              >
+                <Settings2 className="h-3.5 w-3.5" />
+                <span className="text-xs font-bold">{currentQuality ? `${currentQuality}p` : "Auto"}</span>
+              </button>
+            )}
+            {captions.length > 0 && (
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setMenuOpen(menuOpen === "subtitle" ? null : "subtitle"); }}
+                className="flex items-center gap-1 rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75"
+                aria-label="Subtitles"
+              >
+                <Subtitles className="h-3.5 w-3.5" />
+                <span className="text-xs font-bold">CC</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={async (e) => {
+                e.stopPropagation();
+                const v = videoRef.current;
+                if (!v) return;
+                try {
+                  const doc = document as Document & { pictureInPictureElement?: Element; exitPictureInPicture?: () => Promise<void> };
+                  if (doc.pictureInPictureElement) await doc.exitPictureInPicture?.();
+                  else await (v as HTMLVideoElement & { requestPictureInPicture?: () => Promise<void> }).requestPictureInPicture?.();
+                } catch { /* ignore */ }
+              }}
+              aria-label="Picture in picture"
+              className="flex items-center gap-1 rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75"
+            >
+              <PictureInPicture2 className="h-3.5 w-3.5" />
+              <span className="text-xs font-bold">PiP</span>
+            </button>
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); void toggleRotate(); }}
+              aria-label="Rotate screen"
+              className="flex items-center gap-1 rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75"
+            >
+              <Smartphone className="h-3.5 w-3.5" />
+              <span className="text-xs font-bold">Rotate</span>
+            </button>
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); void toggleFullscreen(); }}
+              aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+              className="flex items-center gap-1 rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75"
+            >
+              {isFullscreen ? <Minimize className="h-3.5 w-3.5" /> : <Maximize className="h-3.5 w-3.5" />}
+              <span className="text-xs font-bold">{isFullscreen ? "Exit" : "Full"}</span>
+            </button>
+          </div>
         </div>
       )}
     </div>
