@@ -2,7 +2,7 @@ import { Capacitor } from "@capacitor/core";
 import { getOfflineMovie, resolveOfflineSrc } from "@/services/offline";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
-import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon } from "lucide-react";
+import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
@@ -86,6 +86,7 @@ const VideoPlayer = ({
   const [upNextVisible, setUpNextVisible] = useState(false);
   const [upNextCountdown, setUpNextCountdown] = useState(10);
   const [upNextDismissed, setUpNextDismissed] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const revealControls = useCallback(() => {
     setControlsVisible(true);
     if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
@@ -124,6 +125,33 @@ const VideoPlayer = ({
     } catch { /* ignore */ }
     revealControls();
   }, [revealControls]);
+
+  const toggleFullscreen = useCallback(async () => {
+    const el = containerRef.current as (HTMLElement & { requestFullscreen?: () => Promise<void>; webkitRequestFullscreen?: () => Promise<void> }) | null;
+    const doc = document as Document & { fullscreenElement?: Element; webkitFullscreenElement?: Element; exitFullscreen?: () => Promise<void>; webkitExitFullscreen?: () => Promise<void> };
+    try {
+      if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+        if (doc.exitFullscreen) await doc.exitFullscreen();
+        else if (doc.webkitExitFullscreen) await doc.webkitExitFullscreen();
+      } else if (el) {
+        if (el.requestFullscreen) await el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+      }
+    } catch { /* ignore */ }
+    revealControls();
+  }, [revealControls]);
+
+  // Track fullscreen state so the button shows the right icon.
+  useEffect(() => {
+    const doc = document as Document & { webkitFullscreenElement?: Element };
+    const onChange = () => setIsFullscreen(!!(document.fullscreenElement || doc.webkitFullscreenElement));
+    document.addEventListener("fullscreenchange", onChange);
+    document.addEventListener("webkitfullscreenchange", onChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange);
+      document.removeEventListener("webkitfullscreenchange", onChange);
+    };
+  }, []);
 
   const downloadCaption = useCallback(async (c: PlexHDCaption) => {
     try {
@@ -637,7 +665,7 @@ const VideoPlayer = ({
         />
       )}
 
-      {/* Controls — auto-hide on play, reappear on tap */}
+      {/* Top controls — only Lock lives here (Netflix-style, minimal top bar) */}
       <div
         className={`absolute right-2 top-2 z-50 flex gap-2 transition-opacity duration-300 ${
           controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -652,63 +680,13 @@ const VideoPlayer = ({
           {locked ? <Lock className="h-3.5 w-3.5 text-primary" /> : <Unlock className="h-3.5 w-3.5" />}
           <span className="text-xs font-bold">{locked ? "Locked" : "Lock"}</span>
         </button>
-        {!locked && streams.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setMenuOpen(menuOpen === "quality" ? null : "quality")}
-            className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
-          >
-            <Settings2 className="h-3.5 w-3.5" />
-            <span className="text-xs font-bold">{currentQuality ? `${currentQuality}p` : "Auto"}</span>
-          </button>
-        )}
-        {!locked && captions.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setMenuOpen(menuOpen === "subtitle" ? null : "subtitle")}
-            className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
-          >
-            <Subtitles className="h-3.5 w-3.5" />
-            <span className="text-xs font-bold">CC</span>
-          </button>
-        )}
-        {!locked && (
-          <button
-            type="button"
-            onClick={async () => {
-              const v = videoRef.current;
-              if (!v) return;
-              try {
-                const doc = document as Document & { pictureInPictureElement?: Element; exitPictureInPicture?: () => Promise<void> };
-                if (doc.pictureInPictureElement) await doc.exitPictureInPicture?.();
-                else await (v as HTMLVideoElement & { requestPictureInPicture?: () => Promise<void> }).requestPictureInPicture?.();
-              } catch { /* ignore */ }
-            }}
-            aria-label="Picture in picture"
-            className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
-          >
-            <PictureInPicture2 className="h-3.5 w-3.5" />
-            <span className="text-xs font-bold">PiP</span>
-          </button>
-        )}
-        {!locked && (
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); void toggleRotate(); }}
-            aria-label="Rotate screen"
-            className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
-          >
-            <Smartphone className="h-3.5 w-3.5" />
-            <span className="text-xs font-bold">Rotate</span>
-          </button>
-        )}
       </div>
 
       <AnimatePresence>
         {menuOpen && !locked && (
           <motion.div
-            initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
-            className="absolute top-12 right-2 z-50 bg-card border border-border rounded-lg shadow-xl overflow-hidden min-w-[180px] max-h-[70%] overflow-y-auto"
+            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
+            className="absolute bottom-20 right-2 z-50 bg-card border border-border rounded-lg shadow-xl overflow-hidden min-w-[180px] max-h-[60%] overflow-y-auto"
           >
             <div className="p-1">
               <p className="text-[10px] text-muted-foreground px-2 py-1 uppercase tracking-wider font-bold">
@@ -913,6 +891,68 @@ const VideoPlayer = ({
           <div className="mt-1.5 flex items-center justify-between text-[11px] sm:text-xs font-semibold text-white/90 tabular-nums">
             <span>{fmt(currentTime)}</span>
             <span>-{fmt(Math.max(0, (duration || 0) - currentTime))}</span>
+          </div>
+
+          {/* Netflix-style bottom control row */}
+          <div className="mt-2 flex items-center justify-end gap-2 flex-wrap">
+            {streams.length > 0 && (
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setMenuOpen(menuOpen === "quality" ? null : "quality"); }}
+                className="flex items-center gap-1 rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75"
+                aria-label="Quality"
+              >
+                <Settings2 className="h-3.5 w-3.5" />
+                <span className="text-xs font-bold">{currentQuality ? `${currentQuality}p` : "Auto"}</span>
+              </button>
+            )}
+            {captions.length > 0 && (
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setMenuOpen(menuOpen === "subtitle" ? null : "subtitle"); }}
+                className="flex items-center gap-1 rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75"
+                aria-label="Subtitles"
+              >
+                <Subtitles className="h-3.5 w-3.5" />
+                <span className="text-xs font-bold">CC</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={async (e) => {
+                e.stopPropagation();
+                const v = videoRef.current;
+                if (!v) return;
+                try {
+                  const doc = document as Document & { pictureInPictureElement?: Element; exitPictureInPicture?: () => Promise<void> };
+                  if (doc.pictureInPictureElement) await doc.exitPictureInPicture?.();
+                  else await (v as HTMLVideoElement & { requestPictureInPicture?: () => Promise<void> }).requestPictureInPicture?.();
+                } catch { /* ignore */ }
+              }}
+              aria-label="Picture in picture"
+              className="flex items-center gap-1 rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75"
+            >
+              <PictureInPicture2 className="h-3.5 w-3.5" />
+              <span className="text-xs font-bold">PiP</span>
+            </button>
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); void toggleRotate(); }}
+              aria-label="Rotate screen"
+              className="flex items-center gap-1 rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75"
+            >
+              <Smartphone className="h-3.5 w-3.5" />
+              <span className="text-xs font-bold">Rotate</span>
+            </button>
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); void toggleFullscreen(); }}
+              aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+              className="flex items-center gap-1 rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75"
+            >
+              {isFullscreen ? <Minimize className="h-3.5 w-3.5" /> : <Maximize className="h-3.5 w-3.5" />}
+              <span className="text-xs font-bold">{isFullscreen ? "Exit" : "Full"}</span>
+            </button>
           </div>
         </div>
       )}
