@@ -665,7 +665,7 @@ const VideoPlayer = ({
         />
       )}
 
-      {/* Controls — auto-hide on play, reappear on tap */}
+      {/* Top controls — only Lock lives here (Netflix-style, minimal top bar) */}
       <div
         className={`absolute right-2 top-2 z-50 flex gap-2 transition-opacity duration-300 ${
           controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -680,56 +680,6 @@ const VideoPlayer = ({
           {locked ? <Lock className="h-3.5 w-3.5 text-primary" /> : <Unlock className="h-3.5 w-3.5" />}
           <span className="text-xs font-bold">{locked ? "Locked" : "Lock"}</span>
         </button>
-        {!locked && streams.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setMenuOpen(menuOpen === "quality" ? null : "quality")}
-            className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
-          >
-            <Settings2 className="h-3.5 w-3.5" />
-            <span className="text-xs font-bold">{currentQuality ? `${currentQuality}p` : "Auto"}</span>
-          </button>
-        )}
-        {!locked && captions.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setMenuOpen(menuOpen === "subtitle" ? null : "subtitle")}
-            className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
-          >
-            <Subtitles className="h-3.5 w-3.5" />
-            <span className="text-xs font-bold">CC</span>
-          </button>
-        )}
-        {!locked && (
-          <button
-            type="button"
-            onClick={async () => {
-              const v = videoRef.current;
-              if (!v) return;
-              try {
-                const doc = document as Document & { pictureInPictureElement?: Element; exitPictureInPicture?: () => Promise<void> };
-                if (doc.pictureInPictureElement) await doc.exitPictureInPicture?.();
-                else await (v as HTMLVideoElement & { requestPictureInPicture?: () => Promise<void> }).requestPictureInPicture?.();
-              } catch { /* ignore */ }
-            }}
-            aria-label="Picture in picture"
-            className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
-          >
-            <PictureInPicture2 className="h-3.5 w-3.5" />
-            <span className="text-xs font-bold">PiP</span>
-          </button>
-        )}
-        {!locked && (
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); void toggleRotate(); }}
-            aria-label="Rotate screen"
-            className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
-          >
-            <Smartphone className="h-3.5 w-3.5" />
-            <span className="text-xs font-bold">Rotate</span>
-          </button>
-        )}
       </div>
 
       <AnimatePresence>
