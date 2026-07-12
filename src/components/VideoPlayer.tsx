@@ -86,6 +86,7 @@ const VideoPlayer = ({
   const [upNextVisible, setUpNextVisible] = useState(false);
   const [upNextCountdown, setUpNextCountdown] = useState(10);
   const [upNextDismissed, setUpNextDismissed] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const revealControls = useCallback(() => {
     setControlsVisible(true);
     if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
