@@ -685,8 +685,8 @@ const VideoPlayer = ({
       <AnimatePresence>
         {menuOpen && !locked && (
           <motion.div
-            initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
-            className="absolute top-12 right-2 z-50 bg-card border border-border rounded-lg shadow-xl overflow-hidden min-w-[180px] max-h-[70%] overflow-y-auto"
+            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
+            className="absolute bottom-20 right-2 z-50 bg-card border border-border rounded-lg shadow-xl overflow-hidden min-w-[180px] max-h-[60%] overflow-y-auto"
           >
             <div className="p-1">
               <p className="text-[10px] text-muted-foreground px-2 py-1 uppercase tracking-wider font-bold">
