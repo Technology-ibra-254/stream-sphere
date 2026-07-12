@@ -166,11 +166,11 @@ export const plexhd = {
   async vidSource(detailPath: string, sea = 0, eps = 0): Promise<PlexHDVidSource> {
     const key = `plexhd:vid:${detailPath}:${sea}:${eps}`;
     if (VID_CACHE.has(key)) return VID_CACHE.get(key)!;
-    const cached = ssGet<PlexHDVidSource>(key);
+    const cached = lsGet<PlexHDVidSource>(key);
     if (cached) { VID_CACHE.set(key, cached); return cached; }
     const res = await callJson<PlexHDVidSource>("vid-source", { detailPath, sea, eps });
     VID_CACHE.set(key, res);
-    ssSet(key, res);
+    lsSet(key, res);
     return res;
   },
 
@@ -193,7 +193,7 @@ export const plexhd = {
     const runtimeMin = opts?.runtimeMinutes;
     const cacheKey = `plexhd:resolve:${mediaType || "any"}:${title}:${year || ""}:${originalTitle || ""}:${runtimeMin || ""}`;
     if (RESOLVE_CACHE.has(cacheKey)) return RESOLVE_CACHE.get(cacheKey)!;
-    const cached = ssGet<{ detailPath: string; subjectId: string }>(cacheKey);
+    const cached = lsGet<{ detailPath: string; subjectId: string }>(cacheKey);
     if (cached) { RESOLVE_CACHE.set(cacheKey, cached); return cached; }
 
     const norm = (s: string) =>
@@ -265,7 +265,7 @@ export const plexhd = {
         if (best && best.score >= minScore) {
           const result = { detailPath: best.it.detailPath, subjectId: best.it.subjectId };
           RESOLVE_CACHE.set(cacheKey, result);
-          ssSet(cacheKey, result);
+          lsSet(cacheKey, result);
           return result;
         }
       } catch {
@@ -278,7 +278,7 @@ export const plexhd = {
     if (globalBest && globalBest.score >= 10) {
       const result = { detailPath: globalBest.it.detailPath, subjectId: globalBest.it.subjectId };
       RESOLVE_CACHE.set(cacheKey, result);
-      ssSet(cacheKey, result);
+      lsSet(cacheKey, result);
       return result;
     }
 
