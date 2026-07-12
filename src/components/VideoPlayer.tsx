@@ -262,8 +262,8 @@ const VideoPlayer = ({
       const sorted = [...src.stream].sort((a, b) => b.quality - a.quality);
       setStreams(sorted);
       setCaptions(src.caption ?? []);
-      const enIdx = (src.caption ?? []).findIndex((c) => c.lan?.toLowerCase().startsWith("en"));
-      setCaptionIdx(enIdx);
+      // Subtitles start OFF — user opts in from the Subtitles tab.
+      setCaptionIdx(-1);
       setQualityIdx(0);
       onSourcesResolved?.(sorted, src.caption ?? []);
     } catch (e) {
