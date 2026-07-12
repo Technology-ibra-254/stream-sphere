@@ -113,15 +113,35 @@ async function callJson<T>(action: string, params: Record<string, string | numbe
   return res.json() as Promise<T>;
 }
 
-// In-memory + sessionStorage caches so revisiting a title skips network round-trips.
+// In-memory + persistent localStorage caches (24h TTL) so revisiting a title
+// skips network round-trips across sessions. Aggressively caches resolved
+// detailPaths (title→PlexHD id) and vidSource results (playable stream URLs +
+// captions), which are by far the heaviest edge-function calls.
 const RESOLVE_CACHE = new Map<string, { detailPath: string; subjectId: string } | null>();
 const VID_CACHE = new Map<string, PlexHDVidSource>();
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h
 
-function ssGet<T>(key: string): T | null {
-  try { const v = sessionStorage.getItem(key); return v ? (JSON.parse(v) as T) : null; } catch { return null; }
+function lsGet<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { v: T; e: number };
+    if (!parsed.e || parsed.e < Date.now()) { localStorage.removeItem(key); return null; }
+    return parsed.v;
+  } catch { return null; }
 }
-function ssSet(key: string, value: unknown) {
-  try { sessionStorage.setItem(key, JSON.stringify(value)); } catch { /* ignore */ }
+function lsSet(key: string, value: unknown) {
+  try { localStorage.setItem(key, JSON.stringify({ v: value, e: Date.now() + CACHE_TTL_MS })); }
+  catch {
+    // Quota exceeded — evict old plexhd entries.
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("plexhd:")) localStorage.removeItem(k);
+      }
+      localStorage.setItem(key, JSON.stringify({ v: value, e: Date.now() + CACHE_TTL_MS }));
+    } catch { /* give up */ }
+  }
 }
 
 export const plexhd = {
