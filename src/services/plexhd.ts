@@ -113,15 +113,35 @@ async function callJson<T>(action: string, params: Record<string, string | numbe
   return res.json() as Promise<T>;
 }
 
-// In-memory + sessionStorage caches so revisiting a title skips network round-trips.
+// In-memory + persistent localStorage caches (24h TTL) so revisiting a title
+// skips network round-trips across sessions. Aggressively caches resolved
+// detailPaths (title→PlexHD id) and vidSource results (playable stream URLs +
+// captions), which are by far the heaviest edge-function calls.
 const RESOLVE_CACHE = new Map<string, { detailPath: string; subjectId: string } | null>();
 const VID_CACHE = new Map<string, PlexHDVidSource>();
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h
 
-function ssGet<T>(key: string): T | null {
-  try { const v = sessionStorage.getItem(key); return v ? (JSON.parse(v) as T) : null; } catch { return null; }
+function lsGet<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { v: T; e: number };
+    if (!parsed.e || parsed.e < Date.now()) { localStorage.removeItem(key); return null; }
+    return parsed.v;
+  } catch { return null; }
 }
-function ssSet(key: string, value: unknown) {
-  try { sessionStorage.setItem(key, JSON.stringify(value)); } catch { /* ignore */ }
+function lsSet(key: string, value: unknown) {
+  try { localStorage.setItem(key, JSON.stringify({ v: value, e: Date.now() + CACHE_TTL_MS })); }
+  catch {
+    // Quota exceeded — evict old plexhd entries.
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("plexhd:")) localStorage.removeItem(k);
+      }
+      localStorage.setItem(key, JSON.stringify({ v: value, e: Date.now() + CACHE_TTL_MS }));
+    } catch { /* give up */ }
+  }
 }
 
 export const plexhd = {
@@ -146,11 +166,11 @@ export const plexhd = {
   async vidSource(detailPath: string, sea = 0, eps = 0): Promise<PlexHDVidSource> {
     const key = `plexhd:vid:${detailPath}:${sea}:${eps}`;
     if (VID_CACHE.has(key)) return VID_CACHE.get(key)!;
-    const cached = ssGet<PlexHDVidSource>(key);
+    const cached = lsGet<PlexHDVidSource>(key);
     if (cached) { VID_CACHE.set(key, cached); return cached; }
     const res = await callJson<PlexHDVidSource>("vid-source", { detailPath, sea, eps });
     VID_CACHE.set(key, res);
-    ssSet(key, res);
+    lsSet(key, res);
     return res;
   },
 
@@ -173,7 +193,7 @@ export const plexhd = {
     const runtimeMin = opts?.runtimeMinutes;
     const cacheKey = `plexhd:resolve:${mediaType || "any"}:${title}:${year || ""}:${originalTitle || ""}:${runtimeMin || ""}`;
     if (RESOLVE_CACHE.has(cacheKey)) return RESOLVE_CACHE.get(cacheKey)!;
-    const cached = ssGet<{ detailPath: string; subjectId: string }>(cacheKey);
+    const cached = lsGet<{ detailPath: string; subjectId: string }>(cacheKey);
     if (cached) { RESOLVE_CACHE.set(cacheKey, cached); return cached; }
 
     const norm = (s: string) =>
@@ -245,7 +265,7 @@ export const plexhd = {
         if (best && best.score >= minScore) {
           const result = { detailPath: best.it.detailPath, subjectId: best.it.subjectId };
           RESOLVE_CACHE.set(cacheKey, result);
-          ssSet(cacheKey, result);
+          lsSet(cacheKey, result);
           return result;
         }
       } catch {
@@ -258,7 +278,7 @@ export const plexhd = {
     if (globalBest && globalBest.score >= 10) {
       const result = { detailPath: globalBest.it.detailPath, subjectId: globalBest.it.subjectId };
       RESOLVE_CACHE.set(cacheKey, result);
-      ssSet(cacheKey, result);
+      lsSet(cacheKey, result);
       return result;
     }
 

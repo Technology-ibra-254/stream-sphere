@@ -262,8 +262,8 @@ const VideoPlayer = ({
       const sorted = [...src.stream].sort((a, b) => b.quality - a.quality);
       setStreams(sorted);
       setCaptions(src.caption ?? []);
-      const enIdx = (src.caption ?? []).findIndex((c) => c.lan?.toLowerCase().startsWith("en"));
-      setCaptionIdx(enIdx);
+      // Subtitles start OFF — user opts in from the Subtitles tab.
+      setCaptionIdx(-1);
       setQualityIdx(0);
       onSourcesResolved?.(sorted, src.caption ?? []);
     } catch (e) {
@@ -468,34 +468,50 @@ const VideoPlayer = ({
   }, [streams, qualityIdx, autoRotated, tmdbId, type, season, episode, isOfflineMovie, offlineWebPath, loadSources]);
 
 
-  // Attach subtitle track (WebVTT/SRT proxied through edge fn).
+  // Attach subtitle track. Prefer externally-controlled URL (parent-managed
+  // subtitle picker with blob URLs from converted SRT) so switching languages
+  // works instantly without reloading the video.
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    // Remove existing tracks (element re-created on stream change; this handles switching within same stream).
     Array.from(video.querySelectorAll("track")).forEach((t) => t.remove());
-    if (captionIdx < 0 || !captions[captionIdx]) return;
-    const c = captions[captionIdx];
+
+    const externalUrl = selectedCaptionUrl;
+    let url: string | null = null;
+    let label = "Subtitles";
+    let srclang = "en";
+
+    if (externalUrl !== undefined) {
+      // Parent-controlled: null = off, string = attach that URL directly.
+      if (externalUrl === null) return;
+      url = externalUrl;
+      const match = captions.find((c) => c.url === externalUrl);
+      if (match) { label = match.lanName || match.lan; srclang = match.lan || "en"; }
+    } else {
+      if (captionIdx < 0 || !captions[captionIdx]) return;
+      const c = captions[captionIdx];
+      url = c.url;
+      label = c.lanName || c.lan;
+      srclang = c.lan;
+    }
+    if (!url) return;
+
     const track = document.createElement("track");
     track.kind = "subtitles";
-    track.label = c.lanName || c.lan;
-    track.srclang = c.lan;
-    track.src = c.url;
+    track.label = label;
+    track.srclang = srclang;
+    track.src = url;
     track.default = true;
     video.appendChild(track);
-    // Force show.
-    setTimeout(() => {
+    // Force show immediately, and again after the track loads (some browsers
+    // reset mode when the cue list is populated).
+    const forceShow = () => {
       if (video.textTracks?.[0]) video.textTracks[0].mode = "showing";
-    }, 50);
-  }, [captionIdx, captions, qualityIdx]);
-
-  // External subtitle control (from the Subtitles tab on the Watch page).
-  useEffect(() => {
-    if (selectedCaptionUrl === undefined) return; // uncontrolled — respect internal state
-    if (selectedCaptionUrl === null) { setCaptionIdx(-1); return; }
-    const idx = captions.findIndex((c) => c.url === selectedCaptionUrl);
-    if (idx >= 0) setCaptionIdx(idx);
-  }, [selectedCaptionUrl, captions]);
+    };
+    setTimeout(forceShow, 30);
+    track.addEventListener("load", forceShow);
+    return () => track.removeEventListener("load", forceShow);
+  }, [captionIdx, captions, qualityIdx, selectedCaptionUrl]);
 
 
 

@@ -71,7 +71,7 @@ const PlexRow = ({ title, icon, iconImage, items, isLoading, onLoadMore, hasMore
           <ChevronRight className="h-6 w-6 text-foreground" />
         </button>
 
-        <div ref={scrollRef} className="flex gap-3 overflow-x-auto scrollbar-hide px-4 sm:px-6">
+        <div ref={scrollRef} className="flex gap-3 overflow-x-auto scrollbar-hide px-4 sm:px-6 [scroll-behavior:smooth] [-webkit-overflow-scrolling:touch] [transform:translateZ(0)]">
           {isLoading
             ? Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} className="flex-shrink-0 w-[150px] sm:w-[170px]">

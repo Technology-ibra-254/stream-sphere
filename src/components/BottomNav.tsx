@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { useInstalledApp } from "@/hooks/use-installed-app";
+import { useDownloads } from "@/hooks/use-downloads";
 import DesktopSidebar from "@/components/DesktopSidebar";
 import ClapperboardPlayIcon from "@/components/icons/ClapperboardPlayIcon";
 import HomeIcon from "@/components/icons/HomeIcon";
@@ -18,6 +19,8 @@ const NAV_ITEMS = [
 const BottomNav = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const downloads = useDownloads();
+  const downloadCount = downloads.filter((d) => d.status === "done").length;
   useInstalledApp();
 
   const isActive = (path: string) => {
@@ -34,24 +37,28 @@ const BottomNav = () => {
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.path);
             const Icon = item.icon;
+            const showBadge = item.label === "Downloads" && downloadCount > 0;
             return (
               <button
                 key={item.label}
                 onClick={() => navigate(item.path)}
                 className="group relative flex flex-col items-center justify-end gap-1 w-full h-full focus:outline-none"
               >
-                <Icon
-                  className={`transition-all duration-200 ${
-                    item.label === "Series"
-                      ? "h-[32px] w-[32px]"
-                      : "h-[26px] w-[26px]"
-                  } ${
-                    active ? "text-primary scale-[1.08]" : "text-muted-foreground"
-                  }`}
-                />
+                <div className="relative">
+                  <Icon
+                    className={`transition-all duration-200 ${
+                      item.label === "Series" ? "h-[32px] w-[32px]" : "h-[26px] w-[26px]"
+                    } ${active ? "text-primary scale-[1.08]" : "text-muted-foreground"}`}
+                  />
+                  {showBadge && (
+                    <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-black flex items-center justify-center shadow-lg shadow-primary/40 border border-background">
+                      {downloadCount > 99 ? "99+" : downloadCount}
+                    </span>
+                  )}
+                </div>
                 <span
                   className={`text-[10.5px] leading-none tracking-[0.01em] transition-colors ${
-                    active ? "text-primary font-bold" : "text-muted-foreground font-semibold"
+                    active ? "text-primary font-black" : "text-muted-foreground font-extrabold"
                   }`}
                 >
                   {item.label}
@@ -66,3 +73,4 @@ const BottomNav = () => {
 };
 
 export default BottomNav;
+
