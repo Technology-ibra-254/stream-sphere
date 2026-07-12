@@ -103,69 +103,74 @@ const Downloads = () => {
     : 0;
 
   return (
-    <div className="min-h-screen bg-neutral-800 text-white">
-
+    <div className="min-h-screen bg-neutral-950 text-white">
       <Navbar />
 
-      <div className="pt-20 pb-32 px-4 sm:px-6 max-w-3xl mx-auto">
+      <div className="pt-20 pb-32 px-4 sm:px-6 max-w-6xl mx-auto">
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-5">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight">Downloads</h1>
-            <p className="text-xs text-neutral-400 mt-1">
+            <h1 className="text-3xl sm:text-4xl font-black tracking-tight">Downloads</h1>
+            <p className="text-xs text-neutral-400 mt-1 font-bold">
               {items.length === 0
                 ? "Nothing yet"
-                : `${completed.length} ready • ${inProgress.length} in progress`}
+                : `${completed.length} ready · ${inProgress.length} in progress`}
             </p>
           </div>
-          <div className="w-11 h-11 rounded-full bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center shadow-lg shadow-red-900/40">
-            <Download className="h-5 w-5" />
+          <div className="relative">
+            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center shadow-lg shadow-red-900/40">
+              <Download className="h-5 w-5" />
+            </div>
+            {completed.length > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full bg-white text-black text-[10px] font-black flex items-center justify-center border-2 border-neutral-950 shadow">
+                {completed.length > 99 ? "99+" : completed.length}
+              </span>
+            )}
           </div>
         </div>
 
-        {/* Smart Downloads banner (Netflix-style) */}
+        {/* Smart Downloads banner */}
         <button
           onClick={() => navigate("/")}
-          className="w-full flex items-center gap-4 rounded-xl bg-neutral-700/50 hover:bg-neutral-700/70 transition-colors p-4 mb-6 text-left"
+          className="w-full flex items-center gap-3 rounded-xl bg-neutral-900/80 hover:bg-neutral-800/90 transition-colors p-3 mb-6 text-left border border-white/5"
         >
-          <div className="w-12 h-12 rounded-lg bg-black flex items-center justify-center shrink-0 overflow-hidden">
+          <div className="w-10 h-10 rounded-lg bg-black flex items-center justify-center shrink-0 overflow-hidden">
             <img src={logoMark.url} alt="iBlix" className="w-full h-full object-cover" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-bold text-sm">Find more to download</p>
-            <p className="text-xs text-neutral-400 truncate">
-              Browse iBlix and tap the download icon on any title
+            <p className="font-black text-sm">Find more to download</p>
+            <p className="text-[11px] text-neutral-400 truncate font-semibold">
+              Tap the download icon on any title
             </p>
           </div>
           <ChevronRight className="h-5 w-5 text-neutral-500" />
         </button>
 
-        {/* Device storage */}
+        {/* Device storage — compact strip */}
         {info && (
           <div className="mb-8">
-            <div className="flex items-center gap-2 mb-3">
-              <Smartphone className="h-4 w-4 text-neutral-400" />
-              <p className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-                Device Storage
-              </p>
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <Smartphone className="h-3.5 w-3.5 text-neutral-400" />
+                <p className="text-[10px] font-black uppercase tracking-[0.15em] text-neutral-400">
+                  Device Storage
+                </p>
+              </div>
+              <span className="text-[10px] font-bold text-neutral-400">
+                {formatBytes(Math.max(0, info.quota - info.usage))} free
+              </span>
             </div>
-            <div className="h-2 rounded-full bg-neutral-800 overflow-hidden flex">
-              <div
-                className="h-full bg-neutral-500"
-                style={{ width: `${Math.max(0, usagePct - downloadsPct)}%` }}
-              />
+            <div className="h-1.5 rounded-full bg-neutral-900 overflow-hidden flex">
+              <div className="h-full bg-neutral-700" style={{ width: `${Math.max(0, usagePct - downloadsPct)}%` }} />
               <div className="h-full bg-red-600" style={{ width: `${downloadsPct}%` }} />
             </div>
-            <div className="flex justify-between text-[11px] text-neutral-400 mt-2">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-red-600" />
-                iBlix {formatBytes(totalUsedByDownloads)}
+            <div className="flex gap-4 text-[10px] text-neutral-400 mt-1.5 font-bold">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-red-600" /> iBlix {formatBytes(totalUsedByDownloads)}
               </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-neutral-500" />
-                Other apps
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-neutral-700" /> Other apps
               </span>
-              <span>{formatBytes(Math.max(0, info.quota - info.usage))} free</span>
             </div>
           </div>
         )}
@@ -175,13 +180,13 @@ const Downloads = () => {
             <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-neutral-900 flex items-center justify-center">
               <Download className="h-9 w-9 text-neutral-600" />
             </div>
-            <p className="font-bold text-lg">No downloads yet</p>
-            <p className="text-sm text-neutral-400 mt-1 max-w-xs mx-auto">
+            <p className="font-black text-lg">No downloads yet</p>
+            <p className="text-sm text-neutral-400 mt-1 max-w-xs mx-auto font-semibold">
               Save titles to watch offline — perfect for flights and commutes.
             </p>
             <button
               onClick={() => navigate("/")}
-              className="mt-6 px-6 py-2.5 rounded-md bg-white text-black font-bold text-sm hover:bg-neutral-200 transition-colors"
+              className="mt-6 px-6 py-2.5 rounded-md bg-white text-black font-black text-sm hover:bg-neutral-200 transition-colors"
             >
               Find Something to Download
             </button>
@@ -189,61 +194,64 @@ const Downloads = () => {
         ) : (
           <div className="space-y-8">
             {inProgress.length > 0 && (
-              <Section title="In progress">
-                {inProgress.map((d) => (
-                  <DownloadRow
-                    key={d.id}
-                    item={d}
-                    onPlay={playMovie}
-                    menuOpen={openMenu === d.id}
-                    onToggleMenu={() =>
-                      setOpenMenu(openMenu === d.id ? null : d.id)
-                    }
-                    onRequestDelete={() => setPendingDelete(d)}
-                  />
-                ))}
+              <Section title={`In progress · ${inProgress.length}`}>
+                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3 sm:gap-4">
+                  {inProgress.map((d) => (
+                    <DownloadTile
+                      key={d.id}
+                      item={d}
+                      onPlay={playMovie}
+                      menuOpen={openMenu === d.id}
+                      onToggleMenu={() => setOpenMenu(openMenu === d.id ? null : d.id)}
+                      onRequestDelete={() => setPendingDelete(d)}
+                    />
+                  ))}
+                </div>
               </Section>
             )}
 
             {completed.length > 0 && (
-              <Section title="Downloaded">
-                {completed.map((d) => (
-                  <DownloadRow
-                    key={d.id}
-                    item={d}
-                    onPlay={playMovie}
-                    menuOpen={openMenu === d.id}
-                    onToggleMenu={() =>
-                      setOpenMenu(openMenu === d.id ? null : d.id)
-                    }
-                    onRequestDelete={() => setPendingDelete(d)}
-                  />
-                ))}
+              <Section title={`Downloaded · ${completed.length}`}>
+                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3 sm:gap-4">
+                  {completed.map((d) => (
+                    <DownloadTile
+                      key={d.id}
+                      item={d}
+                      onPlay={playMovie}
+                      menuOpen={openMenu === d.id}
+                      onToggleMenu={() => setOpenMenu(openMenu === d.id ? null : d.id)}
+                      onRequestDelete={() => setPendingDelete(d)}
+                    />
+                  ))}
+                </div>
               </Section>
             )}
+
             {cloudOnly.length > 0 && (
-              <Section title="Available on your other devices">
-                {cloudOnly.map((d) => (
-                  <CloudDownloadRow
-                    key={d.id}
-                    item={d}
-                    onRehydrate={() => {
-                      downloadsManager.rehydrate(d.id);
-                      toast.success("Downloading to this device", {
-                        description: `${d.title}${d.type === "tv" && d.season ? ` • S${d.season} E${d.episode}` : ""} • ${d.quality}p`,
-                      });
-                    }}
-                    onRequestDelete={() => setPendingDelete(d)}
-                  />
-                ))}
+              <Section title={`Other devices · ${cloudOnly.length}`}>
+                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3 sm:gap-4">
+                  {cloudOnly.map((d) => (
+                    <CloudDownloadTile
+                      key={d.id}
+                      item={d}
+                      onRehydrate={() => {
+                        downloadsManager.rehydrate(d.id);
+                        toast.success("Downloading to this device", {
+                          description: `${d.title}${d.type === "tv" && d.season ? ` · S${d.season} E${d.episode}` : ""} · ${d.quality}p`,
+                        });
+                      }}
+                      onRequestDelete={() => setPendingDelete(d)}
+                    />
+                  ))}
+                </div>
               </Section>
             )}
           </div>
         )}
-
       </div>
 
       <BottomNav />
+
 
       {/* Delete confirmation dialog — portaled to body so it centers on the viewport
           regardless of parent containers, and sits above BottomNav. */}
