@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Search, X, Info, Compass, Heart, ChevronRight, User as UserIcon } from "lucide-react";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
-import MenuIcon from "@/components/icons/MenuIcon";
 import HomeIcon from "@/components/icons/HomeIcon";
 import ClapperboardPlayIcon from "@/components/icons/ClapperboardPlayIcon";
 import SeriesStackIcon from "@/components/icons/SeriesStackIcon";

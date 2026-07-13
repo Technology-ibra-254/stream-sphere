@@ -169,7 +169,7 @@ const PlexHero = ({ items: allItems }: Props) => {
                     className="flex items-center gap-2 bg-white/15 backdrop-blur-md text-white font-extrabold px-5 py-2.5 rounded-md border border-white/20 hover:bg-white/25 transition-colors"
                   >
                     <Plus className="h-4 w-4" strokeWidth={3} />
-                    <span className="text-sm">My List</span>
+                    <span className="text-sm bg-gradient-to-r from-red-500 via-orange-500 to-yellow-400 bg-clip-text text-transparent">My List</span>
                   </button>
                 </div>
 
