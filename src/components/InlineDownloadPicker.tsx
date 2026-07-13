@@ -109,75 +109,98 @@ export const InlineDownloadPicker = ({
   }
 
   return (
-    <div className="rounded-xl border border-border bg-card p-3">
-      <div className="flex items-center gap-2 px-1 pb-2">
-        <Download className="h-4 w-4 text-primary" />
-        <p className="text-xs font-black uppercase tracking-wider text-muted-foreground">
-          Download quality
-        </p>
+    <div className="relative rounded-2xl overflow-hidden p-[1.5px] bg-gradient-to-r from-primary via-primary to-primary shadow-lg shadow-primary/20">
+      <div className="rounded-[calc(1rem-1px)] bg-card p-4">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-primary via-primary to-primary text-primary-foreground shadow-md shadow-primary/30">
+              <Download className="h-4 w-4" />
+            </span>
+            <div>
+              <p className="text-sm font-black tracking-tight text-foreground">
+                Download &amp; watch offline
+              </p>
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+                Choose your quality
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {loading && (
+          <div className="flex items-center gap-2 text-sm text-muted-foreground py-6 justify-center">
+            <LoadingSpinner size="sm" variant="muted" /> Finding qualities…
+          </div>
+        )}
+
+        {!loading && error && (
+          <div className="flex items-center gap-2 text-xs text-muted-foreground py-3 px-2">
+            <AlertTriangle className="h-4 w-4 text-destructive shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {!loading && !error && streams.length > 0 && (
+          <div className="grid grid-cols-3 gap-2.5">
+            <AnimatePresence initial={false}>
+              {streams.map((s, idx) => {
+                const safe = title.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_") || "video";
+                const epSeg = typeof season === "number" && typeof episode === "number" && (season || episode)
+                  ? `_S${season}E${episode}` : "";
+                const id = `${safe}${epSeg}_${s.quality}`;
+                const started = startedId === id;
+                const isTop = idx === 0;
+                return (
+                  <motion.button
+                    key={s.id}
+                    layout
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.04 }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => handleDownload(s)}
+                    disabled={started}
+                    className={`relative flex flex-col items-center justify-center rounded-xl py-4 px-2 overflow-hidden transition-all ${
+                      started
+                        ? "bg-gradient-to-br from-primary via-primary to-primary text-primary-foreground shadow-lg shadow-primary/40"
+                        : isTop
+                          ? "bg-gradient-to-br from-primary/20 via-primary/10 to-primary/20 border border-primary/40 text-foreground hover:from-primary/30 hover:to-primary/30"
+                          : "bg-background border border-border text-foreground hover:border-primary/50 hover:bg-primary/5"
+                    }`}
+                  >
+                    {isTop && !started && (
+                      <span className="absolute top-1 right-1 text-[8px] font-black uppercase tracking-wider text-primary-foreground bg-gradient-to-r from-primary via-primary to-primary px-1.5 py-0.5 rounded">
+                        Best
+                      </span>
+                    )}
+                    <span className="font-black text-lg leading-none">{s.quality}p</span>
+                    {s.sizeMB ? (
+                      <span className={`text-[10px] font-bold mt-1 ${started ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
+                        {s.sizeMB} MB
+                      </span>
+                    ) : null}
+                    {started && (
+                      <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider">
+                        <CheckCircle2 className="h-3 w-3" /> Started
+                      </span>
+                    )}
+                  </motion.button>
+                );
+              })}
+            </AnimatePresence>
+          </div>
+        )}
+
+        {startedId && (
+          <button
+            onClick={() => navigate("/downloads")}
+            className="w-full mt-4 py-2.5 rounded-lg bg-gradient-to-r from-primary via-primary to-primary text-primary-foreground text-xs font-black uppercase tracking-widest shadow-md shadow-primary/30 hover:brightness-110 transition"
+          >
+            Go to Downloads →
+          </button>
+        )}
       </div>
-
-      {loading && (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground py-4 justify-center">
-          <LoadingSpinner size="sm" variant="muted" /> Finding qualities…
-        </div>
-      )}
-
-      {!loading && error && (
-        <div className="flex items-center gap-2 text-xs text-muted-foreground py-3 px-2">
-          <AlertTriangle className="h-4 w-4 text-destructive shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      {!loading && !error && streams.length > 0 && (
-        <div className="grid grid-cols-3 gap-2">
-          <AnimatePresence initial={false}>
-            {streams.map((s) => {
-              const safe = title.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_") || "video";
-              const epSeg = typeof season === "number" && typeof episode === "number" && (season || episode)
-                ? `_S${season}E${episode}` : "";
-              const id = `${safe}${epSeg}_${s.quality}`;
-              const started = startedId === id;
-              return (
-                <motion.button
-                  key={s.id}
-                  layout
-                  whileTap={{ scale: 0.96 }}
-                  onClick={() => handleDownload(s)}
-                  disabled={started}
-                  className={`flex flex-col items-center justify-center rounded-lg border transition-colors py-3 ${
-                    started
-                      ? "bg-primary/15 border-primary/40 text-primary"
-                      : "border-border bg-background hover:bg-secondary text-foreground"
-                  }`}
-                >
-                  <span className="font-black text-base">{s.quality}p</span>
-                  {s.sizeMB ? (
-                    <span className="text-[10px] text-muted-foreground font-semibold mt-0.5">
-                      {s.sizeMB} MB
-                    </span>
-                  ) : null}
-                  {started && (
-                    <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold">
-                      <CheckCircle2 className="h-3 w-3" /> Started
-                    </span>
-                  )}
-                </motion.button>
-              );
-            })}
-          </AnimatePresence>
-        </div>
-      )}
-
-      {startedId && (
-        <button
-          onClick={() => navigate("/downloads")}
-          className="w-full mt-3 text-xs font-bold text-primary hover:underline"
-        >
-          Go to Downloads →
-        </button>
-      )}
     </div>
   );
 };
