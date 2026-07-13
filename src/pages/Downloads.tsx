@@ -43,6 +43,10 @@ const statusLabel: Record<string, string> = {
 
 const Downloads = () => {
   const navigate = useNavigate();
+  const heroRef = useRef<HTMLDivElement>(null);
+  const { scrollY } = useScroll();
+  const heroY = useTransform(scrollY, [0, 420], [0, 90]);
+  const heroOpacity = useTransform(scrollY, [0, 420], [1, 0.55]);
   const items = useDownloads();
   const { info, refresh } = useStorageEstimate();
   const { data: suggestions = [] } = usePlexTrending();
