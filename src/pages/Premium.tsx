@@ -19,7 +19,7 @@ const BENEFITS = [
   { icon: Film, label: "HD Downloads" },
   { icon: MonitorPlay, label: "Full HD (1080p)" },
   { icon: Zap, label: "4K (when available)" },
-  { icon: Sparkles, label: "No Ads, Ever" },
+  { icon: Crown, label: "No Ads, Ever" },
 ];
 
 const COMPARE_ROWS: { label: string; free: boolean; premium: boolean }[] = [
