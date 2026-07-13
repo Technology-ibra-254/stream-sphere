@@ -34,7 +34,7 @@ const Profile = () => {
     }
   }, [user, navigate]);
 
-  const [tab, setTab] = useState<"watchlist" | "history" | "downloads">("watchlist");
+  
   const [view, setView] = useState<AuthView>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
