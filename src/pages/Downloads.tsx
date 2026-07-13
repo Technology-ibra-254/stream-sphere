@@ -756,7 +756,7 @@ const CloudDownloadRow = ({
       <button
         onClick={() => { setStarting(true); onRehydrate(); }}
         disabled={starting}
-        className="flex-shrink-0 px-4 sm:px-5 py-2 rounded-full bg-gradient-to-r from-red-400 via-red-500 to-orange-400 text-black text-sm font-black tracking-wide shadow-lg shadow-red-900/40 hover:brightness-110 active:scale-95 disabled:opacity-60 transition-all inline-flex items-center gap-1.5"
+        className="flex-shrink-0 px-4 sm:px-5 py-2 rounded-full bg-gradient-to-r from-primary via-orange-500 to-yellow-500 text-black text-sm font-black tracking-wide shadow-lg shadow-orange-900/40 hover:brightness-110 active:scale-95 disabled:opacity-60 transition-all inline-flex items-center gap-1.5"
       >
         <Download className="h-3.5 w-3.5" />
         {starting ? "Starting…" : "Get"}
