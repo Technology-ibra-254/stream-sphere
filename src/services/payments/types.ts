@@ -19,6 +19,8 @@ export interface CheckoutResult {
   redirectUrl?: string;
   /** M-PESA STK push id when applicable. */
   stkPushId?: string;
+  /** Our subscription_payments row id — used by the success page for polling. */
+  paymentId?: string;
   status: "pending" | "success" | "failed";
 }
 

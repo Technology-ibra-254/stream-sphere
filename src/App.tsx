@@ -27,6 +27,7 @@ const Downloads = lazy(() => import("./pages/Downloads"));
 const Me = lazy(() => import("./pages/Me"));
 const Premium = lazy(() => import("./pages/Premium"));
 const Admin = lazy(() => import("./pages/Admin"));
+const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -87,6 +88,7 @@ const App = () => {
                   <Route path="/me" element={<Me />} />
                   <Route path="/premium" element={<Premium />} />
                   <Route path="/admin" element={<Admin />} />
+                  <Route path="/payment/success" element={<PaymentSuccess />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
