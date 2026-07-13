@@ -51,8 +51,6 @@ const Profile = () => {
     special: /[^A-Za-z0-9]/.test(password),
   };
   const passwordValid = Object.values(passwordChecks).every(Boolean);
-  const passwordsMatch = password === confirmPassword && confirmPassword.length > 0;
-  const fileRef = useRef<HTMLInputElement>(null);
 
   const isSignUp = view === "signup";
 
