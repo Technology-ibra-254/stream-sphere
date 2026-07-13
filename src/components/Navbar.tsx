@@ -189,16 +189,16 @@ const Navbar = () => {
 
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className="md:hidden text-muted-foreground hover:text-foreground relative w-6 h-6"
+                className="flex items-center justify-center rounded-md p-1.5 bg-gradient-to-br from-red-500 via-orange-500 to-yellow-400 text-white hover:opacity-90 transition-opacity relative w-8 h-8"
               >
                 <AnimatePresence mode="wait">
                   {mobileOpen ? (
                     <motion.div key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
-                      <X className="h-6 w-6" />
+                      <X className="h-5 w-5" strokeWidth={2.5} />
                     </motion.div>
                   ) : (
                     <motion.div key="menu" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.2 }}>
-                      <MenuIcon size={24} />
+                      <MenuIcon size={20} />
                     </motion.div>
                   )}
                 </AnimatePresence>
