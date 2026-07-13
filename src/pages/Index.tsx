@@ -89,9 +89,9 @@ const Index = () => {
   const mixedPicks = (() => {
     const seen = new Set<string>();
     const pools: PlexItem[][] = [
-      flat(action), flat(thriller), flat(sciFi), flat(horror),
-      flat(adventure), flat(crime), flat(fantasy), flat(mystery),
-      flat(comedy), flat(animation), flat(romance),
+      flat(action), flat(thriller), flat(sciFi), flat(adventure),
+      flat(crime), flat(mystery), flat(fantasy), flat(horror),
+      flat(comedy), flat(animation),
     ];
     const out: PlexItem[] = [];
     const max = Math.max(0, ...pools.map((p) => p.length));
