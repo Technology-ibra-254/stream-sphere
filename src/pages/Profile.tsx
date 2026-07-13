@@ -106,17 +106,6 @@ const Profile = () => {
     sonner.success("Password updated — you're signed in.");
   };
 
-  const onAvatarPick = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      await uploadAvatar(file);
-      toast({ title: "Profile picture updated" });
-    } catch (err) {
-      toast({ title: "Upload failed", description: err instanceof Error ? err.message : "Try again", variant: "destructive" });
-    }
-  };
-
   if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
