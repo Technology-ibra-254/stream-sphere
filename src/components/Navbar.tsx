@@ -110,7 +110,7 @@ const Navbar = () => {
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex h-14 items-center gap-3">
             <Link to="/" className="flex flex-col leading-none flex-shrink-0">
-              <span className="text-primary text-2xl font-black tracking-tight leading-none">iBlix</span>
+              <span className="logo-red text-2xl font-black tracking-tight leading-none">iBlix</span>
               <span className="text-white/60 text-[10px] font-bold tracking-wide leading-none mt-0.5">movie streams</span>
             </Link>
 

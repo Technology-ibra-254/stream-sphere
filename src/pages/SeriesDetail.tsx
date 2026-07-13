@@ -74,7 +74,7 @@ const SeriesDetail = () => {
       <div className="max-w-2xl mx-auto px-5 -mt-6 relative z-10 pb-28">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
           <div className="mb-3">
-            <span className="text-primary font-black tracking-tighter text-xl sm:text-2xl">iBlix</span>
+            <span className="logo-red font-black tracking-tighter text-xl sm:text-2xl">iBlix</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground leading-tight mb-3">
