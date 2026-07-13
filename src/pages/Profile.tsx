@@ -1,15 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { User as UserIcon, Apple, Eye, EyeOff, ArrowLeft, Mail, KeyRound } from "lucide-react";
+import { Apple, Eye, EyeOff, ArrowLeft, Mail, KeyRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast as sonner } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { useProfile } from "@/hooks/use-profile";
-import Navbar from "@/components/Navbar";
-import BottomNav from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
-import { toast } from "@/hooks/use-toast";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 const GoogleIcon = () => (
