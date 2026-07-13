@@ -55,7 +55,7 @@ export const useLocalPrice = (amountKes: number) => {
   useEffect(() => {
     // Always display USD as the primary price; KES is shown as the actual charge.
     const target = "USD";
-    if (target === "KES") { setCurrency("KES"); setRate(1); setReady(true); return; }
+    
 
     const cached = readCache();
     if (cached && cached.rates[target]) {
