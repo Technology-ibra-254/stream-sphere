@@ -284,7 +284,7 @@ const Downloads = () => {
         {items.length === 0 ? (
           <div className="text-center py-20">
             <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-neutral-900 flex items-center justify-center">
-              <Download className="h-9 w-9 text-neutral-600" />
+              <Download className="h-9 w-9 text-primary" />
             </div>
             <p className="font-black text-lg">No downloads yet</p>
             <p className="text-sm text-neutral-400 mt-1 max-w-xs mx-auto font-semibold">
