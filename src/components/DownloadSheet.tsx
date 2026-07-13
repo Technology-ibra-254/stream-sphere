@@ -22,11 +22,13 @@ interface DownloadSheetProps {
   runtimeMinutes?: number;
   /** Optional: skip resolution by passing streams already fetched by the player. */
   streams?: PlexHDStream[];
+  /** Optional: skip title resolution by passing a known PlexHD detailPath. */
+  plexDetailPath?: string;
 }
 
 export const DownloadSheet = ({
   open, onClose, tmdbId, title, posterUrl, year, season, episode,
-  originalTitle, runtimeMinutes, streams: streamsProp,
+  originalTitle, runtimeMinutes, streams: streamsProp, plexDetailPath,
 }: DownloadSheetProps) => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -41,11 +43,15 @@ export const DownloadSheet = ({
     (async () => {
       setLoading(true); setError("");
       try {
-        const mediaType = typeof season === "number" && season > 0 ? "tv" : "movie";
-        const resolved = await plexhd.resolveDetailPath(title, year, mediaType, { originalTitle, runtimeMinutes });
-        if (!resolved) throw new Error("iBlix source currently unavailable. Try after some time.");
+        let dp = plexDetailPath;
+        if (!dp) {
+          const mediaType = typeof season === "number" && season > 0 ? "tv" : "movie";
+          const resolved = await plexhd.resolveDetailPath(title, year, mediaType, { originalTitle, runtimeMinutes });
+          if (!resolved) throw new Error("iBlix source currently unavailable. Try after some time.");
+          dp = resolved.detailPath;
+        }
         const src = await plexhd.vidSource(
-          resolved.detailPath,
+          dp,
           typeof season === "number" ? season : 0,
           typeof episode === "number" ? episode : 0,
         );
@@ -60,7 +66,7 @@ export const DownloadSheet = ({
       }
     })();
     return () => { cancelled = true; };
-  }, [open, user, title, year, season, episode, originalTitle, runtimeMinutes, streamsProp]);
+  }, [open, user, title, year, season, episode, originalTitle, runtimeMinutes, streamsProp, plexDetailPath]);
 
   const handleDownload = (s: PlexHDStream) => {
     const safe = title.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_") || "video";
@@ -77,9 +83,10 @@ export const DownloadSheet = ({
       posterUrl,
       type: typeof season === "number" && season > 0 ? "tv" : "movie",
       season, episode, quality: s.quality,
-     filename,
+      filename,
       url: url.toString(),
       sizeMB: s.sizeMB,
+      plexDetailPath,
     });
     onClose();
     navigate("/downloads");
