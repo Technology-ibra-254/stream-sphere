@@ -104,24 +104,87 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          country_code: string | null
           created_at: string
           display_name: string | null
           id: string
+          subscription_active: boolean
+          subscription_expiry: string | null
+          subscription_started_at: string | null
+          subscription_type: Database["public"]["Enums"]["subscription_plan"]
           updated_at: string
         }
         Insert: {
           avatar_url?: string | null
+          country_code?: string | null
           created_at?: string
           display_name?: string | null
           id: string
+          subscription_active?: boolean
+          subscription_expiry?: string | null
+          subscription_started_at?: string | null
+          subscription_type?: Database["public"]["Enums"]["subscription_plan"]
           updated_at?: string
         }
         Update: {
           avatar_url?: string | null
+          country_code?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
+          subscription_active?: boolean
+          subscription_expiry?: string | null
+          subscription_started_at?: string | null
+          subscription_type?: Database["public"]["Enums"]["subscription_plan"]
           updated_at?: string
+        }
+        Relationships: []
+      }
+      subscription_payments: {
+        Row: {
+          amount_kes: number
+          amount_local: number | null
+          created_at: string
+          currency: string
+          id: string
+          metadata: Json | null
+          method: string | null
+          plan_id: Database["public"]["Enums"]["subscription_plan"]
+          provider: string
+          provider_ref: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_kes: number
+          amount_local?: number | null
+          created_at?: string
+          currency?: string
+          id?: string
+          metadata?: Json | null
+          method?: string | null
+          plan_id: Database["public"]["Enums"]["subscription_plan"]
+          provider?: string
+          provider_ref?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_kes?: number
+          amount_local?: number | null
+          created_at?: string
+          currency?: string
+          id?: string
+          metadata?: Json | null
+          method?: string | null
+          plan_id?: Database["public"]["Enums"]["subscription_plan"]
+          provider?: string
+          provider_ref?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -209,6 +272,27 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       watch_progress: {
         Row: {
           backdrop_path: string | null
@@ -277,6 +361,15 @@ export type Database = {
         Args: { payload: Json; queue_name: string }
         Returns: number
       }
+      expire_subscriptions: { Args: never; Returns: number }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_subscription_active: { Args: { _user_id: string }; Returns: boolean }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -296,7 +389,12 @@ export type Database = {
       }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
+      subscription_plan:
+        | "free"
+        | "premium_2weeks"
+        | "premium_monthly"
+        | "premium_yearly"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -423,6 +521,14 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+      subscription_plan: [
+        "free",
+        "premium_2weeks",
+        "premium_monthly",
+        "premium_yearly",
+      ],
+    },
   },
 } as const
