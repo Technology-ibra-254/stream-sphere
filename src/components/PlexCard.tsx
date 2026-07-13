@@ -59,7 +59,7 @@ const PlexCard = ({ item }: Props) => {
               setDownloadOpen(true);
             }}
             aria-label={`Download ${item.title}`}
-            className="absolute top-2 right-2 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-background/85 text-foreground shadow backdrop-blur-md opacity-100 transition-all duration-200 hover:scale-110 hover:bg-primary hover:text-primary-foreground md:opacity-0 md:group-hover:opacity-100"
+            className="absolute top-2 right-2 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-background/85 text-foreground shadow backdrop-blur-md transition-all duration-200 hover:scale-110 hover:bg-primary hover:text-primary-foreground"
           >
             <Download className="h-4 w-4" />
           </button>
