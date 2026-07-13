@@ -98,7 +98,28 @@ const PlexHero = ({ items: allItems }: Props) => {
         </motion.div>
       </AnimatePresence>
 
+      {/* Netflix-style category tabs */}
+      <div className="relative z-10 flex justify-center gap-2 px-4 mb-3">
+        {(["All", "Latest", "Trending", "Popular"] as const).map((k) => {
+          const active = filter === k;
+          return (
+            <button
+              key={k}
+              onClick={() => setFilter(k)}
+              className={`px-4 h-8 rounded-full text-[11px] font-black uppercase tracking-wider transition-all ${
+                active
+                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/30"
+                  : "bg-white/5 text-foreground/70 hover:bg-white/10 border border-white/10"
+              }`}
+            >
+              {k}
+            </button>
+          );
+        })}
+      </div>
+
       <div className="relative h-[440px] sm:h-[520px] flex items-center justify-center overflow-hidden">
+
         <button
           aria-label="Previous"
           onClick={() => go(-1)}
