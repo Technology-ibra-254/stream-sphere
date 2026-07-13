@@ -61,6 +61,18 @@ const Profile = () => {
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(""); setInfo(""); setAuthLoading(true);
+    if (isSignUp) {
+      if (!passwordValid) {
+        setError("Password does not meet all requirements.");
+        setAuthLoading(false);
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError("Passwords do not match.");
+        setAuthLoading(false);
+        return;
+      }
+    }
     const fn = isSignUp ? signUpWithEmail : signInWithEmail;
     const { error } = await fn(email, password);
     if (error) setError(error.message);
