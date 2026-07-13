@@ -185,6 +185,24 @@ const PlexWatch = ({ mediaType }: Props) => {
     tabsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  // Compute the next episode for TV auto-advance.
+  const nextEpisodeInfo = useMemo(() => {
+    if (mediaType !== "tv") return null;
+    if (epCount && episode < epCount) {
+      return { season, episode: episode + 1, name: `Episode ${episode + 1}`, still: item?.imageUrl ?? null };
+    }
+    const nextSeason = seasons.find((s) => s.se === season + 1);
+    if (nextSeason) {
+      return { season: nextSeason.se, episode: 1, name: `Season ${nextSeason.se} premiere`, still: item?.imageUrl ?? null };
+    }
+    return null;
+  }, [mediaType, season, episode, epCount, seasons, item?.imageUrl]);
+
+  const handlePlayNext = useCallback(() => {
+    if (!nextEpisodeInfo) return;
+    openEpisode(nextEpisodeInfo.season, nextEpisodeInfo.episode);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nextEpisodeInfo]);
 
   return (
     <div className="relative min-h-screen bg-background">
@@ -202,6 +220,8 @@ const PlexWatch = ({ mediaType }: Props) => {
           plexDetailPath={detailPath}
           onSourcesResolved={handleSourcesResolved}
           selectedCaptionUrl={selectedCaptionUrl}
+          nextEpisode={nextEpisodeInfo}
+          onPlayNext={handlePlayNext}
         />
       </div>
 
