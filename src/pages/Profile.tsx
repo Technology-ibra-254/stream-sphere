@@ -36,12 +36,24 @@ const Profile = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [authLoading, setAuthLoading] = useState(false);
+
+  const passwordChecks = {
+    length: password.length >= 7,
+    lower: /[a-z]/.test(password),
+    upper: /[A-Z]/.test(password),
+    number: /\d/.test(password),
+    special: /[^A-Za-z0-9]/.test(password),
+  };
+  const passwordValid = Object.values(passwordChecks).every(Boolean);
+  const passwordsMatch = password === confirmPassword && confirmPassword.length > 0;
   const fileRef = useRef<HTMLInputElement>(null);
 
   const isSignUp = view === "signup";
@@ -49,6 +61,18 @@ const Profile = () => {
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(""); setInfo(""); setAuthLoading(true);
+    if (isSignUp) {
+      if (!passwordValid) {
+        setError("Password does not meet all requirements.");
+        setAuthLoading(false);
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError("Passwords do not match.");
+        setAuthLoading(false);
+        return;
+      }
+    }
     const fn = isSignUp ? signUpWithEmail : signInWithEmail;
     const { error } = await fn(email, password);
     if (error) setError(error.message);
@@ -172,7 +196,7 @@ const Profile = () => {
                         type={showPassword ? "text" : "password"}
                         placeholder="Password"
                         required
-                        minLength={6}
+                        minLength={7}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className="w-full h-12 rounded-lg bg-neutral-900 border border-neutral-800 px-4 pr-12 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-red-600"
@@ -186,6 +210,47 @@ const Profile = () => {
                         {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
                     </div>
+
+                    {isSignUp && (
+                      <>
+                        <div className="relative">
+                          <input
+                            type={showConfirmPassword ? "text" : "password"}
+                            placeholder="Confirm password"
+                            required
+                            value={confirmPassword}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            className="w-full h-12 rounded-lg bg-neutral-900 border border-neutral-800 px-4 pr-12 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-red-600"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowConfirmPassword((v) => !v)}
+                            aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-md text-white/60 hover:text-white hover:bg-white/5"
+                          >
+                            {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </button>
+                        </div>
+
+                        <div className="rounded-lg bg-neutral-900/60 border border-neutral-800 p-3 space-y-1.5">
+                          <p className="text-[11px] font-bold text-white/70 uppercase">Password requirements</p>
+                          <div className="grid grid-cols-2 gap-x-2 gap-y-1">
+                            {[
+                              { label: "At least 7 characters", ok: passwordChecks.length },
+                              { label: "One lowercase letter", ok: passwordChecks.lower },
+                              { label: "One uppercase letter", ok: passwordChecks.upper },
+                              { label: "One number", ok: passwordChecks.number },
+                              { label: "One special character", ok: passwordChecks.special },
+                            ].map((req) => (
+                              <div key={req.label} className="flex items-center gap-1.5 text-[11px] text-white/60">
+                                <span className={`h-1.5 w-1.5 rounded-full ${req.ok ? "bg-emerald-400" : "bg-white/30"}`} />
+                                <span className={req.ok ? "text-white/90" : ""}>{req.label}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </>
+                    )}
 
                     {error && <p className="text-xs text-red-500">{error}</p>}
                     <Button type="submit" disabled={authLoading} className="w-full h-12 bg-red-600 hover:bg-red-700 text-white font-extrabold">
@@ -203,7 +268,7 @@ const Profile = () => {
                   )}
 
                   <button
-                    onClick={() => { setView(isSignUp ? "signin" : "signup"); setError(""); }}
+                    onClick={() => { setView(isSignUp ? "signin" : "signup"); setError(""); setPassword(""); setConfirmPassword(""); }}
                     className="w-full text-sm text-white/70 hover:text-white text-center"
                   >
                     {isSignUp ? "Already have an account? Sign in" : "Don't have an account? Sign up"}
