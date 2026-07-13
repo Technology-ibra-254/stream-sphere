@@ -1,5 +1,5 @@
-import { useNavigate } from "react-router-dom";
-import { Play } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Play, Info } from "lucide-react";
 import { useContinueWatching } from "@/hooks/use-watchlist";
 import { encodeDetail } from "@/hooks/use-plexhd";
 
@@ -7,53 +7,71 @@ const ContinueWatchingRow = () => {
   const { items } = useContinueWatching();
   const navigate = useNavigate();
 
-  // Only show entries that resolve to a PlexHD detail path — legacy TMDB entries
-  // (which have no plexDetailPath) would otherwise route to broken /watch/ routes.
   const plexItems = items.filter((i) => !!i.plexDetailPath);
-
   if (plexItems.length === 0) return null;
 
   return (
-    <div className="px-4 sm:px-6 max-w-7xl mx-auto">
-      <h2 className="text-lg font-bold text-foreground mb-3">▶️ Continue Watching</h2>
-      <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-4">
+    <div className="px-4 sm:px-6 max-w-7xl mx-auto pt-4">
+      <div className="flex items-center justify-between mb-3">
+        <h2 className="text-lg sm:text-xl font-extrabold text-foreground tracking-tight">Continue Watching</h2>
+        <Link to="/me" className="text-xs font-bold text-muted-foreground hover:text-foreground">See All</Link>
+      </div>
+      <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-3 [transform:translateZ(0)]">
         {plexItems.map((item) => {
           const enc = encodeDetail(item.plexDetailPath!);
           const path =
             item.type === "tv"
               ? `/p/watch/tv/${enc}?s=${item.season || 1}&e=${item.episode || 1}`
               : `/p/watch/movie/${enc}`;
+          const detailPath =
+            item.type === "tv" ? `/p/tv/${enc}` : `/p/movie/${enc}`;
+          const pct = item.progress && item.duration
+            ? Math.min(100, Math.max(3, (item.progress / item.duration) * 100))
+            : 0;
           return (
             <div
               key={`${item.type}-${item.plexDetailPath}-${item.season || 0}-${item.episode || 0}`}
-              onClick={() => navigate(path)}
-              className="flex-shrink-0 w-[200px] sm:w-[240px] cursor-pointer group"
+              className="flex-shrink-0 w-[210px] sm:w-[260px] group"
             >
-              <div className="relative aspect-video rounded-lg overflow-hidden bg-secondary mb-2">
+              <button
+                onClick={() => navigate(path)}
+                className="relative w-full aspect-video rounded-xl overflow-hidden bg-secondary ring-1 ring-white/10 focus:outline-none"
+              >
                 {item.poster_path && (
                   <img
                     src={item.poster_path}
                     alt={item.title}
                     loading="lazy"
-                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 )}
-                <div className="absolute inset-0 bg-background/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <Play className="h-8 w-8 text-primary fill-primary" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="h-11 w-11 rounded-full bg-black/50 backdrop-blur-md ring-1 ring-white/40 flex items-center justify-center">
+                    <Play className="h-5 w-5 text-white fill-white" strokeWidth={0} />
+                  </span>
                 </div>
-                {item.progress && item.duration ? (
-                  <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/20">
-                    <div
-                      className="h-full bg-primary"
-                      style={{ width: `${Math.min(100, Math.max(2, (item.progress / item.duration) * 100))}%` }}
-                    />
+                {pct > 0 && (
+                  <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-white/20">
+                    <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
                   </div>
-                ) : null}
+                )}
+              </button>
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-sm font-extrabold text-foreground truncate">{item.title}</p>
+                  {item.type === "tv" && item.season && item.episode && (
+                    <p className="text-[11px] font-bold text-muted-foreground">S{item.season} E{item.episode}</p>
+                  )}
+                </div>
+                <button
+                  onClick={() => navigate(detailPath)}
+                  aria-label="Info"
+                  className="flex-shrink-0 h-7 w-7 rounded-full border border-white/25 text-white/80 hover:text-white hover:border-white/60 flex items-center justify-center"
+                >
+                  <Info className="h-3.5 w-3.5" />
+                </button>
               </div>
-              <p className="text-xs font-medium text-foreground truncate">{item.title}</p>
-              {item.type === "tv" && item.season && item.episode && (
-                <p className="text-xs text-muted-foreground">S{item.season} E{item.episode}</p>
-              )}
             </div>
           );
         })}

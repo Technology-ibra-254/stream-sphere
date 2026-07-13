@@ -109,8 +109,9 @@ const Navbar = () => {
       <nav className={`fixed top-0 left-0 right-0 z-50 border-b transition-all duration-300 ${scrolled ? "bg-background/30 backdrop-blur-md border-border/20" : "bg-transparent backdrop-blur-none border-transparent"}`}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex h-14 items-center gap-3">
-            <Link to="/" className="flex items-center gap-2 flex-shrink-0">
-              <img src={logo} alt="iBlix" className="h-8 w-auto" />
+            <Link to="/" className="flex flex-col leading-none flex-shrink-0">
+              <span className="text-primary text-2xl font-black tracking-tight leading-none">iBlix</span>
+              <span className="text-white/60 text-[10px] font-bold tracking-wide leading-none mt-0.5">movie streams</span>
             </Link>
 
             <div className="flex-1" />
