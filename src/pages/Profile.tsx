@@ -233,7 +233,7 @@ const Profile = () => {
                         </div>
 
                         <div className="rounded-lg bg-neutral-900/60 border border-neutral-800 p-3 space-y-1.5">
-                          <p className="text-[11px] font-bold text-white/70 uppercase tracking-wider">Password requirements</p>
+                          <p className="text-[11px] font-bold text-white/70 uppercase tracking-wider whitespace-nowrap">Password requirements</p>
                           <div className="grid grid-cols-2 gap-x-2 gap-y-1">
                             {[
                               { label: "At least 7 characters", ok: passwordChecks.length },
