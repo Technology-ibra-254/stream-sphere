@@ -33,6 +33,7 @@ export const InlineDownloadPicker = ({
 }: Props) => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { requestDownload, dialogOpen, closeDialog, role } = useDownloadPermission();
   const [streams, setStreams] = useState<PlexHDStream[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
