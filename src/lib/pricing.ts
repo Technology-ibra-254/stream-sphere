@@ -21,7 +21,7 @@ export const PREMIUM_PLANS: PremiumPlan[] = [
     label: "2 Weeks",
     short: "2wk",
     priceKes: 60,
-    durationDays: 7, // spec: "Valid for 7 Days"
+    durationDays: 14, // 2 weeks
     perMonthKes: 240,
     tagline: "Try Premium risk-free",
   },

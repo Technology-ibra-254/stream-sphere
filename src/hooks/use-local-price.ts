@@ -54,7 +54,8 @@ export const useLocalPrice = (amountKes: number) => {
 
   useEffect(() => {
     const country = detectCountry();
-    const target = COUNTRY_CURRENCY[country] || "KES";
+    // International users always see USD alongside KES for clarity.
+    const target = country === "KE" ? "KES" : "USD";
     if (target === "KES") { setCurrency("KES"); setRate(1); setReady(true); return; }
 
     const cached = readCache();
@@ -68,7 +69,8 @@ export const useLocalPrice = (amountKes: number) => {
       if (c && c.rates[target]) {
         setCurrency(target); setRate(c.rates[target]);
       } else {
-        setCurrency("KES"); setRate(1);
+        // Fallback approximate rate if FX API fails (1 KES ≈ 0.0077 USD).
+        setCurrency("USD"); setRate(0.0077);
       }
       setReady(true);
     });
