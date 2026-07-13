@@ -222,6 +222,8 @@ const PlexWatch = ({ mediaType }: Props) => {
           selectedCaptionUrl={selectedCaptionUrl}
           nextEpisode={nextEpisodeInfo}
           onPlayNext={handlePlayNext}
+          seasons={mediaType === "tv" ? seasons.map((s) => s.se) : undefined}
+          onSelectSeason={(s) => openEpisode(s, 1)}
         />
       </div>
 
