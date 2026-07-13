@@ -1,8 +1,9 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { Star } from "lucide-react";
+import { Star, Download } from "lucide-react";
 import { motion } from "framer-motion";
-import { encodeDetail, type PlexItem } from "@/hooks/use-plexhd";
+import { encodeDetail, detailPathToId, type PlexItem } from "@/hooks/use-plexhd";
+import { DownloadSheet } from "@/components/DownloadSheet";
 
 interface Props {
   item: PlexItem;
