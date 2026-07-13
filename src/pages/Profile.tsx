@@ -1,13 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { LogOut, User as UserIcon, Heart, Clock, Download, Settings, ChevronRight, Camera, Apple, Eye, EyeOff, ArrowLeft, Mail, KeyRound } from "lucide-react";
+import { User as UserIcon, Apple, Eye, EyeOff, ArrowLeft, Mail, KeyRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast as sonner } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
 import { useProfile } from "@/hooks/use-profile";
-import { posterUrl } from "@/lib/tmdb";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
