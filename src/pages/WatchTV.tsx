@@ -123,6 +123,8 @@ const WatchTV = () => {
           }
           nextEpisode={nextEpisodeInfo}
           onPlayNext={handlePlayNext}
+          seasons={(show.seasons || []).filter((s) => s.season_number > 0).map((s) => s.season_number)}
+          onSelectSeason={(s) => playEpisode(s, 1)}
         />
       </div>
 

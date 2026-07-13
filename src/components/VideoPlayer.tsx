@@ -2,7 +2,7 @@ import { Capacitor } from "@capacitor/core";
 import { getOfflineMovie, resolveOfflineSrc } from "@/services/offline";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
-import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize } from "lucide-react";
+import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, ListVideo } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
@@ -36,6 +36,10 @@ interface VideoPlayerProps {
   selectedCaptionUrl?: string | null;
   nextEpisode?: NextEpisodeInfo | null;
   onPlayNext?: () => void;
+  /** Available season numbers for the current show (TV only). Enables the in-player season picker. */
+  seasons?: number[];
+  /** Called when the user picks a season from the in-player picker. */
+  onSelectSeason?: (season: number) => void;
 }
 
 /**
@@ -51,6 +55,7 @@ const VideoPlayer = ({
   originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved,
   selectedCaptionUrl,
   nextEpisode, onPlayNext,
+  seasons, onSelectSeason,
 }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -72,7 +77,7 @@ const VideoPlayer = ({
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [locked, setLocked] = useState(false);
-  const [menuOpen, setMenuOpen] = useState<null | "quality" | "subtitle">(null);
+  const [menuOpen, setMenuOpen] = useState<null | "quality" | "subtitle" | "season">(null);
   const [autoRotated, setAutoRotated] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   const hideTimerRef = useRef<number | null>(null);
@@ -681,7 +686,26 @@ const VideoPlayer = ({
         />
       )}
 
-      {/* Top controls — only Lock lives here (Netflix-style, minimal top bar) */}
+      {/* Top controls — Season picker (left, TV only) and Lock (right) */}
+      {type === "tv" && seasons && seasons.length > 0 && onSelectSeason && (
+        <div
+          className={`absolute left-2 top-2 z-50 flex gap-2 transition-opacity duration-300 ${
+            controlsVisible && !locked ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
+        >
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setMenuOpen((m) => (m === "season" ? null : "season")); revealControls(); }}
+            className="flex items-center gap-1.5 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
+            aria-label="Select season"
+          >
+            <ListVideo className="h-3.5 w-3.5 text-primary" />
+            <span className="text-xs font-bold">Season {season || seasons[0]}</span>
+            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${menuOpen === "season" ? "rotate-180" : ""}`} />
+          </button>
+        </div>
+      )}
+
       <div
         className={`absolute right-2 top-2 z-50 flex gap-2 transition-opacity duration-300 ${
           controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -697,6 +721,32 @@ const VideoPlayer = ({
           <span className="text-xs font-bold">{locked ? "Locked" : "Lock"}</span>
         </button>
       </div>
+
+      {/* Season picker dropdown */}
+      <AnimatePresence>
+        {menuOpen === "season" && !locked && seasons && onSelectSeason && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
+            className="absolute top-12 left-2 z-50 bg-card border border-border rounded-lg shadow-xl overflow-hidden min-w-[160px] max-h-[60%] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-1">
+              <p className="text-[10px] text-muted-foreground px-2 py-1 uppercase tracking-wider font-bold">Seasons</p>
+              {seasons.map((s) => (
+                <button
+                  key={s}
+                  onClick={() => { onSelectSeason(s); setMenuOpen(null); }}
+                  className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
+                    s === season ? "bg-primary/20 text-primary font-bold" : "text-foreground hover:bg-accent"
+                  }`}
+                >
+                  Season {s}
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {menuOpen && !locked && (
