@@ -105,10 +105,22 @@ const Downloads = () => {
     : 0;
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-white">
+    <div className="relative min-h-screen bg-neutral-950 text-white overflow-hidden">
+      {/* Hero backdrop: uses top suggestion poster, blurred, dark gradient over */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] -z-0">
+        {suggestions[0]?.imageUrl && (
+          <img
+            src={suggestions[0].imageUrl}
+            alt=""
+            className="h-full w-full object-cover opacity-40 blur-2xl scale-110"
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-b from-red-950/40 via-black/70 to-neutral-950" />
+      </div>
+
       <Navbar />
 
-      <div className="pt-20 pb-32 px-4 sm:px-6 max-w-6xl mx-auto">
+      <div className="relative z-10 pt-20 pb-32 px-4 sm:px-6 max-w-6xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <div>
