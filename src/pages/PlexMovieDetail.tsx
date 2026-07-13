@@ -55,7 +55,7 @@ const PlexMovieDetail = () => {
   const [trailerReady, setTrailerReady] = useState(false);
   const [trailerEnded, setTrailerEnded] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const trailerUrl = details?.subject.trailer?.videoAddress?.url;
+  const trailerUrl = details?.subject?.trailer?.videoAddress?.url;
 
   useEffect(() => {
     setTrailerReady(false);
