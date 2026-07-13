@@ -36,12 +36,12 @@ export const PREMIUM_PLANS: PremiumPlan[] = [
   },
   {
     id: "premium_yearly",
-    label: "Yearly",
-    short: "1yr",
-    priceKes: 999,
-    durationDays: 365,
-    perMonthKes: Math.round(999 / 12),
-    tagline: "Save 54% vs monthly",
+    label: "5 Months",
+    short: "5mo",
+    priceKes: 499,
+    durationDays: 150,
+    perMonthKes: Math.round(499 / 5),
+    tagline: "Save 45% vs monthly",
     bestValue: true,
   },
 ];
