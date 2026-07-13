@@ -99,19 +99,22 @@ export const InlineDownloadPicker = ({
 
   if (!user) {
     return (
-      <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-3">
-        <Lock className="h-5 w-5 text-primary shrink-0" />
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-bold text-foreground">Sign in to download</p>
-          <p className="text-xs text-muted-foreground">Save titles to watch offline anywhere.</p>
+      <>
+        <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-3">
+          <Lock className="h-5 w-5 text-primary shrink-0" />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-bold text-foreground">Download requires Premium</p>
+            <p className="text-xs text-muted-foreground">Sign in and subscribe to watch offline.</p>
+          </div>
+          <button
+            onClick={() => requestDownload(() => { /* guests handled by dialog */ })}
+            className="rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs px-3 py-2"
+          >
+            Download
+          </button>
         </div>
-        <button
-          onClick={() => navigate("/profile")}
-          className="rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs px-3 py-2"
-        >
-          Sign in
-        </button>
-      </div>
+        <PremiumLockedDialog open={dialogOpen} onClose={closeDialog} />
+      </>
     );
   }
 
