@@ -5,6 +5,8 @@ import { Download, X, AlertTriangle, Lock } from "lucide-react";
 import { plexhd, type PlexHDStream } from "@/services/plexhd";
 import { downloadsManager } from "@/hooks/use-downloads";
 import { useAuth } from "@/contexts/AuthContext";
+import { useDownloadPermission } from "@/hooks/use-download-permission";
+import PremiumLockedDialog from "@/components/PremiumLockedDialog";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 interface DownloadSheetProps {
