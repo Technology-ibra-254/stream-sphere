@@ -547,7 +547,7 @@ const DownloadRow = ({
                 <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="3" />
                 <circle
                   cx="18" cy="18" r="15" fill="none"
-                  stroke="#ef4444" strokeWidth="3"
+                  stroke="hsl(20 95% 55%)" strokeWidth="3"
                   strokeDasharray={`${(pct / 100) * 94.25} 94.25`}
                   strokeLinecap="round"
                 />
@@ -557,7 +557,7 @@ const DownloadRow = ({
               </span>
             </div>
           ) : isError ? (
-            <AlertTriangle className="h-6 w-6 text-red-500" />
+            <AlertTriangle className="h-6 w-6 text-primary" />
           ) : (
             <Play className="h-8 w-8 fill-white text-white drop-shadow-lg" strokeWidth={0} />
           )}
