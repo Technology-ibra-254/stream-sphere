@@ -24,11 +24,16 @@ const GoogleIcon = () => (
 type AuthView = "signin" | "signup" | "forgot-request" | "forgot-verify";
 
 const Profile = () => {
-  const { user, loading, signInWithEmail, signUpWithEmail, signOut } = useAuth();
-  const { profile, uploadAvatar } = useProfile();
-  const { items: watchlist } = useWatchlist();
-  const { items: continueWatching } = useContinueWatching();
+  const { user, loading, signInWithEmail, signUpWithEmail } = useAuth();
+  const { uploadAvatar } = useProfile();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (user) {
+      navigate("/me", { replace: true });
+    }
+  }, [user, navigate]);
+
   const [tab, setTab] = useState<"watchlist" | "history" | "downloads">("watchlist");
   const [view, setView] = useState<AuthView>("signin");
   const [email, setEmail] = useState("");
