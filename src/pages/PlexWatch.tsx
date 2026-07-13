@@ -447,6 +447,29 @@ const PlexWatch = ({ mediaType }: Props) => {
             )}
           </section>
         )}
+
+        {/* Downloads tab */}
+        {tab === "downloads" && (
+          <section className="mb-10">
+            <h3 className="text-lg sm:text-xl font-black text-foreground mb-2 tracking-tight">
+              Download {mediaType === "tv" ? `S${season} · E${episode}` : "this movie"}
+            </h3>
+            <p className="text-xs text-muted-foreground mb-4 max-w-2xl">
+              Pick a quality below to save it for offline viewing. Higher qualities look better but use more storage.
+            </p>
+            <div className="max-w-2xl">
+              <InlineDownloadPicker
+                tmdbId={tmdbLikeId}
+                title={title}
+                posterUrl={item?.imageUrl}
+                year={year}
+                season={mediaType === "tv" ? season : undefined}
+                episode={mediaType === "tv" ? episode : undefined}
+                plexDetailPath={detailPath}
+              />
+            </div>
+          </section>
+        )}
       </div>
       <BottomNav />
     </div>
