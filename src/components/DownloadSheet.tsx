@@ -195,6 +195,7 @@ export const DownloadSheet = ({
           </motion.div>
         </>
       )}
+      <PremiumLockedDialog open={dialogOpen} onClose={closeDialog} />
     </AnimatePresence>
   );
 };
