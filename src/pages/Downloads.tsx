@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import {
   Download,
   Trash2,
@@ -43,6 +43,10 @@ const statusLabel: Record<string, string> = {
 
 const Downloads = () => {
   const navigate = useNavigate();
+  const heroRef = useRef<HTMLDivElement>(null);
+  const { scrollY } = useScroll();
+  const heroY = useTransform(scrollY, [0, 420], [0, 90]);
+  const heroOpacity = useTransform(scrollY, [0, 420], [1, 0.55]);
   const items = useDownloads();
   const { info, refresh } = useStorageEstimate();
   const { data: suggestions = [] } = usePlexTrending();
@@ -107,30 +111,41 @@ const Downloads = () => {
   return (
     <div className="relative min-h-screen bg-neutral-950 text-white overflow-hidden">
       {/* Hero backdrop: mosaic of movie/series cards as one blurred library wall */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] -z-0 overflow-hidden">
-        <div className="absolute inset-0 blur-xl brightness-75">
-          <div className="grid grid-cols-6 sm:grid-cols-8 gap-1 p-1 rotate-1 scale-105">
-            {[
-              ...suggestions.slice(0, 48),
-              ...suggestions.slice(0, Math.max(0, 48 - suggestions.length)),
-            ].map((s, i) => (
-              <div
-                key={`${s.detailPath}-${i}`}
-                className="aspect-[2/3] rounded-md overflow-hidden bg-neutral-900"
-              >
-                {s.imageUrl ? (
-                  <img
-                    src={s.imageUrl}
-                    alt=""
-                    className="h-full w-full object-cover"
-                    loading="eager"
-                  />
-                ) : null}
-              </div>
-            ))}
+      <div
+        ref={heroRef}
+        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] -z-0 overflow-hidden"
+      >
+        <motion.div
+          style={{ y: heroY, opacity: heroOpacity }}
+          className="absolute inset-0"
+        >
+          <div className="absolute inset-0 blur-[10px] sm:blur-md brightness-[0.65] scale-105">
+            <div className="grid grid-cols-6 sm:grid-cols-8 gap-1 p-1 rotate-1">
+              {[
+                ...suggestions.slice(0, 48),
+                ...suggestions.slice(0, Math.max(0, 48 - suggestions.length)),
+              ].map((s, i) => (
+                <div
+                  key={`${s.detailPath}-${i}`}
+                  className="aspect-[2/3] rounded-md overflow-hidden bg-neutral-900"
+                >
+                  {s.imageUrl ? (
+                    <img
+                      src={s.imageUrl}
+                      alt=""
+                      className="h-full w-full object-cover"
+                      loading="eager"
+                    />
+                  ) : null}
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-b from-red-950/40 via-black/70 to-neutral-950" />
+        </motion.div>
+        {/* Dark overlays for header readability and top-heavy vignette */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/60 to-neutral-950" />
+        <div className="absolute inset-y-0 left-0 w-[35vw] bg-gradient-to-r from-black/70 via-black/35 to-transparent" />
+        <div className="absolute inset-y-0 right-0 w-[25vw] bg-gradient-to-l from-black/50 via-black/20 to-transparent" />
       </div>
 
       <Navbar />
