@@ -91,14 +91,18 @@
   display: none;
 }
 
-/* Brand: pure red reserved for the iBlix wordmark only. */
-.logo-red { color: hsl(0 72% 51%); }
+/* Brand: iBlix wordmark uses the red-to-yellow gradient. */
+.logo-red {
+  background-image: linear-gradient(90deg, hsl(0 85% 55%) 0%, hsl(20 95% 55%) 45%, hsl(45 100% 55%) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
 
 /* Global red -> red-to-yellow gradient overrides.
  * Tailwind's bg-primary/text-primary/etc emit solid red via --primary.
- * We swap them for a warm red→amber→yellow gradient everywhere except
- * elements that explicitly opt out with .logo-red. Opacity variants
- * (bg-primary/20, etc.) are untouched and remain HSL-based tints. */
+ * We swap them for a warm red→amber→yellow gradient everywhere.
+ * Opacity variants (bg-primary/20, etc.) are untouched and remain HSL-based tints. */
 @layer utilities {
   .bg-primary {
     background-image: linear-gradient(90deg, hsl(0 85% 55%) 0%, hsl(20 95% 55%) 45%, hsl(45 100% 55%) 100%) !important;
