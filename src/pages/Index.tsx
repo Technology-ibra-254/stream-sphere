@@ -200,9 +200,11 @@ const Index = () => {
   }, [visibleCount, rows.length]);
 
   // ---- Endless 2-column card grid, shown once all category rows are revealed ----
+  // Romance intentionally excluded from the grid pool to keep the "More to Explore"
+  // section balanced — it has its own dedicated row above.
   const allInfinite = [
     action, thriller, sciFi, horror, adventure, crime, mystery, fantasy,
-    comedy, animation, romance,
+    comedy, animation,
     seriesDrama, seriesComedy, seriesAction, seriesMystery,
     fromUS, fromIndia, fromKorea, fromNigeria,
   ];
