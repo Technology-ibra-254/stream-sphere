@@ -104,18 +104,18 @@
     background-image: linear-gradient(90deg, hsl(0 85% 55%) 0%, hsl(20 95% 55%) 45%, hsl(45 100% 55%) 100%) !important;
     background-color: hsl(15 90% 55%) !important;
   }
-  /* Gradient text — but only when applied to actual text elements.
-   * SVG icons inherit color via currentColor; `color: transparent`
-   * would make their stroke/fill invisible (breaks bottom-nav icons,
-   * star ratings, chevrons, etc.). We restore a solid orange for SVG. */
-  .text-primary:not(svg):not(svg *) {
+  /* Solid warm orange for text/icons. Icons in this app include mask-based
+   * <div>s that paint via currentColor; a gradient-text (transparent color)
+   * would hide them (bottom-nav bug). Solid mid-gradient orange keeps every
+   * SVG icon, mask icon, and small label visible and on-brand. */
+  .text-primary { color: hsl(18 95% 55%) !important; }
+  /* Opt-in gradient text for headlines / hero labels. */
+  .text-gradient-primary {
     background-image: linear-gradient(90deg, hsl(0 85% 55%) 0%, hsl(20 95% 55%) 45%, hsl(45 100% 55%) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent !important;
   }
-  svg.text-primary, svg .text-primary,
-  .text-primary > svg { color: hsl(20 95% 55%) !important; }
   .fill-primary { fill: hsl(20 95% 55%) !important; }
   .stroke-primary { stroke: hsl(20 95% 55%) !important; }
   .border-primary { border-color: hsl(20 95% 55%) !important; }
