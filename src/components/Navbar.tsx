@@ -66,7 +66,6 @@ const MENU_SECTIONS: MenuSection[] = [
 
 const Navbar = () => {
   const [searchOpen, setSearchOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [scrolled, setScrolled] = useState(false);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
