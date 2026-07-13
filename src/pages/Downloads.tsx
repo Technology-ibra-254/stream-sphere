@@ -146,6 +146,8 @@ const Downloads = () => {
         <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/60 to-neutral-950" />
         <div className="absolute inset-y-0 left-0 w-[35vw] bg-gradient-to-r from-black/70 via-black/35 to-transparent" />
         <div className="absolute inset-y-0 right-0 w-[25vw] bg-gradient-to-l from-black/50 via-black/20 to-transparent" />
+        {/* Dark red bottom overlay for tonal depth */}
+        <div className="absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-red-950/70 via-red-950/30 to-transparent" />
       </div>
 
       <Navbar />
