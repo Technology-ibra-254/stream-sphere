@@ -136,6 +136,10 @@ const Profile = () => {
           <AnimatePresence mode="wait">
             {(view === "signin" || view === "signup") && (
               <motion.div key="auth" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
+                <div className="flex flex-col items-center mb-8">
+                  <span className="logo-red text-4xl font-black tracking-tight leading-none">iBlix</span>
+                  <span className="text-white/60 text-[10px] font-bold tracking-wide leading-none mt-1">movie streams</span>
+                </div>
                 <h1 className="text-3xl font-extrabold text-white text-center">
                   {isSignUp ? "Create Account" : "Welcome Back"}
                 </h1>
