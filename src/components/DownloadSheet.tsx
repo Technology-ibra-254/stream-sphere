@@ -148,13 +148,13 @@ export const DownloadSheet = ({
               {!user && (
                 <div className="flex flex-col items-center gap-3 text-center py-6">
                   <Lock className="h-8 w-8 text-primary" />
-                  <p className="text-sm font-bold text-foreground">Sign in required to download</p>
-                  <p className="text-xs text-muted-foreground">Create a free account to save movies and series for offline viewing.</p>
+                  <p className="text-sm font-bold text-foreground">Download Available for Premium Members</p>
+                  <p className="text-xs text-muted-foreground">Sign in and subscribe to Premium to download and watch offline.</p>
                   <button
-                    onClick={() => { onClose(); navigate("/profile"); }}
+                    onClick={() => { onClose(); requestDownload(() => {}); }}
                     className="mt-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm px-5 py-2"
                   >
-                    Sign in
+                    Continue
                   </button>
                 </div>
               )}
