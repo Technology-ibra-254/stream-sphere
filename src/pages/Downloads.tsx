@@ -388,11 +388,11 @@ const Downloads = () => {
                 className="relative w-full max-w-[360px] overflow-hidden rounded-3xl bg-gradient-to-b from-neutral-800 to-neutral-900 border border-white/10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7)]"
               >
                 {/* Top accent glow */}
-                <div className="pointer-events-none absolute inset-x-0 -top-24 h-40 bg-gradient-to-b from-red-600/25 to-transparent blur-2xl" />
+                <div className="pointer-events-none absolute inset-x-0 -top-24 h-40 bg-gradient-to-b from-orange-500/25 to-transparent blur-2xl" />
 
                 <div className="relative px-6 pt-7 pb-5 text-center">
-                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-600/15 ring-8 ring-red-600/5">
-                    <Trash2 className="h-7 w-7 text-red-500" strokeWidth={2.2} />
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-orange-500/15 ring-8 ring-orange-500/5">
+                    <Trash2 className="h-7 w-7 text-primary" strokeWidth={2.2} />
                   </div>
 
                   <h3
