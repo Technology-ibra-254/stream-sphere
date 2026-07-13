@@ -297,6 +297,7 @@ const Downloads = () => {
                       menuOpen={openMenu === d.id}
                       onToggleMenu={() => setOpenMenu(openMenu === d.id ? null : d.id)}
                       onRequestDelete={() => setPendingDelete(d)}
+                      onOpenDetails={openDetails}
                     />
                   ))}
                 </div>
@@ -314,6 +315,7 @@ const Downloads = () => {
                       menuOpen={openMenu === d.id}
                       onToggleMenu={() => setOpenMenu(openMenu === d.id ? null : d.id)}
                       onRequestDelete={() => setPendingDelete(d)}
+                      onOpenDetails={openDetails}
                     />
                   ))}
                 </div>
