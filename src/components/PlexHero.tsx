@@ -159,7 +159,7 @@ const PlexHero = ({ items: allItems }: Props) => {
                 <div className="flex items-center gap-2.5">
                   <button
                     onClick={() => navigate(watchTo(item), { state: { item } })}
-                    className="flex items-center gap-2 bg-white text-black font-extrabold px-6 py-2.5 rounded-md hover:bg-white/90 transition-colors"
+                    className="flex items-center gap-2 bg-primary text-primary-foreground font-extrabold px-6 py-2.5 rounded-md hover:opacity-90 transition-opacity shadow-lg shadow-black/30"
                   >
                     <svg width="0" height="0" className="absolute">
                       <defs>
