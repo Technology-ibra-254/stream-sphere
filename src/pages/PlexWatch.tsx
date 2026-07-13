@@ -45,7 +45,7 @@ const PlexWatch = ({ mediaType }: Props) => {
   const [loadingCaptionId, setLoadingCaptionId] = useState<string | number | null>(null);
   // Map original caption id → resolved blob URL, so re-selecting a language is instant.
   const captionBlobRef = useRef<Map<string | number, string>>(new Map());
-  const [tab, setTab] = useState<"details" | "episodes" | "subtitles">("details");
+  const [tab, setTab] = useState<"details" | "episodes" | "subtitles" | "downloads">("details");
   const tabsRef = useRef<HTMLDivElement>(null);
 
   // Stable callback — VideoPlayer's source-resolve effect depends on this reference,
@@ -267,6 +267,17 @@ const PlexWatch = ({ mediaType }: Props) => {
             {inList ? "In My List" : "My List"}
           </Button>
           <Button
+            className="gap-2 bg-gradient-to-r from-primary via-primary to-primary text-primary-foreground hover:brightness-110 font-black uppercase tracking-wide rounded-md shadow-md shadow-primary/30"
+            onClick={() => {
+              setTab("downloads");
+              requestAnimationFrame(() =>
+                tabsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+              );
+            }}
+          >
+            <DownloadIcon className="h-4 w-4" /> Download
+          </Button>
+          <Button
             variant="outline"
             className="gap-2 font-black uppercase tracking-wide rounded-md"
             onClick={showDetailsTab}
@@ -281,6 +292,7 @@ const PlexWatch = ({ mediaType }: Props) => {
             <TabButton active={tab === "episodes"} onClick={() => setTab("episodes")} icon={<ListVideo className="h-4 w-4" />} label="Episodes" />
           )}
           <TabButton active={tab === "subtitles"} onClick={() => setTab("subtitles")} icon={<Subtitles className="h-4 w-4" />} label={`Subtitles${captions.length ? ` (${captions.length})` : ""}`} />
+          <TabButton active={tab === "downloads"} onClick={() => setTab("downloads")} icon={<DownloadIcon className="h-4 w-4" />} label="Download" />
           <TabButton active={tab === "details"} onClick={() => setTab("details")} icon={<Info className="h-4 w-4" />} label="Details" />
         </div>
 
@@ -422,19 +434,6 @@ const PlexWatch = ({ mediaType }: Props) => {
             {/* Cast */}
             {details?.star && <PlexCastRow cast={details.star} />}
 
-            {/* Downloads */}
-            <div className="max-w-2xl">
-              <InlineDownloadPicker
-                tmdbId={tmdbLikeId}
-                title={title}
-                posterUrl={item?.imageUrl}
-                year={year}
-                season={mediaType === "tv" ? season : undefined}
-                episode={mediaType === "tv" ? episode : undefined}
-                plexDetailPath={detailPath}
-              />
-            </div>
-
             {/* Similar */}
             {similar.length > 0 && (
               <div className="-mx-4 sm:-mx-6">
@@ -446,6 +445,29 @@ const PlexWatch = ({ mediaType }: Props) => {
                 />
               </div>
             )}
+          </section>
+        )}
+
+        {/* Downloads tab */}
+        {tab === "downloads" && (
+          <section className="mb-10">
+            <h3 className="text-lg sm:text-xl font-black text-foreground mb-2 tracking-tight">
+              Download {mediaType === "tv" ? `S${season} · E${episode}` : "this movie"}
+            </h3>
+            <p className="text-xs text-muted-foreground mb-4 max-w-2xl">
+              Pick a quality below to save it for offline viewing. Higher qualities look better but use more storage.
+            </p>
+            <div className="max-w-2xl">
+              <InlineDownloadPicker
+                tmdbId={tmdbLikeId}
+                title={title}
+                posterUrl={item?.imageUrl}
+                year={year}
+                season={mediaType === "tv" ? season : undefined}
+                episode={mediaType === "tv" ? episode : undefined}
+                plexDetailPath={detailPath}
+              />
+            </div>
           </section>
         )}
       </div>
