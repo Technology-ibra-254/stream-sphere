@@ -131,7 +131,7 @@ const Premium = () => {
             ))}
           </div>
           <p className="text-[11px] text-white/40 mt-3 text-center">
-            Prices in KES. Local currency shown for reference — payment is processed in KES.
+            Prices shown in KES with USD equivalent for international users — payment is processed in KES.
           </p>
         </section>
 
@@ -227,7 +227,7 @@ const PlanCard = ({ plan, index, onSelect, current }: {
         <span className="text-3xl font-black text-white">{formatMoney(plan.priceKes, "KES")}</span>
         <span className="text-xs text-white/50 ml-1">/ {plan.durationDays}d</span>
         {price.isConverted && price.ready && (
-          <p className="text-[11px] text-white/50 mt-0.5">≈ {price.display} local</p>
+          <p className="text-[11px] text-white/50 mt-0.5">≈ {price.display} USD</p>
         )}
         <p className="text-[11px] text-white/40 mt-0.5">
           ~ {formatMoney(plan.perMonthKes, "KES")} / month
