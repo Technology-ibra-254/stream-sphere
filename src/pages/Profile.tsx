@@ -374,85 +374,10 @@ const Profile = () => {
     );
   }
 
-  const displayItems = tab === "watchlist" ? watchlist : tab === "history" ? continueWatching : [];
-
+  // Authenticated users are redirected to the Me page; this page is only for auth forms.
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      <div className="pt-20 pb-24 px-4 sm:px-6 max-w-7xl mx-auto">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
-          <div className="flex items-center gap-4 mb-6">
-            <button onClick={() => fileRef.current?.click()} className="relative w-16 h-16 rounded-full bg-primary/20 overflow-hidden flex items-center justify-center group">
-              {profile?.avatar_url ? (
-                <img src={profile.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
-              ) : (
-                <UserIcon className="h-8 w-8 text-primary" />
-              )}
-              <span className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                <Camera className="h-5 w-5 text-white" />
-              </span>
-            </button>
-            <input ref={fileRef} type="file" accept="image/*" onChange={onAvatarPick} className="hidden" />
-            <div>
-              <h1 className="text-xl font-bold text-foreground">{profile?.display_name || user.email}</h1>
-              <p className="text-sm text-muted-foreground">iBlix Member</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 mb-6">
-            <button onClick={() => navigate("/settings")} className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border hover:bg-accent transition-colors">
-              <Settings className="h-5 w-5 text-muted-foreground" />
-              <span className="text-sm font-medium text-foreground">Settings</span>
-              <ChevronRight className="h-4 w-4 text-muted-foreground ml-auto" />
-            </button>
-            <button onClick={signOut} className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border hover:bg-destructive/10 transition-colors">
-              <LogOut className="h-5 w-5 text-muted-foreground" />
-              <span className="text-sm font-medium text-foreground">Sign Out</span>
-            </button>
-          </div>
-        </motion.div>
-
-        <div className="flex gap-1 bg-secondary rounded-xl p-1 mb-6">
-          {([
-            { key: "watchlist", icon: Heart, label: "Watchlist" },
-            { key: "history", icon: Clock, label: "History" },
-            { key: "downloads", icon: Download, label: "Downloads" },
-          ] as const).map((t) => (
-            <button key={t.key} onClick={() => setTab(t.key)}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                tab === t.key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-              }`}>
-              <t.icon className="h-4 w-4" />{t.label}
-            </button>
-          ))}
-        </div>
-
-        <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
-          {tab === "downloads" ? (
-            <div className="text-center py-16">
-              <Download className="h-12 w-12 text-muted-foreground/30 mx-auto mb-3" />
-              <p className="text-muted-foreground">Your saved downloads will appear here</p>
-            </div>
-          ) : displayItems.length === 0 ? (
-            <div className="text-center py-16">
-              {tab === "watchlist" ? <Heart className="h-12 w-12 text-muted-foreground/30 mx-auto mb-3" /> : <Clock className="h-12 w-12 text-muted-foreground/30 mx-auto mb-3" />}
-              <p className="text-muted-foreground">{tab === "watchlist" ? "Your watchlist is empty" : "No watch history yet"}</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-              {displayItems.map((item) => (
-                <div key={`${item.type}-${item.id}`} onClick={() => navigate(item.type === "tv" ? `/series/${item.id}` : `/movie/${item.id}`)} className="cursor-pointer group">
-                  <div className="aspect-[2/3] rounded-lg overflow-hidden bg-secondary">
-                    <img src={posterUrl(item.poster_path)} alt={item.title} loading="lazy" className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-300" />
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-1 truncate group-hover:text-foreground transition-colors">{item.title}</p>
-                </div>
-              ))}
-            </div>
-          )}
-        </motion.div>
-      </div>
-      <BottomNav />
+    <div className="min-h-screen bg-black flex items-center justify-center">
+      <LoadingSpinner size="lg" variant="white" />
     </div>
   );
 };
