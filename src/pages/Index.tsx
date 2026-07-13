@@ -270,7 +270,7 @@ const Index = () => {
       {showOnboarding && <OnboardingScreen onComplete={() => setShowOnboarding(false)} />}
       <div className="relative min-h-screen bg-background">
         {/* Top-of-page dark gradient fading toward center — page-level, not the hero card */}
-        <div className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[55vh] bg-gradient-to-b from-black/90 via-black/50 to-transparent" />
+        <div className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[60vh] bg-[radial-gradient(ellipse_at_top_left,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.42)_45%,transparent_78%)]" />
 
         <Navbar />
 
