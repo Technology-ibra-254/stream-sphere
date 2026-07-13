@@ -465,13 +465,21 @@ const DownloadRow = ({
   menuOpen,
   onToggleMenu,
   onRequestDelete,
+  onOpenDetails,
 }: {
   item: DownloadItem;
   onPlay: (item: DownloadItem) => void;
   menuOpen: boolean;
   onToggleMenu: () => void;
   onRequestDelete: () => void;
+  onOpenDetails: (item: DownloadItem) => void;
 }) => {
+  const [busy, setBusy] = useState<null | "pause" | "resume" | "retry">(null);
+
+  // Clear the transient busy state when the underlying status actually changes.
+  useEffect(() => {
+    setBusy(null);
+  }, [item.status]);
   const pct = Math.round((item.progress || (item.status === "done" ? 1 : 0)) * 100);
   const isDone = item.status === "done";
   const isError = item.status === "error";
