@@ -34,6 +34,7 @@ export const DownloadSheet = ({
 }: DownloadSheetProps) => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { requestDownload, dialogOpen, closeDialog } = useDownloadPermission();
   const [streams, setStreams] = useState<PlexHDStream[]>(streamsProp ?? []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>("");
