@@ -83,9 +83,10 @@ export const DownloadSheet = ({
       posterUrl,
       type: typeof season === "number" && season > 0 ? "tv" : "movie",
       season, episode, quality: s.quality,
-     filename,
+      filename,
       url: url.toString(),
       sizeMB: s.sizeMB,
+      plexDetailPath,
     });
     onClose();
     navigate("/downloads");
