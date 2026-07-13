@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Search, X, Info, Compass, Heart, ChevronRight, User as UserIcon } from "lucide-react";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
-import MenuIcon from "@/components/icons/MenuIcon";
 import HomeIcon from "@/components/icons/HomeIcon";
 import ClapperboardPlayIcon from "@/components/icons/ClapperboardPlayIcon";
 import SeriesStackIcon from "@/components/icons/SeriesStackIcon";
@@ -66,7 +65,6 @@ const MENU_SECTIONS: MenuSection[] = [
 ];
 
 const Navbar = () => {
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [scrolled, setScrolled] = useState(false);
@@ -186,108 +184,11 @@ const Navbar = () => {
                   <UserIcon className="h-4 w-4 text-white/80" />
                 )}
               </button>
-
-              <button
-                onClick={() => setMobileOpen(!mobileOpen)}
-                className="flex items-center justify-center rounded-md p-1.5 bg-gradient-to-br from-red-500 via-orange-500 to-yellow-400 text-white hover:opacity-90 transition-opacity relative w-8 h-8"
-              >
-                <AnimatePresence mode="wait">
-                  {mobileOpen ? (
-                    <motion.div key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
-                      <X className="h-5 w-5" strokeWidth={2.5} />
-                    </motion.div>
-                  ) : (
-                    <motion.div key="menu" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.2 }}>
-                      <MenuIcon size={20} />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </button>
             </div>
           </div>
         </div>
       </nav>
 
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              className="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm"
-              onClick={() => setMobileOpen(false)}
-            />
-            <motion.div
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", stiffness: 320, damping: 32 }}
-              className="fixed top-0 right-0 bottom-0 z-50 w-[85%] max-w-sm bg-gradient-to-b from-neutral-900 via-neutral-800 to-neutral-900 border-l border-white/10 overflow-y-auto"
-            >
-              {/* Hero header — Netflix style */}
-              <div className="relative px-6 pt-8 pb-6 border-b border-white/10">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-md bg-primary/90 flex items-center justify-center text-white shadow-lg overflow-hidden">
-                  {avatarUrl ? (
-                    <img src={avatarUrl} alt={displayName} className="h-full w-full object-cover" />
-                  ) : (
-                    <UserIcon className="h-8 w-8 text-white/80" />
-                  )}
-                </div>
-                <div className="flex-1">
-                  <p className="text-white font-extrabold text-lg leading-tight">{displayName}</p>
-                    <button
-                      onClick={() => { setMobileOpen(false); navigate("/me"); }}
-                      className="text-xs font-bold text-primary hover:underline"
-                    >
-                      Manage Profile →
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Netflix-style partitioned menu */}
-              <div className="px-4 py-5">
-                {MENU_SECTIONS.map((section, sectionIndex) => (
-                  <div key={section.title ?? `section-${sectionIndex}`} className="mb-5 last:mb-0">
-                    {section.title && (
-                      <p className="px-3 mb-2 text-[11px] font-bold uppercase tracking-widest text-white/40">
-                        {section.title}
-                      </p>
-                    )}
-                    <div className="bg-white/5 rounded-2xl overflow-hidden border border-white/5">
-                      {section.items.map((link, i) => (
-                        <motion.div
-                          key={link.label}
-                          initial={{ opacity: 0, x: 20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: (sectionIndex * 0.08) + (i * 0.03) }}
-                        >
-                          <Link
-                            to={link.to}
-                            onClick={() => setMobileOpen(false)}
-                            className="flex items-center gap-4 px-4 py-3.5 text-white/90 hover:text-white hover:bg-white/5 active:bg-white/10 transition-colors border-b border-white/5 last:border-b-0"
-                          >
-                            <link.icon className="h-5 w-5 text-white/70" strokeWidth={2} />
-                            <span className="text-[15px] font-semibold tracking-tight flex-1">{link.label}</span>
-                            <ChevronRight className="h-4 w-4 text-white/30" />
-                          </Link>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="px-6 py-6 border-t border-white/10 mt-4">
-                <p className="text-[10px] tracking-[0.3em] uppercase text-white/40 font-bold">iBlix · Stream Freely</p>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
     </>
   );
 };
