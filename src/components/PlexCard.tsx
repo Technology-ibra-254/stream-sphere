@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { Star } from "lucide-react";
 import { motion } from "framer-motion";
 import { encodeDetail, type PlexItem } from "@/hooks/use-plexhd";
@@ -9,6 +10,7 @@ interface Props {
 
 const PlexCard = ({ item }: Props) => {
   const navigate = useNavigate();
+  const [imgLoaded, setImgLoaded] = useState(false);
   const isTV = item.type === 2;
   const year = (item.releaseDate || "").slice(0, 4);
   const to = isTV ? `/p/tv/${encodeDetail(item.detailPath)}` : `/p/movie/${encodeDetail(item.detailPath)}`;
@@ -20,15 +22,21 @@ const PlexCard = ({ item }: Props) => {
       className="group relative flex-shrink-0 w-[150px] sm:w-[170px] cursor-pointer [.grid_&]:w-full"
     >
       <div className="relative overflow-hidden rounded-xl aspect-[2/3] bg-secondary shadow-lg ring-1 ring-border/50 transition-all duration-300 group-hover:ring-primary/60 group-hover:shadow-primary/20 group-hover:shadow-2xl">
+        {/* Shimmer skeleton shown until poster paints */}
+        {(!item.imageUrl || !imgLoaded) && (
+          <div className="absolute inset-0 z-0 animate-pulse bg-gradient-to-br from-muted/60 via-secondary to-muted/40" />
+        )}
         {item.imageUrl ? (
           <img
             src={item.imageUrl}
             alt={item.title}
             loading="lazy"
-            className="absolute inset-0 z-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            onLoad={() => setImgLoaded(true)}
+            onError={() => setImgLoaded(true)}
+            className={`absolute inset-0 z-0 h-full w-full object-cover transition-all duration-500 group-hover:scale-105 ${imgLoaded ? "opacity-100" : "opacity-0"}`}
           />
         ) : (
-          <div className="absolute inset-0 z-0 flex items-center justify-center text-xs font-bold text-muted-foreground">
+          <div className="absolute inset-0 z-[1] flex items-center justify-center text-xs font-bold text-muted-foreground px-2 text-center">
             {item.title}
           </div>
         )}
