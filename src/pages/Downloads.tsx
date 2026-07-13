@@ -158,7 +158,7 @@ const Downloads = () => {
         {/* Dark overlays for header readability and top-heavy vignette */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/60 to-neutral-950" />
         <div className="absolute inset-y-0 left-0 w-[35vw] bg-gradient-to-r from-black/70 via-black/35 to-transparent" />
-        <div className="absolute inset-y-0 right-0 w-[25vw] bg-gradient-to-l from-black/50 via-black/20 to-transparent" />
+        <div className="absolute inset-y-0 right-0 w-[25vw] bg-gradient-to-l from-black/25 via-black/10 to-transparent" />
         {/* Dark red bottom overlay for tonal depth */}
         <div className="absolute inset-x-0 bottom-0 h-[72%] bg-gradient-to-t from-red-950/90 via-red-950/55 to-transparent" />
       </div>
@@ -177,7 +177,7 @@ const Downloads = () => {
             </p>
           </div>
           <div className="relative">
-            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center shadow-lg shadow-red-900/40">
+            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-primary to-yellow-500 flex items-center justify-center shadow-lg shadow-orange-900/40">
               <Download className="h-5 w-5" />
             </div>
             {completed.length > 0 && (
@@ -284,7 +284,7 @@ const Downloads = () => {
         {items.length === 0 ? (
           <div className="text-center py-20">
             <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-neutral-900 flex items-center justify-center">
-              <Download className="h-9 w-9 text-neutral-600" />
+              <Download className="h-9 w-9 text-primary" />
             </div>
             <p className="font-black text-lg">No downloads yet</p>
             <p className="text-sm text-neutral-400 mt-1 max-w-xs mx-auto font-semibold">
@@ -388,11 +388,11 @@ const Downloads = () => {
                 className="relative w-full max-w-[360px] overflow-hidden rounded-3xl bg-gradient-to-b from-neutral-800 to-neutral-900 border border-white/10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7)]"
               >
                 {/* Top accent glow */}
-                <div className="pointer-events-none absolute inset-x-0 -top-24 h-40 bg-gradient-to-b from-red-600/25 to-transparent blur-2xl" />
+                <div className="pointer-events-none absolute inset-x-0 -top-24 h-40 bg-gradient-to-b from-orange-500/25 to-transparent blur-2xl" />
 
                 <div className="relative px-6 pt-7 pb-5 text-center">
-                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-600/15 ring-8 ring-red-600/5">
-                    <Trash2 className="h-7 w-7 text-red-500" strokeWidth={2.2} />
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-orange-500/15 ring-8 ring-orange-500/5">
+                    <Trash2 className="h-7 w-7 text-primary" strokeWidth={2.2} />
                   </div>
 
                   <h3
@@ -425,7 +425,7 @@ const Downloads = () => {
                   </button>
                   <button
                     onClick={confirmDelete}
-                    className="flex-1 py-3 rounded-2xl bg-gradient-to-b from-red-500 to-red-700 hover:brightness-110 active:scale-[0.98] text-white font-black text-sm shadow-lg shadow-red-900/40 transition-all"
+                    className="flex-1 py-3 rounded-2xl bg-gradient-to-b from-primary via-orange-500 to-yellow-500 hover:brightness-110 active:scale-[0.98] text-black font-black text-sm shadow-lg shadow-orange-900/40 transition-all"
                   >
                     Delete
                   </button>
@@ -547,7 +547,7 @@ const DownloadRow = ({
                 <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="3" />
                 <circle
                   cx="18" cy="18" r="15" fill="none"
-                  stroke="#ef4444" strokeWidth="3"
+                  stroke="hsl(20 95% 55%)" strokeWidth="3"
                   strokeDasharray={`${(pct / 100) * 94.25} 94.25`}
                   strokeLinecap="round"
                 />
@@ -557,7 +557,7 @@ const DownloadRow = ({
               </span>
             </div>
           ) : isError ? (
-            <AlertTriangle className="h-6 w-6 text-red-500" />
+            <AlertTriangle className="h-6 w-6 text-primary" />
           ) : (
             <Play className="h-8 w-8 fill-white text-white drop-shadow-lg" strokeWidth={0} />
           )}
@@ -565,7 +565,7 @@ const DownloadRow = ({
         {/* Red gradient progress/watched bar */}
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-black/50">
           <div
-            className="h-full bg-gradient-to-r from-red-500 via-red-600 to-orange-500"
+            className="h-full bg-gradient-to-r from-primary via-orange-500 to-yellow-500"
             style={{ width: `${barPct}%` }}
           />
         </div>
@@ -601,7 +601,7 @@ const DownloadRow = ({
         disabled={!isDone}
         className={`flex-shrink-0 px-5 sm:px-6 py-2 rounded-full text-black text-sm font-black tracking-wide shadow-lg transition-all ${
           isDone
-            ? "bg-gradient-to-r from-red-400 via-red-500 to-orange-400 shadow-red-900/40 hover:brightness-110 active:scale-95"
+            ? "bg-gradient-to-r from-primary via-orange-500 to-yellow-500 shadow-orange-900/40 hover:brightness-110 active:scale-95"
             : "bg-neutral-700 text-neutral-400 shadow-none cursor-not-allowed"
         }`}
       >
@@ -691,7 +691,7 @@ const DownloadRow = ({
               <div className="h-px bg-neutral-700/70" />
               <button
                 onClick={(e) => { e.stopPropagation(); onToggleMenu(); onRequestDelete(); }}
-                className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-red-400 hover:bg-neutral-700"
+                className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-primary hover:bg-neutral-700"
               >
                 <Trash2 className="h-3.5 w-3.5" /> Delete
               </button>
@@ -756,7 +756,7 @@ const CloudDownloadRow = ({
       <button
         onClick={() => { setStarting(true); onRehydrate(); }}
         disabled={starting}
-        className="flex-shrink-0 px-4 sm:px-5 py-2 rounded-full bg-gradient-to-r from-red-400 via-red-500 to-orange-400 text-black text-sm font-black tracking-wide shadow-lg shadow-red-900/40 hover:brightness-110 active:scale-95 disabled:opacity-60 transition-all inline-flex items-center gap-1.5"
+        className="flex-shrink-0 px-4 sm:px-5 py-2 rounded-full bg-gradient-to-r from-primary via-orange-500 to-yellow-500 text-black text-sm font-black tracking-wide shadow-lg shadow-orange-900/40 hover:brightness-110 active:scale-95 disabled:opacity-60 transition-all inline-flex items-center gap-1.5"
       >
         <Download className="h-3.5 w-3.5" />
         {starting ? "Starting…" : "Get"}
