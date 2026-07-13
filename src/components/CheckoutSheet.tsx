@@ -52,14 +52,29 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
         amountLocal: price.localAmount,
         currency: price.currency,
       });
-      if (res.redirectUrl) {
-        setPendingUrl(res.redirectUrl);
+      const paymentId = (res as { paymentId?: string }).paymentId;
+      if (method === "card") {
+        if (!res.redirectUrl) {
+          throw new Error("The card checkout page could not be opened. Please try again or use M-PESA.");
+        }
+        // Send the browser to IntaSend's hosted card page; it will redirect
+        // back to /payment/success?paymentId=... when done.
         window.location.href = res.redirectUrl;
+        return;
+      }
+      // M-PESA: STK push has been triggered — take the user to the confirmation
+      // page where we poll for completion and show congratulations.
+      if (paymentId) {
+        navigate(`/payment/success?paymentId=${paymentId}`);
       } else {
         setPendingUrl("stk");
       }
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Payment could not be started.";
+      const raw = e instanceof Error ? e.message : "Payment could not be started.";
+      // Friendlier fallbacks for common IntaSend messages
+      const msg = /non-2xx|Edge Function/i.test(raw)
+        ? "We couldn't reach the payment provider. Please check your connection and try again."
+        : raw;
       setError(msg);
     } finally {
       setSubmitting(false);

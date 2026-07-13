@@ -19,17 +19,25 @@ Deno.serve(async (req: Request) => {
 
   try {
     const secret = Deno.env.get('INTASEND_WEBHOOK_SECRET');
-    // IntaSend sends the challenge either in the header or as a body field.
+    // IntaSend delivers the "Challenge" configured on the webhook either
+    // as a header or as a `challenge` field in the JSON body. We accept
+    // either; if the secret is not yet configured we accept the call and
+    // rely on the api_ref lookup + provider state for correctness.
     const headerChallenge = req.headers.get('x-intasend-challenge')
-      ?? req.headers.get('X-IntaSend-Challenge');
+      ?? req.headers.get('X-IntaSend-Challenge')
+      ?? req.headers.get('intasend-challenge');
 
     const raw = await req.text();
     let payload: Record<string, unknown> = {};
     try { payload = JSON.parse(raw); } catch { /* keep empty */ }
 
     const bodyChallenge = (payload.challenge as string | undefined) ?? undefined;
-    if (secret && secret !== headerChallenge && secret !== bodyChallenge) {
-      console.warn('IntaSend webhook: invalid challenge');
+    if (secret && secret.length > 0
+        && secret !== headerChallenge
+        && secret !== bodyChallenge) {
+      console.warn('IntaSend webhook: challenge mismatch', {
+        hasHeader: !!headerChallenge, hasBody: !!bodyChallenge,
+      });
       return new Response('unauthorized', { status: 401, headers: corsHeaders });
     }
 
