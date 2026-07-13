@@ -114,18 +114,22 @@ const Profile = () => {
 
     return (
       <div className="relative min-h-screen bg-black text-foreground overflow-hidden">
-        {/* Red radial gradient rising from bottom → center, fading to black */}
+        {/* Red radial gradient rising from the bottom-left corner, fading to black */}
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(120% 80% at 50% 115%, hsl(0 75% 45% / 0.85) 0%, hsl(0 80% 35% / 0.55) 25%, hsl(0 70% 20% / 0.25) 50%, transparent 75%)",
+              "radial-gradient(90% 70% at 8% 108%, hsl(0 85% 50% / 0.85) 0%, hsl(0 80% 38% / 0.55) 22%, hsl(0 70% 22% / 0.28) 48%, transparent 72%)",
           }}
         />
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2"
-          style={{ background: "linear-gradient(to top, hsl(0 85% 50% / 0.35), transparent)" }}
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(70% 50% at 100% 108%, hsl(0 90% 55% / 0.30) 0%, transparent 65%)",
+          }}
         />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.6)_100%)]" />
         <div className="relative pt-6 pb-24 px-5 max-w-md mx-auto">
           <button onClick={() => navigate(-1)} className="text-white/70 text-sm mb-6">✕</button>
 
