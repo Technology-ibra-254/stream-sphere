@@ -565,7 +565,7 @@ const DownloadRow = ({
         {/* Red gradient progress/watched bar */}
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-black/50">
           <div
-            className="h-full bg-gradient-to-r from-red-500 via-red-600 to-orange-500"
+            className="h-full bg-gradient-to-r from-primary via-orange-500 to-yellow-500"
             style={{ width: `${barPct}%` }}
           />
         </div>
