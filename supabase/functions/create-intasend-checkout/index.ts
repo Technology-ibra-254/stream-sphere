@@ -82,6 +82,9 @@ Deno.serve(async (req: Request) => {
       ? `${base}/api/v1/payment/mpesa-stk-push/`
       : `${base}/api/v1/checkout/`;
 
+    const origin = req.headers.get('origin') ?? '';
+    const successUrl = `${origin}/payment/success?paymentId=${paymentRow.id}`;
+
     const payload: Record<string, unknown> = body.method === 'mpesa'
       ? {
           public_key: publicKey,
@@ -96,7 +99,8 @@ Deno.serve(async (req: Request) => {
           amount: plan.priceKes,
           currency: 'KES',
           api_ref: paymentRow.id,
-          redirect_url: (req.headers.get('origin') ?? '') + '/premium?status=success',
+          redirect_url: successUrl,
+          method: 'CARD-PAYMENT',
           comment: plan.label,
         };
 
@@ -114,19 +118,46 @@ Deno.serve(async (req: Request) => {
       await admin.from('subscription_payments')
         .update({ status: 'failed', metadata: { error: errBody } })
         .eq('id', paymentRow.id);
-      return json({ error: 'IntaSend rejected the request', details: errBody, status: providerRes.status }, providerRes.status);
+      // Try to surface a friendly reason
+      let friendly = 'The payment provider rejected the request.';
+      try {
+        const parsed = JSON.parse(errBody);
+        if (parsed?.detail) friendly = parsed.detail;
+        else if (parsed?.errors?.[0]?.detail) friendly = parsed.errors[0].detail;
+        else if (parsed?.message) friendly = parsed.message;
+      } catch { /* keep default */ }
+      return json({ error: friendly, details: errBody, status: providerRes.status }, providerRes.status);
     }
+
 
     const providerData = await providerRes.json();
     const providerRef = providerData?.invoice?.invoice_id
       ?? providerData?.id
       ?? providerData?.tracking_id
       ?? null;
-    const redirectUrl = providerData?.url ?? null;
+    // IntaSend returns the hosted checkout link as `url` for card checkout.
+    // Fall back to `invoice.url` and `hosted_url` for defensive parsing across
+    // API versions.
+    const redirectUrl = providerData?.url
+      ?? providerData?.hosted_url
+      ?? providerData?.invoice?.url
+      ?? null;
 
     await admin.from('subscription_payments')
       .update({ provider_ref: providerRef, metadata: providerData })
       .eq('id', paymentRow.id);
+
+    // Card checkout MUST have a redirect URL — if we somehow didn't get one,
+    // treat it as a provider error rather than silently returning 200.
+    if (body.method === 'card' && !redirectUrl) {
+      await admin.from('subscription_payments')
+        .update({ status: 'failed', metadata: { error: 'No checkout URL from provider', providerData } })
+        .eq('id', paymentRow.id);
+      return json({
+        error: 'Card checkout could not be opened. Please try M-PESA, or try again in a minute.',
+        code: 'no_checkout_url',
+      }, 502);
+    }
 
     return json({
       providerRef,
