@@ -272,14 +272,22 @@ async function startDownload(item: DownloadItem, resume = false) {
 
   } catch (e) {
 
-    update(item.id, {
-      status: "error",
-      error:
-        e instanceof Error
-          ? e.message
-          : "Download failed",
-    });
+    const cur = state.find((d) => d.id === item.id);
+    // Pause aborts the fetch — keep the paused status set by manager.pause().
+    if (cur?.status === "paused") {
+      // no-op — partial chunks are retained for range-resume via retry()
+    } else {
+      update(item.id, {
+        status: "error",
+        error:
+          e instanceof Error
+            ? e.message
+            : "Download failed",
+      });
+    }
 
+  } finally {
+    abortControllers.delete(item.id);
   }
 
     }
