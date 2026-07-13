@@ -288,9 +288,9 @@ const Downloads = () => {
           <div className="space-y-8">
             {inProgress.length > 0 && (
               <Section title={`In progress · ${inProgress.length}`}>
-                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3 sm:gap-4">
+                <div className="flex flex-col gap-3">
                   {inProgress.map((d) => (
-                    <DownloadTile
+                    <DownloadRow
                       key={d.id}
                       item={d}
                       onPlay={playMovie}
@@ -305,9 +305,9 @@ const Downloads = () => {
 
             {completed.length > 0 && (
               <Section title={`Downloaded · ${completed.length}`}>
-                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3 sm:gap-4">
+                <div className="flex flex-col gap-3">
                   {completed.map((d) => (
-                    <DownloadTile
+                    <DownloadRow
                       key={d.id}
                       item={d}
                       onPlay={playMovie}
@@ -322,9 +322,9 @@ const Downloads = () => {
 
             {cloudOnly.length > 0 && (
               <Section title={`Other devices · ${cloudOnly.length}`}>
-                <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-3 sm:gap-4">
+                <div className="flex flex-col gap-3">
                   {cloudOnly.map((d) => (
-                    <CloudDownloadTile
+                    <CloudDownloadRow
                       key={d.id}
                       item={d}
                       onRehydrate={() => {
