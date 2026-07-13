@@ -268,7 +268,7 @@ const Profile = () => {
                   )}
 
                   <button
-                    onClick={() => { setView(isSignUp ? "signin" : "signup"); setError(""); }}
+                    onClick={() => { setView(isSignUp ? "signin" : "signup"); setError(""); setPassword(""); setConfirmPassword(""); }}
                     className="w-full text-sm text-white/70 hover:text-white text-center"
                   >
                     {isSignUp ? "Already have an account? Sign in" : "Don't have an account? Sign up"}
