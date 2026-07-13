@@ -89,9 +89,9 @@ const Index = () => {
   const mixedPicks = (() => {
     const seen = new Set<string>();
     const pools: PlexItem[][] = [
-      flat(action), flat(thriller), flat(sciFi), flat(horror),
-      flat(adventure), flat(crime), flat(fantasy), flat(mystery),
-      flat(comedy), flat(animation), flat(romance),
+      flat(action), flat(thriller), flat(sciFi), flat(adventure),
+      flat(crime), flat(mystery), flat(fantasy), flat(horror),
+      flat(comedy), flat(animation),
     ];
     const out: PlexItem[] = [];
     const max = Math.max(0, ...pools.map((p) => p.length));
@@ -200,9 +200,11 @@ const Index = () => {
   }, [visibleCount, rows.length]);
 
   // ---- Endless 2-column card grid, shown once all category rows are revealed ----
+  // Romance intentionally excluded from the grid pool to keep the "More to Explore"
+  // section balanced — it has its own dedicated row above.
   const allInfinite = [
     action, thriller, sciFi, horror, adventure, crime, mystery, fantasy,
-    comedy, animation, romance,
+    comedy, animation,
     seriesDrama, seriesComedy, seriesAction, seriesMystery,
     fromUS, fromIndia, fromKorea, fromNigeria,
   ];

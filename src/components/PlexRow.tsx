@@ -40,6 +40,16 @@ const PlexRow = ({ title, icon, iconImage, items, isLoading, onLoadMore, hasMore
     return () => io.disconnect();
   }, [onLoadMore, hasMore, isFetchingMore, items?.length]);
 
+  // Eager prefetch: if we only have one small page loaded, pull a couple more
+  // upfront so the row has depth even before the user scrolls horizontally.
+  useEffect(() => {
+    if (!onLoadMore || !hasMore || isFetchingMore) return;
+    if ((items?.length ?? 0) > 0 && (items?.length ?? 0) < 24) {
+      const t = setTimeout(() => onLoadMore(), 150);
+      return () => clearTimeout(t);
+    }
+  }, [onLoadMore, hasMore, isFetchingMore, items?.length]);
+
   if (!isLoading && (!items || items.length === 0)) return null;
 
   return (
@@ -83,16 +93,24 @@ const PlexRow = ({ title, icon, iconImage, items, isLoading, onLoadMore, hasMore
               ))}
 
           {onLoadMore && hasMore && (
-            <div
-              ref={sentinelRef}
-              className="flex-shrink-0 w-[150px] sm:w-[170px] flex items-center justify-center"
-            >
-              {isFetchingMore ? (
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-              ) : (
-                <Skeleton className="w-full aspect-[2/3] rounded-xl" />
-              )}
-            </div>
+            <>
+              {isFetchingMore &&
+                Array.from({ length: 4 }).map((_, i) => (
+                  <div key={`sk-${i}`} className="flex-shrink-0 w-[150px] sm:w-[170px]">
+                    <Skeleton className="aspect-[2/3] rounded-xl" />
+                  </div>
+                ))}
+              <div
+                ref={sentinelRef}
+                className="flex-shrink-0 w-[150px] sm:w-[170px] flex items-center justify-center"
+              >
+                {isFetchingMore ? (
+                  <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                ) : (
+                  <Skeleton className="w-full aspect-[2/3] rounded-xl" />
+                )}
+              </div>
+            </>
           )}
         </div>
       </div>
