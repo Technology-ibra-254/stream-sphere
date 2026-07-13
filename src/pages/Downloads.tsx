@@ -425,7 +425,7 @@ const Downloads = () => {
                   </button>
                   <button
                     onClick={confirmDelete}
-                    className="flex-1 py-3 rounded-2xl bg-gradient-to-b from-red-500 to-red-700 hover:brightness-110 active:scale-[0.98] text-white font-black text-sm shadow-lg shadow-red-900/40 transition-all"
+                    className="flex-1 py-3 rounded-2xl bg-gradient-to-b from-primary via-orange-500 to-yellow-500 hover:brightness-110 active:scale-[0.98] text-black font-black text-sm shadow-lg shadow-orange-900/40 transition-all"
                   >
                     Delete
                   </button>
