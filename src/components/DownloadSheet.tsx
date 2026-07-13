@@ -22,11 +22,13 @@ interface DownloadSheetProps {
   runtimeMinutes?: number;
   /** Optional: skip resolution by passing streams already fetched by the player. */
   streams?: PlexHDStream[];
+  /** Optional: skip title resolution by passing a known PlexHD detailPath. */
+  plexDetailPath?: string;
 }
 
 export const DownloadSheet = ({
   open, onClose, tmdbId, title, posterUrl, year, season, episode,
-  originalTitle, runtimeMinutes, streams: streamsProp,
+  originalTitle, runtimeMinutes, streams: streamsProp, plexDetailPath,
 }: DownloadSheetProps) => {
   const navigate = useNavigate();
   const { user } = useAuth();
