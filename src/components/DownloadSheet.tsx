@@ -72,27 +72,30 @@ export const DownloadSheet = ({
   }, [open, user, title, year, season, episode, originalTitle, runtimeMinutes, streamsProp, plexDetailPath]);
 
   const handleDownload = (s: PlexHDStream) => {
-    const safe = title.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_") || "video";
-    const epSeg = typeof season === "number" && typeof episode === "number" && (season || episode)
-      ? `_S${season}E${episode}` : "";
-    const filename = `${safe}${epSeg}_${s.quality}p.mp4`;
-    const url = new URL(s.downloadUrl, window.location.origin);
-    url.searchParams.set("filename", filename);
-    const id = `${safe}${epSeg}_${s.quality}`;
-    downloadsManager.enqueue({
-      id,
-      tmdbId,
-      title: title + epSeg.replace("_", " "),
-      posterUrl,
-      type: typeof season === "number" && season > 0 ? "tv" : "movie",
-      season, episode, quality: s.quality,
-      filename,
-      url: url.toString(),
-      sizeMB: s.sizeMB,
-      plexDetailPath,
+    // Gate by role: guest→dialog, registered→/premium, premium→proceed.
+    requestDownload(() => {
+      const safe = title.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_") || "video";
+      const epSeg = typeof season === "number" && typeof episode === "number" && (season || episode)
+        ? `_S${season}E${episode}` : "";
+      const filename = `${safe}${epSeg}_${s.quality}p.mp4`;
+      const url = new URL(s.downloadUrl, window.location.origin);
+      url.searchParams.set("filename", filename);
+      const id = `${safe}${epSeg}_${s.quality}`;
+      downloadsManager.enqueue({
+        id,
+        tmdbId,
+        title: title + epSeg.replace("_", " "),
+        posterUrl,
+        type: typeof season === "number" && season > 0 ? "tv" : "movie",
+        season, episode, quality: s.quality,
+        filename,
+        url: url.toString(),
+        sizeMB: s.sizeMB,
+        plexDetailPath,
+      });
+      onClose();
+      navigate("/downloads");
     });
-    onClose();
-    navigate("/downloads");
   };
 
   return (
