@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  ArrowLeft, Check, Crown, Sparkles, Download, WifiOff, Film,
+  ArrowLeft, Check, Crown, Download, WifiOff, Film,
   MonitorPlay, Zap, X,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
