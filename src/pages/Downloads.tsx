@@ -119,7 +119,7 @@ const Downloads = () => {
           style={{ y: heroY, opacity: heroOpacity }}
           className="absolute inset-0"
         >
-          <div className="absolute inset-0 blur-[10px] sm:blur-md brightness-[0.65] scale-105">
+          <div className="absolute inset-0 brightness-[0.65] scale-105">
             <div className="grid grid-cols-6 sm:grid-cols-8 gap-1 p-1 rotate-1">
               {[
                 ...suggestions.slice(0, 48),
