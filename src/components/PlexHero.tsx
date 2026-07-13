@@ -161,7 +161,16 @@ const PlexHero = ({ items: allItems }: Props) => {
                     onClick={() => navigate(watchTo(item), { state: { item } })}
                     className="flex items-center gap-2 bg-white text-black font-extrabold px-6 py-2.5 rounded-md hover:bg-white/90 transition-colors"
                   >
-                    <Play className="h-4 w-4 fill-current" strokeWidth={0} />
+                    <svg width="0" height="0" className="absolute">
+                      <defs>
+                        <linearGradient id="iblix-play-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stopColor="hsl(0 85% 55%)" />
+                          <stop offset="45%" stopColor="hsl(20 95% 55%)" />
+                          <stop offset="100%" stopColor="hsl(45 100% 55%)" />
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                    <Play className="h-4 w-4" fill="url(#iblix-play-gradient)" strokeWidth={0} />
                     <span className="text-sm">Play</span>
                   </button>
                   <button
