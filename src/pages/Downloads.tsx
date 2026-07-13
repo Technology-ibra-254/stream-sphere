@@ -122,7 +122,7 @@ const Downloads = () => {
     : 0;
 
   return (
-    <div className="relative min-h-screen bg-neutral-950 text-white overflow-hidden">
+    <div className="relative min-h-screen bg-neutral-900 text-white overflow-hidden">
       {/* Hero backdrop: mosaic of movie/series cards as one blurred library wall */}
       <div
         ref={heroRef}
@@ -156,7 +156,7 @@ const Downloads = () => {
           </div>
         </motion.div>
         {/* Dark overlays for header readability and top-heavy vignette */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/60 to-neutral-950" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/60 to-neutral-900" />
         <div className="absolute inset-y-0 left-0 w-[35vw] bg-gradient-to-r from-black/70 via-black/35 to-transparent" />
         <div className="absolute inset-y-0 right-0 w-[25vw] bg-gradient-to-l from-black/25 via-black/10 to-transparent" />
         {/* Dark red bottom overlay for tonal depth */}
