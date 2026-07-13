@@ -66,13 +66,13 @@
     user-select: none;
     -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
   }
   input, textarea, [contenteditable="true"] {
     -webkit-user-select: text;
     -moz-user-select: text;
     -ms-user-select: text;
     user-select: text;
-    text-rendering: optimizeLegibility;
   }
   body {
     @apply text-foreground;
