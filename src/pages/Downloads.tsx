@@ -441,10 +441,10 @@ const Section = ({
 );
 
 /**
- * Compact Netflix-style poster tile. Portrait aspect, small footprint —
- * many titles fit per row. Title/meta live under the poster.
+ * iBlix horizontal download row — thumbnail, title/meta, red gradient Play pill,
+ * kebab menu, and a red gradient progress bar under the thumbnail.
  */
-const DownloadTile = ({
+const DownloadRow = ({
   item,
   onPlay,
   menuOpen,
@@ -469,69 +469,122 @@ const DownloadTile = ({
     ? Math.min(100, Math.max(0, (saved.time / saved.duration) * 100))
     : 0;
 
+  const sizeMB = item.received
+    ? (item.received / (1024 * 1024)).toFixed(1)
+    : item.sizeMB
+      ? item.sizeMB.toFixed(1)
+      : null;
+
+  const metaTitle =
+    item.type === "tv" && item.season
+      ? `${item.title} ${item.quality}P S${String(item.season).padStart(2, "0")} E${String(item.episode ?? 1).padStart(2, "0")}`
+      : `${item.title}${item.quality ? ` ${item.quality}P` : ""}`;
+
+  const bottomLine = isDone
+    ? watchedPct > 0
+      ? `${Math.round(watchedPct)}% watched`
+      : "Ready to play"
+    : isError
+      ? "Failed — tap ⋮ to retry"
+      : `${statusLabel[item.status]} · ${pct}%`;
+
+  const barPct = isDone ? watchedPct : pct;
+
   return (
-    <div className="group relative">
+    <div className="relative flex items-center gap-3 rounded-2xl bg-neutral-900/60 border border-white/5 p-2 pr-3">
+      {/* Thumbnail */}
       <button
         onClick={() => isDone && onPlay(item)}
         disabled={!isDone}
-        className={`relative w-full aspect-[2/3] rounded-lg overflow-hidden bg-neutral-900 shadow-lg shadow-black/40 ring-1 ring-white/5 ${
-          isDone ? "cursor-pointer hover:ring-red-600/60 active:scale-[0.98]" : "cursor-default"
-        } transition-all`}
+        className={`relative flex-shrink-0 w-[112px] sm:w-[132px] aspect-video rounded-xl overflow-hidden bg-neutral-800 ring-1 ring-white/5 ${
+          isDone ? "cursor-pointer active:scale-[0.98]" : "cursor-default"
+        } transition-transform`}
       >
         {item.posterUrl ? (
-          <img src={item.posterUrl} alt={item.title} loading="lazy" className="w-full h-full object-cover" />
+          <img
+            src={item.posterUrl}
+            alt={item.title}
+            loading="lazy"
+            className="w-full h-full object-cover"
+          />
         ) : (
           <div className="w-full h-full bg-neutral-800" />
         )}
-        {isDone && (
-          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
-            <div className="w-11 h-11 rounded-full bg-white/95 flex items-center justify-center shadow-xl">
-              <Play className="h-5 w-5 fill-black text-black ml-0.5" />
-            </div>
-          </div>
-        )}
-        {isDone && (
-          <span className="absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded bg-black/70 backdrop-blur px-1.5 py-0.5 text-[9px] font-black">
-            <CheckCircle2 className="h-2.5 w-2.5 text-emerald-400" /> {item.quality}p
-          </span>
-        )}
-        {isActive && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/60">
-            <div className="relative w-11 h-11">
-              <svg className="w-11 h-11 -rotate-90" viewBox="0 0 36 36">
-                <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="3" />
-                <circle cx="18" cy="18" r="15" fill="none" stroke="#e50914" strokeWidth="3"
-                  strokeDasharray={`${(pct / 100) * 94.25} 94.25`} strokeLinecap="round" />
+        <div className="absolute inset-0 bg-black/35" />
+        {/* iBlix badge */}
+        <span className="absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded bg-black/70 backdrop-blur px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide">
+          <img src={logoMark.url} alt="" className="h-3 w-3 rounded-sm object-cover" />
+          iBlix
+        </span>
+        {/* Center play / status */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          {isActive ? (
+            <div className="relative w-10 h-10">
+              <svg className="w-10 h-10 -rotate-90" viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="3" />
+                <circle
+                  cx="18" cy="18" r="15" fill="none"
+                  stroke="#ef4444" strokeWidth="3"
+                  strokeDasharray={`${(pct / 100) * 94.25} 94.25`}
+                  strokeLinecap="round"
+                />
               </svg>
-              <span className="absolute inset-0 flex items-center justify-center text-[10px] font-black">{pct}%</span>
+              <span className="absolute inset-0 flex items-center justify-center text-[9px] font-black text-white">
+                {pct}%
+              </span>
             </div>
-          </div>
-        )}
-        {isError && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/70">
+          ) : isError ? (
             <AlertTriangle className="h-6 w-6 text-red-500" />
-          </div>
-        )}
-        {isDone && watchedPct > 0 && (
-          <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-white/25">
-            <div className="h-full bg-red-600" style={{ width: `${watchedPct}%` }} />
-          </div>
-        )}
-        {!isDone && !isError && (
-          <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-black/40">
-            <motion.div className="h-full bg-red-600" animate={{ width: `${pct}%` }} transition={{ ease: "linear" }} />
-          </div>
-        )}
+          ) : (
+            <Play className="h-8 w-8 fill-white text-white drop-shadow-lg" strokeWidth={0} />
+          )}
+        </div>
+        {/* Red gradient progress/watched bar */}
+        <div className="absolute inset-x-0 bottom-0 h-[3px] bg-black/50">
+          <div
+            className="h-full bg-gradient-to-r from-red-500 via-red-600 to-orange-500"
+            style={{ width: `${barPct}%` }}
+          />
+        </div>
       </button>
 
-      {/* Menu button on tile */}
+      {/* Title + meta */}
+      <div className="flex-1 min-w-0">
+        <p className="text-[13px] sm:text-sm font-black text-white truncate leading-tight">
+          {metaTitle}
+        </p>
+        {sizeMB && (
+          <p className="text-[11px] text-neutral-500 font-bold mt-1">
+            {sizeMB}MB
+          </p>
+        )}
+        <p className="text-[12px] text-neutral-300 font-semibold mt-1 truncate">
+          {bottomLine}
+        </p>
+      </div>
+
+      {/* Kebab menu */}
       <button
         onClick={(e) => { e.stopPropagation(); onToggleMenu(); }}
-        className="absolute top-1 right-1 w-7 h-7 flex items-center justify-center rounded-full bg-black/60 backdrop-blur hover:bg-black/80 transition-colors"
+        className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors flex-shrink-0"
         aria-label="Options"
       >
-        <MoreVertical className="h-4 w-4" />
+        <MoreVertical className="h-5 w-5 text-neutral-300" />
       </button>
+
+      {/* Play pill — red gradient (iBlix) */}
+      <button
+        onClick={() => isDone && onPlay(item)}
+        disabled={!isDone}
+        className={`flex-shrink-0 px-5 sm:px-6 py-2 rounded-full text-black text-sm font-black tracking-wide shadow-lg transition-all ${
+          isDone
+            ? "bg-gradient-to-r from-red-400 via-red-500 to-orange-400 shadow-red-900/40 hover:brightness-110 active:scale-95"
+            : "bg-neutral-700 text-neutral-400 shadow-none cursor-not-allowed"
+        }`}
+      >
+        Play
+      </button>
+
       <AnimatePresence>
         {menuOpen && (
           <>
@@ -540,7 +593,7 @@ const DownloadTile = ({
               initial={{ opacity: 0, scale: 0.95, y: -4 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="absolute right-1 top-9 z-40 min-w-[150px] rounded-lg bg-neutral-800 border border-neutral-700 shadow-xl overflow-hidden"
+              className="absolute right-10 top-10 z-40 min-w-[150px] rounded-lg bg-neutral-800 border border-neutral-700 shadow-xl overflow-hidden"
             >
               {isError && (
                 <button
@@ -560,24 +613,11 @@ const DownloadTile = ({
           </>
         )}
       </AnimatePresence>
-
-      {/* Title / meta */}
-      <div className="mt-2 px-0.5">
-        <p className="text-[11px] sm:text-xs font-black text-white truncate leading-tight">{item.title}</p>
-        <p className="text-[10px] text-neutral-400 font-bold truncate mt-0.5">
-          {item.type === "tv" && item.season ? `S${item.season}·E${item.episode} · ` : ""}
-          {isDone
-            ? formatBytes(item.received || 0)
-            : isError
-              ? "Failed"
-              : `${statusLabel[item.status]} ${pct}%`}
-        </p>
-      </div>
     </div>
   );
 };
 
-const CloudDownloadTile = ({
+const CloudDownloadRow = ({
   item,
   onRehydrate,
   onRequestDelete,
@@ -587,38 +627,54 @@ const CloudDownloadTile = ({
   onRequestDelete: () => void;
 }) => {
   const [starting, setStarting] = useState(false);
+  const metaTitle =
+    item.type === "tv" && item.season
+      ? `${item.title} ${item.quality}P S${String(item.season).padStart(2, "0")} E${String(item.episode ?? 1).padStart(2, "0")}`
+      : `${item.title}${item.quality ? ` ${item.quality}P` : ""}`;
+
   return (
-    <div className="group relative">
-      <div className="relative w-full aspect-[2/3] rounded-lg overflow-hidden bg-neutral-900 shadow-lg shadow-black/40 ring-1 ring-white/5">
+    <div className="relative flex items-center gap-3 rounded-2xl bg-neutral-900/60 border border-white/5 p-2 pr-3">
+      <div className="relative flex-shrink-0 w-[112px] sm:w-[132px] aspect-video rounded-xl overflow-hidden bg-neutral-800 ring-1 ring-white/5">
         {item.posterUrl ? (
           <img src={item.posterUrl} alt={item.title} loading="lazy" className="w-full h-full object-cover opacity-70" />
         ) : (
           <div className="w-full h-full bg-neutral-800" />
         )}
         <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-          <CloudDownload className="h-8 w-8 text-white/90" strokeWidth={2} />
+          <CloudDownload className="h-7 w-7 text-white/90" strokeWidth={2} />
         </div>
-        <button
-          onClick={() => { setStarting(true); onRehydrate(); }}
-          disabled={starting}
-          className="absolute inset-x-1.5 bottom-1.5 rounded-md bg-red-600 hover:bg-red-500 disabled:opacity-60 text-white text-[10px] font-black py-1.5 flex items-center justify-center gap-1"
-        >
-          <Download className="h-3 w-3" /> {starting ? "Starting…" : "Get"}
-        </button>
-        <button
-          onClick={onRequestDelete}
-          className="absolute top-1 right-1 w-7 h-7 flex items-center justify-center rounded-full bg-black/60 backdrop-blur hover:bg-black/80"
-          aria-label="Remove"
-        >
-          <Trash2 className="h-3.5 w-3.5 text-neutral-300" />
-        </button>
       </div>
-      <div className="mt-2 px-0.5">
-        <p className="text-[11px] sm:text-xs font-black text-white truncate leading-tight">{item.title}</p>
-        <p className="text-[10px] text-neutral-400 font-bold truncate mt-0.5">
-          {item.type === "tv" && item.season ? `S${item.season}·E${item.episode} · ` : ""}{item.quality}p
+
+      <div className="flex-1 min-w-0">
+        <p className="text-[13px] sm:text-sm font-black text-white truncate leading-tight">
+          {metaTitle}
+        </p>
+        {item.sizeMB ? (
+          <p className="text-[11px] text-neutral-500 font-bold mt-1">
+            {item.sizeMB.toFixed(1)}MB
+          </p>
+        ) : null}
+        <p className="text-[12px] text-neutral-300 font-semibold mt-1 truncate">
+          On another device
         </p>
       </div>
+
+      <button
+        onClick={onRequestDelete}
+        className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors flex-shrink-0"
+        aria-label="Remove"
+      >
+        <Trash2 className="h-4 w-4 text-neutral-300" />
+      </button>
+
+      <button
+        onClick={() => { setStarting(true); onRehydrate(); }}
+        disabled={starting}
+        className="flex-shrink-0 px-4 sm:px-5 py-2 rounded-full bg-gradient-to-r from-red-400 via-red-500 to-orange-400 text-black text-sm font-black tracking-wide shadow-lg shadow-red-900/40 hover:brightness-110 active:scale-95 disabled:opacity-60 transition-all inline-flex items-center gap-1.5"
+      >
+        <Download className="h-3.5 w-3.5" />
+        {starting ? "Starting…" : "Get"}
+      </button>
     </div>
   );
 };
