@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  ArrowLeft, Check, Crown, Sparkles, Download, WifiOff, Film,
+  ArrowLeft, Check, Crown, Download, WifiOff, Film,
   MonitorPlay, Zap, X,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -19,7 +19,7 @@ const BENEFITS = [
   { icon: Film, label: "HD Downloads" },
   { icon: MonitorPlay, label: "Full HD (1080p)" },
   { icon: Zap, label: "4K (when available)" },
-  { icon: Sparkles, label: "No Ads, Ever" },
+  { icon: Crown, label: "No Ads, Ever" },
 ];
 
 const COMPARE_ROWS: { label: string; free: boolean; premium: boolean }[] = [
@@ -224,14 +224,23 @@ const PlanCard = ({ plan, index, onSelect, current }: {
         )}
       </div>
       <div className="relative mt-3">
-        <span className="text-3xl font-black text-white">{formatMoney(plan.priceKes, "KES")}</span>
-        <span className="text-xs text-white/50 ml-1">/ {plan.durationDays}d</span>
-        {price.isConverted && price.ready && (
-          <p className="text-[11px] text-white/50 mt-0.5">≈ {price.display} USD</p>
+        {price.isConverted && price.ready ? (
+          <>
+            <span className="text-3xl font-black text-white">{price.display}</span>
+            <span className="text-xs text-white/50 ml-1">/ {plan.durationDays}d</span>
+            <p className="text-[11px] text-white/40 mt-0.5">
+              {formatMoney(plan.priceKes, "KES")} charged
+            </p>
+          </>
+        ) : (
+          <>
+            <span className="text-3xl font-black text-white">{formatMoney(plan.priceKes, "KES")}</span>
+            <span className="text-xs text-white/50 ml-1">/ {plan.durationDays}d</span>
+            <p className="text-[11px] text-white/40 mt-0.5">
+              ~ {formatMoney(plan.perMonthKes, "KES")} / month
+            </p>
+          </>
         )}
-        <p className="text-[11px] text-white/40 mt-0.5">
-          ~ {formatMoney(plan.perMonthKes, "KES")} / month
-        </p>
       </div>
       <button
         onClick={onSelect}
