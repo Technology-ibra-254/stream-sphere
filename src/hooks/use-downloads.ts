@@ -354,8 +354,8 @@ export const downloadsManager = {
   },
 
   /**
-   * Resume/retry a failed download. Uses HTTP Range on the web so the
-   * download continues from where it stopped instead of restarting.
+   * Resume/retry a failed or paused download. Uses HTTP Range on the web so
+   * the download continues from where it stopped instead of restarting.
    */
   retry(id: string) {
     const item = state.find((d) => d.id === id);
@@ -363,6 +363,26 @@ export const downloadsManager = {
     if (item.status !== "error" && item.status !== "paused") return;
     void startDownload(item, true);
   },
+
+  /** Pause an in-flight web download. Native downloads can't be paused mid-flight. */
+  pause(id: string) {
+    const item = state.find((d) => d.id === id);
+    if (!item) return;
+    if (item.status !== "downloading" && item.status !== "queued") return;
+    update(id, { status: "paused" });
+    const controller = abortControllers.get(id);
+    if (controller) {
+      try { controller.abort(); } catch { /* noop */ }
+    }
+  },
+
+  /** Alias for retry — resume a paused download. */
+  resume(id: string) {
+    const item = state.find((d) => d.id === id);
+    if (!item || item.status !== "paused") return;
+    void startDownload(item, true);
+  },
+
 
   remove(id: string) {
 
