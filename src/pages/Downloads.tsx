@@ -691,7 +691,7 @@ const DownloadRow = ({
               <div className="h-px bg-neutral-700/70" />
               <button
                 onClick={(e) => { e.stopPropagation(); onToggleMenu(); onRequestDelete(); }}
-                className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-red-400 hover:bg-neutral-700"
+                className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-primary hover:bg-neutral-700"
               >
                 <Trash2 className="h-3.5 w-3.5" /> Delete
               </button>
