@@ -126,6 +126,8 @@ export function formatBytes(bytes: number) {
 // blip can be resumed from where we left off (Range: bytes=received-)
 // without re-downloading what we already have.
 const partialChunks: Map<string, Uint8Array[]> = new Map();
+// Active abort controllers keyed by download id — enables pause on the web.
+const abortControllers: Map<string, AbortController> = new Map();
 
 async function startDownload(item: DownloadItem, resume = false) {
 
