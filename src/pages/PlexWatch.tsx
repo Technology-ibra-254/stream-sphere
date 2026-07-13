@@ -434,19 +434,6 @@ const PlexWatch = ({ mediaType }: Props) => {
             {/* Cast */}
             {details?.star && <PlexCastRow cast={details.star} />}
 
-            {/* Downloads */}
-            <div className="max-w-2xl">
-              <InlineDownloadPicker
-                tmdbId={tmdbLikeId}
-                title={title}
-                posterUrl={item?.imageUrl}
-                year={year}
-                season={mediaType === "tv" ? season : undefined}
-                episode={mediaType === "tv" ? episode : undefined}
-                plexDetailPath={detailPath}
-              />
-            </div>
-
             {/* Similar */}
             {similar.length > 0 && (
               <div className="-mx-4 sm:-mx-6">
