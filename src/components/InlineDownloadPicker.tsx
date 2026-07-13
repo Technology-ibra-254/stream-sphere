@@ -208,6 +208,7 @@ export const InlineDownloadPicker = ({
           </button>
         )}
       </div>
+      <PremiumLockedDialog open={dialogOpen} onClose={closeDialog} />
     </div>
   );
 };
