@@ -106,15 +106,30 @@ const Downloads = () => {
 
   return (
     <div className="relative min-h-screen bg-neutral-950 text-white overflow-hidden">
-      {/* Hero backdrop: uses top suggestion poster, blurred, dark gradient over */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] -z-0">
-        {suggestions[0]?.imageUrl && (
-          <img
-            src={suggestions[0].imageUrl}
-            alt=""
-            className="h-full w-full object-cover opacity-40 blur-2xl scale-110"
-          />
-        )}
+      {/* Hero backdrop: mosaic of movie/series cards as one blurred library wall */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] -z-0 overflow-hidden">
+        <div className="absolute inset-0 blur-xl brightness-75">
+          <div className="grid grid-cols-6 sm:grid-cols-8 gap-1 p-1 rotate-1 scale-105">
+            {[
+              ...suggestions.slice(0, 48),
+              ...suggestions.slice(0, Math.max(0, 48 - suggestions.length)),
+            ].map((s, i) => (
+              <div
+                key={`${s.detailPath}-${i}`}
+                className="aspect-[2/3] rounded-md overflow-hidden bg-neutral-900"
+              >
+                {s.imageUrl ? (
+                  <img
+                    src={s.imageUrl}
+                    alt=""
+                    className="h-full w-full object-cover"
+                    loading="eager"
+                  />
+                ) : null}
+              </div>
+            ))}
+          </div>
+        </div>
         <div className="absolute inset-0 bg-gradient-to-b from-red-950/40 via-black/70 to-neutral-950" />
       </div>
 
