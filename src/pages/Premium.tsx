@@ -8,6 +8,7 @@ import {
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import CheckoutSheet from "@/components/CheckoutSheet";
+import PremiumStatusCard from "@/components/PremiumStatusCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/use-subscription";
 import { useLocalPrice } from "@/hooks/use-local-price";
@@ -88,6 +89,10 @@ const Premium = () => {
             )}
           </div>
         </motion.section>
+
+        {/* Active subscription banner */}
+        <PremiumStatusCard variant="banner" />
+
 
         {/* Benefits */}
         <section className="mb-8">
