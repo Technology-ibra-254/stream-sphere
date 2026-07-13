@@ -5,6 +5,8 @@ import { Download, X, AlertTriangle, Lock } from "lucide-react";
 import { plexhd, type PlexHDStream } from "@/services/plexhd";
 import { downloadsManager } from "@/hooks/use-downloads";
 import { useAuth } from "@/contexts/AuthContext";
+import { useDownloadPermission } from "@/hooks/use-download-permission";
+import PremiumLockedDialog from "@/components/PremiumLockedDialog";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 interface DownloadSheetProps {
@@ -32,6 +34,7 @@ export const DownloadSheet = ({
 }: DownloadSheetProps) => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { requestDownload, dialogOpen, closeDialog } = useDownloadPermission();
   const [streams, setStreams] = useState<PlexHDStream[]>(streamsProp ?? []);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>("");
@@ -69,27 +72,30 @@ export const DownloadSheet = ({
   }, [open, user, title, year, season, episode, originalTitle, runtimeMinutes, streamsProp, plexDetailPath]);
 
   const handleDownload = (s: PlexHDStream) => {
-    const safe = title.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_") || "video";
-    const epSeg = typeof season === "number" && typeof episode === "number" && (season || episode)
-      ? `_S${season}E${episode}` : "";
-    const filename = `${safe}${epSeg}_${s.quality}p.mp4`;
-    const url = new URL(s.downloadUrl, window.location.origin);
-    url.searchParams.set("filename", filename);
-    const id = `${safe}${epSeg}_${s.quality}`;
-    downloadsManager.enqueue({
-      id,
-      tmdbId,
-      title: title + epSeg.replace("_", " "),
-      posterUrl,
-      type: typeof season === "number" && season > 0 ? "tv" : "movie",
-      season, episode, quality: s.quality,
-      filename,
-      url: url.toString(),
-      sizeMB: s.sizeMB,
-      plexDetailPath,
+    // Gate by role: guest→dialog, registered→/premium, premium→proceed.
+    requestDownload(() => {
+      const safe = title.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_") || "video";
+      const epSeg = typeof season === "number" && typeof episode === "number" && (season || episode)
+        ? `_S${season}E${episode}` : "";
+      const filename = `${safe}${epSeg}_${s.quality}p.mp4`;
+      const url = new URL(s.downloadUrl, window.location.origin);
+      url.searchParams.set("filename", filename);
+      const id = `${safe}${epSeg}_${s.quality}`;
+      downloadsManager.enqueue({
+        id,
+        tmdbId,
+        title: title + epSeg.replace("_", " "),
+        posterUrl,
+        type: typeof season === "number" && season > 0 ? "tv" : "movie",
+        season, episode, quality: s.quality,
+        filename,
+        url: url.toString(),
+        sizeMB: s.sizeMB,
+        plexDetailPath,
+      });
+      onClose();
+      navigate("/downloads");
     });
-    onClose();
-    navigate("/downloads");
   };
 
   return (
@@ -142,13 +148,13 @@ export const DownloadSheet = ({
               {!user && (
                 <div className="flex flex-col items-center gap-3 text-center py-6">
                   <Lock className="h-8 w-8 text-primary" />
-                  <p className="text-sm font-bold text-foreground">Sign in required to download</p>
-                  <p className="text-xs text-muted-foreground">Create a free account to save movies and series for offline viewing.</p>
+                  <p className="text-sm font-bold text-foreground">Download Available for Premium Members</p>
+                  <p className="text-xs text-muted-foreground">Sign in and subscribe to Premium to download and watch offline.</p>
                   <button
-                    onClick={() => { onClose(); navigate("/profile"); }}
+                    onClick={() => { onClose(); requestDownload(() => {}); }}
                     className="mt-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm px-5 py-2"
                   >
-                    Sign in
+                    Continue
                   </button>
                 </div>
               )}
@@ -189,6 +195,7 @@ export const DownloadSheet = ({
           </motion.div>
         </>
       )}
+      <PremiumLockedDialog open={dialogOpen} onClose={closeDialog} />
     </AnimatePresence>
   );
 };

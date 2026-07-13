@@ -1,0 +1,85 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import type { PlanId } from "@/lib/pricing";
+
+export type UserRole = "guest" | "registered" | "premium";
+
+export interface SubscriptionState {
+  role: UserRole;
+  isAdmin: boolean;
+  plan: PlanId | "free";
+  active: boolean;
+  startedAt: string | null;
+  expiry: string | null;
+  daysRemaining: number;
+  refresh: () => void;
+  loading: boolean;
+}
+
+interface ProfileRow {
+  subscription_type: PlanId | "free";
+  subscription_active: boolean;
+  subscription_started_at: string | null;
+  subscription_expiry: string | null;
+}
+
+/**
+ * Central role + subscription state for the app.
+ * Auto-expires the subscription client-side when expiry passes,
+ * mirroring the server-side `expire_subscriptions()` job.
+ */
+export const useSubscription = (): SubscriptionState => {
+  const { user, loading: authLoading } = useAuth();
+  const qc = useQueryClient();
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["subscription", user?.id],
+    enabled: !!user,
+    staleTime: 60_000,
+    queryFn: async () => {
+      if (!user) return null;
+      const [{ data: profile }, { data: roles }] = await Promise.all([
+        supabase
+          .from("profiles")
+          .select("subscription_type, subscription_active, subscription_started_at, subscription_expiry")
+          .eq("id", user.id)
+          .maybeSingle(),
+        supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", user.id),
+      ]);
+      return {
+        profile: (profile ?? null) as ProfileRow | null,
+        isAdmin: !!roles?.some((r) => r.role === "admin"),
+      };
+    },
+  });
+
+  return useMemo<SubscriptionState>(() => {
+    const profile = data?.profile ?? null;
+    const now = Date.now();
+    const expiryMs = profile?.subscription_expiry ? Date.parse(profile.subscription_expiry) : 0;
+    const active = !!profile?.subscription_active && expiryMs > now;
+    const plan: PlanId | "free" = active && profile?.subscription_type ? profile.subscription_type : "free";
+
+    let role: UserRole = "guest";
+    if (user) role = active ? "premium" : "registered";
+
+    const daysRemaining = active ? Math.max(0, Math.ceil((expiryMs - now) / 86_400_000)) : 0;
+
+    return {
+      role,
+      isAdmin: !!data?.isAdmin,
+      plan,
+      active,
+      startedAt: profile?.subscription_started_at ?? null,
+      expiry: profile?.subscription_expiry ?? null,
+      daysRemaining,
+      loading: authLoading || (!!user && isLoading),
+      refresh: () => qc.invalidateQueries({ queryKey: ["subscription", user?.id] }),
+    };
+  }, [data, user, authLoading, isLoading, qc]);
+};

@@ -5,6 +5,8 @@ import { Download, AlertTriangle, Lock, CheckCircle2 } from "lucide-react";
 import { plexhd, type PlexHDStream } from "@/services/plexhd";
 import { downloadsManager } from "@/hooks/use-downloads";
 import { useAuth } from "@/contexts/AuthContext";
+import { useDownloadPermission } from "@/hooks/use-download-permission";
+import PremiumLockedDialog from "@/components/PremiumLockedDialog";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 interface Props {
@@ -31,6 +33,7 @@ export const InlineDownloadPicker = ({
 }: Props) => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { requestDownload, dialogOpen, closeDialog, role } = useDownloadPermission();
   const [streams, setStreams] = useState<PlexHDStream[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -68,43 +71,50 @@ export const InlineDownloadPicker = ({
   }, [user, title, year, season, episode, originalTitle, runtimeMinutes, plexDetailPath]);
 
   const handleDownload = (s: PlexHDStream) => {
-    const safe = title.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_") || "video";
-    const epSeg = typeof season === "number" && typeof episode === "number" && (season || episode)
-      ? `_S${season}E${episode}` : "";
-    const filename = `${safe}${epSeg}_${s.quality}p.mp4`;
-    const url = new URL(s.downloadUrl, window.location.origin);
-    url.searchParams.set("filename", filename);
-    const id = `${safe}${epSeg}_${s.quality}`;
-    downloadsManager.enqueue({
-      id,
-      tmdbId,
-      title: title + epSeg.replace("_", " "),
-      posterUrl,
-      type: typeof season === "number" && season > 0 ? "tv" : "movie",
-      season, episode, quality: s.quality,
-      filename,
-      url: url.toString(),
-      sizeMB: s.sizeMB,
-      plexDetailPath,
+    // Role gate: guest opens dialog, registered redirects, premium proceeds.
+    requestDownload(() => {
+      const safe = title.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_") || "video";
+      const epSeg = typeof season === "number" && typeof episode === "number" && (season || episode)
+        ? `_S${season}E${episode}` : "";
+      const filename = `${safe}${epSeg}_${s.quality}p.mp4`;
+      const url = new URL(s.downloadUrl, window.location.origin);
+      url.searchParams.set("filename", filename);
+      const id = `${safe}${epSeg}_${s.quality}`;
+      downloadsManager.enqueue({
+        id,
+        tmdbId,
+        title: title + epSeg.replace("_", " "),
+        posterUrl,
+        type: typeof season === "number" && season > 0 ? "tv" : "movie",
+        season, episode, quality: s.quality,
+        filename,
+        url: url.toString(),
+        sizeMB: s.sizeMB,
+        plexDetailPath,
+      });
+      setStartedId(id);
     });
-    setStartedId(id);
   };
+
 
   if (!user) {
     return (
-      <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-3">
-        <Lock className="h-5 w-5 text-primary shrink-0" />
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-bold text-foreground">Sign in to download</p>
-          <p className="text-xs text-muted-foreground">Save titles to watch offline anywhere.</p>
+      <>
+        <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-3">
+          <Lock className="h-5 w-5 text-primary shrink-0" />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-bold text-foreground">Download requires Premium</p>
+            <p className="text-xs text-muted-foreground">Sign in and subscribe to watch offline.</p>
+          </div>
+          <button
+            onClick={() => requestDownload(() => { /* guests handled by dialog */ })}
+            className="rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs px-3 py-2"
+          >
+            Download
+          </button>
         </div>
-        <button
-          onClick={() => navigate("/profile")}
-          className="rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs px-3 py-2"
-        >
-          Sign in
-        </button>
-      </div>
+        <PremiumLockedDialog open={dialogOpen} onClose={closeDialog} />
+      </>
     );
   }
 
@@ -201,6 +211,7 @@ export const InlineDownloadPicker = ({
           </button>
         )}
       </div>
+      <PremiumLockedDialog open={dialogOpen} onClose={closeDialog} />
     </div>
   );
 };

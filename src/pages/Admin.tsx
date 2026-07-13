@@ -1,0 +1,242 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Shield, Search, Crown, X, Loader2 } from "lucide-react";
+import Navbar from "@/components/Navbar";
+import { useAuth } from "@/contexts/AuthContext";
+import { useSubscription } from "@/hooks/use-subscription";
+import { supabase } from "@/integrations/supabase/client";
+import { PREMIUM_PLANS, planLabel, type PlanId } from "@/lib/pricing";
+import { toast } from "@/hooks/use-toast";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
+
+interface ProfileRow {
+  id: string;
+  display_name: string | null;
+  subscription_type: PlanId | "free";
+  subscription_active: boolean;
+  subscription_started_at: string | null;
+  subscription_expiry: string | null;
+  created_at: string;
+}
+
+interface PaymentRow {
+  id: string;
+  user_id: string;
+  plan_id: string;
+  amount_kes: number;
+  currency: string;
+  status: string;
+  method: string | null;
+  provider_ref: string | null;
+  created_at: string;
+}
+
+const fmt = (iso: string | null) => iso ? new Date(iso).toLocaleDateString() : "—";
+
+const Admin = () => {
+  const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
+  const { isAdmin, loading: subLoading } = useSubscription();
+  const [query, setQuery] = useState("");
+  const qc = useQueryClient();
+
+  useEffect(() => {
+    if (authLoading || subLoading) return;
+    if (!user || !isAdmin) navigate("/", { replace: true });
+  }, [user, isAdmin, authLoading, subLoading, navigate]);
+
+  const { data: profiles, isLoading: profilesLoading } = useQuery({
+    queryKey: ["admin", "profiles"],
+    enabled: !!user && isAdmin,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id, display_name, subscription_type, subscription_active, subscription_started_at, subscription_expiry, created_at")
+        .order("created_at", { ascending: false })
+        .limit(500);
+      if (error) throw error;
+      return (data ?? []) as ProfileRow[];
+    },
+  });
+
+  const { data: payments } = useQuery({
+    queryKey: ["admin", "payments"],
+    enabled: !!user && isAdmin,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("subscription_payments")
+        .select("id, user_id, plan_id, amount_kes, currency, status, method, provider_ref, created_at")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return (data ?? []) as PaymentRow[];
+    },
+  });
+
+  const grant = useMutation({
+    mutationFn: async ({ userId, planId }: { userId: string; planId: PlanId }) => {
+      const plan = PREMIUM_PLANS.find((p) => p.id === planId)!;
+      const now = new Date();
+      const expiry = new Date(now.getTime() + plan.durationDays * 86_400_000);
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          subscription_type: planId,
+          subscription_active: true,
+          subscription_started_at: now.toISOString(),
+          subscription_expiry: expiry.toISOString(),
+        })
+        .eq("id", userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast({ title: "Premium granted" });
+      qc.invalidateQueries({ queryKey: ["admin", "profiles"] });
+    },
+    onError: (e) => toast({ title: "Failed", description: (e as Error).message, variant: "destructive" }),
+  });
+
+  const revoke = useMutation({
+    mutationFn: async (userId: string) => {
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          subscription_active: false,
+          subscription_type: "free",
+          subscription_expiry: null,
+        })
+        .eq("id", userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast({ title: "Premium revoked" });
+      qc.invalidateQueries({ queryKey: ["admin", "profiles"] });
+    },
+    onError: (e) => toast({ title: "Failed", description: (e as Error).message, variant: "destructive" }),
+  });
+
+  if (authLoading || subLoading || !isAdmin) {
+    return (
+      <div className="min-h-screen bg-neutral-950 flex items-center justify-center">
+        <LoadingSpinner size="lg" variant="white" />
+      </div>
+    );
+  }
+
+  const filtered = (profiles ?? []).filter((p) => {
+    const q = query.toLowerCase();
+    if (!q) return true;
+    return (p.display_name ?? "").toLowerCase().includes(q) || p.id.includes(q);
+  });
+
+  return (
+    <div className="min-h-screen bg-neutral-950 text-white">
+      <Navbar />
+      <div className="pt-20 pb-16 px-4 sm:px-6 max-w-6xl mx-auto">
+        <div className="flex items-center gap-2 mb-1">
+          <Shield className="h-5 w-5 text-primary" />
+          <p className="text-[11px] uppercase tracking-widest text-white/50 font-bold">Hidden</p>
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-black mb-1">Admin Dashboard</h1>
+        <p className="text-sm text-white/60 mb-6">Manage users, subscriptions, and payments.</p>
+
+        {/* Stats */}
+        <div className="grid grid-cols-3 gap-3 mb-6">
+          <Stat label="Users" value={profiles?.length ?? 0} />
+          <Stat label="Active Premium" value={(profiles ?? []).filter((p) => p.subscription_active).length} />
+          <Stat label="Payments (100)" value={payments?.length ?? 0} />
+        </div>
+
+        {/* Users */}
+        <section className="mb-8">
+          <div className="flex items-center gap-2 mb-3">
+            <h2 className="text-lg font-black flex-1">Users</h2>
+            <div className="relative w-56">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/40" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search"
+                className="h-9 w-full rounded-lg bg-white/5 border border-white/10 pl-9 pr-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+            </div>
+          </div>
+          <div className="rounded-2xl border border-white/10 overflow-hidden">
+            <div className="grid grid-cols-[1fr_120px_120px_180px] text-[10px] uppercase tracking-widest text-white/50 font-bold bg-white/[0.03] px-3 py-2 border-b border-white/10">
+              <span>User</span><span>Plan</span><span>Status</span><span>Actions</span>
+            </div>
+            {profilesLoading && (
+              <div className="p-6 text-center text-white/50 text-sm">Loading...</div>
+            )}
+            {filtered.map((p) => (
+              <div key={p.id} className="grid grid-cols-[1fr_120px_120px_180px] items-center px-3 py-3 border-b border-white/5 text-xs">
+                <div className="min-w-0">
+                  <p className="text-white font-bold truncate">{p.display_name || "—"}</p>
+                  <p className="text-white/40 text-[10px] truncate">{p.id}</p>
+                </div>
+                <span className="text-white/80">{planLabel(p.subscription_type)}</span>
+                <span className={p.subscription_active ? "text-green-400 font-bold" : "text-white/40"}>
+                  {p.subscription_active ? `Active · ${fmt(p.subscription_expiry)}` : "Free"}
+                </span>
+                <div className="flex flex-wrap gap-1">
+                  {PREMIUM_PLANS.map((pl) => (
+                    <button
+                      key={pl.id}
+                      onClick={() => grant.mutate({ userId: p.id, planId: pl.id })}
+                      className="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/10 text-[10px] font-bold"
+                      title={`Grant ${pl.label}`}
+                    >
+                      +{pl.short}
+                    </button>
+                  ))}
+                  {p.subscription_active && (
+                    <button
+                      onClick={() => revoke.mutate(p.id)}
+                      className="px-1.5 py-0.5 rounded bg-red-500/20 hover:bg-red-500/30 text-[10px] font-bold text-red-200"
+                    >
+                      Revoke
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Payments */}
+        <section>
+          <h2 className="text-lg font-black mb-3">Recent payments</h2>
+          <div className="rounded-2xl border border-white/10 overflow-hidden">
+            <div className="grid grid-cols-[1fr_100px_90px_100px_120px] text-[10px] uppercase tracking-widest text-white/50 font-bold bg-white/[0.03] px-3 py-2 border-b border-white/10">
+              <span>Ref</span><span>Plan</span><span>Amount</span><span>Method</span><span>Status</span>
+            </div>
+            {(payments ?? []).map((p) => (
+              <div key={p.id} className="grid grid-cols-[1fr_100px_90px_100px_120px] items-center px-3 py-2 border-b border-white/5 text-xs">
+                <span className="text-white/70 truncate">{p.provider_ref ?? p.id.slice(0, 8)}</span>
+                <span>{planLabel(p.plan_id)}</span>
+                <span>KES {p.amount_kes.toFixed(0)}</span>
+                <span className="text-white/60">{p.method ?? "—"}</span>
+                <span className={
+                  p.status === "success" ? "text-green-400 font-bold"
+                  : p.status === "failed" ? "text-red-400 font-bold"
+                  : "text-yellow-300"
+                }>{p.status}</span>
+              </div>
+            ))}
+            {!payments?.length && <div className="p-6 text-center text-white/40 text-sm">No payments yet.</div>}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+};
+
+const Stat = ({ label, value }: { label: string; value: number }) => (
+  <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
+    <p className="text-[10px] uppercase tracking-widest text-white/50 font-bold">{label}</p>
+    <p className="text-2xl font-black text-white mt-0.5">{value}</p>
+  </div>
+);
+
+export default Admin;

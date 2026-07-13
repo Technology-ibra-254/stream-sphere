@@ -1,162 +1,251 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, Check, Crown, Star } from "lucide-react";
+import {
+  ArrowLeft, Check, Crown, Sparkles, Download, WifiOff, Film,
+  MonitorPlay, Zap, X,
+} from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
-
-interface Plan {
-  id: string;
-  name: string;
-  price: string;
-  period: string;
-  tagline: string;
-  highlight?: boolean;
-}
-
-const PLANS: Plan[] = [
-  {
-    id: "weekly",
-    name: "Weekly",
-    price: "KSh 60",
-    period: "/week",
-    tagline: "Try it out, cancel anytime.",
-  },
-  {
-    id: "monthly",
-    name: "Monthly",
-    price: "KSh 180",
-    period: "/month",
-    tagline: "Most popular — save vs. weekly.",
-    highlight: true,
-  },
-  {
-    id: "annual",
-    name: "Annual",
-    price: "KSh 999",
-    period: "/year",
-    tagline: "Best value — under KSh 84 / month.",
-  },
-];
+import CheckoutSheet from "@/components/CheckoutSheet";
+import { useAuth } from "@/contexts/AuthContext";
+import { useSubscription } from "@/hooks/use-subscription";
+import { useLocalPrice } from "@/hooks/use-local-price";
+import { PREMIUM_PLANS, formatMoney, type PlanId, type PremiumPlan } from "@/lib/pricing";
 
 const BENEFITS = [
-  "Watch unlimited movies and series",
-  "Download everything to your device",
-  "Offline viewing, anywhere",
-  "No ads, ever",
-  "Full 1080p quality",
-  "Multi-device sync",
+  { icon: Download, label: "Unlimited Downloads" },
+  { icon: WifiOff, label: "Watch Offline Anywhere" },
+  { icon: Film, label: "HD Downloads" },
+  { icon: MonitorPlay, label: "Full HD (1080p)" },
+  { icon: Zap, label: "4K (when available)" },
+  { icon: Sparkles, label: "No Ads, Ever" },
+];
+
+const COMPARE_ROWS: { label: string; free: boolean; premium: boolean }[] = [
+  { label: "Watch movies & TV online", free: true, premium: true },
+  { label: "Search all content", free: true, premium: true },
+  { label: "Download to device", free: false, premium: true },
+  { label: "Watch offline", free: false, premium: true },
+  { label: "HD & Full HD downloads", free: false, premium: true },
+  { label: "4K when available", free: false, premium: true },
 ];
 
 const Premium = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { active, plan: currentPlan } = useSubscription();
+  const [selected, setSelected] = useState<PlanId | null>(null);
 
   return (
-    <div className="min-h-screen bg-neutral-900 text-white">
+    <div className="min-h-screen bg-neutral-950 text-white">
       <Navbar />
 
-      <div className="pt-16 pb-32 px-5 max-w-3xl mx-auto">
+      <div className="pt-16 pb-32 px-4 sm:px-6 max-w-4xl mx-auto">
         <button
           onClick={() => navigate(-1)}
-          className="flex items-center gap-1 text-sm text-white/70 hover:text-white mb-4 transition-colors"
+          className="flex items-center gap-1 text-sm text-white/60 hover:text-white mb-3 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
 
         {/* Hero */}
-        <motion.div
+        <motion.section
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-3xl px-6 py-8 mb-6 shadow-lg"
-          style={{
-            background:
-              "linear-gradient(135deg, #7a1a1a 0%, #b93838 35%, #d4a24a 75%, #e8c76a 100%)",
-          }}
+          className="relative overflow-hidden rounded-3xl border border-white/10 mb-6"
         >
-          <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/25 via-transparent to-transparent" />
-          <div className="relative flex items-center gap-4 mb-3">
-            <div className="w-12 h-12 rounded-full bg-black/25 flex items-center justify-center">
-              <Crown className="h-7 w-7 text-yellow-300" strokeWidth={2} />
+          <div
+            aria-hidden
+            className="absolute inset-0 opacity-70"
+            style={{
+              background:
+                "radial-gradient(120% 80% at 0% 0%, hsl(0 85% 25% / 0.9), transparent 55%), radial-gradient(120% 80% at 100% 100%, hsl(45 100% 40% / 0.7), transparent 55%), linear-gradient(180deg, #1a1a1a, #0a0a0a)",
+            }}
+          />
+          <div className="relative px-6 py-8 sm:px-10 sm:py-12">
+            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest mb-4 border border-white/10">
+              <Crown className="h-3 w-3" /> iBlix Premium
             </div>
-            <div>
-              <p className="text-[11px] font-black uppercase tracking-widest text-white/90">
-                iBlix Premium
-              </p>
-              <h1 className="text-2xl font-black text-yellow-100 drop-shadow">
-                Unlimited. Ad-free.
-              </h1>
-            </div>
-          </div>
-          <p className="relative text-sm text-white/95 max-w-md">
-            Watch and download everything on iBlix. One membership, every device.
-          </p>
-        </motion.div>
-
-        {/* Coming soon ribbon */}
-        <div className="mb-6 rounded-2xl border border-yellow-400/30 bg-yellow-400/10 px-4 py-3 flex items-center gap-3">
-          <Star className="h-5 w-5 text-yellow-300 flex-shrink-0" />
-          <div>
-            <p className="text-sm font-extrabold text-yellow-200">Coming soon</p>
-            <p className="text-[11px] text-white/70">
-              Subscriptions launch once the app is fully completed. Plans and prices below are final.
+            <h1 className="text-3xl sm:text-5xl font-black leading-tight mb-3">
+              Download once.<br />
+              <span
+                className="bg-clip-text text-transparent"
+                style={{ backgroundImage: "linear-gradient(90deg, hsl(0 85% 60%), hsl(20 95% 60%), hsl(45 100% 60%))" }}
+              >
+                Watch anywhere, offline.
+              </span>
+            </h1>
+            <p className="text-sm sm:text-base text-white/70 max-w-xl">
+              Streaming is free for everyone. Premium unlocks unlimited downloads and full offline playback across every device you own.
             </p>
-          </div>
-        </div>
 
-        {/* Plans */}
-        <h2 className="text-lg font-extrabold mb-3">Choose your plan</h2>
-        <div className="space-y-3 mb-8">
-          {PLANS.map((p) => (
-            <div
-              key={p.id}
-              className={`relative rounded-2xl border px-5 py-4 flex items-center justify-between ${
-                p.highlight
-                  ? "border-red-500/70 bg-gradient-to-br from-red-600/15 to-yellow-500/10"
-                  : "border-white/10 bg-neutral-800/70"
-              }`}
-            >
-              {p.highlight && (
-                <span className="absolute -top-2 left-4 text-[10px] font-black uppercase tracking-widest bg-red-600 text-white px-2 py-0.5 rounded-full">
-                  Most popular
-                </span>
-              )}
-              <div className="min-w-0">
-                <p className="text-base font-black">{p.name}</p>
-                <p className="text-[11px] text-white/60 mt-0.5">{p.tagline}</p>
+            {active && (
+              <div className="mt-5 inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-green-500/40 bg-green-500/10">
+                <Check className="h-4 w-4 text-green-400" />
+                <span className="text-sm font-bold text-green-200">You're on Premium ({currentPlan.replace("premium_", "")})</span>
               </div>
-              <div className="text-right flex-shrink-0">
-                <p className="text-lg font-black text-yellow-200">{p.price}</p>
-                <p className="text-[10px] text-white/50 uppercase tracking-wider">{p.period}</p>
-              </div>
-            </div>
-          ))}
-        </div>
+            )}
+          </div>
+        </motion.section>
 
         {/* Benefits */}
-        <h2 className="text-lg font-extrabold mb-3">Everything you get</h2>
-        <div className="rounded-2xl bg-neutral-800/70 px-4 py-3 mb-8">
-          {BENEFITS.map((b) => (
-            <div key={b} className="flex items-center gap-3 py-2 border-b border-white/5 last:border-0">
-              <span className="flex-shrink-0 h-6 w-6 rounded-full bg-emerald-600/20 text-emerald-400 flex items-center justify-center">
-                <Check className="h-3.5 w-3.5" strokeWidth={3} />
-              </span>
-              <span className="text-sm text-white/90 font-semibold">{b}</span>
-            </div>
-          ))}
-        </div>
+        <section className="mb-8">
+          <h2 className="text-xl font-black mb-3">What you get</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            {BENEFITS.map((b, i) => (
+              <motion.div
+                key={b.label}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.04 }}
+                className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-3"
+              >
+                <div
+                  className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0"
+                  style={{ background: "linear-gradient(135deg, hsl(0 85% 55%), hsl(20 95% 55%) 55%, hsl(45 100% 55%))" }}
+                >
+                  <b.icon className="h-4 w-4 text-white" strokeWidth={2.4} />
+                </div>
+                <span className="text-xs sm:text-sm font-bold text-white/90">{b.label}</span>
+              </motion.div>
+            ))}
+          </div>
+        </section>
 
-        <button
-          disabled
-          className="w-full rounded-2xl bg-neutral-700 text-white/60 font-black py-3.5 cursor-not-allowed"
-        >
-          Coming soon
-        </button>
-        <p className="text-center text-[11px] text-white/40 mt-3">
-          We'll notify you the moment plans go live.
-        </p>
+        {/* Plans */}
+        <section className="mb-8">
+          <h2 className="text-xl font-black mb-3">Choose your plan</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {PREMIUM_PLANS.map((p, i) => (
+              <PlanCard
+                key={p.id}
+                plan={p}
+                index={i}
+                onSelect={() => {
+                  if (!user) { navigate("/profile?mode=signin"); return; }
+                  setSelected(p.id);
+                }}
+                current={active && currentPlan === p.id}
+              />
+            ))}
+          </div>
+          <p className="text-[11px] text-white/40 mt-3 text-center">
+            Prices in KES. Local currency shown for reference — payment is processed in KES.
+          </p>
+        </section>
+
+        {/* Comparison */}
+        <section className="mb-6">
+          <h2 className="text-xl font-black mb-3">Free vs Premium</h2>
+          <div className="rounded-2xl border border-white/10 overflow-hidden">
+            <div className="grid grid-cols-[1fr_80px_100px] text-[11px] uppercase tracking-widest text-white/50 font-bold bg-white/[0.03] px-4 py-3 border-b border-white/10">
+              <span>Feature</span>
+              <span className="text-center">Free</span>
+              <span className="text-center">Premium</span>
+            </div>
+            {COMPARE_ROWS.map((r) => (
+              <div key={r.label} className="grid grid-cols-[1fr_80px_100px] items-center px-4 py-3 border-b border-white/5 last:border-0">
+                <span className="text-sm font-semibold text-white/90">{r.label}</span>
+                <span className="flex justify-center">
+                  {r.free ? <Check className="h-4 w-4 text-white/60" /> : <X className="h-4 w-4 text-white/25" />}
+                </span>
+                <span className="flex justify-center">
+                  {r.premium
+                    ? <Check className="h-4 w-4 text-green-400" />
+                    : <X className="h-4 w-4 text-white/25" />}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
+
+      <CheckoutSheet
+        open={!!selected}
+        onClose={() => setSelected(null)}
+        planId={selected}
+      />
 
       <BottomNav />
     </div>
+  );
+};
+
+const PlanCard = ({ plan, index, onSelect, current }: {
+  plan: PremiumPlan;
+  index: number;
+  onSelect: () => void;
+  current: boolean;
+}) => {
+  const price = useLocalPrice(plan.priceKes);
+  const highlight = plan.bestValue;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.06 }}
+      className={`relative rounded-2xl border p-5 flex flex-col ${
+        highlight
+          ? "border-transparent bg-gradient-to-br from-red-950/40 via-orange-950/30 to-yellow-950/30 shadow-lg"
+          : "border-white/10 bg-white/[0.02]"
+      }`}
+    >
+      {highlight && (
+        <div
+          aria-hidden
+          className="absolute inset-0 rounded-2xl pointer-events-none"
+          style={{
+            padding: 1,
+            background: "linear-gradient(135deg, hsl(0 85% 55%), hsl(20 95% 55%), hsl(45 100% 55%))",
+            WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+            WebkitMaskComposite: "xor",
+            maskComposite: "exclude",
+          }}
+        />
+      )}
+      {highlight && (
+        <span
+          className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full text-black"
+          style={{ background: "linear-gradient(90deg, hsl(20 95% 60%), hsl(45 100% 60%))" }}
+        >
+          Best Value
+        </span>
+      )}
+      <div className="relative flex items-baseline justify-between">
+        <div>
+          <p className="text-[11px] uppercase tracking-widest text-white/50 font-bold">{plan.label}</p>
+          <p className="text-xs text-white/60 mt-0.5">{plan.tagline}</p>
+        </div>
+        {current && (
+          <span className="text-[9px] font-black uppercase tracking-widest bg-green-500/20 text-green-300 px-1.5 py-0.5 rounded">
+            Current
+          </span>
+        )}
+      </div>
+      <div className="relative mt-3">
+        <span className="text-3xl font-black text-white">{formatMoney(plan.priceKes, "KES")}</span>
+        <span className="text-xs text-white/50 ml-1">/ {plan.durationDays}d</span>
+        {price.isConverted && price.ready && (
+          <p className="text-[11px] text-white/50 mt-0.5">≈ {price.display} local</p>
+        )}
+        <p className="text-[11px] text-white/40 mt-0.5">
+          ~ {formatMoney(plan.perMonthKes, "KES")} / month
+        </p>
+      </div>
+      <button
+        onClick={onSelect}
+        disabled={current}
+        className={`relative mt-4 w-full h-11 rounded-xl font-black text-sm disabled:opacity-60 ${
+          highlight ? "text-white" : "text-white bg-white/10 hover:bg-white/15"
+        }`}
+        style={highlight ? {
+          background: "linear-gradient(90deg, hsl(0 85% 55%), hsl(20 95% 55%) 50%, hsl(45 100% 55%))",
+        } : undefined}
+      >
+        {current ? "Active" : "Choose plan"}
+      </button>
+    </motion.div>
   );
 };
 

@@ -17,6 +17,7 @@ import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import PremiumStatusCard from "@/components/PremiumStatusCard";
 
 const MenuRow = ({
   icon: Icon, label, value, onClick, tint = "bg-neutral-600",
@@ -139,6 +140,9 @@ const Me = () => {
             </div>
           </div>
         )}
+
+        {/* Premium status (hides for guests) */}
+        <PremiumStatusCard />
 
         {/* GET PREMIUM banner — red to gold gradient */}
         <motion.button
