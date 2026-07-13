@@ -184,7 +184,9 @@ async function startDownload(item: DownloadItem, resume = false) {
 
     const headers: Record<string, string> = {};
     if (resumeFrom > 0) headers.Range = `bytes=${resumeFrom}-`;
-    const response = await fetch(item.url, { headers });
+    const controller = new AbortController();
+    abortControllers.set(item.id, controller);
+    const response = await fetch(item.url, { headers, signal: controller.signal });
 
     if (!response.ok || !response.body) {
       // If server ignored/refused the Range request, restart from scratch.
