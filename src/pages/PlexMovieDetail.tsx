@@ -44,7 +44,7 @@ const PlexMovieDetail = () => {
 
   // Similar titles via first genre.
   const firstGenre = useMemo(() => {
-    const src = details?.subject.genre || item?.genre || "";
+    const src = details?.subject?.genre || item?.genre || "";
     return src.split(",").map((g) => g.trim()).filter(Boolean)[0] || "";
   }, [details, item]);
   const similarQ = usePlexByGenre(1, firstGenre, 1);
