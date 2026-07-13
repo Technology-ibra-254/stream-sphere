@@ -27,11 +27,6 @@ const SLIDES: Slide[] = [
     description: "Watch anywhere, anytime — unlimited entertainment at your fingertips.",
   },
   {
-    kind: "landing",
-    title: "Unlimited movies, series, and more",
-    description: "Free forever. No ads. No limits.",
-  },
-  {
     kind: "collage",
     title: "Lights. Camera. Stream!",
     description: "Dive into your favorite movies and shows in seconds.",
@@ -40,6 +35,11 @@ const SLIDES: Slide[] = [
     kind: "collage",
     title: "Download & Watch Offline.",
     description: "Save your favorites and enjoy them anywhere, even without internet.",
+  },
+  {
+    kind: "landing",
+    title: "Unlimited movies, series, and more",
+    description: "Free forever. No ads. No limits.",
   },
 ];
 

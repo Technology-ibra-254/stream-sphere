@@ -22,14 +22,38 @@ const badgeMeta: Record<HeroBadge, { icon: typeof Clock; className: string }> = 
 
 const PlexHero = ({ items: allItems }: Props) => {
   const [current, setCurrent] = useState(0);
+  const [filter, setFilter] = useState<"All" | HeroBadge>("All");
   const navigate = useNavigate();
-  const items = allItems.slice(0, 12);
+  const filtered = filter === "All" ? allItems : allItems.filter((i) => i.badge === filter);
+  const items = (filtered.length ? filtered : allItems).slice(0, 12);
+
+  useEffect(() => { setCurrent(0); }, [filter]);
 
   useEffect(() => {
     if (!items.length) return;
     const id = setInterval(() => setCurrent((p) => (p + 1) % items.length), 5000);
     return () => clearInterval(id);
   }, [items.length]);
+
+  if (!allItems.length) {
+    // Skeleton hero — matches final layout so the switch is seamless
+    return (
+      <div className="relative z-0 w-full pt-20 pb-4 isolate overflow-hidden">
+        <div className="flex justify-center gap-2 px-4 mb-3">
+          {["Latest", "Trending", "Popular"].map((k) => (
+            <div key={k} className="h-7 w-20 rounded-full bg-white/5 animate-pulse" />
+          ))}
+        </div>
+        <div className="relative h-[440px] sm:h-[520px] flex items-center justify-center">
+          <div className="h-full aspect-[2/3] max-w-[62%] rounded-2xl bg-gradient-to-br from-muted/60 via-secondary to-muted/40 animate-pulse ring-1 ring-white/10" />
+        </div>
+        <div className="text-center px-5 mt-4 max-w-2xl mx-auto space-y-3">
+          <div className="mx-auto h-7 w-2/3 rounded-md bg-white/5 animate-pulse" />
+          <div className="mx-auto h-4 w-1/2 rounded-md bg-white/5 animate-pulse" />
+        </div>
+      </div>
+    );
+  }
 
   if (!items.length) return null;
 
@@ -74,7 +98,28 @@ const PlexHero = ({ items: allItems }: Props) => {
         </motion.div>
       </AnimatePresence>
 
+      {/* Netflix-style category tabs */}
+      <div className="relative z-10 flex justify-center gap-2 px-4 mb-3">
+        {(["All", "Latest", "Trending", "Popular"] as const).map((k) => {
+          const active = filter === k;
+          return (
+            <button
+              key={k}
+              onClick={() => setFilter(k)}
+              className={`px-4 h-8 rounded-full text-[11px] font-black uppercase tracking-wider transition-all ${
+                active
+                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/30"
+                  : "bg-white/5 text-foreground/70 hover:bg-white/10 border border-white/10"
+              }`}
+            >
+              {k}
+            </button>
+          );
+        })}
+      </div>
+
       <div className="relative h-[440px] sm:h-[520px] flex items-center justify-center overflow-hidden">
+
         <button
           aria-label="Previous"
           onClick={() => go(-1)}

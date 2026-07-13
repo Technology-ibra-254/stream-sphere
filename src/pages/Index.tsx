@@ -258,9 +258,15 @@ const Index = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gridActive, anyHasMore, anyFetching, gridPool.length]);
 
+  // Splash waits until initial featured/trending data is in cache so the
+  // home screen appears fully populated rather than skeletons behind the fade.
+  const contentReady =
+    !home.isLoading && !trending.isLoading &&
+    ((home.data?.length ?? 0) > 0 || (trending.data?.length ?? 0) > 0);
+
   return (
     <>
-      {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
+      {showSplash && <SplashScreen ready={contentReady} onComplete={handleSplashComplete} />}
       {showOnboarding && <OnboardingScreen onComplete={() => setShowOnboarding(false)} />}
       <div className="relative min-h-screen bg-background">
         <Navbar />

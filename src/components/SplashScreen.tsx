@@ -4,19 +4,35 @@ import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 interface SplashScreenProps {
   onComplete?: () => void;
+  /** When provided, splash stays until ready=true (up to maxWaitMs), so the
+   *  home screen has actual data by the time the splash fades out. */
+  ready?: boolean;
+  minMs?: number;
+  maxWaitMs?: number;
 }
 
 /**
  * Splash: iBlix zooms in from far/deep, bounces into place, then a spinner
- * runs briefly before we hand off to the app. No audio, no typing effect.
+ * runs until upstream content is ready (or a max timeout elapses).
  */
-export const SplashScreen = ({ onComplete }: SplashScreenProps) => {
+export const SplashScreen = ({
+  onComplete,
+  ready = true,
+  minMs = 1800,
+  maxWaitMs = 6000,
+}: SplashScreenProps) => {
   const [phase, setPhase] = useState<"in" | "exit">("in");
+  const [minElapsed, setMinElapsed] = useState(false);
 
   useEffect(() => {
-    const t = setTimeout(() => setPhase("exit"), 2400);
-    return () => clearTimeout(t);
-  }, []);
+    const t = setTimeout(() => setMinElapsed(true), minMs);
+    const hard = setTimeout(() => setPhase("exit"), maxWaitMs);
+    return () => { clearTimeout(t); clearTimeout(hard); };
+  }, [minMs, maxWaitMs]);
+
+  useEffect(() => {
+    if (minElapsed && ready) setPhase("exit");
+  }, [minElapsed, ready]);
 
   return (
     <AnimatePresence onExitComplete={onComplete}>
@@ -28,7 +44,6 @@ export const SplashScreen = ({ onComplete }: SplashScreenProps) => {
           transition={{ duration: 0.55, ease: "easeInOut" }}
           className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-black overflow-hidden"
         >
-          {/* Radial pulse behind the logo — adds depth to the zoom-in */}
           <motion.div
             initial={{ opacity: 0, scale: 0.2 }}
             animate={{ opacity: [0, 0.6, 0.3], scale: [0.2, 1.6, 2] }}
@@ -36,25 +51,14 @@ export const SplashScreen = ({ onComplete }: SplashScreenProps) => {
             className="absolute w-[420px] h-[420px] rounded-full bg-red-600/25 blur-3xl pointer-events-none"
           />
 
-          {/* iBlix wordmark: starts tiny and far, zooms forward, then bounces */}
           <motion.div
             initial={{ scale: 0.05, opacity: 0, filter: "blur(24px)" }}
             animate={{
               scale: [0.05, 1.25, 0.92, 1.08, 1],
               opacity: [0, 1, 1, 1, 1],
-              filter: [
-                "blur(24px)",
-                "blur(6px)",
-                "blur(0px)",
-                "blur(0px)",
-                "blur(0px)",
-              ],
+              filter: ["blur(24px)","blur(6px)","blur(0px)","blur(0px)","blur(0px)"],
             }}
-            transition={{
-              duration: 1.4,
-              times: [0, 0.55, 0.72, 0.88, 1],
-              ease: [0.16, 1, 0.3, 1],
-            }}
+            transition={{ duration: 1.4, times: [0, 0.55, 0.72, 0.88, 1], ease: [0.16, 1, 0.3, 1] }}
             className="relative"
           >
             <span className="font-black tracking-tighter text-red-600 text-7xl sm:text-8xl leading-none drop-shadow-[0_0_40px_rgba(220,38,38,0.6)]">
@@ -62,7 +66,6 @@ export const SplashScreen = ({ onComplete }: SplashScreenProps) => {
             </span>
           </motion.div>
 
-          {/* Spinner appears after the logo settles */}
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -78,10 +81,11 @@ export const SplashScreen = ({ onComplete }: SplashScreenProps) => {
             transition={{ delay: 1.55, duration: 0.35 }}
             className="mt-6 text-[10px] font-semibold tracking-[0.4em] text-white/50 uppercase"
           >
-            powered by iBK
+            {ready ? "powered by iBK" : "loading your cinema…"}
           </motion.p>
         </motion.div>
       )}
     </AnimatePresence>
   );
 };
+

@@ -21,6 +21,7 @@ import { useNavigate } from "react-router-dom";
 
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
+import { usePlexTrending, encodeDetail } from "@/hooks/use-plexhd";
 
 import {
   downloadsManager,
@@ -44,6 +45,7 @@ const Downloads = () => {
   const navigate = useNavigate();
   const items = useDownloads();
   const { info, refresh } = useStorageEstimate();
+  const { data: suggestions = [] } = usePlexTrending();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<DownloadItem | null>(null);
 
@@ -103,10 +105,22 @@ const Downloads = () => {
     : 0;
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-white">
+    <div className="relative min-h-screen bg-neutral-950 text-white overflow-hidden">
+      {/* Hero backdrop: uses top suggestion poster, blurred, dark gradient over */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px] -z-0">
+        {suggestions[0]?.imageUrl && (
+          <img
+            src={suggestions[0].imageUrl}
+            alt=""
+            className="h-full w-full object-cover opacity-40 blur-2xl scale-110"
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-b from-red-950/40 via-black/70 to-neutral-950" />
+      </div>
+
       <Navbar />
 
-      <div className="pt-20 pb-32 px-4 sm:px-6 max-w-6xl mx-auto">
+      <div className="relative z-10 pt-20 pb-32 px-4 sm:px-6 max-w-6xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <div>
@@ -145,6 +159,53 @@ const Downloads = () => {
           </div>
           <ChevronRight className="h-5 w-5 text-neutral-500" />
         </button>
+
+        {/* Suggestions to download — sliding cards */}
+        {suggestions.length > 0 && (
+          <div className="mb-6 -mx-4 sm:-mx-6">
+            <div className="flex items-center justify-between px-4 sm:px-6 mb-2.5">
+              <h2 className="text-[11px] font-black uppercase tracking-[0.15em] text-neutral-300">
+                Popular to download
+              </h2>
+              <button
+                onClick={() => navigate("/")}
+                className="text-[11px] font-bold text-neutral-400 hover:text-white"
+              >
+                See all →
+              </button>
+            </div>
+            <div className="flex gap-3 overflow-x-auto scrollbar-hide px-4 sm:px-6 pb-2">
+              {suggestions.slice(0, 14).map((s) => {
+                const isTV = s.type === 2;
+                const enc = encodeDetail(s.detailPath);
+                const to = isTV ? `/p/tv/${enc}` : `/p/movie/${enc}`;
+                return (
+                  <div key={s.detailPath} className="flex-shrink-0 w-[112px] group">
+                    <button
+                      onClick={() => navigate(to, { state: { item: s } })}
+                      className="relative w-full aspect-[2/3] rounded-lg overflow-hidden bg-neutral-900 ring-1 ring-white/5 hover:ring-red-600/60 transition-all"
+                    >
+                      {s.imageUrl && (
+                        <img src={s.imageUrl} alt={s.title} loading="lazy" className="h-full w-full object-cover" />
+                      )}
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-1.5">
+                        <p className="text-[10px] font-bold text-white truncate">{s.title}</p>
+                      </div>
+                    </button>
+                    <button
+                      onClick={() => navigate(to, { state: { item: s } })}
+                      className="mt-1.5 w-full flex items-center justify-center gap-1 rounded-md bg-white/10 hover:bg-red-600 active:bg-red-700 transition-colors py-1.5 text-[10px] font-black"
+                    >
+                      <Download className="h-3 w-3" /> Download
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+
 
         {/* Device storage — compact strip */}
         {info && (

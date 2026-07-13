@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import {
   ChevronRight, Crown, ListChecks, History,
   Users, PlusCircle, Heart, MessageSquare,
-  MessageCircle, LogOut, User as UserIcon, Camera, Search,
+  MessageCircle, LogOut, User as UserIcon, Camera,
 } from "lucide-react";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
 const SettingsIcon = SettingsGearIcon;
@@ -217,23 +217,14 @@ const Me = () => {
           <MenuRow icon={MessageCircle} label="Feedback" tint="bg-sky-600" />
         </div>
 
-        {/* Sign out pill */}
+        {/* Sign out */}
         {user && (
-          <div className="mt-6 flex items-center gap-3 rounded-full bg-neutral-900/80 border border-white/5 pr-4 pl-1 py-1">
-            <button
-              onClick={() => navigate("/search")}
-              aria-label="Search"
-              className="w-11 h-11 rounded-full bg-red-600 flex items-center justify-center flex-shrink-0"
-            >
-              <Search className="h-5 w-5 text-white" />
-            </button>
-            <button
-              onClick={signOut}
-              className="flex-1 flex items-center justify-center gap-2 text-sm font-bold text-red-500"
-            >
-              <LogOut className="h-4 w-4" /> Sign Out
-            </button>
-          </div>
+          <button
+            onClick={signOut}
+            className="mt-6 w-full flex items-center justify-center gap-2 rounded-full bg-neutral-900/80 border border-white/5 py-3 text-sm font-bold text-red-500"
+          >
+            <LogOut className="h-4 w-4" /> Sign Out
+          </button>
         )}
       </div>
       <BottomNav />
