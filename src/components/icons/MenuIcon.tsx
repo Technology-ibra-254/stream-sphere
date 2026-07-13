@@ -5,8 +5,6 @@ interface MenuIconProps {
   className?: string;
 }
 
-const GRADIENT = "linear-gradient(135deg, hsl(0 85% 55%) 0%, hsl(20 95% 55%) 45%, hsl(45 100% 55%) 100%)";
-
 const MenuIcon = ({ size = 24, className = "" }: MenuIconProps) => (
   <div
     className={className}
@@ -21,7 +19,7 @@ const MenuIcon = ({ size = 24, className = "" }: MenuIconProps) => (
       WebkitMaskRepeat: "no-repeat",
       maskPosition: "center",
       WebkitMaskPosition: "center",
-      backgroundImage: GRADIENT,
+      backgroundColor: "currentColor",
     }}
     aria-hidden="true"
   />
