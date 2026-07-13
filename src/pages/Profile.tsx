@@ -196,7 +196,7 @@ const Profile = () => {
                         type={showPassword ? "text" : "password"}
                         placeholder="Password"
                         required
-                        minLength={6}
+                        minLength={7}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className="w-full h-12 rounded-lg bg-neutral-900 border border-neutral-800 px-4 pr-12 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-red-600"
