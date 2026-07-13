@@ -92,6 +92,19 @@ const Downloads = () => {
     }
   };
 
+  const openDetails = (item: DownloadItem) => {
+    if (item.plexDetailPath) {
+      const enc = encodeDetail(item.plexDetailPath);
+      navigate(item.type === "tv" ? `/p/tv/${enc}` : `/p/movie/${enc}`);
+      return;
+    }
+    if (item.tmdbId) {
+      navigate(item.type === "tv" ? `/tv/${item.tmdbId}` : `/movie/${item.tmdbId}`);
+      return;
+    }
+    toast.error("Details not available for this download");
+  };
+
   const confirmDelete = () => {
     if (!pendingDelete) return;
     downloadsManager.remove(pendingDelete.id);
