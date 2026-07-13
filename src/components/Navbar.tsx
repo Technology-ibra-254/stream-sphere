@@ -189,16 +189,16 @@ const Navbar = () => {
 
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className="md:hidden text-muted-foreground hover:text-foreground relative w-6 h-6"
+                className="flex items-center justify-center rounded-md p-1.5 bg-gradient-to-br from-red-500 via-orange-500 to-yellow-400 text-white hover:opacity-90 transition-opacity relative w-8 h-8"
               >
                 <AnimatePresence mode="wait">
                   {mobileOpen ? (
                     <motion.div key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.2 }}>
-                      <X className="h-6 w-6" />
+                      <X className="h-5 w-5" strokeWidth={2.5} />
                     </motion.div>
                   ) : (
                     <motion.div key="menu" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.2 }}>
-                      <MenuIcon size={24} />
+                      <MenuIcon size={20} />
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -216,7 +216,7 @@ const Navbar = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25 }}
-              className="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm md:hidden"
+              className="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm"
               onClick={() => setMobileOpen(false)}
             />
             <motion.div
@@ -224,7 +224,7 @@ const Navbar = () => {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", stiffness: 320, damping: 32 }}
-              className="fixed top-0 right-0 bottom-0 z-50 w-[85%] max-w-sm bg-gradient-to-b from-neutral-900 via-neutral-800 to-neutral-900 border-l border-white/10 md:hidden overflow-y-auto"
+              className="fixed top-0 right-0 bottom-0 z-50 w-[85%] max-w-sm bg-gradient-to-b from-neutral-900 via-neutral-800 to-neutral-900 border-l border-white/10 overflow-y-auto"
             >
               {/* Hero header — Netflix style */}
               <div className="relative px-6 pt-8 pb-6 border-b border-white/10">
