@@ -177,7 +177,7 @@ const Downloads = () => {
             </p>
           </div>
           <div className="relative">
-            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center shadow-lg shadow-red-900/40">
+            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-primary to-yellow-500 flex items-center justify-center shadow-lg shadow-orange-900/40">
               <Download className="h-5 w-5" />
             </div>
             {completed.length > 0 && (
