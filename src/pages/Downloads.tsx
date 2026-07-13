@@ -45,6 +45,7 @@ const Downloads = () => {
   const navigate = useNavigate();
   const items = useDownloads();
   const { info, refresh } = useStorageEstimate();
+  const { data: suggestions = [] } = usePlexTrending();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<DownloadItem | null>(null);
 
