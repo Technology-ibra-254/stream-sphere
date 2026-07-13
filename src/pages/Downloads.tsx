@@ -92,6 +92,19 @@ const Downloads = () => {
     }
   };
 
+  const openDetails = (item: DownloadItem) => {
+    if (item.plexDetailPath) {
+      const enc = encodeDetail(item.plexDetailPath);
+      navigate(item.type === "tv" ? `/p/tv/${enc}` : `/p/movie/${enc}`);
+      return;
+    }
+    if (item.tmdbId) {
+      navigate(item.type === "tv" ? `/tv/${item.tmdbId}` : `/movie/${item.tmdbId}`);
+      return;
+    }
+    toast.error("Details not available for this download");
+  };
+
   const confirmDelete = () => {
     if (!pendingDelete) return;
     downloadsManager.remove(pendingDelete.id);
@@ -297,6 +310,7 @@ const Downloads = () => {
                       menuOpen={openMenu === d.id}
                       onToggleMenu={() => setOpenMenu(openMenu === d.id ? null : d.id)}
                       onRequestDelete={() => setPendingDelete(d)}
+                      onOpenDetails={openDetails}
                     />
                   ))}
                 </div>
@@ -314,6 +328,7 @@ const Downloads = () => {
                       menuOpen={openMenu === d.id}
                       onToggleMenu={() => setOpenMenu(openMenu === d.id ? null : d.id)}
                       onRequestDelete={() => setPendingDelete(d)}
+                      onOpenDetails={openDetails}
                     />
                   ))}
                 </div>
@@ -450,13 +465,21 @@ const DownloadRow = ({
   menuOpen,
   onToggleMenu,
   onRequestDelete,
+  onOpenDetails,
 }: {
   item: DownloadItem;
   onPlay: (item: DownloadItem) => void;
   menuOpen: boolean;
   onToggleMenu: () => void;
   onRequestDelete: () => void;
+  onOpenDetails: (item: DownloadItem) => void;
 }) => {
+  const [busy, setBusy] = useState<null | "pause" | "resume" | "retry">(null);
+
+  // Clear the transient busy state when the underlying status actually changes.
+  useEffect(() => {
+    setBusy(null);
+  }, [item.status]);
   const pct = Math.round((item.progress || (item.status === "done" ? 1 : 0)) * 100);
   const isDone = item.status === "done";
   const isError = item.status === "error";
@@ -593,16 +616,79 @@ const DownloadRow = ({
               initial={{ opacity: 0, scale: 0.95, y: -4 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="absolute right-10 top-10 z-40 min-w-[150px] rounded-lg bg-neutral-800 border border-neutral-700 shadow-xl overflow-hidden"
+              className="absolute right-10 top-10 z-40 min-w-[170px] rounded-lg bg-neutral-800 border border-neutral-700 shadow-xl overflow-hidden"
             >
-              {isError && (
+              {isDone && (
                 <button
-                  onClick={(e) => { e.stopPropagation(); onToggleMenu(); downloadsManager.retry(item.id); }}
+                  onClick={(e) => { e.stopPropagation(); onToggleMenu(); onPlay(item); }}
                   className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-white hover:bg-neutral-700"
                 >
-                  <RefreshCw className="h-3.5 w-3.5" /> Retry
+                  <Play className="h-3.5 w-3.5" /> Play
                 </button>
               )}
+              {(item.status === "downloading" || item.status === "queued") && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleMenu();
+                    setBusy("pause");
+                    downloadsManager.pause(item.id);
+                    toast("Download paused", { description: item.title });
+                  }}
+                  disabled={busy === "pause"}
+                  className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-white hover:bg-neutral-700 disabled:opacity-60"
+                >
+                  {busy === "pause" ? (
+                    <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Pause className="h-3.5 w-3.5" />
+                  )}
+                  {busy === "pause" ? "Pausing…" : "Pause"}
+                </button>
+              )}
+              {item.status === "paused" && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleMenu();
+                    setBusy("resume");
+                    downloadsManager.resume(item.id);
+                    toast("Resuming download", { description: item.title });
+                  }}
+                  disabled={busy === "resume"}
+                  className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-white hover:bg-neutral-700 disabled:opacity-60"
+                >
+                  {busy === "resume" ? (
+                    <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Play className="h-3.5 w-3.5" />
+                  )}
+                  {busy === "resume" ? "Resuming…" : "Resume"}
+                </button>
+              )}
+              {isError && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleMenu();
+                    setBusy("retry");
+                    downloadsManager.retry(item.id);
+                    toast("Retrying…", { description: item.title });
+                  }}
+                  disabled={busy === "retry"}
+                  className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-white hover:bg-neutral-700 disabled:opacity-60"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${busy === "retry" ? "animate-spin" : ""}`} />
+                  {busy === "retry" ? "Retrying…" : "Retry"}
+                </button>
+              )}
+              <button
+                onClick={(e) => { e.stopPropagation(); onToggleMenu(); onOpenDetails(item); }}
+                className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-white hover:bg-neutral-700"
+              >
+                <ChevronRight className="h-3.5 w-3.5" /> Open details
+              </button>
+              <div className="h-px bg-neutral-700/70" />
               <button
                 onClick={(e) => { e.stopPropagation(); onToggleMenu(); onRequestDelete(); }}
                 className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-red-400 hover:bg-neutral-700"

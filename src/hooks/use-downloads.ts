@@ -126,6 +126,8 @@ export function formatBytes(bytes: number) {
 // blip can be resumed from where we left off (Range: bytes=received-)
 // without re-downloading what we already have.
 const partialChunks: Map<string, Uint8Array[]> = new Map();
+// Active abort controllers keyed by download id — enables pause on the web.
+const abortControllers: Map<string, AbortController> = new Map();
 
 async function startDownload(item: DownloadItem, resume = false) {
 
@@ -182,7 +184,9 @@ async function startDownload(item: DownloadItem, resume = false) {
 
     const headers: Record<string, string> = {};
     if (resumeFrom > 0) headers.Range = `bytes=${resumeFrom}-`;
-    const response = await fetch(item.url, { headers });
+    const controller = new AbortController();
+    abortControllers.set(item.id, controller);
+    const response = await fetch(item.url, { headers, signal: controller.signal });
 
     if (!response.ok || !response.body) {
       // If server ignored/refused the Range request, restart from scratch.
@@ -268,14 +272,22 @@ async function startDownload(item: DownloadItem, resume = false) {
 
   } catch (e) {
 
-    update(item.id, {
-      status: "error",
-      error:
-        e instanceof Error
-          ? e.message
-          : "Download failed",
-    });
+    const cur = state.find((d) => d.id === item.id);
+    // Pause aborts the fetch — keep the paused status set by manager.pause().
+    if (cur?.status === "paused") {
+      // no-op — partial chunks are retained for range-resume via retry()
+    } else {
+      update(item.id, {
+        status: "error",
+        error:
+          e instanceof Error
+            ? e.message
+            : "Download failed",
+      });
+    }
 
+  } finally {
+    abortControllers.delete(item.id);
   }
 
     }
@@ -342,8 +354,8 @@ export const downloadsManager = {
   },
 
   /**
-   * Resume/retry a failed download. Uses HTTP Range on the web so the
-   * download continues from where it stopped instead of restarting.
+   * Resume/retry a failed or paused download. Uses HTTP Range on the web so
+   * the download continues from where it stopped instead of restarting.
    */
   retry(id: string) {
     const item = state.find((d) => d.id === id);
@@ -351,6 +363,26 @@ export const downloadsManager = {
     if (item.status !== "error" && item.status !== "paused") return;
     void startDownload(item, true);
   },
+
+  /** Pause an in-flight web download. Native downloads can't be paused mid-flight. */
+  pause(id: string) {
+    const item = state.find((d) => d.id === id);
+    if (!item) return;
+    if (item.status !== "downloading" && item.status !== "queued") return;
+    update(id, { status: "paused" });
+    const controller = abortControllers.get(id);
+    if (controller) {
+      try { controller.abort(); } catch { /* noop */ }
+    }
+  },
+
+  /** Alias for retry — resume a paused download. */
+  resume(id: string) {
+    const item = state.find((d) => d.id === id);
+    if (!item || item.status !== "paused") return;
+    void startDownload(item, true);
+  },
+
 
   remove(id: string) {
 
