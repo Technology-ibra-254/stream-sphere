@@ -173,8 +173,18 @@ const Navbar = () => {
               </div>
             )}
 
-            <div className="flex items-center gap-3 flex-shrink-0">
-
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <button
+                onClick={() => navigate(user ? "/me" : "/profile")}
+                aria-label="Profile"
+                className="h-9 w-9 rounded-full overflow-hidden ring-2 ring-white/20 hover:ring-primary/70 transition-all bg-neutral-800 flex items-center justify-center"
+              >
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt={displayName} className="h-full w-full object-cover" />
+                ) : (
+                  <UserIcon className="h-4 w-4 text-white/80" />
+                )}
+              </button>
 
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
