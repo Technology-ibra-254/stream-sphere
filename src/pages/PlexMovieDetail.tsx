@@ -1,6 +1,6 @@
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Play, Plus, Check, Star, Info, VolumeX, Volume2, Zap } from "lucide-react";
+import { ArrowLeft, Play, Plus, Check, Star, Info, VolumeX, Volume2, Zap, Download } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import PlexRow from "@/components/PlexRow";
@@ -189,6 +189,14 @@ const PlexMovieDetail = () => {
             {inList ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
             {inList ? "My List" : "My List"}
           </button>
+          <button
+            onClick={() => {
+              document.getElementById("downloads")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+            className="flex items-center gap-2 font-black uppercase tracking-wide px-6 py-3 rounded-md border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 transition"
+          >
+            <Download className="h-4 w-4" /> Download
+          </button>
           <a
             href="#info"
             className="flex items-center gap-2 font-black uppercase tracking-wide px-6 py-3 rounded-md border border-border bg-background/60 backdrop-blur text-foreground hover:bg-secondary"
@@ -251,7 +259,7 @@ const PlexMovieDetail = () => {
         {details?.star && <PlexCastRow cast={details.star} />}
 
         {/* Inline downloads */}
-        <div className="mt-8">
+        <div id="downloads" className="mt-10 scroll-mt-24">
           <InlineDownloadPicker
             tmdbId={tmdbLikeId}
             title={title}
