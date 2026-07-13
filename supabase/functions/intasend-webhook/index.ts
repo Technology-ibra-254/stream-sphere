@@ -2,9 +2,9 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 const PLAN_DURATION_DAYS: Record<string, number> = {
-  premium_2weeks: 7,
+  premium_2weeks: 14,
   premium_monthly: 30,
-  premium_yearly: 365,
+  premium_yearly: 150,
 };
 
 /**
