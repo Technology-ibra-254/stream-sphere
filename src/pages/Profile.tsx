@@ -21,7 +21,6 @@ type AuthView = "signin" | "signup" | "forgot-request" | "forgot-verify";
 
 const Profile = () => {
   const { user, loading, signInWithEmail, signUpWithEmail } = useAuth();
-  const { uploadAvatar } = useProfile();
   const navigate = useNavigate();
 
   useEffect(() => {
