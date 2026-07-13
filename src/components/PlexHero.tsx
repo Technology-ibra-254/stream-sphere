@@ -101,11 +101,11 @@ const PlexHero = ({ items: allItems }: Props) => {
               key={item.detailPath}
               src={item.imageUrl}
               alt={item.title}
-              initial={{ opacity: 0, scale: 1.04 }}
+              initial={{ opacity: 0, scale: 1.02 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.7 }}
-              className="absolute inset-0 h-full w-full object-cover"
+              transition={{ duration: 1.4, ease: "easeInOut" }}
+              className="absolute inset-0 h-full w-full object-cover object-top"
             />
           </AnimatePresence>
 
