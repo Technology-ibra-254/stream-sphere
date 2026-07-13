@@ -36,6 +36,10 @@ interface VideoPlayerProps {
   selectedCaptionUrl?: string | null;
   nextEpisode?: NextEpisodeInfo | null;
   onPlayNext?: () => void;
+  /** Available season numbers for the current show (TV only). Enables the in-player season picker. */
+  seasons?: number[];
+  /** Called when the user picks a season from the in-player picker. */
+  onSelectSeason?: (season: number) => void;
 }
 
 /**
