@@ -109,8 +109,6 @@ const PlexHero = ({ items: allItems }: Props) => {
             />
           </AnimatePresence>
 
-          {/* Top-left corner dark gradient fading toward center for text legibility */}
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(0,0,0,0.92)_0%,rgba(0,0,0,0.55)_35%,transparent_70%)]" />
           {/* Left-to-right dark gradient for text legibility */}
           <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/60 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />

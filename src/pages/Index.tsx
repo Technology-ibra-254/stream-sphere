@@ -269,6 +269,9 @@ const Index = () => {
       {showSplash && <SplashScreen ready={contentReady} onComplete={handleSplashComplete} />}
       {showOnboarding && <OnboardingScreen onComplete={() => setShowOnboarding(false)} />}
       <div className="relative min-h-screen bg-background">
+        {/* Top-of-page dark gradient fading toward center — page-level, not the hero card */}
+        <div className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[55vh] bg-gradient-to-b from-black/90 via-black/50 to-transparent" />
+
         <Navbar />
 
         <PlexHero items={heroItems ?? []} />
