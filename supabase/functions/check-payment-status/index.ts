@@ -57,7 +57,10 @@ Deno.serve(async (req: Request) => {
     // Ask IntaSend for the live state
     const publicKey = Deno.env.get('INTASEND_PUBLIC_KEY');
     const secretKey = Deno.env.get('INTASEND_SECRET_KEY');
-    const isSandbox = (Deno.env.get('INTASEND_ENV') ?? 'sandbox') !== 'live';
+    const keyIsLive = !!(secretKey && /_live_/i.test(secretKey)) || !!(publicKey && /_live_/i.test(publicKey));
+    const keyIsTest = !!(secretKey && /_test_/i.test(secretKey)) || !!(publicKey && /_test_/i.test(publicKey));
+    const envSetting = (Deno.env.get('INTASEND_ENV') ?? '').toLowerCase();
+    const isSandbox = keyIsTest ? true : keyIsLive ? false : envSetting !== 'live';
     const base = isSandbox ? 'https://sandbox.intasend.com' : 'https://payment.intasend.com';
 
     let liveState = '';
