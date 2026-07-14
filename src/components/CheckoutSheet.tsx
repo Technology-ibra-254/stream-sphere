@@ -72,9 +72,11 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
     } catch (e) {
       const raw = e instanceof Error ? e.message : "Payment could not be started.";
       // Friendlier fallbacks for common IntaSend messages
-      const msg = /non-2xx|Edge Function/i.test(raw)
-        ? "We couldn't reach the payment provider. Please check your connection and try again."
-        : raw;
+      const msg = /unauthorized|jwt|session/i.test(raw)
+        ? "Your login session expired. Please sign in again, then retry payment."
+        : /non-2xx|Edge Function/i.test(raw)
+          ? "Payment could not be started right now. Please try again in a moment."
+          : raw;
       setError(msg);
     } finally {
       setSubmitting(false);
