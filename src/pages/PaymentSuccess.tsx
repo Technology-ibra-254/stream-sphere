@@ -26,7 +26,7 @@ const PaymentSuccess = () => {
 
     let cancelled = false;
     let attempt = 0;
-    const maxAttempts = 20; // ~60s (3s * 20)
+    const maxAttempts = 40; // ~2 minutes (3s * 40)
 
     const tick = async () => {
       if (cancelled) return;
@@ -41,7 +41,7 @@ const PaymentSuccess = () => {
           setPlanId((data as { planId?: string }).planId ?? null);
           setPhase("success");
           refresh();
-          setTimeout(() => { if (!cancelled) navigate("/me"); }, 3200);
+          setTimeout(() => { if (!cancelled) navigate("/me", { replace: true }); }, 3200);
           return;
         }
         if (status === "failed" || status === "cancelled") {
@@ -83,7 +83,7 @@ const PaymentSuccess = () => {
               </div>
               <h1 className="text-2xl font-black mb-2">Confirming your payment…</h1>
               <p className="text-sm text-white/60">
-                Hang tight — this can take a few seconds after you approve the payment on your phone.
+                Hang tight — this can take a few seconds after you approve M-PESA or finish the card checkout.
               </p>
               <div className="mt-6 h-1 rounded-full bg-white/10 overflow-hidden">
                 <motion.div
@@ -165,7 +165,7 @@ const PaymentSuccess = () => {
               </div>
               <h1 className="text-2xl font-black mb-2">Still waiting on confirmation</h1>
               <p className="text-sm text-white/60 mb-6">
-                Your payment is still being processed. If you approved it on M-PESA, your Premium will activate as soon as we get confirmation — usually within a minute.
+                Your payment is still being processed. If you approved it, Premium will activate as soon as IntaSend confirms it — usually within a minute.
               </p>
               <div className="flex gap-2 justify-center">
                 <button
