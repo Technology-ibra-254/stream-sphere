@@ -15,6 +15,39 @@ const PLAN_DURATION_DAYS: Record<string, number> = {
   premium_yearly: 150,
 };
 
+type JsonRecord = Record<string, unknown>;
+
+const successStates = new Set(['COMPLETE', 'PAID', 'SUCCESS']);
+const failedStates = new Set(['FAILED', 'FAILURE']);
+const cancelledStates = new Set(['CANCELLED', 'CANCELED']);
+
+const asRecord = (value: unknown): JsonRecord =>
+  value && typeof value === 'object' && !Array.isArray(value) ? value as JsonRecord : {};
+
+const asString = (value: unknown): string | null =>
+  typeof value === 'string' && value.length > 0 ? value : null;
+
+const extractState = (value: unknown): string => {
+  const obj = asRecord(value);
+  const invoice = asRecord(obj.invoice);
+  return (asString(invoice.state) ?? asString(obj.state) ?? '').toUpperCase();
+};
+
+const extractInvoiceId = (value: unknown): string | null => {
+  const obj = asRecord(value);
+  const invoice = asRecord(obj.invoice);
+  return asString(obj.invoice_id) ?? asString(invoice.invoice_id) ?? asString(obj.id) ?? null;
+};
+
+const pickInvoice = (payload: unknown): JsonRecord | null => {
+  const obj = asRecord(payload);
+  const results = Array.isArray(obj.results) ? obj.results.map(asRecord) : [];
+  if (results.length === 0) return null;
+  return results.find((item) => successStates.has(extractState(item)))
+    ?? results.find((item) => ['PROCESSING', 'PENDING', 'RETRY'].includes(extractState(item)))
+    ?? results[0];
+};
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
@@ -42,7 +75,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: paymentRow, error: fetchErr } = await admin
       .from('subscription_payments')
-      .select('id, user_id, plan_id, status, provider_ref, metadata')
+      .select('id, user_id, plan_id, status, provider_ref, method, metadata')
       .eq('id', body.paymentId)
       .maybeSingle();
     if (fetchErr) throw fetchErr;
@@ -57,15 +90,65 @@ Deno.serve(async (req: Request) => {
     // Ask IntaSend for the live state
     const publicKey = Deno.env.get('INTASEND_PUBLIC_KEY');
     const secretKey = Deno.env.get('INTASEND_SECRET_KEY');
-    const keyIsLive = !!(secretKey && /_live_/i.test(secretKey)) || !!(publicKey && /_live_/i.test(publicKey));
-    const keyIsTest = !!(secretKey && /_test_/i.test(secretKey)) || !!(publicKey && /_test_/i.test(publicKey));
-    const envSetting = (Deno.env.get('INTASEND_ENV') ?? '').toLowerCase();
-    const isSandbox = keyIsTest ? true : keyIsLive ? false : envSetting !== 'live';
     const base = 'https://api.intasend.com';
 
     let liveState = '';
-    let liveData: Record<string, unknown> | null = null;
-    if (publicKey && secretKey && paymentRow.provider_ref) {
+    let liveData: JsonRecord | null = null;
+    let nextProviderRef = asString(paymentRow.provider_ref);
+    const originalMetadata = asRecord(paymentRow.metadata);
+    const checkedAt = new Date().toISOString();
+
+    // Search by our api_ref first: this catches card checkouts where the
+    // stored provider_ref is a checkout id, not the final invoice id.
+    if (secretKey) {
+      const res = await fetch(`${base}/api/v1/invoices/?api_ref=${encodeURIComponent(paymentRow.id)}`, {
+        headers: { 'Authorization': `Bearer ${secretKey}` },
+      });
+      if (res.ok) {
+        const invoicesData = await res.json();
+        const invoice = pickInvoice(invoicesData);
+        if (invoice) {
+          liveState = extractState(invoice);
+          nextProviderRef = extractInvoiceId(invoice) ?? nextProviderRef;
+          liveData = {
+            ...originalMetadata,
+            latest_status: { checked_at: checkedAt, source: 'invoices', state: liveState, invoice },
+          };
+        }
+      } else {
+        console.warn('IntaSend invoices non-OK:', res.status, await res.text());
+      }
+    }
+
+    // Card checkout links expose a checkout-level paid flag via public-key details.
+    if (!successStates.has(liveState) && publicKey && paymentRow.provider_ref && originalMetadata.signature) {
+      const res = await fetch(`${base}/api/v1/checkout/details/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-IntaSend-Public-API-Key': publicKey,
+        },
+        body: JSON.stringify({
+          checkout_id: paymentRow.provider_ref,
+          signature: originalMetadata.signature,
+        }),
+      });
+      if (res.ok) {
+        const checkoutData = await res.json();
+        const checkout = asRecord(checkoutData);
+        const paid = checkout.paid === true || String(checkout.paid).toLowerCase() === 'true';
+        liveState = paid ? 'COMPLETE' : (extractState(checkoutData) || liveState);
+        liveData = {
+          ...originalMetadata,
+          latest_status: { checked_at: checkedAt, source: 'checkout_details', state: liveState || 'PENDING', checkout: checkoutData },
+        };
+      } else {
+        console.warn('IntaSend checkout details non-OK:', res.status, await res.text());
+      }
+    }
+
+    // Fallback for older M-PESA rows where provider_ref is already an invoice_id.
+    if (!liveState && secretKey && paymentRow.provider_ref) {
       const res = await fetch(`${base}/api/v1/payment/status/`, {
         method: 'POST',
         headers: {
@@ -79,23 +162,28 @@ Deno.serve(async (req: Request) => {
       });
       if (res.ok) {
         liveData = await res.json();
-        const inv = (liveData?.invoice as { state?: string } | undefined) ?? undefined;
-        liveState = (inv?.state ?? (liveData?.state as string) ?? '').toUpperCase();
+        liveState = extractState(liveData);
+        nextProviderRef = extractInvoiceId(liveData) ?? nextProviderRef;
       } else {
         const t = await res.text();
         console.warn('IntaSend status non-OK:', res.status, t);
       }
     }
 
-    const status = liveState === 'COMPLETE' || liveState === 'PAID' || liveState === 'SUCCESS'
+    if (!liveState && (originalMetadata.paid === true || String(originalMetadata.paid).toLowerCase() === 'true')) {
+      liveState = 'COMPLETE';
+    }
+
+    const status = successStates.has(liveState)
       ? 'success'
-      : liveState === 'FAILED' ? 'failed'
-      : liveState === 'CANCELLED' || liveState === 'CANCELED' ? 'cancelled'
+      : failedStates.has(liveState) ? 'failed'
+      : cancelledStates.has(liveState) ? 'cancelled'
       : 'pending';
 
     if (status !== 'pending') {
       await admin.from('subscription_payments').update({
         status,
+        provider_ref: nextProviderRef,
         metadata: liveData ?? paymentRow.metadata,
       }).eq('id', paymentRow.id);
     }
@@ -112,7 +200,7 @@ Deno.serve(async (req: Request) => {
       }).eq('id', paymentRow.user_id);
     }
 
-    return json({ status, planId: paymentRow.plan_id });
+    return json({ status, planId: paymentRow.plan_id, state: liveState || 'PENDING' });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error('check-payment-status error:', msg);

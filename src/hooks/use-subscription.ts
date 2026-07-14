@@ -25,6 +25,12 @@ interface ProfileRow {
   subscription_expiry: string | null;
 }
 
+interface SubscriptionQueryData {
+  profile: ProfileRow | null;
+  isAdmin: boolean;
+  hasPendingPayment: boolean;
+}
+
 /**
  * Central role + subscription state for the app.
  * Auto-expires the subscription client-side when expiry passes,
@@ -38,22 +44,58 @@ export const useSubscription = (): SubscriptionState => {
     queryKey: ["subscription", user?.id],
     enabled: !!user,
     staleTime: 60_000,
+    refetchInterval: (query) => {
+      const state = query.state.data as SubscriptionQueryData | undefined;
+      return state?.hasPendingPayment ? 5_000 : false;
+    },
     queryFn: async () => {
       if (!user) return null;
-      const [{ data: profile }, { data: roles }] = await Promise.all([
-        supabase
-          .from("profiles")
-          .select("subscription_type, subscription_active, subscription_started_at, subscription_expiry")
-          .eq("id", user.id)
-          .maybeSingle(),
+      const fetchProfile = () => supabase
+        .from("profiles")
+        .select("subscription_type, subscription_active, subscription_started_at, subscription_expiry")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      let [{ data: profile }, { data: roles }] = await Promise.all([
+        fetchProfile(),
         supabase
           .from("user_roles")
           .select("role")
           .eq("user_id", user.id),
       ]);
+
+      let hasPendingPayment = false;
+      const profileRow = (profile ?? null) as ProfileRow | null;
+      const expiryMs = profileRow?.subscription_expiry ? Date.parse(profileRow.subscription_expiry) : 0;
+      const activeNow = !!profileRow?.subscription_active && expiryMs > Date.now();
+
+      if (!activeNow) {
+        const { data: pendingPayment } = await supabase
+          .from("subscription_payments")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("status", "pending")
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        if (pendingPayment?.id) {
+          hasPendingPayment = true;
+          const { data: statusData } = await supabase.functions.invoke("check-payment-status", {
+            body: { paymentId: pendingPayment.id },
+          });
+          if ((statusData as { status?: string } | null)?.status === "success") {
+            const refreshed = await fetchProfile();
+            profile = refreshed.data;
+            hasPendingPayment = false;
+          }
+        }
+      }
+
       return {
         profile: (profile ?? null) as ProfileRow | null,
         isAdmin: !!roles?.some((r) => r.role === "admin"),
+        hasPendingPayment,
       };
     },
   });

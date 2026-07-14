@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { X, Smartphone, CreditCard, Loader2, AlertTriangle, ShieldCheck } from "lucide-react";
+import { X, Loader2, AlertTriangle, ShieldCheck, ExternalLink } from "lucide-react";
 import { getPlan, formatMoney, detectCountry, type PlanId } from "@/lib/pricing";
 import { useLocalPrice } from "@/hooks/use-local-price";
 import { getPaymentProvider, type PaymentMethod } from "@/services/payments";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { MastercardLogo, MpesaLogo, VisaLogo } from "@/components/PaymentLogos";
 
 interface Props {
   open: boolean;
@@ -57,9 +58,8 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
         if (!res.redirectUrl) {
           throw new Error("The card checkout page could not be opened. Please try again or use M-PESA.");
         }
-        // Send the browser to IntaSend's hosted card page; it will redirect
-        // back to /payment/success?paymentId=... when done.
-        window.location.href = res.redirectUrl;
+        if (paymentId) sessionStorage.setItem("iblix.pendingPaymentId", paymentId);
+        window.location.assign(res.redirectUrl);
         return;
       }
       // M-PESA: STK push has been triggered — take the user to the confirmation
@@ -135,17 +135,31 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
                     <MethodChip
                       active={method === "mpesa"}
                       onClick={() => setMethod("mpesa")}
-                      icon={Smartphone}
+                      logo={<MpesaLogo className="h-7 w-16" />}
                       label="M-PESA"
+                      sub="STK push"
                     />
                   )}
                   <MethodChip
                     active={method === "card"}
                     onClick={() => setMethod("card")}
-                    icon={CreditCard}
-                    label="Card"
-                    sub="Visa · Mastercard"
+                    logo={<CardLogos />}
+                    label="Visa Card"
+                    sub="Hosted page"
                   />
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-lg bg-white px-2 py-1"><MpesaLogo className="h-6 w-14" /></span>
+                    <span className="rounded-lg bg-white px-2 py-1"><VisaLogo className="h-5 w-10" /></span>
+                    <span className="rounded-lg bg-white px-2 py-1"><MastercardLogo className="h-5 w-8" /></span>
+                  </div>
+                  <div className="flex items-center gap-1 text-[11px] text-white/45 font-bold shrink-0">
+                    <ExternalLink className="h-3 w-3" /> IntaSend
+                  </div>
                 </div>
               </div>
 
@@ -205,9 +219,9 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
 };
 
 const MethodChip = ({
-  active, onClick, icon: Icon, label, sub,
+  active, onClick, logo, label, sub,
 }: {
-  active: boolean; onClick: () => void; icon: React.ElementType; label: string; sub?: string;
+  active: boolean; onClick: () => void; logo: React.ReactNode; label: string; sub?: string;
 }) => (
   <button
     onClick={onClick}
@@ -215,12 +229,21 @@ const MethodChip = ({
       active ? "border-primary bg-primary/10" : "border-white/10 bg-white/5"
     }`}
   >
-    <div className="flex items-center gap-2 mb-0.5">
-      <Icon className={`h-4 w-4 ${active ? "text-primary" : "text-white/70"}`} />
-      <span className="text-sm font-black text-white">{label}</span>
+    <div className="flex items-center gap-2 mb-1">
+      <span className="h-9 min-w-12 rounded-lg bg-white flex items-center justify-center px-1.5">
+        {logo}
+      </span>
+      <span className="text-sm font-black text-white leading-tight">{label}</span>
     </div>
     {sub && <p className="text-[10px] text-white/50">{sub}</p>}
   </button>
+);
+
+const CardLogos = () => (
+  <span className="flex items-center gap-1">
+    <VisaLogo className="h-5 w-9" />
+    <MastercardLogo className="h-5 w-5" />
+  </span>
 );
 
 export default CheckoutSheet;
