@@ -76,8 +76,14 @@ Deno.serve(async (req: Request) => {
       }, 503);
     }
 
-    const isSandbox = (Deno.env.get('INTASEND_ENV') ?? 'sandbox') !== 'live';
+    // Auto-detect environment from key prefix so a mismatched INTASEND_ENV
+    // can't cause "Session expired" 401s from IntaSend.
+    const keyIsLive = /_live_/i.test(secretKey) || /_live_/i.test(publicKey);
+    const keyIsTest = /_test_/i.test(secretKey) || /_test_/i.test(publicKey);
+    const envSetting = (Deno.env.get('INTASEND_ENV') ?? '').toLowerCase();
+    const isSandbox = keyIsTest ? true : keyIsLive ? false : envSetting !== 'live';
     const base = isSandbox ? 'https://sandbox.intasend.com' : 'https://payment.intasend.com';
+    console.log('IntaSend env:', { isSandbox, keyIsLive, keyIsTest, envSetting });
     const apiUrl = body.method === 'mpesa'
       ? `${base}/api/v1/payment/mpesa-stk-push/`
       : `${base}/api/v1/checkout/`;
