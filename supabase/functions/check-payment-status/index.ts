@@ -61,7 +61,7 @@ Deno.serve(async (req: Request) => {
     const keyIsTest = !!(secretKey && /_test_/i.test(secretKey)) || !!(publicKey && /_test_/i.test(publicKey));
     const envSetting = (Deno.env.get('INTASEND_ENV') ?? '').toLowerCase();
     const isSandbox = keyIsTest ? true : keyIsLive ? false : envSetting !== 'live';
-    const base = isSandbox ? 'https://sandbox.intasend.com' : 'https://payment.intasend.com';
+    const base = 'https://api.intasend.com';
 
     let liveState = '';
     let liveData: Record<string, unknown> | null = null;
@@ -90,7 +90,7 @@ Deno.serve(async (req: Request) => {
     const status = liveState === 'COMPLETE' || liveState === 'PAID' || liveState === 'SUCCESS'
       ? 'success'
       : liveState === 'FAILED' ? 'failed'
-      : liveState === 'CANCELLED' ? 'cancelled'
+      : liveState === 'CANCELLED' || liveState === 'CANCELED' ? 'cancelled'
       : 'pending';
 
     if (status !== 'pending') {
