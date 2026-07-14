@@ -77,8 +77,8 @@ Deno.serve(async (req: Request) => {
     // IntaSend's documented server-to-server API gateway handles both live and
     // sandbox keys. Avoid calling the dashboard/payment host as an API endpoint,
     // because it can respond with a misleading "Session expired" 401.
-    const keyIsLive = /_live_/i.test(secretKey) || /_live_/i.test(publicKey);
-    const keyIsTest = /_test_/i.test(secretKey) || /_test_/i.test(publicKey);
+    const keyIsLive = /_live_/i.test(secretKey ?? '') || /_live_/i.test(publicKey);
+    const keyIsTest = /_test_/i.test(secretKey ?? '') || /_test_/i.test(publicKey);
     const envSetting = (Deno.env.get('INTASEND_ENV') ?? '').toLowerCase();
     const isSandbox = keyIsTest ? true : keyIsLive ? false : envSetting !== 'live';
     const base = 'https://api.intasend.com';
