@@ -66,23 +66,22 @@ Deno.serve(async (req: Request) => {
     // 4) IntaSend integration point
     const publicKey = Deno.env.get('INTASEND_PUBLIC_KEY');
     const secretKey = Deno.env.get('INTASEND_SECRET_KEY');
-    if (!publicKey || !secretKey) {
-      // Payment provider not yet configured — return a clear, actionable error.
-      // No fake payment is created; the pending row remains for audit.
+    if (!publicKey || (body.method === 'mpesa' && !secretKey)) {
       return json({
-        error: 'Payment gateway is not yet configured. IntaSend credentials must be added by the site owner.',
+        error: 'Payment is temporarily unavailable. Please try again later.',
         code: 'provider_not_configured',
         paymentId: paymentRow.id,
-      }, 503);
+      });
     }
 
-    // Auto-detect environment from key prefix so a mismatched INTASEND_ENV
-    // can't cause "Session expired" 401s from IntaSend.
+    // IntaSend's documented server-to-server API gateway handles both live and
+    // sandbox keys. Avoid calling the dashboard/payment host as an API endpoint,
+    // because it can respond with a misleading "Session expired" 401.
     const keyIsLive = /_live_/i.test(secretKey) || /_live_/i.test(publicKey);
     const keyIsTest = /_test_/i.test(secretKey) || /_test_/i.test(publicKey);
     const envSetting = (Deno.env.get('INTASEND_ENV') ?? '').toLowerCase();
     const isSandbox = keyIsTest ? true : keyIsLive ? false : envSetting !== 'live';
-    const base = isSandbox ? 'https://sandbox.intasend.com' : 'https://payment.intasend.com';
+    const base = 'https://api.intasend.com';
     console.log('IntaSend env:', { isSandbox, keyIsLive, keyIsTest, envSetting });
     const apiUrl = body.method === 'mpesa'
       ? `${base}/api/v1/payment/mpesa-stk-push/`
@@ -90,32 +89,39 @@ Deno.serve(async (req: Request) => {
 
     const origin = req.headers.get('origin') ?? '';
     const successUrl = `${origin}/payment/success?paymentId=${paymentRow.id}`;
+    const userEmail = typeof claimData.claims.email === 'string' ? claimData.claims.email : undefined;
 
     const payload: Record<string, unknown> = body.method === 'mpesa'
       ? {
-          public_key: publicKey,
-          amount: plan.priceKes,
-          currency: 'KES',
+          amount: String(plan.priceKes),
           phone_number: body.phone!.replace(/\s+/g, ''),
           api_ref: paymentRow.id,
-          narrative: plan.label,
+          mobile_tarrif: 'BUSINESS-PAYS',
         }
       : {
-          public_key: publicKey,
-          amount: plan.priceKes,
+          amount: String(plan.priceKes),
           currency: 'KES',
           api_ref: paymentRow.id,
+          host: origin,
           redirect_url: successUrl,
+          is_mobile: true,
+          channel: 'MOBILE',
           method: 'CARD-PAYMENT',
           comment: plan.label,
+          ...(userEmail ? { email: userEmail } : {}),
         };
 
     const providerRes = await fetch(apiUrl, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${secretKey}`,
-      },
+      headers: body.method === 'card'
+        ? {
+            'Content-Type': 'application/json',
+            'X-IntaSend-Public-API-Key': publicKey,
+          }
+        : {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${secretKey}`,
+          },
       body: JSON.stringify(payload),
     });
 
@@ -125,14 +131,22 @@ Deno.serve(async (req: Request) => {
         .update({ status: 'failed', metadata: { error: errBody } })
         .eq('id', paymentRow.id);
       // Try to surface a friendly reason
-      let friendly = 'The payment provider rejected the request.';
+      let friendly = body.method === 'card'
+        ? 'Card checkout could not be opened. Please try again in a moment.'
+        : 'Payment request could not be started. Please try again in a moment.';
       try {
         const parsed = JSON.parse(errBody);
-        if (parsed?.detail) friendly = parsed.detail;
-        else if (parsed?.errors?.[0]?.detail) friendly = parsed.errors[0].detail;
-        else if (parsed?.message) friendly = parsed.message;
+        const providerDetail = parsed?.detail ?? parsed?.errors?.[0]?.detail ?? parsed?.message;
+        if (typeof providerDetail === 'string' && !/session expired|authentication_failed/i.test(providerDetail)) {
+          friendly = providerDetail;
+        }
       } catch { /* keep default */ }
-      return json({ error: friendly, details: errBody, status: providerRes.status }, providerRes.status);
+      return json({
+        error: friendly,
+        code: providerRes.status === 401 ? 'provider_auth_failed' : 'provider_rejected',
+        paymentId: paymentRow.id,
+        status: providerRes.status,
+      });
     }
 
 
