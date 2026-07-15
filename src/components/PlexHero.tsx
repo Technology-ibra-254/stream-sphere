@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Play, Plus, Star } from "lucide-react";
+import { Play, Plus, Star, TrendingUp } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { encodeDetail, type PlexItem } from "@/hooks/use-plexhd";
 
@@ -14,15 +14,17 @@ interface Props {
   items: HeroSlide[];
 }
 
+const BADGE_LABEL: Record<HeroBadge, string> = {
+  Latest: "New Release",
+  Trending: "Trending Now",
+  Popular: "Popular Now",
+};
+
 const PlexHero = ({ items: allItems }: Props) => {
   const [current, setCurrent] = useState(0);
-  const [filter, setFilter] = useState<"All" | HeroBadge>("All");
   const navigate = useNavigate();
 
-  const filtered = filter === "All" ? allItems : allItems.filter((i) => i.badge === filter);
-  const items = (filtered.length ? filtered : allItems).slice(0, 12);
-
-  useEffect(() => { setCurrent(0); }, [filter]);
+  const items = allItems.slice(0, 10);
 
   useEffect(() => {
     if (!items.length) return;
@@ -30,43 +32,10 @@ const PlexHero = ({ items: allItems }: Props) => {
     return () => clearInterval(id);
   }, [items.length]);
 
-  const TABS = ["All", "Latest", "Trending", "Popular"] as const;
-
-  const Tabs = (
-    <div className="relative z-10 flex items-center justify-start gap-6 px-5 pt-3 pb-4 overflow-x-auto scrollbar-hide">
-      {TABS.map((k) => {
-        const active = filter === k;
-        return (
-          <button
-            key={k}
-            onClick={() => setFilter(k)}
-            className="relative flex-shrink-0 pb-1.5 focus:outline-none"
-          >
-            <span
-              className={`text-[15px] tracking-tight transition-colors ${
-                active ? "text-foreground font-extrabold" : "text-muted-foreground font-bold"
-              }`}
-            >
-              {k}
-            </span>
-            {active && (
-              <motion.span
-                layoutId="hero-tab-underline"
-                className="absolute left-0 right-0 -bottom-0.5 h-[3px] rounded-full bg-primary"
-                transition={{ type: "spring", stiffness: 500, damping: 40 }}
-              />
-            )}
-          </button>
-        );
-      })}
-    </div>
-  );
-
   if (!allItems.length) {
     return (
       <div className="relative z-0 w-full pt-16">
-        {Tabs}
-        <div className="px-4">
+        <div className="px-4 pt-3">
           <div className="w-full aspect-[16/11] rounded-2xl bg-gradient-to-br from-muted/60 via-secondary to-muted/40 animate-pulse ring-1 ring-white/10" />
         </div>
       </div>
@@ -92,9 +61,7 @@ const PlexHero = ({ items: allItems }: Props) => {
 
   return (
     <div className="relative z-0 w-full pt-16">
-      {Tabs}
-
-      <div className="px-4">
+      <div className="px-4 pt-3">
         <div className="relative w-full aspect-[16/11] sm:aspect-[16/9] rounded-2xl overflow-hidden ring-1 ring-white/10 shadow-2xl shadow-black/50 bg-black">
           <AnimatePresence mode="wait">
             <motion.img
@@ -124,8 +91,9 @@ const PlexHero = ({ items: allItems }: Props) => {
               className="absolute inset-0 flex flex-col justify-between p-5 sm:p-7"
             >
               <div className="max-w-[62%] sm:max-w-[55%]">
-                <p className="text-primary text-[11px] font-black uppercase tracking-[0.18em] mb-3">
-                  {badge}
+                <p className="flex items-center gap-1.5 text-primary text-[11px] font-black uppercase tracking-[0.18em] mb-3">
+                  <TrendingUp className="h-3.5 w-3.5" strokeWidth={3} />
+                  <span className="text-gradient-primary">{BADGE_LABEL[badge]}</span>
                 </p>
                 <h1 className="text-white text-3xl sm:text-5xl font-black leading-[0.95] tracking-tight drop-shadow-lg">
                   {item.title}
@@ -148,38 +116,34 @@ const PlexHero = ({ items: allItems }: Props) => {
                     {item.description}
                   </p>
                 )}
-                {item.description && (
-                  <p className="sm:hidden mt-3 text-[13px] text-white/80 leading-snug line-clamp-3 font-medium">
-                    {item.description}
-                  </p>
-                )}
               </div>
 
-              <div className="flex items-end justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <button
-                    onClick={() => navigate(watchTo(item), { state: { item } })}
-                    className="flex items-center gap-2 bg-gradient-to-br from-red-500 via-orange-500 to-yellow-400 text-white font-extrabold px-6 py-2.5 rounded-md hover:opacity-90 transition-opacity shadow-lg shadow-black/30"
-                  >
-                    <Play className="h-4 w-4 fill-white text-white" strokeWidth={0} />
-                    <span className="text-sm">Play</span>
-                  </button>
-                  <button
-                    onClick={() => navigate(detailTo(item), { state: { item } })}
-                    className="flex items-center gap-2 bg-white/15 backdrop-blur-md text-white font-extrabold px-5 py-2.5 rounded-md border border-white/20 hover:bg-white/25 transition-colors"
-                  >
-                    <Plus className="h-4 w-4" strokeWidth={3} />
-                    <span className="text-sm bg-gradient-to-r from-red-500 via-orange-500 to-yellow-400 bg-clip-text text-transparent">My List</span>
-                  </button>
-                </div>
+              <div className="flex items-center gap-2.5">
+                <button
+                  onClick={() => navigate(watchTo(item), { state: { item } })}
+                  className="flex items-center gap-2 bg-primary text-primary-foreground font-extrabold px-6 py-2.5 rounded-lg hover:opacity-90 transition-opacity shadow-lg shadow-primary/40"
+                >
+                  <Play className="h-4 w-4 fill-white text-white" strokeWidth={0} />
+                  <span className="text-sm">Play Now</span>
+                </button>
+                <button
+                  onClick={() => navigate(detailTo(item), { state: { item } })}
+                  className="flex items-center gap-2 bg-black/50 backdrop-blur-md text-white font-extrabold px-5 py-2.5 rounded-lg border border-white/25 hover:bg-black/70 transition-colors"
+                >
+                  <Plus className="h-4 w-4" strokeWidth={3} />
+                  <span className="text-sm">My List</span>
+                </button>
+              </div>
 
-                {rating && (
-                  <span className="flex items-center gap-1.5 bg-black/70 backdrop-blur-md text-white text-xs font-black px-2.5 py-1.5 rounded-md ring-1 ring-white/10">
-                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                    {rating}
+              {rating && (
+                <span className="absolute right-4 bottom-4 sm:right-5 sm:bottom-5 flex items-center gap-1.5 bg-black/70 backdrop-blur-md text-white text-xs font-black px-2.5 py-1.5 rounded-lg ring-1 ring-white/15">
+                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                  <span className="flex flex-col items-center leading-none">
+                    <span className="text-sm">{rating}</span>
+                    <span className="text-[8px] font-bold text-white/60 tracking-wider mt-0.5">IMDb</span>
                   </span>
-                )}
-              </div>
+                </span>
+              )}
             </motion.div>
           </AnimatePresence>
         </div>
