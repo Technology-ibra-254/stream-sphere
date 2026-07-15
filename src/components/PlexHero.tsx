@@ -60,7 +60,8 @@ const PlexHero = ({ items: allItems }: Props) => {
       : `/p/watch/movie/${encodeDetail(i.detailPath)}`;
 
   return (
-    <div className="relative z-0 w-full pt-16">
+    <div className="relative z-0 w-full pt-24 sm:pt-20">
+
       <div className="px-4 pt-3">
         <div className="relative w-full aspect-[16/11] sm:aspect-[16/9] rounded-2xl overflow-hidden ring-1 ring-white/10 shadow-2xl shadow-black/50 bg-black">
           <AnimatePresence mode="wait">
