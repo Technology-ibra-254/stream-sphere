@@ -280,6 +280,7 @@ const Index = () => {
         <PlexHero items={heroItems ?? []} />
 
         <div className="relative z-10 mt-4 space-y-2 pb-24">
+          <GoPremiumBanner />
           <ContinueWatchingRow />
 
           {rows.slice(0, visibleCount).map((r) => (
