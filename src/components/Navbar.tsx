@@ -25,10 +25,11 @@ const SEARCH_PLACEHOLDERS = [
 ];
 
 const NAV_LINKS = [
-  { label: "Home", to: "/" },
-  { label: "Movies", to: "/browse?type=movie" },
-  { label: "TV Series", to: "/browse?type=tv" },
-  { label: "Browse", to: "/browse" },
+  { label: "Home", to: "/", match: (p: string, s: string) => p === "/" && !s.includes("sort=") },
+  { label: "Movies", to: "/browse?type=movie", match: (p: string, s: string) => p.startsWith("/browse") && s.includes("type=movie") },
+  { label: "Series", to: "/browse?type=tv", match: (p: string, s: string) => p.startsWith("/browse") && s.includes("type=tv") },
+  { label: "Trending", to: "/browse?sort=trending", match: (p: string, s: string) => p.startsWith("/browse") && s.includes("sort=trending") },
+  { label: "Popular", to: "/browse?sort=popular", match: (p: string, s: string) => p.startsWith("/browse") && s.includes("sort=popular") },
 ];
 
 interface MenuSection {
