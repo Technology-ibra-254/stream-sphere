@@ -12,6 +12,7 @@ import PlexHero from "@/components/PlexHero";
 import PlexRow from "@/components/PlexRow";
 import PlexCard from "@/components/PlexCard";
 import ContinueWatchingRow from "@/components/ContinueWatchingRow";
+import GoPremiumBanner from "@/components/GoPremiumBanner";
 import BottomNav from "@/components/BottomNav";
 
 import { SplashScreen } from "@/components/SplashScreen";
