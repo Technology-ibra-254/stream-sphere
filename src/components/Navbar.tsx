@@ -187,9 +187,41 @@ const Navbar = () => {
               </button>
             </div>
           </div>
+
+          {/* Mobile tab bar: Home / Movies / Series / Trending / Popular */}
+          {isHome && (
+            <div className="md:hidden flex items-center gap-5 overflow-x-auto scrollbar-hide -mx-4 px-4 pb-2 pt-0.5">
+              {NAV_LINKS.map((link) => {
+                const active = link.match(location.pathname, location.search);
+                return (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    className="relative flex-shrink-0 pb-1.5 focus:outline-none"
+                  >
+                    <span
+                      className={`text-[15px] tracking-tight transition-colors ${
+                        active
+                          ? "text-primary font-extrabold"
+                          : "text-white/70 font-bold"
+                      }`}
+                    >
+                      {link.label}
+                    </span>
+                    {active && (
+                      <motion.span
+                        layoutId="nav-tab-underline"
+                        className="absolute left-0 right-0 -bottom-0.5 h-[3px] rounded-full bg-primary"
+                        transition={{ type: "spring", stiffness: 500, damping: 40 }}
+                      />
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          )}
         </div>
       </nav>
-
     </>
   );
 };
