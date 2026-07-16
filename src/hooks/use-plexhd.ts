@@ -1,0 +1,110 @@
+import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
+import { plexhd, type PlexHDSearchItem, type PlexHDPager } from "@/services/plexhd";
+
+/**
+ * PlexHD-native listing hooks. Every item returned by these endpoints has a
+ * playable source, so there is no title-matching involved anywhere downstream.
+ */
+
+export type PlexItem = PlexHDSearchItem;
+
+const stale = 10 * 60 * 1000;
+
+export const usePlexDetails = (subjectId: string | undefined) =>
+  useQuery({
+    queryKey: ["plex-details", subjectId],
+    queryFn: async () => plexhd.details(subjectId!),
+    staleTime: stale,
+    enabled: !!subjectId,
+    retry: 1,
+  });
+
+export const usePlexHome = () =>
+  useQuery({
+    queryKey: ["plex-home"],
+    queryFn: async () => (await plexhd.home()).data ?? [],
+    staleTime: stale,
+  });
+
+export const usePlexTrending = () =>
+  useQuery({
+    queryKey: ["plex-trending"],
+    queryFn: async () => (await plexhd.trending()).response ?? [],
+    staleTime: stale,
+  });
+
+export const usePlexRanking = (kind: "movie" | "tv" | "all" = "all") =>
+  useQuery({
+    queryKey: ["plex-ranking", kind],
+    queryFn: async () => {
+      const list = (await plexhd.rankingList()).response ?? [];
+      if (kind === "movie") return list.filter((i) => i.type === 1);
+      if (kind === "tv") return list.filter((i) => i.type === 2);
+      return list;
+    },
+    staleTime: stale,
+  });
+
+export const usePlexByGenre = (
+  type: 1 | 2,
+  genre: string,
+  page: number | string = 1,
+) =>
+  useQuery({
+    queryKey: ["plex-genre", type, genre, page],
+    queryFn: async () => (await plexhd.filter({ type, genre, page })).items ?? [],
+    staleTime: stale,
+    enabled: !!genre,
+  });
+
+export const usePlexByCountry = (
+  type: 1 | 2,
+  country: string,
+  page: number | string = 1,
+) =>
+  useQuery({
+    queryKey: ["plex-country", type, country, page],
+    queryFn: async () => (await plexhd.filter({ type, country, page })).items ?? [],
+    staleTime: stale,
+    enabled: !!country,
+  });
+
+/** Infinite (endless-scroll) version of the genre filter. */
+export const usePlexByGenreInfinite = (type: 1 | 2, genre: string) =>
+  useInfiniteQuery({
+    queryKey: ["plex-genre-inf", type, genre],
+    initialPageParam: 1 as number | string,
+    queryFn: async ({ pageParam }) =>
+      plexhd.filter({ type, genre, page: pageParam ?? 1 }),
+    getNextPageParam: (last: { items: PlexHDSearchItem[]; pager?: PlexHDPager }) =>
+      last.pager?.hasMore ? last.pager?.nextPage ?? undefined : undefined,
+    staleTime: stale,
+    enabled: !!genre,
+  });
+
+/** Infinite (endless-scroll) version of the country filter. */
+export const usePlexByCountryInfinite = (type: 1 | 2, country: string) =>
+  useInfiniteQuery({
+    queryKey: ["plex-country-inf", type, country],
+    initialPageParam: 1 as number | string,
+    queryFn: async ({ pageParam }) =>
+      plexhd.filter({ type, country, page: pageParam ?? 1 }),
+    getNextPageParam: (last: { items: PlexHDSearchItem[]; pager?: PlexHDPager }) =>
+      last.pager?.hasMore ? last.pager?.nextPage ?? undefined : undefined,
+    staleTime: stale,
+    enabled: !!country,
+  });
+
+/** Encode PlexHD detailPath so it survives URL routing safely. */
+export const encodeDetail = (s: string) => encodeURIComponent(s);
+export const decodeDetail = (s: string) => decodeURIComponent(s);
+
+/** Stable numeric id derived from detailPath — used for watchlist keying. */
+export const detailPathToId = (detailPath: string): number => {
+  let h = 5381;
+  for (let i = 0; i < detailPath.length; i++) {
+    h = ((h << 5) + h + detailPath.charCodeAt(i)) | 0;
+  }
+  // Positive int in the safe range.
+  return Math.abs(h) + 1_000_000_000;
+};

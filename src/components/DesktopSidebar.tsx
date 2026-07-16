@@ -1,27 +1,66 @@
-import { NavLink } from "react-router-dom";
-import { Home, Clapperboard, Tv, Download, User, Search, Compass, Settings } from "lucide-react";
+import { useEffect, useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import HomeIcon from "@/components/icons/HomeIcon";
+import ClapperboardPlayIcon from "@/components/icons/ClapperboardPlayIcon";
+import SeriesStackIcon from "@/components/icons/SeriesStackIcon";
+import DownloadCloudIcon from "@/components/icons/DownloadCloudIcon";
+import MeIcon from "@/components/icons/MeIcon";
+import { useDownloads } from "@/hooks/use-downloads";
 
 const ITEMS = [
-  { icon: Home, label: "Home", path: "/" },
-  { icon: Search, label: "Search", path: "/search" },
-  { icon: Clapperboard, label: "Movies", path: "/browse?type=movie" },
-  { icon: Tv, label: "Series", path: "/browse?type=tv" },
-  { icon: Compass, label: "Browse", path: "/browse" },
-  { icon: Download, label: "Downloads", path: "/downloads" },
-  { icon: User, label: "Me", path: "/me" },
-  { icon: Settings, label: "Settings", path: "/settings" },
+  { Icon: HomeIcon, label: "Home", path: "/" },
+  { Icon: ClapperboardPlayIcon, label: "Movies", path: "/browse?type=movie" },
+  { Icon: SeriesStackIcon, label: "Series", path: "/browse?type=tv" },
+  { Icon: DownloadCloudIcon, label: "Downloads", path: "/downloads" },
+  { Icon: MeIcon, label: "Me", path: "/me" },
 ];
 
 /**
- * Desktop-only vertical sidebar. Floats on the left, doesn't shift layout.
- * Hidden on mobile — BottomNav handles mobile navigation.
+ * Desktop-only vertical sidebar. Uses the same icon set as the mobile bottom
+ * nav so the two feel like one product. On watch pages the sidebar auto-hides
+ * after 2.5s of inactivity and reappears on any tap/mousemove/keypress — same
+ * behaviour as the player controls.
  */
 const DesktopSidebar = () => {
+  const { pathname } = useLocation();
+  const isWatch = pathname.startsWith("/p/watch");
+  const downloads = useDownloads();
+  const downloadCount = downloads.filter((d) => d.status === "done").length;
+  const [active, setActive] = useState(true);
+
+  useEffect(() => {
+    if (!isWatch) { setActive(true); return; }
+    setActive(true);
+    let t: number | undefined;
+    const reveal = () => {
+      setActive(true);
+      if (t) window.clearTimeout(t);
+      t = window.setTimeout(() => setActive(false), 2500);
+    };
+    reveal();
+    const opts: AddEventListenerOptions = { passive: true };
+    window.addEventListener("mousemove", reveal, opts);
+    window.addEventListener("touchstart", reveal, opts);
+    window.addEventListener("keydown", reveal);
+    window.addEventListener("click", reveal);
+    return () => {
+      if (t) window.clearTimeout(t);
+      window.removeEventListener("mousemove", reveal);
+      window.removeEventListener("touchstart", reveal);
+      window.removeEventListener("keydown", reveal);
+      window.removeEventListener("click", reveal);
+    };
+  }, [isWatch]);
+
   return (
-    <aside className="hidden md:flex fixed left-3 top-1/2 -translate-y-1/2 z-40 flex-col gap-1 rounded-2xl border border-border bg-background/80 backdrop-blur-xl p-2 shadow-xl">
+    <aside
+      className={`hidden md:flex fixed left-3 top-1/2 -translate-y-1/2 z-40 flex-col gap-1.5 rounded-2xl border border-border/70 bg-background/85 backdrop-blur-xl p-2 shadow-2xl transition-all duration-300 ${
+        active ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-6 pointer-events-none"
+      }`}
+    >
       {ITEMS.map((it) => {
+        const Icon = it.Icon;
         const base = it.path.split("?")[0];
-        const Icon = it.icon;
         return (
           <NavLink
             key={it.label}
@@ -29,14 +68,26 @@ const DesktopSidebar = () => {
             end={base === "/"}
             title={it.label}
             className={({ isActive }) =>
-              `group flex items-center justify-center w-11 h-11 rounded-xl transition-colors ${
+              `group relative flex flex-col items-center justify-center gap-0.5 w-14 py-2 rounded-xl transition-colors ${
                 isActive
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-primary/15 text-primary"
                   : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
               }`
             }
           >
-            <Icon className="h-5 w-5" strokeWidth={2} />
+            <div className="relative">
+              <Icon
+                className={`transition-transform ${
+                  it.label === "Series" ? "h-7 w-7" : "h-[26px] w-[26px]"
+                } group-hover:scale-110`}
+              />
+              {it.label === "Downloads" && downloadCount > 0 && (
+                <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-black flex items-center justify-center shadow-lg shadow-primary/40 border border-background">
+                  {downloadCount > 99 ? "99+" : downloadCount}
+                </span>
+              )}
+            </div>
+            <span className="text-[10px] font-black tracking-tight leading-none">{it.label}</span>
           </NavLink>
         );
       })}

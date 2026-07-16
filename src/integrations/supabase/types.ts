@@ -14,27 +14,282 @@ export type Database = {
   }
   public: {
     Tables: {
+      email_send_log: {
+        Row: {
+          created_at: string
+          error_message: string | null
+          id: string
+          message_id: string | null
+          metadata: Json | null
+          recipient_email: string
+          status: string
+          template_name: string
+        }
+        Insert: {
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          message_id?: string | null
+          metadata?: Json | null
+          recipient_email: string
+          status: string
+          template_name: string
+        }
+        Update: {
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          message_id?: string | null
+          metadata?: Json | null
+          recipient_email?: string
+          status?: string
+          template_name?: string
+        }
+        Relationships: []
+      }
+      email_send_state: {
+        Row: {
+          auth_email_ttl_minutes: number
+          batch_size: number
+          id: number
+          retry_after_until: string | null
+          send_delay_ms: number
+          transactional_email_ttl_minutes: number
+          updated_at: string
+        }
+        Insert: {
+          auth_email_ttl_minutes?: number
+          batch_size?: number
+          id?: number
+          retry_after_until?: string | null
+          send_delay_ms?: number
+          transactional_email_ttl_minutes?: number
+          updated_at?: string
+        }
+        Update: {
+          auth_email_ttl_minutes?: number
+          batch_size?: number
+          id?: number
+          retry_after_until?: string | null
+          send_delay_ms?: number
+          transactional_email_ttl_minutes?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      email_unsubscribe_tokens: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          token: string
+          used_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          token: string
+          used_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          token?: string
+          used_at?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
+          country_code: string | null
           created_at: string
           display_name: string | null
           id: string
+          subscription_active: boolean
+          subscription_expiry: string | null
+          subscription_started_at: string | null
+          subscription_type: Database["public"]["Enums"]["subscription_plan"]
           updated_at: string
         }
         Insert: {
           avatar_url?: string | null
+          country_code?: string | null
           created_at?: string
           display_name?: string | null
           id: string
+          subscription_active?: boolean
+          subscription_expiry?: string | null
+          subscription_started_at?: string | null
+          subscription_type?: Database["public"]["Enums"]["subscription_plan"]
           updated_at?: string
         }
         Update: {
           avatar_url?: string | null
+          country_code?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
+          subscription_active?: boolean
+          subscription_expiry?: string | null
+          subscription_started_at?: string | null
+          subscription_type?: Database["public"]["Enums"]["subscription_plan"]
           updated_at?: string
+        }
+        Relationships: []
+      }
+      subscription_payments: {
+        Row: {
+          amount_kes: number
+          amount_local: number | null
+          created_at: string
+          currency: string
+          id: string
+          metadata: Json | null
+          method: string | null
+          plan_id: Database["public"]["Enums"]["subscription_plan"]
+          provider: string
+          provider_ref: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_kes: number
+          amount_local?: number | null
+          created_at?: string
+          currency?: string
+          id?: string
+          metadata?: Json | null
+          method?: string | null
+          plan_id: Database["public"]["Enums"]["subscription_plan"]
+          provider?: string
+          provider_ref?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_kes?: number
+          amount_local?: number | null
+          created_at?: string
+          currency?: string
+          id?: string
+          metadata?: Json | null
+          method?: string | null
+          plan_id?: Database["public"]["Enums"]["subscription_plan"]
+          provider?: string
+          provider_ref?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      suppressed_emails: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          metadata: Json | null
+          reason: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          metadata?: Json | null
+          reason: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          metadata?: Json | null
+          reason?: string
+        }
+        Relationships: []
+      }
+      user_downloads: {
+        Row: {
+          created_at: string
+          download_id: string
+          downloaded_at: string | null
+          episode: number
+          filename: string
+          id: string
+          media_type: string
+          plex_detail_path: string | null
+          poster_url: string | null
+          quality: number
+          season: number
+          size_mb: number | null
+          source_url: string
+          title: string
+          tmdb_id: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          download_id: string
+          downloaded_at?: string | null
+          episode?: number
+          filename: string
+          id?: string
+          media_type: string
+          plex_detail_path?: string | null
+          poster_url?: string | null
+          quality?: number
+          season?: number
+          size_mb?: number | null
+          source_url: string
+          title: string
+          tmdb_id: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          download_id?: string
+          downloaded_at?: string | null
+          episode?: number
+          filename?: string
+          id?: string
+          media_type?: string
+          plex_detail_path?: string | null
+          poster_url?: string | null
+          quality?: number
+          season?: number
+          size_mb?: number | null
+          source_url?: string
+          title?: string
+          tmdb_id?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
         }
         Relationships: []
       }
@@ -47,6 +302,7 @@ export type Database = {
           episode_name: string | null
           id: string
           media_type: string
+          plex_detail_path: string | null
           position_seconds: number
           poster_path: string | null
           season: number
@@ -63,6 +319,7 @@ export type Database = {
           episode_name?: string | null
           id?: string
           media_type: string
+          plex_detail_path?: string | null
           position_seconds?: number
           poster_path?: string | null
           season?: number
@@ -79,6 +336,7 @@ export type Database = {
           episode_name?: string | null
           id?: string
           media_type?: string
+          plex_detail_path?: string | null
           position_seconds?: number
           poster_path?: string | null
           season?: number
@@ -94,10 +352,49 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      delete_email: {
+        Args: { message_id: number; queue_name: string }
+        Returns: boolean
+      }
+      email_queue_dispatch: { Args: never; Returns: undefined }
+      enqueue_email: {
+        Args: { payload: Json; queue_name: string }
+        Returns: number
+      }
+      expire_subscriptions: { Args: never; Returns: number }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_subscription_active: { Args: { _user_id: string }; Returns: boolean }
+      move_to_dlq: {
+        Args: {
+          dlq_name: string
+          message_id: number
+          payload: Json
+          source_queue: string
+        }
+        Returns: number
+      }
+      read_email_batch: {
+        Args: { batch_size: number; queue_name: string; vt: number }
+        Returns: {
+          message: Json
+          msg_id: number
+          read_ct: number
+        }[]
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
+      subscription_plan:
+        | "free"
+        | "premium_2weeks"
+        | "premium_monthly"
+        | "premium_yearly"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -224,6 +521,14 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+      subscription_plan: [
+        "free",
+        "premium_2weeks",
+        "premium_monthly",
+        "premium_yearly",
+      ],
+    },
   },
 } as const

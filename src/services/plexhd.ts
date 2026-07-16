@@ -9,13 +9,22 @@ export interface PlexHDSearchItem {
   subjectId: string;
   type: number; // 1 movie, 2 series
   title: string;
+  description?: string;
   imdbRatingValue?: string;
   imageUrl?: string;
   releaseDate?: string;
   genre?: string;
-  duration?: number;
+  duration?: number | string;
   detailPath: string;
   countryName?: string;
+}
+
+export interface PlexHDPager {
+  hasMore: boolean;
+  nextPage?: string;
+  page?: string;
+  perPage?: number;
+  totalCount?: number;
 }
 
 export interface PlexHDStream {
@@ -42,6 +51,53 @@ export interface PlexHDVidSource {
   caption: PlexHDCaption[];
 }
 
+export interface PlexHDStar {
+  staffId: string;
+  staffType: number;
+  name: string;
+  character?: string;
+  avatarUrl?: string;
+  detailPath?: string;
+}
+
+export interface PlexHDSeasonRes {
+  resolution: number;
+  epNum: number;
+}
+
+export interface PlexHDSeason {
+  se: number;
+  maxEp: number;
+  allEp?: string;
+  resolutions?: PlexHDSeasonRes[];
+}
+
+export interface PlexHDDetails {
+  subject: {
+    subjectId: string;
+    subjectType: number;
+    title: string;
+    description?: string;
+    releaseDate?: string;
+    duration?: number;
+    genre?: string;
+    countryName?: string;
+    imdbRatingValue?: string;
+    imdbRatingCount?: number;
+    detailPath: string;
+    cover?: { url: string };
+    trailer?: { videoAddress?: { url: string }; cover?: { url: string } };
+    subtitles?: string;
+    postTitle?: string;
+  };
+  star?: PlexHDStar[];
+  resource?: {
+    seasons?: PlexHDSeason[];
+    source?: unknown;
+    uploadBy?: unknown;
+  };
+}
+
 async function callJson<T>(action: string, params: Record<string, string | number>): Promise<T> {
   const q = new URLSearchParams({ action });
   for (const [k, v] of Object.entries(params)) q.set(k, String(v));
@@ -57,43 +113,87 @@ async function callJson<T>(action: string, params: Record<string, string | numbe
   return res.json() as Promise<T>;
 }
 
-// In-memory + sessionStorage caches so revisiting a title skips network round-trips.
+// In-memory + persistent localStorage caches (24h TTL) so revisiting a title
+// skips network round-trips across sessions. Aggressively caches resolved
+// detailPaths (title→PlexHD id) and vidSource results (playable stream URLs +
+// captions), which are by far the heaviest edge-function calls.
 const RESOLVE_CACHE = new Map<string, { detailPath: string; subjectId: string } | null>();
 const VID_CACHE = new Map<string, PlexHDVidSource>();
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h
 
-function ssGet<T>(key: string): T | null {
-  try { const v = sessionStorage.getItem(key); return v ? (JSON.parse(v) as T) : null; } catch { return null; }
+function lsGet<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { v: T; e: number };
+    if (!parsed.e || parsed.e < Date.now()) { localStorage.removeItem(key); return null; }
+    return parsed.v;
+  } catch { return null; }
 }
-function ssSet(key: string, value: unknown) {
-  try { sessionStorage.setItem(key, JSON.stringify(value)); } catch { /* ignore */ }
+function lsSet(key: string, value: unknown) {
+  try { localStorage.setItem(key, JSON.stringify({ v: value, e: Date.now() + CACHE_TTL_MS })); }
+  catch {
+    // Quota exceeded — evict old plexhd entries.
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("plexhd:")) localStorage.removeItem(k);
+      }
+      localStorage.setItem(key, JSON.stringify({ v: value, e: Date.now() + CACHE_TTL_MS }));
+    } catch { /* give up */ }
+  }
 }
 
 export const plexhd = {
   search: (keyword: string, page = 1) =>
-    callJson<{ items: PlexHDSearchItem[]; pager?: unknown }>("search", { keyword, page }),
+    callJson<{ items: PlexHDSearchItem[]; pager?: PlexHDPager }>("search", { keyword, page }),
+
+  // ---------- Native catalog endpoints ----------
+  home: () => callJson<{ data: PlexHDSearchItem[] }>("home", {}),
+  trending: () => callJson<{ response: PlexHDSearchItem[] }>("trending", {}),
+  rankingList: () => callJson<{ response: PlexHDSearchItem[] }>("ranking-list", {}),
+  filter: (params: { type?: 1 | 2; genre?: string; country?: string; page?: number | string }) =>
+    callJson<{ items: PlexHDSearchItem[]; pager?: PlexHDPager }>("filter", {
+      ...(params.type ? { type: params.type } : {}),
+      ...(params.genre ? { genre: params.genre } : {}),
+      ...(params.country ? { country: params.country } : {}),
+      page: params.page ?? 1,
+    }),
+
+  details: (subjectId: string) =>
+    callJson<PlexHDDetails>("movie-details", { id: subjectId }),
 
   async vidSource(detailPath: string, sea = 0, eps = 0): Promise<PlexHDVidSource> {
     const key = `plexhd:vid:${detailPath}:${sea}:${eps}`;
     if (VID_CACHE.has(key)) return VID_CACHE.get(key)!;
-    const cached = ssGet<PlexHDVidSource>(key);
+    const cached = lsGet<PlexHDVidSource>(key);
     if (cached) { VID_CACHE.set(key, cached); return cached; }
     const res = await callJson<PlexHDVidSource>("vid-source", { detailPath, sea, eps });
     VID_CACHE.set(key, res);
-    ssSet(key, res);
+    lsSet(key, res);
     return res;
   },
 
 
+
   // Given a TMDB title, find best matching PlexHD detailPath.
+  // Uses multiple signals to avoid picking the wrong movie/series:
+  //   - normalized title / original title match
+  //   - release year (strict for movies: within +/- 1 year)
+  //   - runtime match (within 5 min of TMDB runtime = strong evidence)
+  //   - imdb rating presence
   // `mediaType`: "movie" (type=1) or "tv" (type=2) filters out music videos, clips, etc.
   async resolveDetailPath(
     title: string,
     year?: string,
     mediaType?: "movie" | "tv",
+    opts?: { originalTitle?: string; runtimeMinutes?: number },
   ): Promise<{ detailPath: string; subjectId: string } | null> {
-    const cacheKey = `plexhd:resolve:${mediaType || "any"}:${title}:${year || ""}`;
+    const originalTitle = opts?.originalTitle && opts.originalTitle !== title ? opts.originalTitle : undefined;
+    const runtimeMin = opts?.runtimeMinutes;
+    const cacheKey = `plexhd:resolve:${mediaType || "any"}:${title}:${year || ""}:${originalTitle || ""}:${runtimeMin || ""}`;
     if (RESOLVE_CACHE.has(cacheKey)) return RESOLVE_CACHE.get(cacheKey)!;
-    const cached = ssGet<{ detailPath: string; subjectId: string }>(cacheKey);
+    const cached = lsGet<{ detailPath: string; subjectId: string }>(cacheKey);
     if (cached) { RESOLVE_CACHE.set(cacheKey, cached); return cached; }
 
     const norm = (s: string) =>
@@ -102,10 +202,23 @@ export const plexhd = {
     const stripSeason = (s: string) =>
       s.replace(/\s+s\d+(?:\s*-\s*s\d+)?\s*$/i, "").trim();
     const t = norm(title);
+    const tOrig = originalTitle ? norm(originalTitle) : "";
     const expectedType = mediaType === "movie" ? 1 : mediaType === "tv" ? 2 : null;
+    const yearNum = year ? Number(year) : NaN;
 
-    const tryKeywords = [title, title.split(":")[0], title.split(" ").slice(0, 3).join(" ")];
+    const tryKeywords = [
+      title,
+      originalTitle,
+      year ? `${title} ${year}` : "",
+      title.split(":")[0],
+      title.split(" ").slice(0, 3).join(" "),
+    ].filter(Boolean) as string[];
     const seen = new Set<string>();
+
+    // Threshold: for movies with year we require strong evidence (title+year OR title+runtime).
+    const minScore = mediaType === "movie" && year ? 18 : mediaType === "tv" ? 15 : 10;
+
+    let globalBest: { it: PlexHDSearchItem; score: number } | null = null;
 
     for (const kw of tryKeywords) {
       if (!kw || seen.has(kw)) continue;
@@ -115,31 +228,61 @@ export const plexhd = {
         if (!r.items?.length) continue;
         const scored = r.items
           .filter((it) => (expectedType ? it.type === expectedType : it.type === 1 || it.type === 2))
+          // Strict year filter for movies: PlexHD release year must be within +/- 1 of TMDB year.
+          .filter((it) => {
+            if (mediaType !== "movie" || !year || !it.releaseDate) return true;
+            const iy = Number(it.releaseDate.slice(0, 4));
+            return !isNaN(iy) && Math.abs(iy - yearNum) <= 1;
+          })
           .map((it) => {
             const cleanTitle = norm(stripSeason(it.title));
             let score = 0;
-            if (cleanTitle === t) score += 20;
-            else if (cleanTitle.startsWith(t)) score += 10;
-            else if (cleanTitle.includes(t)) score += 5;
+            // Title match (English or original)
+            if (cleanTitle === t || (tOrig && cleanTitle === tOrig)) score += 20;
+            else if (cleanTitle.startsWith(t) || (tOrig && cleanTitle.startsWith(tOrig))) score += 10;
+            else if (cleanTitle.includes(t) || (tOrig && cleanTitle.includes(tOrig))) score += 5;
+            // Year
             if (year && it.releaseDate?.startsWith(year)) score += 8;
-            // Prefer entries with an IMDb rating (real titles vs junk).
+            else if (year && it.releaseDate) {
+              const iy = Number(it.releaseDate.slice(0, 4));
+              if (!isNaN(iy) && Math.abs(iy - yearNum) === 1) score += 3;
+            }
+            // Runtime — strongest independent signal after title.
+            // PlexHD `duration` is in seconds for movies.
+            if (runtimeMin && it.duration && it.type === 1) {
+              const itMin = Number(it.duration) / 60;
+              const diff = Math.abs(itMin - runtimeMin);
+              if (diff <= 5) score += 12;
+              else if (diff <= 15) score += 4;
+              else if (diff > 40) score -= 8; // clearly a different movie
+            }
             if (it.imdbRatingValue) score += 1;
             return { it, score };
           });
         scored.sort((a, b) => b.score - a.score);
         const best = scored[0];
-        if (best && best.score >= 5) {
+        if (best && (!globalBest || best.score > globalBest.score)) globalBest = best;
+        if (best && best.score >= minScore) {
           const result = { detailPath: best.it.detailPath, subjectId: best.it.subjectId };
           RESOLVE_CACHE.set(cacheKey, result);
-          ssSet(cacheKey, result);
+          lsSet(cacheKey, result);
           return result;
         }
       } catch {
         // try next keyword
       }
     }
+
+    // If nothing crossed the strict threshold but we have a clearly title-matching
+    // candidate (score >= 10), fall back to it to avoid unnecessary "unavailable".
+    if (globalBest && globalBest.score >= 10) {
+      const result = { detailPath: globalBest.it.detailPath, subjectId: globalBest.it.subjectId };
+      RESOLVE_CACHE.set(cacheKey, result);
+      lsSet(cacheKey, result);
+      return result;
+    }
+
     RESOLVE_CACHE.set(cacheKey, null);
     return null;
-
   },
 };

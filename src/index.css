@@ -58,15 +58,40 @@
 
   html {
     @apply bg-background;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+  input, textarea, [contenteditable="true"] {
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
   }
   body {
     @apply text-foreground;
     font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.005em;
   }
+  p, span, a, li, label, input, textarea, select, button {
+    font-weight: 600;
+  }
+  strong, b { font-weight: 800; }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Space Grotesk', sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.02em;
   }
+
+  .cv-auto { content-visibility: auto; contain-intrinsic-size: 320px; }
 }
 
 /* Hide scrollbar for horizontal scroll */
@@ -76,6 +101,54 @@
 }
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
+}
+
+/* Brand: iBlix wordmark uses the red-to-yellow gradient. */
+.logo-red {
+  background-image: linear-gradient(90deg, hsl(0 85% 55%) 0%, hsl(20 95% 55%) 45%, hsl(45 100% 55%) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+/* Global red -> red-to-yellow gradient overrides.
+ * Tailwind's bg-primary/text-primary/etc emit solid red via --primary.
+ * We swap them for a warm red→amber→yellow gradient everywhere.
+ * Opacity variants (bg-primary/20, etc.) are untouched and remain HSL-based tints. */
+@layer utilities {
+  .bg-primary {
+    background-image: linear-gradient(90deg, hsl(0 85% 55%) 0%, hsl(20 95% 55%) 45%, hsl(45 100% 55%) 100%) !important;
+    background-color: hsl(15 90% 55%) !important;
+  }
+  /* Solid warm orange for text/icons. Icons in this app include mask-based
+   * <div>s that paint via currentColor; a gradient-text (transparent color)
+   * would hide them (bottom-nav bug). Solid mid-gradient orange keeps every
+   * SVG icon, mask icon, and small label visible and on-brand. */
+  .text-primary { color: hsl(18 95% 55%) !important; }
+  /* Opt-in gradient text for headlines / hero labels. */
+  .text-gradient-primary {
+    background-image: linear-gradient(90deg, hsl(0 85% 55%) 0%, hsl(20 95% 55%) 45%, hsl(45 100% 55%) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+  }
+  .fill-primary { fill: hsl(20 95% 55%) !important; }
+  .stroke-primary { stroke: hsl(20 95% 55%) !important; }
+  .border-primary { border-color: hsl(20 95% 55%) !important; }
+  .from-primary { --tw-gradient-from: hsl(0 85% 55%) !important; }
+  .to-primary { --tw-gradient-to: hsl(45 100% 55%) !important; }
+  .via-primary { --tw-gradient-via: hsl(20 95% 55%) !important; }
+
+  /* Sweep remaining pure-red Tailwind utilities used for brand accents
+   * (buttons, LIVE badges, POPULAR badge, avatar rings, progress fills,
+   * onboarding CTAs, dots). Errors typically use text-red-400/500 inside
+   * <p>/<span> — those remain readable because we keep a solid fallback
+   * color; only surface backgrounds swap to gradient. */
+  .bg-red-500, .bg-red-600, .bg-red-700 {
+    background-image: linear-gradient(90deg, hsl(0 85% 55%) 0%, hsl(20 95% 55%) 45%, hsl(45 100% 55%) 100%) !important;
+  }
+  .ring-red-500, .ring-red-600 { --tw-ring-color: hsl(20 95% 55%) !important; }
+  .border-red-500, .border-red-600, .border-red-700 { border-color: hsl(20 95% 55%) !important; }
 }
 
 /* Red/white native video controls (Chromium/WebKit) */

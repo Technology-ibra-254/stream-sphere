@@ -1,19 +1,26 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { Home, Clapperboard, Tv, Download, User, Search } from "lucide-react";
 import { useInstalledApp } from "@/hooks/use-installed-app";
+import { useDownloads } from "@/hooks/use-downloads";
 import DesktopSidebar from "@/components/DesktopSidebar";
+import ClapperboardPlayIcon from "@/components/icons/ClapperboardPlayIcon";
+import HomeIcon from "@/components/icons/HomeIcon";
+import SeriesStackIcon from "@/components/icons/SeriesStackIcon";
+import MeIcon from "@/components/icons/MeIcon";
+import DownloadCloudIcon from "@/components/icons/DownloadCloudIcon";
 
 const NAV_ITEMS = [
-  { icon: Home, label: "Home", path: "/" },
-  { icon: Clapperboard, label: "Movies", path: "/browse?type=movie" },
-  { icon: Tv, label: "Series", path: "/browse?type=tv" },
-  { icon: Download, label: "Downloads", path: "/downloads" },
-  { icon: User, label: "Me", path: "/me" },
+  { icon: HomeIcon, label: "Home", path: "/", tint: true },
+  { icon: ClapperboardPlayIcon, label: "Movies", path: "/browse?type=movie", tint: true },
+  { icon: SeriesStackIcon, label: "Series", path: "/browse?type=tv", tint: true },
+  { icon: DownloadCloudIcon, label: "Downloads", path: "/downloads", tint: false },
+  { icon: MeIcon, label: "Me", path: "/me", tint: false },
 ];
 
 const BottomNav = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const downloads = useDownloads();
+  const downloadCount = downloads.filter((d) => d.status === "done").length;
   useInstalledApp();
 
   const isActive = (path: string) => {
@@ -25,34 +32,33 @@ const BottomNav = () => {
   return (
     <>
       <DesktopSidebar />
-      <button
-        onClick={() => navigate("/search")}
-        aria-label="Search"
-        className="fixed md:hidden bottom-20 left-4 z-40 w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg shadow-primary/30 hover:bg-primary/90 active:scale-95 transition-all"
-      >
-        <Search className="h-5 w-5" />
-      </button>
-      <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background border-t border-border text-foreground">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background/95 backdrop-blur-xl border-t border-border/60 text-foreground">
         <div className="flex items-end justify-around h-[72px] pb-2 pt-2.5">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.path);
             const Icon = item.icon;
+            const showBadge = item.label === "Downloads" && downloadCount > 0;
             return (
               <button
                 key={item.label}
                 onClick={() => navigate(item.path)}
                 className="group relative flex flex-col items-center justify-end gap-1 w-full h-full focus:outline-none"
               >
-                <Icon
-                  strokeWidth={active ? 2.25 : 1.75}
-                  fill={active ? "currentColor" : "none"}
-                  className={`h-[26px] w-[26px] transition-all duration-200 ${
-                    active ? "text-primary scale-105" : "text-muted-foreground"
-                  }`}
-                />
+                <div className="relative">
+                  <Icon
+                    className={`transition-all duration-200 ${
+                      item.label === "Series" ? "h-[32px] w-[32px]" : "h-[26px] w-[26px]"
+                    } ${active ? "text-primary scale-[1.08]" : "text-muted-foreground"}`}
+                  />
+                  {showBadge && (
+                    <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-black flex items-center justify-center shadow-lg shadow-primary/40 border border-background">
+                      {downloadCount > 99 ? "99+" : downloadCount}
+                    </span>
+                  )}
+                </div>
                 <span
-                  className={`text-[11px] leading-none tracking-[0.02em] transition-colors ${
-                    active ? "text-primary font-semibold" : "text-muted-foreground font-medium"
+                  className={`text-[10.5px] leading-none tracking-[0.01em] transition-colors ${
+                    active ? "text-primary font-black" : "text-muted-foreground font-extrabold"
                   }`}
                 >
                   {item.label}
@@ -67,3 +73,4 @@ const BottomNav = () => {
 };
 
 export default BottomNav;
+

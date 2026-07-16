@@ -6,39 +6,12 @@ import { useWatchlist } from "@/hooks/use-watchlist";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import MovieRow from "@/components/MovieRow";
+import TrailerHero from "@/components/TrailerHero";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTVDetails, useTVVideos, useSimilarTV, useSeasonEpisodes } from "@/hooks/use-tmdb";
 import { backdropUrl, posterUrl } from "@/lib/tmdb";
 import { DownloadSheet } from "@/components/DownloadSheet";
 import CastRow from "@/components/CastRow";
-
-const TrailerHero = ({ youtubeId, fallback, title }: { youtubeId?: string; fallback: string; title: string }) => {
-  if (!youtubeId) {
-    return (
-      <div className="relative w-full aspect-[4/3] sm:aspect-video bg-background overflow-hidden">
-        <img src={fallback} alt={title} className="absolute inset-0 h-full w-full object-cover" />
-      </div>
-    );
-  }
-  return (
-    <div className="relative w-full aspect-[4/3] sm:aspect-video bg-background overflow-hidden">
-      <div className="absolute inset-0 scale-[1.6] origin-center pointer-events-none">
-        <iframe
-          src={`https://www.youtube.com/embed/${youtubeId}?autoplay=1&mute=0&controls=0&modestbranding=1&showinfo=0&rel=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&loop=1&playlist=${youtubeId}`}
-          title={title}
-          className="absolute inset-0 h-full w-full"
-          allow="autoplay; encrypted-media"
-          frameBorder={0}
-        />
-      </div>
-      <div className="absolute top-3 left-3 z-10">
-        <span className="px-2.5 py-1 rounded-md bg-background/70 backdrop-blur-md text-foreground text-[10px] font-extrabold tracking-[0.18em] uppercase border border-border">
-          Trailer
-        </span>
-      </div>
-    </div>
-  );
-};
 
 const SeriesDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -101,7 +74,7 @@ const SeriesDetail = () => {
       <div className="max-w-2xl mx-auto px-5 -mt-6 relative z-10 pb-28">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
           <div className="mb-3">
-            <span className="text-primary font-black tracking-tighter text-xl sm:text-2xl">iBlix</span>
+            <span className="logo-red font-black tracking-tighter text-xl sm:text-2xl">iBlix</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-extrabold text-foreground leading-tight mb-3">
@@ -249,6 +222,7 @@ const SeriesDetail = () => {
         onClose={() => setShowDownload(false)}
         tmdbId={show.id}
         title={show.name || ""}
+        originalTitle={(show as { original_name?: string }).original_name}
         posterUrl={posterUrl(show.poster_path)}
         year={(show.first_air_date || "").slice(0, 4)}
         season={dlEp?.s ?? Number(selectedSeason)}

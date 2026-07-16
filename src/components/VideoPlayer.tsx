@@ -1,13 +1,22 @@
 import { Capacitor } from "@capacitor/core";
-import { getOfflineMovie } from "@/services/offline";
+import { getOfflineMovie, resolveOfflineSrc } from "@/services/offline";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
-import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2 } from "lucide-react";
+import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, ListVideo } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
 import { getSavedProgress, saveProgressToStore } from "@/hooks/use-watchlist";
 import { fetchRemoteProgress } from "@/services/progress-sync";
+
+interface NextEpisodeInfo {
+  season: number;
+  episode: number;
+  name?: string;
+  still?: string | null;
+  overview?: string;
+}
 
 interface VideoPlayerProps {
   tmdbId: number;
@@ -16,7 +25,21 @@ interface VideoPlayerProps {
   year?: string;
   season?: number;
   episode?: number;
+  posterUrl?: string;
+  /** Extra matching signals from TMDB — improve PlexHD resolution accuracy. */
+  originalTitle?: string;
+  runtimeMinutes?: number;
+  /** When set, skip title-matching entirely and use this PlexHD detailPath directly. */
+  plexDetailPath?: string;
   onSourcesResolved?: (sources: PlexHDStream[], captions: PlexHDCaption[]) => void;
+  /** Externally-controlled subtitle selection. When provided, overrides the built-in CC menu. Use `null` for Off, or a caption URL from the resolved captions. */
+  selectedCaptionUrl?: string | null;
+  nextEpisode?: NextEpisodeInfo | null;
+  onPlayNext?: () => void;
+  /** Available season numbers for the current show (TV only). Enables the in-player season picker. */
+  seasons?: number[];
+  /** Called when the user picks a season from the in-player picker. */
+  onSelectSeason?: (season: number) => void;
 }
 
 /**
@@ -28,13 +51,24 @@ interface VideoPlayerProps {
  * - Optional lock overlay that blocks touches without pausing playback.
  */
 const VideoPlayer = ({
-  tmdbId, type, title, year, season = 0, episode = 0, onSourcesResolved,
+  tmdbId, type, title, year, season = 0, episode = 0, posterUrl,
+  originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved,
+  selectedCaptionUrl,
+  nextEpisode, onPlayNext,
+  seasons, onSelectSeason,
 }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const resumeAppliedRef = useRef(false);
   const playAfterSeekRef = useRef(false);
+  // Monotonic counter — bumped on every loadSources() call so stale async
+  // resolutions from a previous title/episode can no-op instead of clobbering
+  // state after navigation.
+  const loadTokenRef = useRef(0);
+  // Track the currently-active offline blob URL so we can revoke it even if
+  // the offline useEffect cleanup misses it (e.g. offline→online switch).
+  const activeBlobUrlRef = useRef<string | null>(null);
 
   const [streams, setStreams] = useState<PlexHDStream[]>([]);
   const [captions, setCaptions] = useState<PlexHDCaption[]>([]);
@@ -43,19 +77,121 @@ const VideoPlayer = ({
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [locked, setLocked] = useState(false);
-  const [menuOpen, setMenuOpen] = useState<null | "quality" | "subtitle">(null);
+  const [menuOpen, setMenuOpen] = useState<null | "quality" | "subtitle" | "season">(null);
   const [autoRotated, setAutoRotated] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   const hideTimerRef = useRef<number | null>(null);
-const [offlineWebPath, setOfflineWebPath] = useState<string | null>(null);
-const [isOfflineMovie, setIsOfflineMovie] = useState(false);
+  const [offlineWebPath, setOfflineWebPath] = useState<string | null>(null);
+  const [isOfflineMovie, setIsOfflineMovie] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [buffered, setBuffered] = useState(0);
+  const [scrubbing, setScrubbing] = useState(false);
+  const [upNextVisible, setUpNextVisible] = useState(false);
+  const [upNextCountdown, setUpNextCountdown] = useState(10);
+  const [upNextDismissed, setUpNextDismissed] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const revealControls = useCallback(() => {
     setControlsVisible(true);
     if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
     hideTimerRef.current = window.setTimeout(() => setControlsVisible(false), 3500);
   }, []);
 
+  const togglePlay = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) v.play().catch(() => {});
+    else v.pause();
+    revealControls();
+  }, [revealControls]);
+
+  const skip = useCallback((delta: number) => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.currentTime = Math.max(0, Math.min((v.duration || 0), v.currentTime + delta));
+    revealControls();
+  }, [revealControls]);
+
+  const toggleRotate = useCallback(async () => {
+    const el = containerRef.current as (HTMLElement & { requestFullscreen?: () => Promise<void> }) | null;
+    const doc = document as Document & { fullscreenElement?: Element; exitFullscreen?: () => Promise<void> };
+    const orient = screen.orientation as unknown as { lock?: (o: string) => Promise<void>; unlock?: () => void; type?: string };
+    const isLandscape = (orient?.type || "").startsWith("landscape");
+    try {
+      if (!doc.fullscreenElement && el?.requestFullscreen) {
+        await el.requestFullscreen().catch(() => {});
+      }
+      if (isLandscape) {
+        try { await orient?.lock?.("portrait"); } catch { /* ignore */ }
+      } else {
+        try { await orient?.lock?.("landscape"); } catch { /* ignore */ }
+      }
+    } catch { /* ignore */ }
+    revealControls();
+  }, [revealControls]);
+
+  const toggleFullscreen = useCallback(async () => {
+    const el = containerRef.current as (HTMLElement & { requestFullscreen?: () => Promise<void>; webkitRequestFullscreen?: () => Promise<void> }) | null;
+    const doc = document as Document & { fullscreenElement?: Element; webkitFullscreenElement?: Element; exitFullscreen?: () => Promise<void>; webkitExitFullscreen?: () => Promise<void> };
+    try {
+      if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+        if (doc.exitFullscreen) await doc.exitFullscreen();
+        else if (doc.webkitExitFullscreen) await doc.webkitExitFullscreen();
+      } else if (el) {
+        if (el.requestFullscreen) await el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+      }
+    } catch { /* ignore */ }
+    revealControls();
+  }, [revealControls]);
+
+  // Track fullscreen state so the button shows the right icon.
+  useEffect(() => {
+    const doc = document as Document & { webkitFullscreenElement?: Element };
+    const onChange = () => setIsFullscreen(!!(document.fullscreenElement || doc.webkitFullscreenElement));
+    document.addEventListener("fullscreenchange", onChange);
+    document.addEventListener("webkitfullscreenchange", onChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange);
+      document.removeEventListener("webkitfullscreenchange", onChange);
+    };
+  }, []);
+
+  const downloadCaption = useCallback(async (c: PlexHDCaption) => {
+    try {
+      const res = await fetch(c.url);
+      if (!res.ok) throw new Error("fetch failed");
+      const blob = await res.blob();
+      const ext = /\.vtt(\?|$)/i.test(c.url) ? "vtt" : /\.srt(\?|$)/i.test(c.url) ? "srt" : "vtt";
+      const safe = (title || "subtitle").replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_");
+      const seg = season && episode ? `_S${season}E${episode}` : "";
+      const filename = `${safe}${seg}_${(c.lanName || c.lan || "sub").replace(/\s+/g, "_")}.${ext}`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    } catch { /* ignore */ }
+  }, [title, season, episode]);
+
+  const fmt = (s: number) => {
+    if (!isFinite(s) || s < 0) s = 0;
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = Math.floor(s % 60);
+    const mm = m.toString().padStart(h > 0 ? 2 : 1, "0");
+    const ss = sec.toString().padStart(2, "0");
+    return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+  };
+
   const loadSources = useCallback(async () => {
+    const token = ++loadTokenRef.current;
+    const isStale = () => token !== loadTokenRef.current;
+
     setStatus("loading");
     setErrorMsg("");
     resumeAppliedRef.current = false;
@@ -64,6 +200,7 @@ const [isOfflineMovie, setIsOfflineMovie] = useState(false);
     // Pull remote resume position for signed-in users (non-blocking failure OK).
     try {
       const remote = await fetchRemoteProgress(tmdbId, type, season, episode);
+      if (isStale()) return;
       if (remote && remote.time > 5) {
         const local = getSavedProgress(tmdbId, type, season, episode);
         if (!local || remote.updated > (local.updated || 0)) {
@@ -72,56 +209,86 @@ const [isOfflineMovie, setIsOfflineMovie] = useState(false);
       }
     } catch { /* ignore */ }
 
-    const offlineMovie = getOfflineMovie(tmdbId);
+    const offlineMovie = getOfflineMovie(tmdbId, type === "tv" ? season : undefined, type === "tv" ? episode : undefined);
 
-if (offlineMovie?.localPath) {
-  setOfflineWebPath(
-    Capacitor.convertFileSrc(offlineMovie.localPath)
-  );
-  setIsOfflineMovie(true);
-  setStatus("ready");
-  return;
-}
+    if (offlineMovie?.localPath) {
+      const src = await resolveOfflineSrc(offlineMovie);
+      if (isStale()) {
+        // A newer load started while we were resolving — throw away the
+        // freshly-created blob URL so it doesn't leak.
+        if (src && src.startsWith("blob:")) {
+          try { URL.revokeObjectURL(src); } catch { /* ignore */ }
+        }
+        return;
+      }
+      if (src) {
+        // Revoke any previous blob before swapping in the new one.
+        if (activeBlobUrlRef.current && activeBlobUrlRef.current !== src && activeBlobUrlRef.current.startsWith("blob:")) {
+          try { URL.revokeObjectURL(activeBlobUrlRef.current); } catch { /* ignore */ }
+        }
+        activeBlobUrlRef.current = src.startsWith("blob:") ? src : null;
+        setOfflineWebPath(src);
+        setIsOfflineMovie(true);
+        setStatus("ready");
+        return;
+      }
+    }
 
-setOfflineWebPath(null);
-setIsOfflineMovie(false);
+    // Switching to online — release any lingering offline blob.
+    if (activeBlobUrlRef.current) {
+      try { URL.revokeObjectURL(activeBlobUrlRef.current); } catch { /* ignore */ }
+      activeBlobUrlRef.current = null;
+    }
+    setOfflineWebPath(null);
+    setIsOfflineMovie(false);
 
     // ---------- Online playback ----------
-try {
-      const resolved = await plexhd.resolveDetailPath(title, year, type);
-      if (!resolved) {
-        setStatus("error");
-        setErrorMsg("iBlix source currently unavailable. Try after some time.");
-        return;
+    try {
+      let dp = plexDetailPath;
+      if (!dp) {
+        const resolved = await plexhd.resolveDetailPath(title, year, type, { originalTitle, runtimeMinutes });
+        if (isStale()) return;
+        if (!resolved) {
+          setStatus("error");
+          setErrorMsg("iBlix source currently unavailable. Try after some time.");
+          return;
+        }
+        dp = resolved.detailPath;
       }
       const seaArg = type === "tv" ? season : 0;
       const epsArg = type === "tv" ? episode : 0;
-      const src = await plexhd.vidSource(resolved.detailPath, seaArg, epsArg);
+      const src = await plexhd.vidSource(dp, seaArg, epsArg);
+      if (isStale()) return;
       if (!src.stream?.length) {
         setStatus("error");
         setErrorMsg("iBlix source currently unavailable. Try after some time.");
         return;
       }
-      // Sort by quality descending, pick highest first.
-   setIsOfflineMovie(false);
-setOfflineWebPath(null); 
-  const sorted = [...src.stream].sort((a, b) => b.quality - a.quality);
+      const sorted = [...src.stream].sort((a, b) => b.quality - a.quality);
       setStreams(sorted);
       setCaptions(src.caption ?? []);
-      // Default to English subtitle when present.
-      const enIdx = (src.caption ?? []).findIndex((c) => c.lan?.toLowerCase().startsWith("en"));
-      setCaptionIdx(enIdx);
+      // Subtitles start OFF — user opts in from the Subtitles tab.
+      setCaptionIdx(-1);
       setQualityIdx(0);
       onSourcesResolved?.(sorted, src.caption ?? []);
     } catch (e) {
+      if (isStale()) return;
       setStatus("error");
       setErrorMsg(e instanceof Error ? e.message : "Failed to load stream");
     }
-  }, [title, year, type, season, episode, onSourcesResolved]);
+  }, [title, year, type, season, episode, originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved]);
 
   useEffect(() => { void loadSources(); }, [loadSources]);
 
-  // Attach current stream to the <video>.
+  // Release any active blob URL on unmount.
+  useEffect(() => {
+    return () => {
+      if (activeBlobUrlRef.current) {
+        try { URL.revokeObjectURL(activeBlobUrlRef.current); } catch { /* ignore */ }
+        activeBlobUrlRef.current = null;
+      }
+    };
+  }, []);
   useEffect(() => {
     const video = videoRef.current;
 
@@ -137,13 +304,84 @@ setOfflineWebPath(null);
     // -------- OFFLINE PLAYBACK --------
     if (isOfflineMovie && offlineWebPath) {
       if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
-      // Media Fragment `#t=` lets the browser seek natively — no manual seek stutter.
-      video.src = resumeTime ? `${offlineWebPath}#t=${resumeTime}` : offlineWebPath;
-      video.oncanplay = () => {
+
+      // Persist progress so backgrounding the app never loses the resume point.
+      let lastSave = 0;
+      const persist = () => {
+        if (!video.duration || Number.isNaN(video.duration)) return;
+        saveProgressToStore(tmdbId, type, season, episode, video.currentTime, video.duration);
+      };
+      const handleTimeUpdate = () => {
+        const now = Date.now();
+        if (now - lastSave < 3000) return;
+        lastSave = now;
+        persist();
+      };
+
+      const applySrc = (url: string) => {
+        video.src = url;
+        try { video.load(); } catch { /* ignore */ }
+      };
+      applySrc(offlineWebPath);
+
+      // Seek programmatically once metadata is available — media-fragment `#t=`
+      // is unreliable on blob: URLs and capacitor:// URLs.
+      const handleLoadedMeta = () => {
+        if (resumeTime > 0 && !resumeAppliedRef.current) {
+          const target = Math.min(resumeTime, (video.duration || resumeTime) - 1);
+          try { video.currentTime = target; } catch { /* ignore */ }
+          resumeAppliedRef.current = true;
+        }
+      };
+      const handleCanPlay = () => {
         setStatus("ready");
         video.play().catch(() => {});
       };
-      return;
+
+      // Android WebViews sometimes invalidate blob:/capacitor:// URLs after
+      // long backgrounding. If the current URL fails, ask loadSources to
+      // rebuild a fresh source — but cap retries so a truly-broken file
+      // can't spin forever.
+      let offlineRetries = 0;
+      let lastReload = 0;
+      const requestReload = () => {
+        const now = Date.now();
+        if (offlineRetries >= 2 || now - lastReload < 1500) {
+          setStatus("error");
+          setErrorMsg("Couldn't open the offline file. Try re-downloading it.");
+          return;
+        }
+        offlineRetries += 1;
+        lastReload = now;
+        void loadSources();
+      };
+      const handleError = () => requestReload();
+      const handleVisibility = () => {
+        if (document.visibilityState === "hidden") { persist(); return; }
+        if (video.error) requestReload();
+      };
+
+      video.addEventListener("loadedmetadata", handleLoadedMeta);
+      video.addEventListener("canplay", handleCanPlay);
+      video.addEventListener("error", handleError);
+      video.addEventListener("timeupdate", handleTimeUpdate);
+      video.addEventListener("pause", persist);
+      window.addEventListener("pagehide", persist);
+      document.addEventListener("visibilitychange", handleVisibility);
+
+      return () => {
+        persist();
+        video.removeEventListener("loadedmetadata", handleLoadedMeta);
+        video.removeEventListener("canplay", handleCanPlay);
+        video.removeEventListener("error", handleError);
+        video.removeEventListener("timeupdate", handleTimeUpdate);
+        video.removeEventListener("pause", persist);
+        window.removeEventListener("pagehide", persist);
+        document.removeEventListener("visibilitychange", handleVisibility);
+        // Note: blob URL ownership lives on activeBlobUrlRef; loadSources /
+        // unmount cleanup revokes it. Don't revoke here or a reload from
+        // handleError would race against its own src.
+      };
     }
 
     const current = streams[qualityIdx];
@@ -159,7 +397,6 @@ setOfflineWebPath(null);
       video.play().catch(() => {});
       if (!autoRotated) {
         setAutoRotated(true);
-        window.setTimeout(() => setControlsVisible(false), 1800);
         const el = containerRef.current as HTMLElement & { requestFullscreen?: () => Promise<void> } | null;
         const tryLock = () => {
           try { (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.("landscape").catch(() => {}); } catch { /* ignore */ }
@@ -233,37 +470,155 @@ setOfflineWebPath(null);
       window.removeEventListener("beforeunload", persist);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [streams, qualityIdx, autoRotated, tmdbId, type, season, episode, isOfflineMovie, offlineWebPath]);
+  }, [streams, qualityIdx, autoRotated, tmdbId, type, season, episode, isOfflineMovie, offlineWebPath, loadSources]);
 
 
-  // Attach subtitle track (WebVTT/SRT proxied through edge fn).
+  // Attach subtitle track. Prefer externally-controlled URL (parent-managed
+  // subtitle picker with blob URLs from converted SRT) so switching languages
+  // works instantly without reloading the video.
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    // Remove existing tracks (element re-created on stream change; this handles switching within same stream).
     Array.from(video.querySelectorAll("track")).forEach((t) => t.remove());
-    if (captionIdx < 0 || !captions[captionIdx]) return;
-    const c = captions[captionIdx];
+
+    const externalUrl = selectedCaptionUrl;
+    let url: string | null = null;
+    let label = "Subtitles";
+    let srclang = "en";
+
+    if (externalUrl !== undefined) {
+      // Parent-controlled: null = off, string = attach that URL directly.
+      if (externalUrl === null) return;
+      url = externalUrl;
+      const match = captions.find((c) => c.url === externalUrl);
+      if (match) { label = match.lanName || match.lan; srclang = match.lan || "en"; }
+    } else {
+      if (captionIdx < 0 || !captions[captionIdx]) return;
+      const c = captions[captionIdx];
+      url = c.url;
+      label = c.lanName || c.lan;
+      srclang = c.lan;
+    }
+    if (!url) return;
+
     const track = document.createElement("track");
     track.kind = "subtitles";
-    track.label = c.lanName || c.lan;
-    track.srclang = c.lan;
-    track.src = c.url;
+    track.label = label;
+    track.srclang = srclang;
+    track.src = url;
     track.default = true;
     video.appendChild(track);
-    // Force show.
-    setTimeout(() => {
+    // Force show immediately, and again after the track loads (some browsers
+    // reset mode when the cue list is populated).
+    const forceShow = () => {
       if (video.textTracks?.[0]) video.textTracks[0].mode = "showing";
-    }, 50);
-  }, [captionIdx, captions, qualityIdx]);
+    };
+    setTimeout(forceShow, 30);
+    track.addEventListener("load", forceShow);
+    return () => track.removeEventListener("load", forceShow);
+  }, [captionIdx, captions, qualityIdx, selectedCaptionUrl]);
+
+
+
+  // Custom controls: sync play state / time / buffered.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const onPlay = () => setIsPlaying(true);
+    const onPause = () => setIsPlaying(false);
+    const onTime = () => { if (!scrubbing) setCurrentTime(v.currentTime); };
+    const onDur = () => setDuration(v.duration || 0);
+    const onProgress = () => {
+      try {
+        if (v.buffered.length) setBuffered(v.buffered.end(v.buffered.length - 1));
+      } catch { /* ignore */ }
+    };
+    v.addEventListener("play", onPlay);
+    v.addEventListener("pause", onPause);
+    v.addEventListener("timeupdate", onTime);
+    v.addEventListener("durationchange", onDur);
+    v.addEventListener("loadedmetadata", onDur);
+    v.addEventListener("progress", onProgress);
+    return () => {
+      v.removeEventListener("play", onPlay);
+      v.removeEventListener("pause", onPause);
+      v.removeEventListener("timeupdate", onTime);
+      v.removeEventListener("durationchange", onDur);
+      v.removeEventListener("loadedmetadata", onDur);
+      v.removeEventListener("progress", onProgress);
+    };
+  }, [scrubbing]);
+
+  // Keep controls visible until playback actually starts, then auto-hide.
+  const firstPlayHandledRef = useRef(false);
+  useEffect(() => {
+    if (isPlaying && !firstPlayHandledRef.current) {
+      firstPlayHandledRef.current = true;
+      if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = window.setTimeout(() => setControlsVisible(false), 2500);
+    }
+    if (!isPlaying) setControlsVisible(true);
+  }, [isPlaying]);
+
+  // Reset Up Next when episode/source changes.
+  useEffect(() => {
+    setUpNextVisible(false);
+    setUpNextDismissed(false);
+    setUpNextCountdown(10);
+  }, [tmdbId, season, episode]);
+
+  // Show Up Next in the last 20s of an episode.
+  useEffect(() => {
+    if (type !== "tv" || !nextEpisode || upNextDismissed) return;
+    if (!duration || duration < 30) return;
+    const remaining = duration - currentTime;
+    if (remaining > 0 && remaining <= 20) {
+      if (!upNextVisible) setUpNextVisible(true);
+    } else if (remaining > 20 && upNextVisible) {
+      setUpNextVisible(false);
+    }
+  }, [currentTime, duration, type, nextEpisode, upNextVisible, upNextDismissed]);
+
+  // Auto-advance on ended.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const onEnded = () => {
+      if (type === "tv" && nextEpisode && onPlayNext && !upNextDismissed) {
+        onPlayNext();
+      }
+    };
+    v.addEventListener("ended", onEnded);
+    return () => v.removeEventListener("ended", onEnded);
+  }, [type, nextEpisode, onPlayNext, upNextDismissed]);
+
+  // Countdown when Up Next visible.
+  useEffect(() => {
+    if (!upNextVisible) return;
+    setUpNextCountdown(10);
+    const id = window.setInterval(() => {
+      setUpNextCountdown((c) => {
+        if (c <= 1) {
+          window.clearInterval(id);
+          if (onPlayNext && !upNextDismissed) onPlayNext();
+          return 0;
+        }
+        return c - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [upNextVisible, onPlayNext, upNextDismissed]);
+
 
   const currentQuality = streams[qualityIdx]?.quality;
+  const progressPct = duration > 0 ? (currentTime / duration) * 100 : 0;
+  const bufferedPct = duration > 0 ? Math.min(100, (buffered / duration) * 100) : 0;
 
   return (
     <div
       ref={containerRef}
       onClick={revealControls}
-      className="group relative w-full aspect-video overflow-hidden border border-border bg-black"
+      className="group relative w-full aspect-video overflow-hidden bg-black select-none"
     >
       <video
         ref={videoRef}
@@ -271,21 +626,43 @@ setOfflineWebPath(null);
         style={{ accentColor: "hsl(var(--primary))", colorScheme: "dark" }}
         playsInline
         preload="metadata"
-        controls={controlsVisible && !locked}
         controlsList="nodownload noremoteplayback noplaybackrate"
         disablePictureInPicture={false}
         crossOrigin="anonymous"
+        onClick={(e) => { e.stopPropagation(); revealControls(); }}
       />
+
+      {/* Netflix-style gradient scrims */}
+      <div
+        className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-300 ${
+          controlsVisible && !locked && status === "ready" ? "opacity-100" : "opacity-0"
+        }`}
+        style={{
+          background:
+            "linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.75) 100%)",
+        }}
+      />
+
 
       <AnimatePresence>
         {status === "loading" && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-background/95"
+            className="absolute inset-0 z-20 flex items-center justify-center bg-black overflow-hidden"
           >
-            <span className="font-black tracking-tighter text-primary text-4xl drop-shadow-[0_0_20px_rgba(220,38,38,0.5)]">iBlix</span>
-            <div className="h-8 w-8 rounded-full border-[3px] border-primary/25 border-t-primary animate-spin" />
-            <p className="text-xs text-muted-foreground font-bold tracking-widest uppercase">Preparing stream…</p>
+            {posterUrl && (
+              <>
+                <img
+                  src={posterUrl}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover opacity-70 blur-sm scale-110"
+                />
+                <div className="absolute inset-0 bg-black/40" />
+              </>
+            )}
+            <div className="relative">
+              <LoadingSpinner size="lg" variant="primary" />
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -309,7 +686,26 @@ setOfflineWebPath(null);
         />
       )}
 
-      {/* Controls — auto-hide on play, reappear on tap */}
+      {/* Top controls — Season picker (left, TV only) and Lock (right) */}
+      {type === "tv" && seasons && seasons.length > 0 && onSelectSeason && (
+        <div
+          className={`absolute left-2 top-2 z-50 flex gap-2 transition-opacity duration-300 ${
+            controlsVisible && !locked ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
+        >
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setMenuOpen((m) => (m === "season" ? null : "season")); revealControls(); }}
+            className="flex items-center gap-1.5 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
+            aria-label="Select season"
+          >
+            <ListVideo className="h-3.5 w-3.5 text-primary" />
+            <span className="text-xs font-bold">Season {season || seasons[0]}</span>
+            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${menuOpen === "season" ? "rotate-180" : ""}`} />
+          </button>
+        </div>
+      )}
+
       <div
         className={`absolute right-2 top-2 z-50 flex gap-2 transition-opacity duration-300 ${
           controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -324,52 +720,39 @@ setOfflineWebPath(null);
           {locked ? <Lock className="h-3.5 w-3.5 text-primary" /> : <Unlock className="h-3.5 w-3.5" />}
           <span className="text-xs font-bold">{locked ? "Locked" : "Lock"}</span>
         </button>
-        {!locked && streams.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setMenuOpen(menuOpen === "quality" ? null : "quality")}
-            className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
-          >
-            <Settings2 className="h-3.5 w-3.5" />
-            <span className="text-xs font-bold">{currentQuality ? `${currentQuality}p` : "Auto"}</span>
-          </button>
-        )}
-        {!locked && captions.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setMenuOpen(menuOpen === "subtitle" ? null : "subtitle")}
-            className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
-          >
-            <Subtitles className="h-3.5 w-3.5" />
-            <span className="text-xs font-bold">CC</span>
-          </button>
-        )}
-        {!locked && (
-          <button
-            type="button"
-            onClick={async () => {
-              const v = videoRef.current;
-              if (!v) return;
-              try {
-                const doc = document as Document & { pictureInPictureElement?: Element; exitPictureInPicture?: () => Promise<void> };
-                if (doc.pictureInPictureElement) await doc.exitPictureInPicture?.();
-                else await (v as HTMLVideoElement & { requestPictureInPicture?: () => Promise<void> }).requestPictureInPicture?.();
-              } catch { /* ignore */ }
-            }}
-            aria-label="Picture in picture"
-            className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
-          >
-            <PictureInPicture2 className="h-3.5 w-3.5" />
-            <span className="text-xs font-bold">PiP</span>
-          </button>
-        )}
       </div>
+
+      {/* Season picker dropdown */}
+      <AnimatePresence>
+        {menuOpen === "season" && !locked && seasons && onSelectSeason && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
+            className="absolute top-12 left-2 z-50 bg-card border border-border rounded-lg shadow-xl overflow-hidden min-w-[160px] max-h-[60%] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-1">
+              <p className="text-[10px] text-muted-foreground px-2 py-1 uppercase tracking-wider font-bold">Seasons</p>
+              {seasons.map((s) => (
+                <button
+                  key={s}
+                  onClick={() => { onSelectSeason(s); setMenuOpen(null); }}
+                  className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
+                    s === season ? "bg-primary/20 text-primary font-bold" : "text-foreground hover:bg-accent"
+                  }`}
+                >
+                  Season {s}
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {menuOpen && !locked && (
           <motion.div
-            initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
-            className="absolute top-12 right-2 z-50 bg-card border border-border rounded-lg shadow-xl overflow-hidden min-w-[180px] max-h-[70%] overflow-y-auto"
+            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
+            className="absolute bottom-20 right-2 z-50 bg-card border border-border rounded-lg shadow-xl overflow-hidden min-w-[180px] max-h-[60%] overflow-y-auto"
           >
             <div className="p-1">
               <p className="text-[10px] text-muted-foreground px-2 py-1 uppercase tracking-wider font-bold">
@@ -395,15 +778,29 @@ setOfflineWebPath(null);
                     }`}
                   >Off</button>
                   {captions.map((c, i) => (
-                    <button
+                    <div
                       key={c.id}
-                      onClick={() => { setCaptionIdx(i); setMenuOpen(null); }}
-                      className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
-                        i === captionIdx ? "bg-primary/20 text-primary font-bold" : "text-foreground hover:bg-accent"
+                      className={`flex items-stretch rounded-md overflow-hidden ${
+                        i === captionIdx ? "bg-primary/20" : "hover:bg-accent"
                       }`}
                     >
-                      {c.lanName || c.lan}
-                    </button>
+                      <button
+                        onClick={() => { setCaptionIdx(i); setMenuOpen(null); }}
+                        className={`flex-1 text-left text-sm px-3 py-2 transition-colors ${
+                          i === captionIdx ? "text-primary font-bold" : "text-foreground"
+                        }`}
+                      >
+                        {c.lanName || c.lan}
+                      </button>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); void downloadCaption(c); }}
+                        className="px-2.5 flex items-center text-muted-foreground hover:text-primary"
+                        aria-label={`Download ${c.lanName || c.lan} subtitles`}
+                        title="Download subtitle"
+                      >
+                        <DownloadIcon className="h-4 w-4" />
+                      </button>
+                    </div>
                   ))}
                 </>
               )}
@@ -411,7 +808,222 @@ setOfflineWebPath(null);
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Center play/pause + skip controls (Netflix-style) */}
+      {status === "ready" && !locked && (
+        <div
+          className={`pointer-events-none absolute inset-0 z-40 flex items-center justify-center gap-8 sm:gap-14 transition-opacity duration-300 ${
+            controlsVisible ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); skip(-10); }}
+            className="pointer-events-auto relative flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-black/45 backdrop-blur-sm text-white transition-transform hover:scale-110 active:scale-95"
+            aria-label="Rewind 10 seconds"
+          >
+            <RotateCcw className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.4} />
+            <span className="absolute text-[9px] font-black mt-0.5">10</span>
+          </button>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); togglePlay(); }}
+            className="pointer-events-auto flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-white text-black shadow-2xl transition-transform hover:scale-110 active:scale-95"
+            aria-label={isPlaying ? "Pause" : "Play"}
+          >
+            {isPlaying
+              ? <Pause className="h-8 w-8 sm:h-10 sm:w-10 fill-current" strokeWidth={0} />
+              : <Play className="h-8 w-8 sm:h-10 sm:w-10 fill-current ml-1" strokeWidth={0} />}
+          </button>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); skip(10); }}
+            className="pointer-events-auto relative flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-black/45 backdrop-blur-sm text-white transition-transform hover:scale-110 active:scale-95"
+            aria-label="Forward 10 seconds"
+          >
+            <RotateCw className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.4} />
+            <span className="absolute text-[9px] font-black mt-0.5">10</span>
+          </button>
+        </div>
+      )}
+
+      {/* Up Next panel */}
+      <AnimatePresence>
+        {upNextVisible && nextEpisode && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className="absolute bottom-16 right-3 sm:bottom-20 sm:right-6 z-50 w-[min(92%,360px)] rounded-xl bg-black/85 backdrop-blur-md border border-white/10 shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex gap-3 p-3">
+              <div className="flex-shrink-0 w-24 aspect-video rounded-md overflow-hidden bg-white/10">
+                {nextEpisode.still ? (
+                  <img src={nextEpisode.still} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <div className="h-full w-full flex items-center justify-center text-white/40">
+                    <Play className="h-6 w-6" />
+                  </div>
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-white/60">Up Next</p>
+                <p className="text-sm font-bold text-white truncate">
+                  S{nextEpisode.season}·E{nextEpisode.episode}{nextEpisode.name ? ` · ${nextEpisode.name}` : ""}
+                </p>
+                <p className="text-[11px] text-white/60 line-clamp-2 mt-0.5">
+                  {nextEpisode.overview || "Continue watching"}
+                </p>
+              </div>
+            </div>
+            <div className="flex border-t border-white/10">
+              <button
+                type="button"
+                onClick={() => { setUpNextDismissed(true); setUpNextVisible(false); }}
+                className="flex-1 py-2.5 text-xs font-bold text-white/70 hover:bg-white/5 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => { if (onPlayNext) onPlayNext(); }}
+                className="flex-1 py-2.5 text-xs font-black uppercase tracking-wider bg-primary text-primary-foreground hover:bg-primary/90 transition-colors flex items-center justify-center gap-1.5"
+              >
+                <Play className="h-3.5 w-3.5 fill-current" strokeWidth={0} />
+                Play Next{upNextCountdown > 0 ? ` · ${upNextCountdown}s` : ""}
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Bottom scrubber (Netflix-style) */}
+      {status === "ready" && !locked && (
+        <div
+          className={`absolute inset-x-0 bottom-0 z-40 px-3 sm:px-6 pb-3 sm:pb-4 transition-opacity duration-300 ${
+            controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Track */}
+          <div className="relative flex items-center h-6 group/scrub cursor-pointer">
+            {/* Buffered */}
+            <div className="absolute inset-x-0 h-[3px] rounded-full bg-white/25 overflow-hidden">
+              <div
+                className="absolute inset-y-0 left-0 bg-white/40"
+                style={{ width: `${bufferedPct}%` }}
+              />
+              <div
+                className="absolute inset-y-0 left-0 bg-primary"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+            {/* Thumb */}
+            <div
+              className="absolute h-3.5 w-3.5 -translate-x-1/2 rounded-full bg-primary shadow-[0_0_0_4px_hsl(var(--primary)/0.25)] transition-transform group-hover/scrub:scale-125"
+              style={{ left: `${progressPct}%` }}
+            />
+            {/* Range input over the top for input handling */}
+            <input
+              type="range"
+              min={0}
+              max={duration || 0}
+              step={0.1}
+              value={currentTime}
+              onChange={(e) => {
+                const t = Number(e.target.value);
+                setCurrentTime(t);
+                if (!scrubbing) setScrubbing(true);
+              }}
+              onPointerDown={() => setScrubbing(true)}
+              onPointerUp={(e) => {
+                const t = Number((e.target as HTMLInputElement).value);
+                const v = videoRef.current;
+                if (v) v.currentTime = t;
+                setScrubbing(false);
+                revealControls();
+              }}
+              onTouchEnd={(e) => {
+                const t = Number((e.target as HTMLInputElement).value);
+                const v = videoRef.current;
+                if (v) v.currentTime = t;
+                setScrubbing(false);
+              }}
+              className="absolute inset-x-0 h-6 w-full cursor-pointer opacity-0"
+              aria-label="Seek"
+            />
+          </div>
+          <div className="mt-1.5 flex items-center justify-between text-[11px] sm:text-xs font-semibold text-white/90 tabular-nums">
+            <span>{fmt(currentTime)}</span>
+            <span>-{fmt(Math.max(0, (duration || 0) - currentTime))}</span>
+          </div>
+
+          {/* Netflix-style bottom control row */}
+          <div className="mt-2 flex items-center justify-end gap-2 flex-wrap">
+            {streams.length > 0 && (
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setMenuOpen(menuOpen === "quality" ? null : "quality"); }}
+                className="flex items-center gap-1 rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75"
+                aria-label="Quality"
+              >
+                <Settings2 className="h-3.5 w-3.5" />
+                <span className="text-xs font-bold">{currentQuality ? `${currentQuality}p` : "Auto"}</span>
+              </button>
+            )}
+            {captions.length > 0 && (
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setMenuOpen(menuOpen === "subtitle" ? null : "subtitle"); }}
+                className="flex items-center gap-1 rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75"
+                aria-label="Subtitles"
+              >
+                <Subtitles className="h-3.5 w-3.5" />
+                <span className="text-xs font-bold">CC</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={async (e) => {
+                e.stopPropagation();
+                const v = videoRef.current;
+                if (!v) return;
+                try {
+                  const doc = document as Document & { pictureInPictureElement?: Element; exitPictureInPicture?: () => Promise<void> };
+                  if (doc.pictureInPictureElement) await doc.exitPictureInPicture?.();
+                  else await (v as HTMLVideoElement & { requestPictureInPicture?: () => Promise<void> }).requestPictureInPicture?.();
+                } catch { /* ignore */ }
+              }}
+              aria-label="Picture in picture"
+              className="flex items-center gap-1 rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75"
+            >
+              <PictureInPicture2 className="h-3.5 w-3.5" />
+              <span className="text-xs font-bold">PiP</span>
+            </button>
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); void toggleRotate(); }}
+              aria-label="Rotate screen"
+              className="flex items-center gap-1 rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75"
+            >
+              <Smartphone className="h-3.5 w-3.5" />
+              <span className="text-xs font-bold">Rotate</span>
+            </button>
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); void toggleFullscreen(); }}
+              aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+              className="flex items-center gap-1 rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75"
+            >
+              {isFullscreen ? <Minimize className="h-3.5 w-3.5" /> : <Maximize className="h-3.5 w-3.5" />}
+              <span className="text-xs font-bold">{isFullscreen ? "Exit" : "Full"}</span>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
+
   );
 };
 

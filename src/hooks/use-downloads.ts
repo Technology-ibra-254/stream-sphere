@@ -1,28 +1,9 @@
-import { registerPlugin } from "@capacitor/core";
 import { Capacitor } from "@capacitor/core";
+import { Filesystem, Directory } from "@capacitor/filesystem";
 import { useCallback, useEffect, useState } from "react";
+import { putBlob, deleteBlob, OFFLINE_IDB_PREFIX } from "@/services/offline-storage";
 
 const isNative = Capacitor.isNativePlatform();
-
-/* ---------------- Plugins ---------------- */
-
-const DownloadPlugin = registerPlugin<{
-  downloadMovie(options: {
-    url: string;
-    filename: string;
-  }): Promise<{
-    downloadId: number;
-  }>;
-}>("DownloadPlugin");
-
-const OfflinePlugin = registerPlugin<{
-  movieExists(options: {
-    filename: string;
-  }): Promise<{
-    exists: boolean;
-    path: string;
-  }>;
-}>("OfflinePlugin");
 
 /* ---------------- Types ---------------- */
 
@@ -40,6 +21,9 @@ export interface DownloadItem {
   season?: number;
 
   episode?: number;
+
+  /** PlexHD detailPath — required to route offline playback back through /p/watch. */
+  plexDetailPath?: string;
 
   quality: number;
 
@@ -66,7 +50,8 @@ export interface DownloadItem {
     | "downloading"
     | "paused"
     | "done"
-    | "error";
+    | "error"
+    | "cloud";
 
   error?: string;
 }
@@ -101,6 +86,12 @@ function emit() {
   listeners.forEach((listener) => listener(state));
 }
 
+function syncItem(id: string) {
+  const item = state.find((d) => d.id === id);
+  if (!item || item.status === "cloud") return;
+  void import("@/services/downloads-sync").then((m) => m.queueRemoteDownload(item));
+}
+
 function update(id: string, patch: Partial<DownloadItem>) {
   state = state.map((item) =>
     item.id === id
@@ -112,6 +103,7 @@ function update(id: string, patch: Partial<DownloadItem>) {
   );
 
   emit();
+  syncItem(id);
 }
 
 /* ---------------- Helpers ---------------- */
@@ -130,64 +122,100 @@ export function formatBytes(bytes: number) {
 
 /* ---------------- Download Engine ---------------- */
 
-async function startDownload(item: DownloadItem) {
+// Partial chunk store keyed by download id — kept in memory so a network
+// blip can be resumed from where we left off (Range: bytes=received-)
+// without re-downloading what we already have.
+const partialChunks: Map<string, Uint8Array[]> = new Map();
+// Active abort controllers keyed by download id — enables pause on the web.
+const abortControllers: Map<string, AbortController> = new Map();
+
+async function startDownload(item: DownloadItem, resume = false) {
 
   update(item.id, {
     status: "downloading",
-    progress: 0,
+    ...(resume ? {} : { progress: 0, received: 0, total: 0 }),
+    error: undefined,
   });
+
+  const current = state.find((d) => d.id === item.id) ?? item;
+  const resumeFrom = resume ? current.received || 0 : 0;
+  if (!resume) partialChunks.delete(item.id);
 
   try {
 
     if (isNative) {
 
-      await DownloadPlugin.downloadMovie({
-        url: item.url,
-        filename: item.filename,
-      });
+      const progressListener = await Filesystem.addListener(
+        "progress",
+        (event: { url: string; bytes: number; contentLength: number }) => {
+          if (event.url !== item.url) return;
+          update(item.id, {
+            received: event.bytes,
+            total: event.contentLength,
+            progress: event.contentLength
+              ? event.bytes / event.contentLength
+              : 0,
+          });
+        }
+      );
 
-      const waitForDownload = async () => {
-
-        const result = await OfflinePlugin.movieExists({
-          filename: item.filename,
+      try {
+        const result = await Filesystem.downloadFile({
+          url: item.url,
+          path: item.filename,
+          directory: Directory.Documents,
+          progress: true,
         });
 
-        if (result.exists) {
-
-          update(item.id, {
-            status: "done",
-            progress: 1,
-            localPath: result.path,
-            downloadedAt: Date.now(),
-          });
-
-          return;
-        }
-
-        setTimeout(waitForDownload, 2000);
-      };
-
-      waitForDownload();
+        update(item.id, {
+          status: "done",
+          progress: 1,
+          localPath: result.path ?? "",
+          downloadedAt: Date.now(),
+        });
+      } finally {
+        await progressListener.remove();
+      }
 
       return;
     }
 
-    /* ---------- Web fallback ---------- */
+    /* ---------- Web fallback with range-resume ---------- */
 
-    const response = await fetch(item.url);
+    const headers: Record<string, string> = {};
+    if (resumeFrom > 0) headers.Range = `bytes=${resumeFrom}-`;
+    const controller = new AbortController();
+    abortControllers.set(item.id, controller);
+    const response = await fetch(item.url, { headers, signal: controller.signal });
 
     if (!response.ok || !response.body) {
+      // If server ignored/refused the Range request, restart from scratch.
+      if (resumeFrom > 0 && response.status !== 206) {
+        partialChunks.delete(item.id);
+        update(item.id, { received: 0, progress: 0 });
+        return startDownload(item, false);
+      }
       throw new Error("Unable to download movie.");
     }
 
-    const total =
-      Number(response.headers.get("content-length")) || 0;
+    const partialContent = response.status === 206;
+    const contentLen = Number(response.headers.get("content-length")) || 0;
+    let total = current.total || 0;
+    if (partialContent) {
+      const cr = response.headers.get("content-range"); // bytes X-Y/Z
+      const match = cr?.match(/\/(\d+)/);
+      if (match) total = Number(match[1]);
+    } else if (contentLen) {
+      total = contentLen;
+    }
 
     const reader = response.body.getReader();
 
-    let received = 0;
-
-    const chunks: Uint8Array[] = [];
+    const chunks: Uint8Array[] = partialContent
+      ? (partialChunks.get(item.id) ?? [])
+      : [];
+    partialChunks.set(item.id, chunks);
+    let received = partialContent ? resumeFrom : 0;
 
     while (true) {
 
@@ -211,24 +239,55 @@ async function startDownload(item: DownloadItem) {
       }
     }
 
+    // Assemble the fetched blob.
+    const blob = new Blob(chunks as BlobPart[], { type: "video/mp4" });
+
+    // Persist the blob to IndexedDB so it can be played back offline
+    // through the iBlix VideoPlayer even after the tab is closed.
+    await putBlob(item.id, blob);
+
+    // Also trigger a browser "Save As" so the user has a copy in their
+    // OS downloads folder (best-effort — some in-app browsers block this).
+    try {
+      const objectUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = objectUrl;
+      a.download = item.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    } catch { /* ignore — offline copy in IDB is what matters */ }
+
+    partialChunks.delete(item.id);
+
     update(item.id, {
       status: "done",
       progress: 1,
       received,
       total,
+      localPath: `${OFFLINE_IDB_PREFIX}${item.id}`,
       downloadedAt: Date.now(),
     });
 
   } catch (e) {
 
-    update(item.id, {
-      status: "error",
-      error:
-        e instanceof Error
-          ? e.message
-          : "Download failed",
-    });
+    const cur = state.find((d) => d.id === item.id);
+    // Pause aborts the fetch — keep the paused status set by manager.pause().
+    if (cur?.status === "paused") {
+      // no-op — partial chunks are retained for range-resume via retry()
+    } else {
+      update(item.id, {
+        status: "error",
+        error:
+          e instanceof Error
+            ? e.message
+            : "Download failed",
+      });
+    }
 
+  } finally {
+    abortControllers.delete(item.id);
   }
 
     }
@@ -238,6 +297,14 @@ async function startDownload(item: DownloadItem) {
 export const downloadsManager = {
 
   list: () => state,
+
+  /** Insert a remote-only entry (from another device). Skips if already present. */
+  injectRemote(item: DownloadItem) {
+    if (state.some((d) => d.id === item.id)) return;
+    state = [...state, item];
+    emit();
+  },
+
 
   enqueue(
     meta: Omit<
@@ -273,16 +340,67 @@ export const downloadsManager = {
     state = [item, ...state];
 
     emit();
+    syncItem(item.id);
 
     void startDownload(item);
 
   },
 
+  /** Start (or restart) a download for a cloud-only entry from another device. */
+  rehydrate(id: string) {
+    const item = state.find((d) => d.id === id);
+    if (!item || item.status !== "cloud") return;
+    void startDownload({ ...item, status: "queued", progress: 0, received: 0, total: 0 });
+  },
+
+  /**
+   * Resume/retry a failed or paused download. Uses HTTP Range on the web so
+   * the download continues from where it stopped instead of restarting.
+   */
+  retry(id: string) {
+    const item = state.find((d) => d.id === id);
+    if (!item) return;
+    if (item.status !== "error" && item.status !== "paused") return;
+    void startDownload(item, true);
+  },
+
+  /** Pause an in-flight web download. Native downloads can't be paused mid-flight. */
+  pause(id: string) {
+    const item = state.find((d) => d.id === id);
+    if (!item) return;
+    if (item.status !== "downloading" && item.status !== "queued") return;
+    update(id, { status: "paused" });
+    const controller = abortControllers.get(id);
+    if (controller) {
+      try { controller.abort(); } catch { /* noop */ }
+    }
+  },
+
+  /** Alias for retry — resume a paused download. */
+  resume(id: string) {
+    const item = state.find((d) => d.id === id);
+    if (!item || item.status !== "paused") return;
+    void startDownload(item, true);
+  },
+
+
   remove(id: string) {
 
+    const item = state.find((d) => d.id === id);
     state = state.filter((d) => d.id !== id);
-
     emit();
+
+    // Remove from remote library too.
+    void import("@/services/downloads-sync").then((m) => m.deleteRemoteDownload(id));
+
+    // Purge the underlying file/blob so storage is actually freed.
+    if (item) {
+      if (isNative && item.localPath && !item.localPath.startsWith(OFFLINE_IDB_PREFIX)) {
+        Filesystem.deleteFile({ path: item.filename, directory: Directory.Documents }).catch(() => {});
+      } else {
+        void deleteBlob(id);
+      }
+    }
 
   },
 
@@ -290,9 +408,15 @@ export const downloadsManager = {
 
     if (!isNative) return null;
 
-    return OfflinePlugin.movieExists({
-      filename,
-    });
+    try {
+      const stat = await Filesystem.stat({
+        path: filename,
+        directory: Directory.Documents,
+      });
+      return { exists: true, path: stat.uri };
+    } catch {
+      return { exists: false, path: "" };
+    }
 
   },
 
@@ -300,7 +424,7 @@ export const downloadsManager = {
 
     listeners.add(listener);
 
-    return () => listeners.delete(listener);
+    return () => { listeners.delete(listener); };
 
   },
 
@@ -318,7 +442,7 @@ export function useDownloads() {
     const unsub =
       downloadsManager.subscribe(setItems);
 
-    return unsub;
+    return () => { unsub(); };
 
   }, []);
 
@@ -337,6 +461,22 @@ export function useStorageEstimate() {
     } | null>(null);
 
   const refresh = useCallback(async () => {
+
+    // On native (Android/iOS), use real device storage
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const { Device } = await import("@capacitor/device");
+        const d = await Device.getInfo();
+        const total = (d as any).realDiskTotal ?? (d as any).diskTotal ?? 0;
+        const free = (d as any).realDiskFree ?? (d as any).diskFree ?? 0;
+        if (total > 0) {
+          setInfo({ usage: Math.max(0, total - free), quota: total });
+          return;
+        }
+      } catch (e) {
+        // fall through to browser estimate
+      }
+    }
 
     if (!navigator.storage?.estimate) return;
 

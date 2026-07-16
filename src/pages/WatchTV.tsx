@@ -8,7 +8,7 @@ import VideoPlayer from "@/components/VideoPlayer";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTVDetails, useSeasonEpisodes, useSimilarTV } from "@/hooks/use-tmdb";
-import { posterUrl } from "@/lib/tmdb";
+import { posterUrl, backdropUrl } from "@/lib/tmdb";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
 import { DownloadSheet } from "@/components/DownloadSheet";
 
@@ -29,6 +29,7 @@ const WatchTV = () => {
   const inList = show ? isInWatchlist(show.id, "tv") : false;
   const [showTop, setShowTop] = useState(false);
   const [showDownload, setShowDownload] = useState(false);
+  const [downloadEp, setDownloadEp] = useState<{ season: number; episode: number; name?: string } | null>(null);
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 300);
@@ -49,9 +50,41 @@ const WatchTV = () => {
 
   const playEpisode = (s: number, e: number) => {
     setSearchParams({ s: String(s), e: String(e) });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // Compute the next episode: next in season, or E1 of next season.
+  const currentEpNum = Number(episode);
+  const currentSeasonNum = Number(season);
+  const epList = episodes.data?.episodes ?? [];
+  const nextInSeason = epList.find((e) => e.episode_number === currentEpNum + 1);
+  const nextSeasonMeta = show?.seasons
+    ?.filter((s) => s.season_number > 0)
+    .sort((a, b) => a.season_number - b.season_number)
+    .find((s) => s.season_number === currentSeasonNum + 1);
 
+  const nextEpisodeInfo = nextInSeason
+    ? {
+        season: currentSeasonNum,
+        episode: nextInSeason.episode_number,
+        name: nextInSeason.name,
+        still: nextInSeason.still_path ? posterUrl(nextInSeason.still_path, "w300") : null,
+        overview: nextInSeason.overview,
+      }
+    : nextSeasonMeta
+    ? {
+        season: nextSeasonMeta.season_number,
+        episode: 1,
+        name: `Season ${nextSeasonMeta.season_number} premiere`,
+        still: nextSeasonMeta.poster_path ? posterUrl(nextSeasonMeta.poster_path, "w300") : null,
+        overview: nextSeasonMeta.overview,
+      }
+    : null;
+
+  const handlePlayNext = () => {
+    if (nextInSeason) playEpisode(currentSeasonNum, nextInSeason.episode_number);
+    else if (nextSeasonMeta) playEpisode(nextSeasonMeta.season_number, 1);
+  };
 
   if (isLoading) {
     return (
@@ -77,9 +110,21 @@ const WatchTV = () => {
           tmdbId={show.id}
           type="tv"
           title={show.name || ""}
+          originalTitle={(show as { original_name?: string }).original_name}
           year={(show.first_air_date || "").slice(0, 4)}
           season={Number(season)}
           episode={Number(episode)}
+          posterUrl={
+            currentEp?.still_path
+              ? posterUrl(currentEp.still_path, "w780")
+              : show.backdrop_path
+              ? backdropUrl(show.backdrop_path)
+              : posterUrl(show.poster_path)
+          }
+          nextEpisode={nextEpisodeInfo}
+          onPlayNext={handlePlayNext}
+          seasons={(show.seasons || []).filter((s) => s.season_number > 0).map((s) => s.season_number)}
+          onSelectSeason={(s) => playEpisode(s, 1)}
         />
       </div>
 
@@ -157,6 +202,18 @@ const WatchTV = () => {
                       <p className="text-xs text-muted-foreground line-clamp-2">{ep.overview}</p>
                       {ep.runtime && <p className="text-xs text-muted-foreground mt-1">{ep.runtime} min</p>}
                     </div>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDownloadEp({ season: Number(season), episode: ep.episode_number, name: ep.name });
+                        setShowDownload(true);
+                      }}
+                      className="flex-shrink-0 self-center w-9 h-9 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground flex items-center justify-center transition-colors"
+                      aria-label={`Download episode ${ep.episode_number}`}
+                      title="Download episode"
+                    >
+                      <Download className="h-4 w-4" />
+                    </button>
                   </div>
                 );
               })}
@@ -168,13 +225,18 @@ const WatchTV = () => {
       </div>
       <DownloadSheet
         open={showDownload}
-        onClose={() => setShowDownload(false)}
+        onClose={() => { setShowDownload(false); setDownloadEp(null); }}
         tmdbId={show.id}
-        title={`${show.name} — S${season}E${episode}`}
+        title={
+          downloadEp
+            ? `${show.name} — S${downloadEp.season}E${downloadEp.episode}${downloadEp.name ? ` · ${downloadEp.name}` : ""}`
+            : `${show.name} — S${season}E${episode}`
+        }
+        originalTitle={(show as { original_name?: string }).original_name}
         posterUrl={poster}
         year={(show.first_air_date || "").slice(0, 4)}
-        season={Number(season)}
-        episode={Number(episode)}
+        season={downloadEp ? downloadEp.season : Number(season)}
+        episode={downloadEp ? downloadEp.episode : Number(episode)}
       />
       {showTop && (
         <button

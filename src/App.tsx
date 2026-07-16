@@ -6,14 +6,16 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { InAppBrowserProvider } from "@/components/InAppBrowser";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import Index from "./pages/Index";
+import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { createIBlixFolder } from "@/services/native/filesystem";
+import UpdateChecker from "@/components/UpdateChecker";
 const Browse = lazy(() => import("./pages/Browse"));
-const MovieDetail = lazy(() => import("./pages/MovieDetail"));
-const SeriesDetail = lazy(() => import("./pages/SeriesDetail"));
-const WatchMovie = lazy(() => import("./pages/WatchMovie"));
-const WatchTV = lazy(() => import("./pages/WatchTV"));
+const PlexMovieDetail = lazy(() => import("./pages/PlexMovieDetail"));
+const PlexSeriesDetail = lazy(() => import("./pages/PlexSeriesDetail"));
+const PlexWatch = lazy(() => import("./pages/PlexWatch"));
 const Search = lazy(() => import("./pages/Search"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Settings = lazy(() => import("./pages/Settings"));
@@ -23,6 +25,9 @@ const Terms = lazy(() => import("./pages/Terms"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Downloads = lazy(() => import("./pages/Downloads"));
 const Me = lazy(() => import("./pages/Me"));
+const Premium = lazy(() => import("./pages/Premium"));
+const Admin = lazy(() => import("./pages/Admin"));
+const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -32,7 +37,7 @@ const queryClient = new QueryClient({
 
 const Loading = () => (
   <div className="min-h-screen bg-background flex items-center justify-center">
-    <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+    <LoadingSpinner size="lg" variant="primary" />
   </div>
 );
 
@@ -43,6 +48,8 @@ const App = () => {
     document.documentElement.classList.add("dark");
 
     const initializeApp = async () => {
+      if (!Capacitor.isNativePlatform()) return;
+
       try {
         await LocalNotifications.requestPermissions();
         await createIBlixFolder();
@@ -60,15 +67,17 @@ const App = () => {
           <TooltipProvider>
             <Toaster />
             <Sonner />
+            <UpdateChecker />
             <BrowserRouter>
               <Suspense fallback={<Loading />}>
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/browse" element={<Browse />} />
-                  <Route path="/movie/:id" element={<MovieDetail />} />
-                  <Route path="/series/:id" element={<SeriesDetail />} />
-                  <Route path="/watch/movie/:id" element={<WatchMovie />} />
-                  <Route path="/watch/tv/:id" element={<WatchTV />} />
+                  {/* Legacy TMDB routes removed — content now flows exclusively through PlexHD */}
+                  <Route path="/p/movie/:detailPath" element={<PlexMovieDetail />} />
+                  <Route path="/p/tv/:detailPath" element={<PlexSeriesDetail />} />
+                  <Route path="/p/watch/movie/:detailPath" element={<PlexWatch mediaType="movie" />} />
+                  <Route path="/p/watch/tv/:detailPath" element={<PlexWatch mediaType="tv" />} />
                   <Route path="/search" element={<Search />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/settings" element={<Settings />} />
@@ -77,6 +86,9 @@ const App = () => {
                   <Route path="/terms" element={<Terms />} />
                   <Route path="/downloads" element={<Downloads />} />
                   <Route path="/me" element={<Me />} />
+                  <Route path="/premium" element={<Premium />} />
+                  <Route path="/admin" element={<Admin />} />
+                  <Route path="/payment/success" element={<PaymentSuccess />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>

@@ -1,139 +1,317 @@
 import { App as CapacitorApp } from "@capacitor/app";
 import { Dialog } from "@capacitor/dialog";
 import { Capacitor } from "@capacitor/core";
-import { useState } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { Flame, Popcorn, Crown, PlayCircle, Rocket, MonitorPlay, Compass } from "lucide-react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef, useMemo, type ReactNode } from "react";
+import {
+  Flame, Crown, MonitorPlay, Globe2, Layers, Shuffle, Star,
+  Swords, Skull, Rocket, Ghost, Mountain, Gavel, Fingerprint, Castle,
+  Laugh, Palette, Heart, Drama,
+} from "lucide-react";
 import Navbar from "@/components/Navbar";
-import HeroSlider from "@/components/HeroSlider";
-import MovieRow from "@/components/MovieRow";
-import MovieCard from "@/components/MovieCard";
+import PlexHero from "@/components/PlexHero";
+import PlexRow from "@/components/PlexRow";
+import PlexCard from "@/components/PlexCard";
 import ContinueWatchingRow from "@/components/ContinueWatchingRow";
+import GoPremiumBanner from "@/components/GoPremiumBanner";
 import BottomNav from "@/components/BottomNav";
 
 import { SplashScreen } from "@/components/SplashScreen";
 import { OnboardingScreen, shouldShowOnboarding } from "@/components/OnboardingScreen";
-import { useTrending, usePopularMovies, useTopRated, useNowPlaying, useUpcoming, usePopularTV } from "@/hooks/use-tmdb";
-import { getTrending, type Movie, type PageResult } from "@/lib/tmdb";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useEffect, useRef } from "react";
+import {
+  usePlexHome,
+  usePlexTrending,
+  usePlexRanking,
+  usePlexByGenreInfinite,
+  usePlexByCountryInfinite,
+  type PlexItem,
+} from "@/hooks/use-plexhd";
+import { getCachedThumb, setCachedThumb } from "@/lib/category-thumb-cache";
 
 const SPLASH_SHOWN_KEY = "iblix_splash_shown";
 
 const Index = () => {
   const [showSplash, setShowSplash] = useState(() => !sessionStorage.getItem(SPLASH_SHOWN_KEY));
   const [showOnboarding, setShowOnboarding] = useState(false);
-useEffect(() => {
-  if (!Capacitor.isNativePlatform()) return;
 
-  const listener = CapacitorApp.addListener("backButton", async ({ canGoBack }) => {
-    if (canGoBack) return;
-
-    const { value } = await Dialog.confirm({
-      title: "Exit iBlix",
-      message: "Are you sure you want to exit the app?",
-      okButtonTitle: "Exit",
-      cancelButtonTitle: "Cancel",
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    const listener = CapacitorApp.addListener("backButton", async ({ canGoBack }) => {
+      if (canGoBack) return;
+      const { value } = await Dialog.confirm({
+        title: "Exit iBlix",
+        message: "Are you sure you want to exit the app?",
+        okButtonTitle: "Exit",
+        cancelButtonTitle: "Cancel",
+      });
+      if (value) CapacitorApp.exitApp();
     });
+    return () => { listener.then((l) => l.remove()); };
+  }, []);
 
-    if (value) {
-      CapacitorApp.exitApp();
-    }
-  });
-
-  return () => {
-    listener.then((l) => l.remove());
-  };
-}, []);
   const handleSplashComplete = () => {
     setShowSplash(false);
     sessionStorage.setItem(SPLASH_SHOWN_KEY, "true");
     if (shouldShowOnboarding()) setShowOnboarding(true);
   };
 
-  const trending = useTrending();
-  const popular = usePopularMovies();
-  const topRated = useTopRated();
-  const nowPlaying = useNowPlaying();
-  const upcoming = useUpcoming();
-  const popularTV = usePopularTV();
+  const home = usePlexHome();
+  const trending = usePlexTrending();
+  const topMovies = usePlexRanking("movie");
+  const topSeries = usePlexRanking("tv");
 
-  // Infinite "Discover" feed
-  const discover = useInfiniteQuery<PageResult<Movie>>({
-    queryKey: ["discover-feed"],
-    queryFn: ({ pageParam = 1 }) => getTrending(String(pageParam)),
-    initialPageParam: 1,
-    getNextPageParam: (last) => (last.page < last.total_pages ? last.page + 1 : undefined),
+  const action = usePlexByGenreInfinite(1, "Action");
+  const comedy = usePlexByGenreInfinite(1, "Comedy");
+  const horror = usePlexByGenreInfinite(1, "Horror");
+  const romance = usePlexByGenreInfinite(1, "Romance");
+  const thriller = usePlexByGenreInfinite(1, "Thriller");
+  const sciFi = usePlexByGenreInfinite(1, "Sci-Fi");
+  const animation = usePlexByGenreInfinite(1, "Animation");
+  const adventure = usePlexByGenreInfinite(1, "Adventure");
+  const crime = usePlexByGenreInfinite(1, "Crime");
+  const mystery = usePlexByGenreInfinite(1, "Mystery");
+  const fantasy = usePlexByGenreInfinite(1, "Fantasy");
+
+  const seriesDrama = usePlexByGenreInfinite(2, "Drama");
+  const seriesComedy = usePlexByGenreInfinite(2, "Comedy");
+  const seriesAction = usePlexByGenreInfinite(2, "Action");
+  const seriesMystery = usePlexByGenreInfinite(2, "Mystery");
+
+  const fromUS = usePlexByCountryInfinite(1, "United States");
+  const fromIndia = usePlexByCountryInfinite(1, "India");
+  const fromKorea = usePlexByCountryInfinite(2, "Korea");
+  const fromNigeria = usePlexByCountryInfinite(1, "Nigeria");
+
+  // Flatten `useInfiniteQuery` pages into a single array of items.
+  const flat = (q: { data?: { pages?: { items?: PlexItem[] }[] } }): PlexItem[] =>
+    q.data?.pages?.flatMap((p) => p.items ?? []) ?? [];
+
+  // Build a diversified "Mixed Picks" pool by interleaving across genres so no
+  // single genre (e.g. Romance) dominates the visible cards.
+  const mixedPicks = (() => {
+    const seen = new Set<string>();
+    const pools: PlexItem[][] = [
+      flat(action), flat(thriller), flat(sciFi), flat(adventure),
+      flat(crime), flat(mystery), flat(fantasy), flat(horror),
+      flat(comedy), flat(animation),
+    ];
+    const out: PlexItem[] = [];
+    const max = Math.max(0, ...pools.map((p) => p.length));
+    for (let i = 0; i < max; i++) {
+      for (const pool of pools) {
+        const it = pool[i];
+        if (it && !seen.has(it.detailPath)) {
+          seen.add(it.detailPath);
+          out.push(it);
+        }
+      }
+    }
+    return out;
+  })();
+
+  // Hero shows the latest, trending, and popular titles interleaved so each
+  // slide is clearly categorized with a badge.
+  const heroItems = (() => {
+    const seen = new Set<string>();
+    const out: { item: PlexItem; badge: "Latest" | "Trending" | "Popular" }[] = [];
+    const pools: { pool: PlexItem[]; badge: "Latest" | "Trending" | "Popular" }[] = [
+      { pool: home.data ?? [], badge: "Latest" },
+      { pool: trending.data ?? [], badge: "Trending" },
+      { pool: [...(topMovies.data ?? []), ...(topSeries.data ?? [])], badge: "Popular" },
+    ];
+    const max = Math.max(0, ...pools.map((p) => p.pool.length));
+    for (let i = 0; i < max; i++) {
+      for (const { pool, badge } of pools) {
+        const it = pool[i];
+        if (it && !seen.has(it.detailPath)) {
+          seen.add(it.detailPath);
+          out.push({ item: it, badge });
+        }
+      }
+    }
+    return out;
+  })();
+
+  // Helper to wire an infinite-query hook into a PlexRow with endless scroll.
+  const rowProps = (q: ReturnType<typeof usePlexByGenreInfinite>) => ({
+    items: flat(q),
+    isLoading: q.isLoading,
+    onLoadMore: () => q.fetchNextPage(),
+    hasMore: !!q.hasNextPage,
+    isFetchingMore: q.isFetchingNextPage,
   });
 
-  const sentinelRef = useRef<HTMLDivElement>(null);
+  // Use the first item's artwork as a "live" category icon when available.
+  // Falls back to the persisted thumbnail from a previous session so the tiny
+  // poster next to each category title renders instantly instead of popping in
+  // after the API resolves. Refreshes the cache whenever a fresh URL arrives.
+  const firstImage = (key: string, items: PlexItem[] | undefined) => {
+    const fresh = items?.[0]?.imageUrl;
+    if (fresh) setCachedThumb(key, fresh);
+    return fresh ?? getCachedThumb(key);
+  };
+
+  // Progressive vertical endless scroll: render an initial batch of rows and
+  // reveal more as the sentinel enters the viewport.
+  const rows: { key: string; node: ReactNode }[] = [
+    { key: "trending", node: <PlexRow title="Trending Now" icon={<Flame className="h-5 w-5 text-primary" />} iconImage={firstImage("trending", trending.data)} items={trending.data} isLoading={trending.isLoading} /> },
+    { key: "mixed", node: <PlexRow title="Mixed Picks" icon={<Shuffle className="h-5 w-5 text-primary" />} iconImage={firstImage("mixed", mixedPicks)} items={mixedPicks} isLoading={action.isLoading && thriller.isLoading} /> },
+    { key: "featured", node: <PlexRow title="Featured" icon={<Star className="h-5 w-5 text-primary" />} iconImage={firstImage("featured", home.data)} items={home.data} isLoading={home.isLoading} /> },
+    { key: "top-movies", node: <PlexRow title="Top Movies" icon={<Crown className="h-5 w-5 text-primary" />} iconImage={firstImage("top-movies", topMovies.data)} items={topMovies.data} isLoading={topMovies.isLoading} /> },
+    { key: "top-series", node: <PlexRow title="Top Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} iconImage={firstImage("top-series", topSeries.data)} items={topSeries.data} isLoading={topSeries.isLoading} /> },
+    { key: "action", node: <PlexRow title="Action" icon={<Swords className="h-5 w-5 text-primary" />} iconImage={firstImage("action", flat(action))} {...rowProps(action)} /> },
+    { key: "thriller", node: <PlexRow title="Thriller" icon={<Skull className="h-5 w-5 text-primary" />} iconImage={firstImage("thriller", flat(thriller))} {...rowProps(thriller)} /> },
+    { key: "sci-fi", node: <PlexRow title="Sci-Fi" icon={<Rocket className="h-5 w-5 text-primary" />} iconImage={firstImage("sci-fi", flat(sciFi))} {...rowProps(sciFi)} /> },
+    { key: "horror", node: <PlexRow title="Horror" icon={<Ghost className="h-5 w-5 text-primary" />} iconImage={firstImage("horror", flat(horror))} {...rowProps(horror)} /> },
+    { key: "adventure", node: <PlexRow title="Adventure" icon={<Mountain className="h-5 w-5 text-primary" />} iconImage={firstImage("adventure", flat(adventure))} {...rowProps(adventure)} /> },
+    { key: "crime", node: <PlexRow title="Crime" icon={<Gavel className="h-5 w-5 text-primary" />} iconImage={firstImage("crime", flat(crime))} {...rowProps(crime)} /> },
+    { key: "mystery", node: <PlexRow title="Mystery" icon={<Fingerprint className="h-5 w-5 text-primary" />} iconImage={firstImage("mystery", flat(mystery))} {...rowProps(mystery)} /> },
+    { key: "fantasy", node: <PlexRow title="Fantasy" icon={<Castle className="h-5 w-5 text-primary" />} iconImage={firstImage("fantasy", flat(fantasy))} {...rowProps(fantasy)} /> },
+    { key: "comedy", node: <PlexRow title="Comedy" icon={<Laugh className="h-5 w-5 text-primary" />} iconImage={firstImage("comedy", flat(comedy))} {...rowProps(comedy)} /> },
+    { key: "animation", node: <PlexRow title="Animation" icon={<Palette className="h-5 w-5 text-primary" />} iconImage={firstImage("animation", flat(animation))} {...rowProps(animation)} /> },
+    { key: "romance", node: <PlexRow title="Romance" icon={<Heart className="h-5 w-5 text-primary" />} iconImage={firstImage("romance", flat(romance))} {...rowProps(romance)} /> },
+    { key: "drama-series", node: <PlexRow title="Drama Series" icon={<Drama className="h-5 w-5 text-primary" />} iconImage={firstImage("drama-series", flat(seriesDrama))} {...rowProps(seriesDrama)} /> },
+    { key: "action-series", node: <PlexRow title="Action Series" icon={<Swords className="h-5 w-5 text-primary" />} iconImage={firstImage("action-series", flat(seriesAction))} {...rowProps(seriesAction)} /> },
+    { key: "mystery-series", node: <PlexRow title="Mystery Series" icon={<Fingerprint className="h-5 w-5 text-primary" />} iconImage={firstImage("mystery-series", flat(seriesMystery))} {...rowProps(seriesMystery)} /> },
+    { key: "comedy-series", node: <PlexRow title="Comedy Series" icon={<Laugh className="h-5 w-5 text-primary" />} iconImage={firstImage("comedy-series", flat(seriesComedy))} {...rowProps(seriesComedy)} /> },
+    { key: "from-us", node: <PlexRow title="From the United States" icon={<Globe2 className="h-5 w-5 text-primary" />} iconImage={firstImage("from-us", flat(fromUS))} {...rowProps(fromUS)} /> },
+    { key: "from-india", node: <PlexRow title="From India" icon={<Globe2 className="h-5 w-5 text-primary" />} iconImage={firstImage("from-india", flat(fromIndia))} {...rowProps(fromIndia)} /> },
+    { key: "from-korea", node: <PlexRow title="From Korea" icon={<Globe2 className="h-5 w-5 text-primary" />} iconImage={firstImage("from-korea", flat(fromKorea))} {...rowProps(fromKorea)} /> },
+    { key: "from-nigeria", node: <PlexRow title="From Nigeria" icon={<Globe2 className="h-5 w-5 text-primary" />} iconImage={firstImage("from-nigeria", flat(fromNigeria))} {...rowProps(fromNigeria)} /> },
+  ];
+
+  const INITIAL_ROWS = 4;
+  const STEP = 3;
+  const [visibleCount, setVisibleCount] = useState(INITIAL_ROWS);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
     const el = sentinelRef.current;
     if (!el) return;
-    const obs = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting && discover.hasNextPage && !discover.isFetchingNextPage) {
-        discover.fetchNextPage();
-      }
-    }, { rootMargin: "400px" });
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [discover.hasNextPage, discover.isFetchingNextPage, discover.fetchNextPage]);
+    if (visibleCount >= rows.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setVisibleCount((n) => Math.min(rows.length, n + STEP));
+        }
+      },
+      { rootMargin: "600px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [visibleCount, rows.length]);
 
-  const heroMovie = trending.data?.results?.[0];
-  const heroBackdrop = heroMovie?.backdrop_path;
+  // ---- Endless 2-column card grid, shown once all category rows are revealed ----
+  // Romance intentionally excluded from the grid pool to keep the "More to Explore"
+  // section balanced — it has its own dedicated row above.
+  const allInfinite = [
+    action, thriller, sciFi, horror, adventure, crime, mystery, fantasy,
+    comedy, animation,
+    seriesDrama, seriesComedy, seriesAction, seriesMystery,
+    fromUS, fromIndia, fromKorea, fromNigeria,
+  ];
+
+  const gridPool = useMemo(() => {
+    const seen = new Set<string>();
+    const pools = allInfinite.map(flat);
+    const out: PlexItem[] = [];
+    const max = Math.max(0, ...pools.map((p) => p.length));
+    for (let i = 0; i < max; i++) {
+      for (const pool of pools) {
+        const it = pool[i];
+        if (it && !seen.has(it.detailPath)) {
+          seen.add(it.detailPath);
+          out.push(it);
+        }
+      }
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, allInfinite.map((q) => q.data));
+
+  const gridSentinelRef = useRef<HTMLDivElement | null>(null);
+  const gridActive = visibleCount >= rows.length;
+  const anyHasMore = allInfinite.some((q) => q.hasNextPage);
+  const anyFetching = allInfinite.some((q) => q.isFetchingNextPage);
+
+  useEffect(() => {
+    if (!gridActive) return;
+    const el = gridSentinelRef.current;
+    if (!el) return;
+    if (!anyHasMore) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        // Trigger fetchNextPage on a few queries at a time to keep the grid growing
+        // without hammering the proxy.
+        let fired = 0;
+        for (const q of allInfinite) {
+          if (fired >= 4) break;
+          if (q.hasNextPage && !q.isFetchingNextPage) {
+            q.fetchNextPage();
+            fired++;
+          }
+        }
+      },
+      { rootMargin: "800px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gridActive, anyHasMore, anyFetching, gridPool.length]);
+
+  // Splash waits until initial featured/trending data is in cache so the
+  // home screen appears fully populated rather than skeletons behind the fade.
+  const contentReady =
+    !home.isLoading && !trending.isLoading &&
+    ((home.data?.length ?? 0) > 0 || (trending.data?.length ?? 0) > 0);
 
   return (
     <>
-      {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
+      {showSplash && <SplashScreen ready={contentReady} onComplete={handleSplashComplete} />}
       {showOnboarding && <OnboardingScreen onComplete={() => setShowOnboarding(false)} />}
       <div className="relative min-h-screen bg-background">
-
+        {/* Top-of-page dark gradient fading toward center — page-level, not the hero card */}
+        <div className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[60vh] bg-[radial-gradient(ellipse_at_top_left,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.42)_45%,transparent_78%)]" />
+        {/* Left-side dark gradient fading toward center — page-level, behind rows */}
+        <div className="pointer-events-none fixed inset-y-0 left-0 z-0 w-[45vw] bg-[radial-gradient(ellipse_at_left,rgba(0,0,0,0.82)_0%,rgba(0,0,0,0.38)_45%,transparent_72%)]" />
 
         <Navbar />
 
-        <HeroSlider movies={trending.data?.results || []} />
-        <div className="relative z-10 mt-4 space-y-2 pb-8">
-          <ContinueWatchingRow />
-          <MovieRow title="Trending Now" icon={<Flame className="h-5 w-5 text-primary" />} movies={trending.data?.results} isLoading={trending.isLoading} />
-          <MovieRow title="Popular Movies" icon={<Popcorn className="h-5 w-5 text-primary" />} movies={popular.data?.results} isLoading={popular.isLoading} />
-          <MovieRow title="Top Rated" icon={<Crown className="h-5 w-5 text-primary" />} movies={topRated.data?.results} isLoading={topRated.isLoading} />
-          <MovieRow title="Now Playing" icon={<PlayCircle className="h-5 w-5 text-primary" />} movies={nowPlaying.data?.results} isLoading={nowPlaying.isLoading} />
-          <MovieRow title="Coming Soon" icon={<Rocket className="h-5 w-5 text-primary" />} movies={upcoming.data?.results} isLoading={upcoming.isLoading} />
-          <MovieRow title="Popular TV Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} movies={popularTV.data?.results} isLoading={popularTV.isLoading} />
-        </div>
+        <PlexHero items={heroItems ?? []} />
 
-        {/* Endless discover grid */}
-        <section className="px-4 sm:px-6 pb-24 max-w-7xl mx-auto">
-          <h2 className="text-lg sm:text-xl font-extrabold text-foreground mb-3 flex items-center gap-2">
-            <Compass className="h-5 w-5 text-primary" /> Keep Exploring
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
-            {discover.data?.pages.flatMap((p) => p.results).map((m, i) => (
-              <motion.div
-                key={`${m.id}-${i}`}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, delay: (i % 12) * 0.02 }}
-                className="w-full"
-              >
-                <MovieCard movie={m} />
-              </motion.div>
-            ))}
-            {(discover.isFetching || discover.isFetchingNextPage) &&
-              Array.from({ length: 12 }).map((_, i) => (
-                <Skeleton key={`s-${i}`} className="aspect-[2/3] rounded-xl" />
-              ))}
-          </div>
-          <div ref={sentinelRef} className="h-12 flex items-center justify-center mt-4">
-            {discover.isFetchingNextPage && (
-              <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-            )}
-            {!discover.hasNextPage && discover.data && (
-              <p className="text-xs text-muted-foreground font-bold">You're all caught up</p>
-            )}
-          </div>
-        </section>
+        <div className="relative z-10 mt-4 space-y-2 pb-24">
+          <GoPremiumBanner />
+          <ContinueWatchingRow />
+
+          {rows.slice(0, visibleCount).map((r) => (
+            <div key={r.key}>{r.node}</div>
+          ))}
+
+          {visibleCount < rows.length && (
+            <div ref={sentinelRef} className="h-16 flex items-center justify-center">
+              <div className="h-6 w-6 rounded-full border-2 border-primary/40 border-t-primary animate-spin" />
+            </div>
+          )}
+
+          {gridActive && gridPool.length > 0 && (
+            <section className="px-4 sm:px-6 max-w-7xl mx-auto pt-8">
+              <div className="flex items-center gap-2 mb-4">
+                <Layers className="h-5 w-5 text-primary" />
+                <h2 className="text-xl font-extrabold text-foreground">More to Explore</h2>
+              </div>
+              <div className="grid grid-cols-2 gap-4 sm:gap-5">
+                {gridPool.map((item) => (
+                  <PlexCard key={item.detailPath} item={item} />
+                ))}
+              </div>
+              {anyHasMore && (
+                <div ref={gridSentinelRef} className="h-20 flex items-center justify-center">
+                  <div className="h-6 w-6 rounded-full border-2 border-primary/40 border-t-primary animate-spin" />
+                </div>
+              )}
+            </section>
+          )}
+        </div>
 
         <BottomNav />
       </div>
