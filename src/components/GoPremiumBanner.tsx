@@ -20,7 +20,7 @@ const GoPremiumBanner = () => {
         <span className="pointer-events-none absolute -left-8 -top-8 h-32 w-32 rounded-full bg-primary/30 blur-3xl" />
 
         {/* Crown badge */}
-        <span className="relative flex-shrink-0 h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-gradient-to-br from-red-500 via-orange-500 to-yellow-400 flex items-center justify-center shadow-lg shadow-primary/40">
+        <span className="relative flex-shrink-0 h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-primary flex items-center justify-center shadow-lg shadow-primary/40">
           <Crown className="h-6 w-6 sm:h-7 sm:w-7 text-white fill-white/90" strokeWidth={2} />
         </span>
 
