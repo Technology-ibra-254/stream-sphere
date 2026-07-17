@@ -128,7 +128,7 @@ const Profile = () => {
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(90% 70% at 8% 108%, hsl(0 85% 50% / 0.85) 0%, hsl(0 80% 38% / 0.55) 22%, hsl(0 70% 22% / 0.28) 48%, transparent 72%)",
+              "radial-gradient(90% 70% at 8% 108%, hsl(357 95% 55% / 0.85) 0%, hsl(357 95% 47% / 0.55) 22%, hsl(357 95% 30% / 0.28) 48%, transparent 72%)",
           }}
         />
         <div
