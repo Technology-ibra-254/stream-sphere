@@ -121,7 +121,7 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
                 className="h-full"
                 style={{
                   width: `${pct}%`,
-                  background: "linear-gradient(90deg, hsl(0 85% 55%), hsl(20 95% 55%), hsl(45 100% 55%))",
+                  background: "linear-gradient(90deg, hsl(357 95% 55%), hsl(357 95% 47%))",
                 }}
               />
             </div>
@@ -131,7 +131,7 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
         <button
           onClick={() => navigate("/premium")}
           className="w-full h-10 rounded-xl font-bold text-white text-sm"
-          style={{ background: "linear-gradient(90deg, hsl(0 85% 55%), hsl(20 95% 55%) 50%, hsl(45 100% 55%))" }}
+          style={{ background: "linear-gradient(90deg, hsl(357 95% 55%), hsl(357 95% 47%))" }}
         >
           {isPremium ? "Renew Subscription" : "Upgrade to Premium"}
         </button>
