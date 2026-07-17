@@ -206,7 +206,7 @@ const Me = () => {
         {/* Menu list — iOS grouped style */}
         <div className="rounded-2xl bg-neutral-800/70 px-3.5 mb-4">
           <MenuRow icon={ListChecks} label="My List" value={watchlist.length} tint="bg-red-600" onClick={() => navigate("/me")} />
-          <MenuRow icon={History} label="Watch History" tint="bg-orange-500" onClick={() => navigate("/me")} />
+          <MenuRow icon={History} label="Watch History" tint="bg-primary" onClick={() => navigate("/me")} />
         </div>
 
         <div className="rounded-2xl bg-neutral-800/70 px-3.5 mb-4">

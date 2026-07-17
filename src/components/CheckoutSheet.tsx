@@ -189,7 +189,7 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
               )}
 
               {pendingUrl === "stk" && (
-                <div className="rounded-xl border border-yellow-500/40 bg-yellow-500/10 p-3">
+                <div className="rounded-xl border border-primary/40 bg-primary/10 p-3">
                   <p className="text-xs text-yellow-200 font-semibold">
                     Check your phone and enter your M-PESA PIN to complete payment. Your premium activates automatically once confirmed.
                   </p>
@@ -200,7 +200,7 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
                 onClick={handlePay}
                 disabled={submitting}
                 className="w-full h-12 rounded-2xl font-black text-white text-base disabled:opacity-60 flex items-center justify-center gap-2"
-                style={{ background: "linear-gradient(90deg, hsl(0 85% 55%), hsl(20 95% 55%) 50%, hsl(45 100% 55%))" }}
+                style={{ background: "linear-gradient(90deg, hsl(357 95% 55%), hsl(357 95% 47%))" }}
               >
                 {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
                 {submitting ? "Starting payment..." : `Pay ${formatMoney(plan.priceKes, "KES")}`}

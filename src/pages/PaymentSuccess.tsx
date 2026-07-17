@@ -88,7 +88,7 @@ const PaymentSuccess = () => {
               <div className="mt-6 h-1 rounded-full bg-white/10 overflow-hidden">
                 <motion.div
                   className="h-full"
-                  style={{ background: "linear-gradient(90deg, hsl(0 85% 55%), hsl(20 95% 55%), hsl(45 100% 55%))" }}
+                  style={{ background: "linear-gradient(90deg, hsl(357 95% 55%), hsl(357 95% 47%))" }}
                   initial={{ width: "5%" }}
                   animate={{ width: "95%" }}
                   transition={{ duration: 55, ease: "linear" }}
@@ -111,7 +111,7 @@ const PaymentSuccess = () => {
                 animate={{ scale: 1 }}
                 transition={{ type: "spring", stiffness: 260, damping: 18 }}
                 className="mx-auto h-24 w-24 rounded-full flex items-center justify-center mb-5 relative z-10"
-                style={{ background: "linear-gradient(135deg, hsl(0 85% 55%), hsl(20 95% 55%) 55%, hsl(45 100% 55%))" }}
+                style={{ background: "linear-gradient(135deg, hsl(357 95% 55%), hsl(357 95% 47%))" }}
               >
                 <CheckCircle2 className="h-12 w-12 text-white" strokeWidth={2.4} />
               </motion.div>
@@ -125,7 +125,7 @@ const PaymentSuccess = () => {
               <button
                 onClick={() => navigate("/me")}
                 className="relative z-10 inline-flex items-center gap-2 h-11 px-6 rounded-2xl font-black text-white text-sm"
-                style={{ background: "linear-gradient(90deg, hsl(0 85% 55%), hsl(20 95% 55%) 50%, hsl(45 100% 55%))" }}
+                style={{ background: "linear-gradient(90deg, hsl(357 95% 55%), hsl(357 95% 47%))" }}
               >
                 Go to my dashboard <ArrowRight className="h-4 w-4" />
               </button>
@@ -150,7 +150,7 @@ const PaymentSuccess = () => {
                 <button
                   onClick={() => navigate("/me")}
                   className="h-11 px-5 rounded-2xl font-black text-white text-sm"
-                  style={{ background: "linear-gradient(90deg, hsl(0 85% 55%), hsl(20 95% 55%) 50%, hsl(45 100% 55%))" }}
+                  style={{ background: "linear-gradient(90deg, hsl(357 95% 55%), hsl(357 95% 47%))" }}
                 >
                   Back to profile
                 </button>
@@ -160,7 +160,7 @@ const PaymentSuccess = () => {
 
           {phase === "timeout" && (
             <motion.div key="timeout" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center">
-              <div className="mx-auto h-20 w-20 rounded-full bg-yellow-500/10 border border-yellow-500/40 flex items-center justify-center mb-5">
+              <div className="mx-auto h-20 w-20 rounded-full bg-primary/10 border border-primary/40 flex items-center justify-center mb-5">
                 <Crown className="h-9 w-9 text-yellow-300" />
               </div>
               <h1 className="text-2xl font-black mb-2">Still waiting on confirmation</h1>
@@ -177,7 +177,7 @@ const PaymentSuccess = () => {
                 <button
                   onClick={() => navigate("/me")}
                   className="h-11 px-5 rounded-2xl font-black text-white text-sm"
-                  style={{ background: "linear-gradient(90deg, hsl(0 85% 55%), hsl(20 95% 55%) 50%, hsl(45 100% 55%))" }}
+                  style={{ background: "linear-gradient(90deg, hsl(357 95% 55%), hsl(357 95% 47%))" }}
                 >
                   Go to profile
                 </button>

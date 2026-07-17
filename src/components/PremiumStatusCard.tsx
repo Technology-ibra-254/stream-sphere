@@ -43,7 +43,7 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
         <div className="flex items-start gap-3">
           <div
             className="h-11 w-11 rounded-xl flex items-center justify-center shrink-0"
-            style={{ background: "linear-gradient(135deg, hsl(0 85% 55%), hsl(20 95% 55%) 55%, hsl(45 100% 55%))" }}
+            style={{ background: "linear-gradient(135deg, hsl(357 95% 55%), hsl(357 95% 47%))" }}
           >
             <BadgeCheck className="h-6 w-6 text-white" strokeWidth={2.4} />
           </div>
@@ -75,14 +75,14 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
     >
       <div
         className="h-1"
-        style={{ background: "linear-gradient(90deg, hsl(0 85% 55%), hsl(20 95% 55%), hsl(45 100% 55%))" }}
+        style={{ background: "linear-gradient(90deg, hsl(357 95% 55%), hsl(357 95% 47%))" }}
       />
       <div className="p-4">
         <div className="flex items-center gap-3 mb-3">
           <div
             className="h-10 w-10 rounded-xl flex items-center justify-center"
             style={{ background: isPremium
-              ? "linear-gradient(135deg, hsl(0 85% 55%), hsl(20 95% 55%) 55%, hsl(45 100% 55%))"
+              ? "linear-gradient(135deg, hsl(357 95% 55%), hsl(357 95% 47%))"
               : "rgba(255,255,255,0.08)" }}
           >
             {isPremium
@@ -121,7 +121,7 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
                 className="h-full"
                 style={{
                   width: `${pct}%`,
-                  background: "linear-gradient(90deg, hsl(0 85% 55%), hsl(20 95% 55%), hsl(45 100% 55%))",
+                  background: "linear-gradient(90deg, hsl(357 95% 55%), hsl(357 95% 47%))",
                 }}
               />
             </div>
@@ -131,7 +131,7 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
         <button
           onClick={() => navigate("/premium")}
           className="w-full h-10 rounded-xl font-bold text-white text-sm"
-          style={{ background: "linear-gradient(90deg, hsl(0 85% 55%), hsl(20 95% 55%) 50%, hsl(45 100% 55%))" }}
+          style={{ background: "linear-gradient(90deg, hsl(357 95% 55%), hsl(357 95% 47%))" }}
         >
           {isPremium ? "Renew Subscription" : "Upgrade to Premium"}
         </button>
