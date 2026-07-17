@@ -105,10 +105,7 @@
 
 /* Brand: iBlix wordmark uses the red-to-yellow gradient. */
 .logo-red {
-  background-image: linear-gradient(90deg, hsl(0 85% 55%) 0%, hsl(20 95% 55%) 45%, hsl(45 100% 55%) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent !important;
+  color: hsl(0 75% 38%) !important;
 }
 
 /* Global red -> red-to-yellow gradient overrides.
@@ -117,21 +114,59 @@
  * Opacity variants (bg-primary/20, etc.) are untouched and remain HSL-based tints. */
 @layer utilities {
   .bg-primary {
-    background-image: linear-gradient(90deg, hsl(0 85% 55%) 0%, hsl(20 95% 55%) 45%, hsl(45 100% 55%) 100%) !important;
-    background-color: hsl(15 90% 55%) !important;
+    background: hsl(0 75% 38%) !important;
   }
-  /* Solid warm orange for text/icons. Icons in this app include mask-based
-   * <div>s that paint via currentColor; a gradient-text (transparent color)
-   * would hide them (bottom-nav bug). Solid mid-gradient orange keeps every
-   * SVG icon, mask icon, and small label visible and on-brand. */
-  .text-primary { color: hsl(18 95% 55%) !important; }
-  /* Opt-in gradient text for headlines / hero labels. */
+
+  .text-primary {
+    color: hsl(0 75% 38%) !important;
+  }
+
   .text-gradient-primary {
-    background-image: linear-gradient(90deg, hsl(0 85% 55%) 0%, hsl(20 95% 55%) 45%, hsl(45 100% 55%) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent !important;
+    color: hsl(0 75% 38%) !important;
+    background: none !important;
   }
+
+  .fill-primary {
+    fill: hsl(0 75% 38%) !important;
+  }
+
+  .stroke-primary {
+    stroke: hsl(0 75% 38%) !important;
+  }
+
+  .border-primary {
+    border-color: hsl(0 75% 38%) !important;
+  }
+
+  .from-primary {
+    --tw-gradient-from: hsl(0 75% 38%) !important;
+  }
+
+  .to-primary {
+    --tw-gradient-to: hsl(0 75% 38%) !important;
+  }
+
+  .via-primary {
+    --tw-gradient-via: hsl(0 75% 38%) !important;
+  }
+
+  .bg-red-500,
+  .bg-red-600,
+  .bg-red-700 {
+    background: hsl(0 75% 38%) !important;
+  }
+
+  .ring-red-500,
+  .ring-red-600 {
+    --tw-ring-color: hsl(0 75% 38%) !important;
+  }
+
+  .border-red-500,
+  .border-red-600,
+  .border-red-700 {
+    border-color: hsl(0 75% 38%) !important;
+  }
+}
   .fill-primary { fill: hsl(20 95% 55%) !important; }
   .stroke-primary { stroke: hsl(20 95% 55%) !important; }
   .border-primary { border-color: hsl(20 95% 55%) !important; }
