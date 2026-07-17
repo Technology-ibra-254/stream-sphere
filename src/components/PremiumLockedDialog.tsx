@@ -38,7 +38,7 @@ export const PremiumLockedDialog = ({ open, onClose }: Props) => {
             <div className="relative overflow-hidden rounded-3xl bg-neutral-900 border border-white/10 shadow-2xl">
               <div
                 className="h-1.5 w-full"
-                style={{ background: "linear-gradient(90deg, hsl(0 85% 55%), hsl(20 95% 55%), hsl(45 100% 55%))" }}
+                style={{ background: "linear-gradient(90deg, hsl(357 95% 55%), hsl(357 95% 47%))" }}
               />
               <button
                 onClick={onClose}
@@ -51,7 +51,7 @@ export const PremiumLockedDialog = ({ open, onClose }: Props) => {
               <div className="p-6 pt-8">
                 <div
                   className="mx-auto mb-4 h-14 w-14 rounded-full flex items-center justify-center"
-                  style={{ background: "linear-gradient(135deg, hsl(0 85% 55%), hsl(20 95% 55%) 55%, hsl(45 100% 55%))" }}
+                  style={{ background: "linear-gradient(135deg, hsl(357 95% 55%), hsl(357 95% 47%))" }}
                 >
                   <Crown className="h-7 w-7 text-white" strokeWidth={2.2} />
                 </div>
@@ -67,7 +67,7 @@ export const PremiumLockedDialog = ({ open, onClose }: Props) => {
                   <button
                     onClick={() => go("signin")}
                     className="w-full h-11 rounded-xl font-bold text-white flex items-center justify-center gap-2"
-                    style={{ background: "linear-gradient(90deg, hsl(0 85% 55%), hsl(20 95% 55%) 50%, hsl(45 100% 55%))" }}
+                    style={{ background: "linear-gradient(90deg, hsl(357 95% 55%), hsl(357 95% 47%))" }}
                   >
                     <LogIn className="h-4 w-4" /> Sign In
                   </button>
