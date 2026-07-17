@@ -547,7 +547,7 @@ const DownloadRow = ({
                 <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="3" />
                 <circle
                   cx="18" cy="18" r="15" fill="none"
-                  stroke="hsl(20 95% 55%)" strokeWidth="3"
+                  stroke="hsl(357 95% 47%)" strokeWidth="3"
                   strokeDasharray={`${(pct / 100) * 94.25} 94.25`}
                   strokeLinecap="round"
                 />
@@ -565,7 +565,7 @@ const DownloadRow = ({
         {/* Red gradient progress/watched bar */}
         <div className="absolute inset-x-0 bottom-0 h-[3px] bg-black/50">
           <div
-            className="h-full bg-gradient-to-r from-primary via-orange-500 to-yellow-500"
+            className="h-full bg-primary"
             style={{ width: `${barPct}%` }}
           />
         </div>
@@ -601,7 +601,7 @@ const DownloadRow = ({
         disabled={!isDone}
         className={`flex-shrink-0 px-5 sm:px-6 py-2 rounded-full text-black text-sm font-black tracking-wide shadow-lg transition-all ${
           isDone
-            ? "bg-gradient-to-r from-primary via-orange-500 to-yellow-500 shadow-orange-900/40 hover:brightness-110 active:scale-95"
+            ? "bg-primary shadow-primary/40 hover:brightness-110 active:scale-95"
             : "bg-neutral-700 text-neutral-400 shadow-none cursor-not-allowed"
         }`}
       >
@@ -756,7 +756,7 @@ const CloudDownloadRow = ({
       <button
         onClick={() => { setStarting(true); onRehydrate(); }}
         disabled={starting}
-        className="flex-shrink-0 px-4 sm:px-5 py-2 rounded-full bg-gradient-to-r from-primary via-orange-500 to-yellow-500 text-black text-sm font-black tracking-wide shadow-lg shadow-orange-900/40 hover:brightness-110 active:scale-95 disabled:opacity-60 transition-all inline-flex items-center gap-1.5"
+        className="flex-shrink-0 px-4 sm:px-5 py-2 rounded-full bg-primary text-white text-sm font-black tracking-wide shadow-lg shadow-primary/40 hover:brightness-110 active:scale-95 disabled:opacity-60 transition-all inline-flex items-center gap-1.5"
       >
         <Download className="h-3.5 w-3.5" />
         {starting ? "Starting…" : "Get"}
