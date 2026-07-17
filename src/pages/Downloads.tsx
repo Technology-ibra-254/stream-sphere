@@ -177,7 +177,7 @@ const Downloads = () => {
             </p>
           </div>
           <div className="relative">
-            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-primary to-yellow-500 flex items-center justify-center shadow-lg shadow-orange-900/40">
+            <div className="w-11 h-11 rounded-full bg-primary flex items-center justify-center shadow-lg shadow-primary/40">
               <Download className="h-5 w-5" />
             </div>
             {completed.length > 0 && (
@@ -388,10 +388,10 @@ const Downloads = () => {
                 className="relative w-full max-w-[360px] overflow-hidden rounded-3xl bg-gradient-to-b from-neutral-800 to-neutral-900 border border-white/10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7)]"
               >
                 {/* Top accent glow */}
-                <div className="pointer-events-none absolute inset-x-0 -top-24 h-40 bg-gradient-to-b from-orange-500/25 to-transparent blur-2xl" />
+                <div className="pointer-events-none absolute inset-x-0 -top-24 h-40 bg-gradient-to-b from-primary/25 to-transparent blur-2xl" />
 
                 <div className="relative px-6 pt-7 pb-5 text-center">
-                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-orange-500/15 ring-8 ring-orange-500/5">
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/15 ring-8 ring-primary/5">
                     <Trash2 className="h-7 w-7 text-primary" strokeWidth={2.2} />
                   </div>
 
@@ -425,7 +425,7 @@ const Downloads = () => {
                   </button>
                   <button
                     onClick={confirmDelete}
-                    className="flex-1 py-3 rounded-2xl bg-gradient-to-b from-primary via-orange-500 to-yellow-500 hover:brightness-110 active:scale-[0.98] text-black font-black text-sm shadow-lg shadow-orange-900/40 transition-all"
+                    className="flex-1 py-3 rounded-2xl bg-primary hover:brightness-110 active:scale-[0.98] text-white font-black text-sm shadow-lg shadow-primary/40 transition-all"
                   >
                     Delete
                   </button>
