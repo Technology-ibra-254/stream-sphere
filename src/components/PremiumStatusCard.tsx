@@ -82,7 +82,7 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
           <div
             className="h-10 w-10 rounded-xl flex items-center justify-center"
             style={{ background: isPremium
-              ? "linear-gradient(135deg, hsl(0 85% 55%), hsl(20 95% 55%) 55%, hsl(45 100% 55%))"
+              ? "linear-gradient(135deg, hsl(357 95% 55%), hsl(357 95% 47%))"
               : "rgba(255,255,255,0.08)" }}
           >
             {isPremium
