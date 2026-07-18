@@ -487,7 +487,6 @@ const VideoPlayer = ({
     let srclang = "en";
 
     if (externalUrl !== undefined) {
-      // Parent-controlled: null = off, string = attach that URL directly.
       if (externalUrl === null) return;
       url = externalUrl;
       const match = captions.find((c) => c.url === externalUrl);
@@ -501,22 +500,95 @@ const VideoPlayer = ({
     }
     if (!url) return;
 
-    const track = document.createElement("track");
-    track.kind = "subtitles";
-    track.label = label;
-    track.srclang = srclang;
-    track.src = url;
-    track.default = true;
-    video.appendChild(track);
-    // Force show immediately, and again after the track loads (some browsers
-    // reset mode when the cue list is populated).
+    let cancelled = false;
+    let blobUrl: string | null = null;
+    let track: HTMLTrackElement | null = null;
+
     const forceShow = () => {
       if (video.textTracks?.[0]) video.textTracks[0].mode = "showing";
     };
-    setTimeout(forceShow, 30);
-    track.addEventListener("load", forceShow);
-    return () => track.removeEventListener("load", forceShow);
+
+    // Cross-origin caption URLs often fail to render via <track> due to CORS.
+    // Fetch the caption text, convert SRT→VTT if needed, and attach as a
+    // same-origin blob URL so native captions always draw on screen.
+    (async () => {
+      try {
+        const res = await fetch(url!, { credentials: "omit" });
+        if (!res.ok) throw new Error(`caption fetch ${res.status}`);
+        let text = await res.text();
+        const isVtt = /^\s*WEBVTT/i.test(text) || /\.vtt(\?|$)/i.test(url!);
+        if (!isVtt) {
+          // Minimal SRT→VTT: header + replace comma decimal with dot.
+          text = "WEBVTT\n\n" + text.replace(/\r+/g, "").replace(/(\d\d:\d\d:\d\d),(\d{3})/g, "$1.$2");
+        } else if (!/^\s*WEBVTT/i.test(text)) {
+          text = "WEBVTT\n\n" + text;
+        }
+        if (cancelled) return;
+        const blob = new Blob([text], { type: "text/vtt" });
+        blobUrl = URL.createObjectURL(blob);
+        track = document.createElement("track");
+        track.kind = "subtitles";
+        track.label = label;
+        track.srclang = srclang;
+        track.src = blobUrl;
+        track.default = true;
+        video.appendChild(track);
+        setTimeout(forceShow, 30);
+        track.addEventListener("load", forceShow);
+      } catch {
+        // Fallback: attach the raw URL and hope CORS works.
+        if (cancelled) return;
+        track = document.createElement("track");
+        track.kind = "subtitles";
+        track.label = label;
+        track.srclang = srclang;
+        track.src = url!;
+        track.default = true;
+        video.appendChild(track);
+        setTimeout(forceShow, 30);
+        track.addEventListener("load", forceShow);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      if (track) track.remove();
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+    };
   }, [captionIdx, captions, qualityIdx, selectedCaptionUrl]);
+
+
+  // Auto-Picture-in-Picture: when the tab is hidden while playing (user
+  // switches apps or navigates away), request PiP so playback continues in
+  // a floating window on supported browsers and Chromium/WebView on Android.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const doc: any = document;
+    const anyVideo: any = video;
+
+    const enterPiP = async () => {
+      try {
+        if (video.paused || video.ended || video.readyState < 2) return;
+        if (doc.pictureInPictureElement) return;
+        if (typeof anyVideo.requestPictureInPicture === "function") {
+          await anyVideo.requestPictureInPicture();
+        } else if (typeof anyVideo.webkitSetPresentationMode === "function") {
+          anyVideo.webkitSetPresentationMode("picture-in-picture");
+        }
+      } catch { /* user gesture may be required; ignore */ }
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") enterPiP();
+    };
+
+    document.addEventListener("visibilitychange", onVisibility);
+    // "Auto-PiP" hint: some browsers only allow auto-PiP after this attribute.
+    try { video.setAttribute("autopictureinpicture", ""); } catch { /* ignore */ }
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
 
 
 

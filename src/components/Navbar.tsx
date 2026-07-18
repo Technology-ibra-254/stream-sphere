@@ -202,8 +202,8 @@ const Navbar = () => {
                     <span
                       className={`text-[15px] tracking-tight transition-colors ${
                         active
-                          ? "text-primary font-extrabold"
-                          : "text-white/70 font-bold"
+                          ? "text-white font-extrabold"
+                          : "text-neutral-400 font-bold"
                       }`}
                     >
                       {link.label}
@@ -211,7 +211,7 @@ const Navbar = () => {
                     {active && (
                       <motion.span
                         layoutId="nav-tab-underline"
-                        className="absolute left-0 right-0 -bottom-0.5 h-[3px] rounded-full bg-primary"
+                        className="absolute left-0 right-0 -bottom-0.5 h-[3px] rounded-full bg-white"
                         transition={{ type: "spring", stiffness: 500, damping: 40 }}
                       />
                     )}

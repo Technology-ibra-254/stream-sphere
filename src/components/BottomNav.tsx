@@ -32,7 +32,7 @@ const BottomNav = () => {
   return (
     <>
       <DesktopSidebar />
-      <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background/95 backdrop-blur-xl border-t border-border/60 text-foreground">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-black/60 backdrop-blur-xl border-t border-white/10 text-white">
         <div className="flex items-end justify-around h-[72px] pb-2 pt-2.5">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.path);
@@ -48,17 +48,17 @@ const BottomNav = () => {
                   <Icon
                     className={`transition-all duration-200 ${
                       item.label === "Series" ? "h-[32px] w-[32px]" : "h-[26px] w-[26px]"
-                    } ${active ? "text-primary scale-[1.08]" : "text-muted-foreground"}`}
+                    } ${active ? "text-white scale-[1.08]" : "text-neutral-500"}`}
                   />
                   {showBadge && (
-                    <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-black flex items-center justify-center shadow-lg shadow-primary/40 border border-background">
+                    <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-white text-black text-[10px] font-black flex items-center justify-center border border-black">
                       {downloadCount > 99 ? "99+" : downloadCount}
                     </span>
                   )}
                 </div>
                 <span
                   className={`text-[10.5px] leading-none tracking-[0.01em] transition-colors ${
-                    active ? "text-primary font-black" : "text-muted-foreground font-extrabold"
+                    active ? "text-white font-black" : "text-neutral-500 font-extrabold"
                   }`}
                 >
                   {item.label}

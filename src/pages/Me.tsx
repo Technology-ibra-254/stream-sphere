@@ -11,6 +11,7 @@ const SettingsIcon = SettingsGearIcon;
 import { useAuth } from "@/contexts/AuthContext";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
 import { useProfile } from "@/hooks/use-profile";
+import { useSubscription } from "@/hooks/use-subscription";
 import { encodeDetail } from "@/hooks/use-plexhd";
 import { toast } from "@/hooks/use-toast";
 import Navbar from "@/components/Navbar";
@@ -50,6 +51,8 @@ const Me = () => {
   const { items: watchlist } = useWatchlist();
   const { items: history } = useContinueWatching();
   const { profile, uploadAvatar } = useProfile();
+  const { role, active: subActive } = useSubscription();
+  const isPremiumActive = role === "premium" && subActive;
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -144,25 +147,26 @@ const Me = () => {
         {/* Premium status (hides for guests) */}
         <PremiumStatusCard />
 
-        {/* GET PREMIUM banner — red to gold gradient */}
-        <motion.button
-          whileTap={{ scale: 0.98 }}
-          onClick={() => navigate("/premium")}
-          className="relative w-full mb-6 rounded-2xl overflow-hidden px-5 py-4 flex items-center gap-4 text-left shadow-lg"
-          style={{
-            background: "linear-gradient(90deg, #7a1a1a 0%, #b93838 30%, #d4a24a 70%, #e8c76a 100%)",
-          }}
-        >
-          <div className="w-11 h-11 rounded-full bg-black/25 flex items-center justify-center flex-shrink-0">
-            <Crown className="h-6 w-6 text-yellow-300" strokeWidth={2} />
-          </div>
-          <div className="flex-1">
-            <p className="text-base font-black tracking-wide text-yellow-200 drop-shadow">GET PREMIUM</p>
-            <p className="text-[11px] font-medium text-white/95">No ads | 1080P quality | Multi-downloads</p>
-          </div>
-          {/* shine sweep */}
-          <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/25 via-transparent to-transparent" />
-        </motion.button>
+        {/* GET PREMIUM banner — hidden when user already has active premium */}
+        {!isPremiumActive && (
+          <motion.button
+            whileTap={{ scale: 0.98 }}
+            onClick={() => navigate("/premium")}
+            className="relative w-full mb-6 rounded-2xl overflow-hidden px-5 py-4 flex items-center gap-4 text-left shadow-lg"
+            style={{
+              background: "linear-gradient(90deg, #7a1a1a 0%, #b93838 30%, #d4a24a 70%, #e8c76a 100%)",
+            }}
+          >
+            <div className="w-11 h-11 rounded-full bg-black/25 flex items-center justify-center flex-shrink-0">
+              <Crown className="h-6 w-6 text-yellow-300" strokeWidth={2} />
+            </div>
+            <div className="flex-1">
+              <p className="text-base font-black tracking-wide text-yellow-200 drop-shadow">GET PREMIUM</p>
+              <p className="text-[11px] font-medium text-white/95">No ads | 1080P quality | Multi-downloads</p>
+            </div>
+            <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/25 via-transparent to-transparent" />
+          </motion.button>
+        )}
 
         {/* Continue Watching */}
         {history.filter((h) => !!h.plexDetailPath).length > 0 && (

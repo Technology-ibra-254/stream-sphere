@@ -12,7 +12,7 @@ interface OnboardingScreenProps {
   onComplete: () => void;
 }
 
-type SlideKind = "collage" | "landing";
+type SlideKind = "collage" | "spotlight" | "download" | "landing";
 
 interface Slide {
   kind: SlideKind;
@@ -27,12 +27,12 @@ const SLIDES: Slide[] = [
     description: "Watch anywhere, anytime — unlimited entertainment at your fingertips.",
   },
   {
-    kind: "collage",
+    kind: "spotlight",
     title: "Lights. Camera. Stream!",
     description: "Dive into your favorite movies and shows in seconds.",
   },
   {
-    kind: "collage",
+    kind: "download",
     title: "Download & Watch Offline.",
     description: "Save your favorites and enjoy them anywhere, even without internet.",
   },
@@ -43,7 +43,7 @@ const SLIDES: Slide[] = [
   },
 ];
 
-/** Netflix-style stacked poster collage — fills the top half of every slide. */
+/** Slide 1 background — Netflix-style scrolling poster columns. */
 const PosterCollage = ({ posters }: { posters: string[] }) => {
   const cols = 4;
   const rows = 4;
@@ -51,7 +51,7 @@ const PosterCollage = ({ posters }: { posters: string[] }) => {
     Array.from({ length: rows }, (_, i) => posters[(i + offset) % Math.max(posters.length, 1)]);
 
   return (
-    <div className="absolute inset-0 overflow-hidden">
+    <div className="absolute inset-0 overflow-hidden bg-black">
       <div className="absolute inset-0 flex gap-2 p-2 opacity-90">
         {Array.from({ length: cols }).map((_, c) => {
           const items = shuffled(c * 3);
@@ -73,6 +73,87 @@ const PosterCollage = ({ posters }: { posters: string[] }) => {
         })}
       </div>
       <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/70 to-black" />
+    </div>
+  );
+};
+
+/** Slide 2 background — single spotlight poster with cinematic red rays. */
+const SpotlightBackdrop = ({ posters }: { posters: string[] }) => {
+  const hero = posters[0];
+  return (
+    <div className="absolute inset-0 overflow-hidden bg-gradient-to-b from-[#1a0000] via-black to-black">
+      {/* Red spotlight rays */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.6 }}
+        animate={{ opacity: [0.35, 0.55, 0.35] }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute top-[-20%] left-1/2 -translate-x-1/2 w-[140%] h-[70%] rounded-b-full bg-[radial-gradient(ellipse_at_top,rgba(229,9,20,0.55),transparent_60%)] blur-2xl"
+      />
+      {/* Floating hero poster */}
+      {hero && (
+        <motion.div
+          initial={{ y: 20, opacity: 0, rotate: -3 }}
+          animate={{ y: [0, -12, 0], opacity: 1, rotate: -3 }}
+          transition={{ y: { duration: 5, repeat: Infinity, ease: "easeInOut" }, opacity: { duration: 0.8 } }}
+          className="absolute left-1/2 top-[18%] -translate-x-1/2 w-[62%] aspect-[2/3] rounded-2xl overflow-hidden ring-4 ring-white/10 shadow-[0_30px_80px_rgba(229,9,20,0.35)]"
+        >
+          <img src={hero} alt="" className="w-full h-full object-cover" />
+        </motion.div>
+      )}
+      {/* Faint side posters */}
+      {posters.slice(1, 3).map((p, i) => (
+        <div
+          key={i}
+          className={`absolute top-[26%] w-[38%] aspect-[2/3] rounded-xl overflow-hidden opacity-30 blur-[2px] ${
+            i === 0 ? "left-[-8%] -rotate-12" : "right-[-8%] rotate-12"
+          }`}
+        >
+          <img src={p} alt="" className="w-full h-full object-cover" />
+        </div>
+      ))}
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/50 to-black" />
+    </div>
+  );
+};
+
+/** Slide 3 background — device mockup showing "downloaded" tiles with progress bars. */
+const DownloadBackdrop = ({ posters }: { posters: string[] }) => {
+  const tiles = posters.slice(0, 6);
+  return (
+    <div className="absolute inset-0 overflow-hidden bg-gradient-to-br from-[#020617] via-black to-[#0a0a0a]">
+      {/* Ambient blue-red aurora */}
+      <div className="absolute -top-32 -left-32 w-[420px] h-[420px] rounded-full bg-red-600/25 blur-3xl" />
+      <div className="absolute -bottom-24 -right-24 w-[420px] h-[420px] rounded-full bg-blue-600/20 blur-3xl" />
+
+      {/* Phone frame */}
+      <div className="absolute left-1/2 top-[8%] -translate-x-1/2 w-[62%] max-w-[280px] aspect-[9/18] rounded-[36px] bg-neutral-950 ring-4 ring-white/10 p-3 shadow-[0_40px_100px_rgba(0,0,0,0.8)]">
+        <div className="w-full h-full rounded-[26px] bg-black overflow-hidden p-3">
+          <p className="text-[10px] font-black tracking-widest text-white/70 uppercase mb-2">Downloads</p>
+          <div className="grid grid-cols-2 gap-2">
+            {tiles.map((p, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 + i * 0.15, duration: 0.5 }}
+                className="relative aspect-[2/3] rounded-md overflow-hidden bg-neutral-900"
+              >
+                {p && <img src={p} alt="" className="w-full h-full object-cover" />}
+                <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/15">
+                  <motion.div
+                    className="h-full bg-red-600"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${40 + (i * 12) % 60}%` }}
+                    transition={{ duration: 1.4, delay: 0.3 + i * 0.15 }}
+                  />
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/40 to-black" />
     </div>
   );
 };
@@ -236,8 +317,22 @@ export const OnboardingScreen = ({ onComplete }: OnboardingScreenProps) => {
       ) : (
         <>
           <div className="relative flex-1 min-h-0">
-            <PosterCollage posters={posters} />
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`bg-${currentSlide}`}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.5 }}
+                className="absolute inset-0"
+              >
+                {slide.kind === "collage" && <PosterCollage posters={posters} />}
+                {slide.kind === "spotlight" && <SpotlightBackdrop posters={posters} />}
+                {slide.kind === "download" && <DownloadBackdrop posters={posters} />}
+              </motion.div>
+            </AnimatePresence>
           </div>
+
 
           <div className="relative z-10 bg-black px-6 pt-2 pb-10 safe-bottom">
             <AnimatePresence mode="wait">
