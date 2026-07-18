@@ -4,25 +4,24 @@ import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 interface SplashScreenProps {
   onComplete?: () => void;
-  /** When provided, splash stays until ready=true (up to maxWaitMs), so the
-   *  home screen has actual data by the time the splash fades out. */
   ready?: boolean;
   minMs?: number;
   maxWaitMs?: number;
 }
 
 /**
- * Splash: iBlix zooms in from far/deep, bounces into place, then a spinner
- * runs until upstream content is ready (or a max timeout elapses).
+ * Splash: giant iBlix wordmark slides slowly from far left into center,
+ * then the loading spinner appears and slowly counts up.
  */
 export const SplashScreen = ({
   onComplete,
   ready = true,
-  minMs = 1800,
-  maxWaitMs = 6000,
+  minMs = 3600,
+  maxWaitMs = 9000,
 }: SplashScreenProps) => {
   const [phase, setPhase] = useState<"in" | "exit">("in");
   const [minElapsed, setMinElapsed] = useState(false);
+  const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     const t = setTimeout(() => setMinElapsed(true), minMs);
@@ -31,7 +30,22 @@ export const SplashScreen = ({
   }, [minMs, maxWaitMs]);
 
   useEffect(() => {
-    if (minElapsed && ready) setPhase("exit");
+    // Slow, steady progress that reaches ~95% by the min time so the
+    // loading bar feels intentional instead of instant.
+    const start = Date.now();
+    const iv = setInterval(() => {
+      const el = Date.now() - start;
+      const pct = Math.min(95, (el / minMs) * 95);
+      setProgress(pct);
+    }, 80);
+    return () => clearInterval(iv);
+  }, [minMs]);
+
+  useEffect(() => {
+    if (minElapsed && ready) {
+      setProgress(100);
+      setTimeout(() => setPhase("exit"), 220);
+    }
   }, [minElapsed, ready]);
 
   return (
@@ -40,52 +54,54 @@ export const SplashScreen = ({
         <motion.div
           key="splash"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.05 }}
-          transition={{ duration: 0.55, ease: "easeInOut" }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.6, ease: "easeInOut" }}
           className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-black overflow-hidden"
         >
+          {/* Ambient red glow behind wordmark */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.2 }}
-            animate={{ opacity: [0, 0.6, 0.3], scale: [0.2, 1.6, 2] }}
-            transition={{ duration: 1.8, ease: "easeOut" }}
-            className="absolute w-[420px] h-[420px] rounded-full bg-red-600/25 blur-3xl pointer-events-none"
+            initial={{ opacity: 0, scale: 0.4 }}
+            animate={{ opacity: 0.35, scale: 1.4 }}
+            transition={{ duration: 3, ease: "easeOut" }}
+            className="absolute w-[560px] h-[560px] rounded-full bg-red-600/25 blur-3xl pointer-events-none"
           />
 
+          {/* Wordmark slides slowly from far left to center */}
           <motion.div
-            initial={{ scale: 0.05, opacity: 0, filter: "blur(24px)" }}
-            animate={{
-              scale: [0.05, 1.25, 0.92, 1.08, 1],
-              opacity: [0, 1, 1, 1, 1],
-              filter: ["blur(24px)","blur(6px)","blur(0px)","blur(0px)","blur(0px)"],
-            }}
-            transition={{ duration: 1.4, times: [0, 0.55, 0.72, 0.88, 1], ease: [0.16, 1, 0.3, 1] }}
+            initial={{ x: "-120vw", opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ duration: 2.4, ease: [0.22, 1, 0.36, 1] }}
             className="relative"
           >
-            <span className="font-black tracking-tighter text-red-600 text-7xl sm:text-8xl leading-none drop-shadow-[0_0_40px_rgba(220,38,38,0.6)]">
+            <span
+              className="font-black tracking-tighter text-red-600 leading-none drop-shadow-[0_0_60px_rgba(220,38,38,0.7)]"
+              style={{ fontSize: "clamp(6rem, 26vw, 14rem)" }}
+            >
               iBlix
             </span>
           </motion.div>
 
+          {/* Loading UI comes in after wordmark settles */}
           <motion.div
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.35, duration: 0.35 }}
-            className="mt-12"
+            transition={{ delay: 2.4, duration: 0.5 }}
+            className="mt-16 flex flex-col items-center gap-5 w-[240px]"
           >
             <LoadingSpinner size="lg" variant="white" />
+            <div className="w-full h-[3px] rounded-full bg-white/10 overflow-hidden">
+              <motion.div
+                className="h-full bg-red-600"
+                animate={{ width: `${progress}%` }}
+                transition={{ ease: "linear", duration: 0.2 }}
+              />
+            </div>
+            <p className="text-[10px] font-bold tracking-[0.4em] text-white/60 uppercase">
+              {progress >= 100 ? "ready" : "loading your cinema"}
+            </p>
           </motion.div>
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.55, duration: 0.35 }}
-            className="mt-6 text-[10px] font-semibold tracking-[0.4em] text-white/50 uppercase"
-          >
-            {ready ? "powered by iBK" : "loading your cinema…"}
-          </motion.p>
         </motion.div>
       )}
     </AnimatePresence>
   );
 };
-
