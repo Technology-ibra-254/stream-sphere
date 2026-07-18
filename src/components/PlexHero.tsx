@@ -34,10 +34,8 @@ const PlexHero = ({ items: allItems }: Props) => {
 
   if (!allItems.length) {
     return (
-      <div className="relative z-0 w-full pt-24 sm:pt-20">
-        <div className="px-4 pt-3">
-          <div className="w-full aspect-[16/11] rounded-2xl bg-gradient-to-br from-muted/60 via-secondary to-muted/40 animate-pulse ring-1 ring-white/10" />
-        </div>
+      <div className="relative z-0 w-full">
+        <div className="w-full h-[80vh] min-h-[520px] max-h-[720px] bg-neutral-900 animate-pulse" />
       </div>
     );
   }
