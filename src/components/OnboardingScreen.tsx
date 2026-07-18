@@ -317,8 +317,22 @@ export const OnboardingScreen = ({ onComplete }: OnboardingScreenProps) => {
       ) : (
         <>
           <div className="relative flex-1 min-h-0">
-            <PosterCollage posters={posters} />
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`bg-${currentSlide}`}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.5 }}
+                className="absolute inset-0"
+              >
+                {slide.kind === "collage" && <PosterCollage posters={posters} />}
+                {slide.kind === "spotlight" && <SpotlightBackdrop posters={posters} />}
+                {slide.kind === "download" && <DownloadBackdrop posters={posters} />}
+              </motion.div>
+            </AnimatePresence>
           </div>
+
 
           <div className="relative z-10 bg-black px-6 pt-2 pb-10 safe-bottom">
             <AnimatePresence mode="wait">
