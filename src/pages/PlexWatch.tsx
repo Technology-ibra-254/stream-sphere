@@ -487,12 +487,12 @@ const TabButton = ({ active, onClick, icon, label }: TabButtonProps) => (
     type="button"
     onClick={onClick}
     className={`relative flex items-center gap-2 px-4 py-3 text-sm font-black uppercase tracking-wide transition-colors whitespace-nowrap ${
-      active ? "text-primary" : "text-muted-foreground hover:text-foreground"
+      active ? "text-white" : "text-neutral-400 hover:text-white"
     }`}
   >
     {icon}
     {label}
-    {active && <span className="absolute left-2 right-2 -bottom-px h-0.5 bg-primary rounded-full" />}
+    {active && <span className="absolute left-2 right-2 -bottom-px h-0.5 bg-white rounded-full" />}
   </button>
 );
 
