@@ -192,7 +192,7 @@ const PlanCard = ({ plan, index, onSelect, current }: {
       transition={{ delay: index * 0.06 }}
       className={`relative rounded-2xl border p-5 flex flex-col ${
         highlight
-          ? "border-transparent bg-primary/10 shadow-lg"
+          ? "border-transparent bg-neutral-900/80 shadow-lg"
           : "border-white/10 bg-white/[0.02]"
       }`}
     >
