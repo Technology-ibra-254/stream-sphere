@@ -193,7 +193,7 @@ const PlexMovieDetail = () => {
             onClick={() => {
               document.getElementById("downloads")?.scrollIntoView({ behavior: "smooth", block: "start" });
             }}
-            className="flex items-center gap-2 font-black uppercase tracking-wide px-6 py-3 rounded-md border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 transition"
+            className="flex items-center gap-2 font-black uppercase tracking-wide px-6 py-3 rounded-md border border-white/10 bg-neutral-800 text-white hover:bg-neutral-700 transition"
           >
             <Download className="h-4 w-4" /> Download
           </button>
