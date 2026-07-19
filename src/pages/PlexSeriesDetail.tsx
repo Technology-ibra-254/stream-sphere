@@ -184,7 +184,7 @@ const PlexSeriesDetail = () => {
         <div className="flex flex-wrap gap-3">
           <button
             onClick={() => openEpisode(firstSeasonNum, 1)}
-            className="flex items-center gap-2 bg-primary text-primary-foreground font-black uppercase tracking-wide px-8 py-3 rounded-md shadow-lg shadow-primary/30 hover:brightness-110 transition"
+            className="flex items-center gap-2 bg-white text-black font-black uppercase tracking-wide px-8 py-3 rounded-md shadow-lg hover:brightness-110 transition"
           >
             <Play className="h-5 w-5 fill-current" /> Play S{firstSeasonNum} · E1
           </button>

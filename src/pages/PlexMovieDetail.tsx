@@ -168,7 +168,7 @@ const PlexMovieDetail = () => {
         <div className="flex flex-wrap gap-3">
           <button
             onClick={() => navigate(`/p/watch/movie/${encodeDetail(detailPath)}`, { state: { item } })}
-            className="flex items-center gap-2 bg-primary text-primary-foreground font-black uppercase tracking-wide px-8 py-3 rounded-md shadow-lg shadow-primary/30 hover:brightness-110 transition"
+            className="flex items-center gap-2 bg-white text-black font-black uppercase tracking-wide px-8 py-3 rounded-md shadow-lg hover:brightness-110 transition"
           >
             <Play className="h-5 w-5 fill-current" /> Play
           </button>
@@ -193,7 +193,7 @@ const PlexMovieDetail = () => {
             onClick={() => {
               document.getElementById("downloads")?.scrollIntoView({ behavior: "smooth", block: "start" });
             }}
-            className="flex items-center gap-2 font-black uppercase tracking-wide px-6 py-3 rounded-md border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 transition"
+            className="flex items-center gap-2 font-black uppercase tracking-wide px-6 py-3 rounded-md border border-white/10 bg-neutral-800 text-white hover:bg-neutral-700 transition"
           >
             <Download className="h-4 w-4" /> Download
           </button>
