@@ -622,7 +622,7 @@ const Live = () => {
                         key={i}
                         onClick={() => setActiveSourceIdx(i)}
                         className={`flex items-center gap-1 text-[11px] font-extrabold rounded-full px-3 py-1 transition-colors ${
-                          activeSourceIdx === i ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                          activeSourceIdx === i ? "bg-white text-black" : "text-neutral-400 hover:text-white"
                         }`}
                       >
                         {s.kind === "youtube" ? <Youtube className="h-3 w-3" /> : <Server className="h-3 w-3" />}
