@@ -12,6 +12,8 @@ import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { createIBlixFolder } from "@/services/native/filesystem";
 import UpdateChecker from "@/components/UpdateChecker";
+import { useTv } from "@/hooks/use-tv";
+const TvApp = lazy(() => import("./tv/TvApp"));
 const Browse = lazy(() => import("./pages/Browse"));
 const PlexMovieDetail = lazy(() => import("./pages/PlexMovieDetail"));
 const PlexSeriesDetail = lazy(() => import("./pages/PlexSeriesDetail"));
@@ -42,6 +44,7 @@ const Loading = () => (
 );
 
 const App = () => {
+  const isTv = useTv();
   useEffect(() => {
     // Force dark theme always.
     document.documentElement.classList.remove("light");
