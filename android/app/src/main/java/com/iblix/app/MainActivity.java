@@ -1,7 +1,11 @@
 package com.iblix.app;
 
+import android.app.UiModeManager;
+import android.content.Context;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.os.Environment;
+import android.view.KeyEvent;
 import android.webkit.WebView;
 
 import com.getcapacitor.BridgeActivity;
@@ -10,14 +14,26 @@ import java.io.File;
 
 public class MainActivity extends BridgeActivity {
 
+    private boolean isTelevision = false;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Allow trailers and other media to autoplay with audio without requiring a user gesture.
+        isTelevision = detectTelevision();
+
         WebView webView = bridge.getWebView();
         if (webView != null) {
             webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
+            webView.getSettings().setDomStorageEnabled(true);
+            webView.getSettings().setJavaScriptEnabled(true);
+            webView.setFocusable(true);
+            webView.setFocusableInTouchMode(true);
+
+            if (isTelevision) {
+                webView.evaluateJavascript("window.__IBLIX_TV__ = true;", null);
+                webView.requestFocus();
+            }
         }
 
         registerPlugin(DownloadPlugin.class);
@@ -26,13 +42,36 @@ public class MainActivity extends BridgeActivity {
         createIBlixFolder();
     }
 
+    private boolean detectTelevision() {
+        UiModeManager uiModeManager = (UiModeManager) getSystemService(Context.UI_MODE_SERVICE);
+        if (uiModeManager != null &&
+                uiModeManager.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION) {
+            return true;
+        }
+        return getPackageManager().hasSystemFeature("android.software.leanback")
+                || getPackageManager().hasSystemFeature("android.hardware.type.television");
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (isTelevision && keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
+            WebView webView = bridge.getWebView();
+            if (webView != null) {
+                webView.evaluateJavascript(
+                    "window.dispatchEvent(new CustomEvent('iblix-tv-play-pause'));",
+                    null
+                );
+                return true;
+            }
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
     private void createIBlixFolder() {
         File downloads = Environment.getExternalStoragePublicDirectory(
                 Environment.DIRECTORY_DOWNLOADS
         );
-
         File folder = new File(downloads, "iBlix Movie Streams");
-
         if (!folder.exists()) {
             folder.mkdirs();
         }
