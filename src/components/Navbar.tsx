@@ -189,7 +189,7 @@ const Navbar = () => {
           </div>
 
           {/* Mobile tab bar: Home / Movies / Series / Trending / Popular */}
-          {isHome && (
+          {(isHome || location.pathname.startsWith("/browse")) && (
             <div className="md:hidden flex items-center gap-5 overflow-x-auto scrollbar-hide -mx-4 px-4 pb-2 pt-0.5">
               {NAV_LINKS.map((link) => {
                 const active = link.match(location.pathname, location.search);
