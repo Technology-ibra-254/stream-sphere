@@ -63,6 +63,18 @@ const App = () => {
     initializeApp();
   }, []);
 
+  if (isTv) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <Suspense fallback={<Loading />}>
+            <TvApp />
+          </Suspense>
+        </AuthProvider>
+      </QueryClientProvider>
+    );
+  }
+
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
