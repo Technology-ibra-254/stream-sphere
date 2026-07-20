@@ -5,7 +5,7 @@ import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import PlexCard from "@/components/PlexCard";
 import { Skeleton } from "@/components/ui/skeleton";
-import { usePlexByGenre, usePlexRanking } from "@/hooks/use-plexhd";
+import { usePlexByGenre, usePlexRanking, usePlexTrending } from "@/hooks/use-plexhd";
 
 const GENRES: { label: string; value: string }[] = [
   { label: "All", value: "" },
@@ -23,23 +23,44 @@ const GENRES: { label: string; value: string }[] = [
 
 const Browse = () => {
   const [searchParams] = useSearchParams();
-  const type: 1 | 2 = searchParams.get("type") === "tv" ? 2 : 1;
+  const sort = searchParams.get("sort"); // "trending" | "popular" | null
+  const typeParam = searchParams.get("type");
+  const type: 1 | 2 = typeParam === "tv" ? 2 : 1;
   const [selectedGenre, setSelectedGenre] = useState("");
 
+  // Trending overrides ranking; popular uses the same ranking endpoint but
+  // labels the page as "Popular". Type=movie/tv still filters ranking.
   const ranked = usePlexRanking(type === 2 ? "tv" : "movie");
+  const trending = usePlexTrending();
   const filtered = usePlexByGenre(type, selectedGenre);
 
+  const isTrending = sort === "trending";
   const showGenre = !!selectedGenre;
-  const items = showGenre ? filtered.data : ranked.data;
-  const isLoading = showGenre ? filtered.isLoading : ranked.isLoading;
+  const items = showGenre
+    ? filtered.data
+    : isTrending
+      ? trending.data
+      : ranked.data;
+  const isLoading = showGenre
+    ? filtered.isLoading
+    : isTrending
+      ? trending.isLoading
+      : ranked.isLoading;
+
+  const heading = isTrending
+    ? "Trending Now"
+    : sort === "popular"
+      ? `Popular ${type === 2 ? "TV Series" : "Movies"}`
+      : `Browse ${type === 2 ? "TV Series" : "Movies"}`;
 
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
       <div className="pt-20 pb-24 px-4 sm:px-6 max-w-7xl mx-auto">
         <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-2xl sm:text-3xl font-bold text-foreground mb-6">
-          Browse {type === 2 ? "TV Series" : "Movies"}
+          {heading}
         </motion.h1>
+
 
         <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-4 mb-6">
           {GENRES.map((g) => (
