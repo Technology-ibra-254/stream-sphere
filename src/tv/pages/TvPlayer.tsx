@@ -26,11 +26,11 @@ export default function TvPlayer({
     setLoading(true);
     const load = async () => {
       try {
-        const src = await plexhd.vidSource({
-          subjectId: item.subjectId,
-          season: item.type === 2 ? 1 : undefined,
-          episode: item.type === 2 ? 1 : undefined,
-        });
+        const src = await plexhd.vidSource(
+          item.detailPath,
+          item.type === 2 ? 1 : 0,
+          item.type === 2 ? 1 : 0
+        );
         if (cancelled) return;
         const sorted = (src.stream || []).slice().sort((a, b) => b.quality - a.quality);
         setStreams(sorted);
