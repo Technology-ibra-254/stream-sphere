@@ -166,7 +166,6 @@ const LandingSlide = ({
   posters: { url: string; title: string }[];
   onGetStarted: () => void;
 }) => {
-  const [email, setEmail] = useState("");
   const top3 = posters.slice(0, 6);
 
   return (
@@ -196,17 +195,10 @@ const LandingSlide = ({
             Free forever. No ads. No limits.
           </p>
           <p className="mt-6 text-sm text-white/80 leading-relaxed max-w-sm mx-auto">
-            Ready to watch? Enter your email to create or restart your iBlix account.
+            Ready to watch? Tap below to create or sign in to your iBlix account.
           </p>
 
           <div className="mt-6 space-y-3 max-w-sm mx-auto">
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Email address"
-              className="w-full h-14 bg-black/60 border border-white/40 rounded-md px-4 text-white placeholder-white/60 outline-none focus:border-white transition-colors"
-            />
             <Button
               onClick={onGetStarted}
               className="w-full h-14 bg-red-600 hover:bg-red-700 text-white font-extrabold text-lg rounded-md flex items-center justify-center gap-1"
@@ -216,6 +208,7 @@ const LandingSlide = ({
           </div>
         </div>
       </div>
+
 
       {/* Trending Now */}
       <div className="px-6 pt-2 pb-6">
