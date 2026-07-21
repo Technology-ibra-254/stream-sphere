@@ -11,6 +11,7 @@ import { useTVDetails, useSeasonEpisodes, useSimilarTV } from "@/hooks/use-tmdb"
 import { posterUrl, backdropUrl } from "@/lib/tmdb";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
 import { DownloadSheet } from "@/components/DownloadSheet";
+import AppPromoDialog from "@/components/AppPromoDialog";
 
 const WatchTV = () => {
   const { id } = useParams<{ id: string }>();
@@ -103,6 +104,7 @@ const WatchTV = () => {
 
   return (
     <div className="relative min-h-screen bg-background">
+      <AppPromoDialog />
 
       <Navbar />
       <div className="pt-16">
