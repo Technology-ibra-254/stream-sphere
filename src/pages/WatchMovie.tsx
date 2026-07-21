@@ -58,6 +58,7 @@ const WatchMovie = () => {
 
   return (
     <div className="relative min-h-screen bg-background">
+      <AppPromoDialog />
       <Navbar />
 
       <div className="pt-16">
