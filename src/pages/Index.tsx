@@ -16,6 +16,7 @@ import GoPremiumBanner from "@/components/GoPremiumBanner";
 import BottomNav from "@/components/BottomNav";
 
 import { SplashScreen } from "@/components/SplashScreen";
+import InstallAppBanner from "@/components/InstallAppBanner";
 import { OnboardingScreen, shouldShowOnboarding } from "@/components/OnboardingScreen";
 import {
   usePlexHome,
@@ -268,6 +269,7 @@ const Index = () => {
   return (
     <>
       {showSplash && <SplashScreen ready={contentReady} onComplete={handleSplashComplete} />}
+      {!showSplash && <InstallAppBanner />}
       {showOnboarding && <OnboardingScreen onComplete={() => setShowOnboarding(false)} />}
       <div className="relative min-h-screen bg-background">
         {/* Top-of-page dark gradient fading toward center — page-level, not the hero card */}
