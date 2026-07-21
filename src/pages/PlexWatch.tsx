@@ -19,6 +19,7 @@ import {
 } from "@/hooks/use-plexhd";
 import { plexhd } from "@/services/plexhd";
 import { InlineDownloadPicker } from "@/components/InlineDownloadPicker";
+import AppPromoDialog from "@/components/AppPromoDialog";
 
 interface Props {
   mediaType: "movie" | "tv";
@@ -206,6 +207,7 @@ const PlexWatch = ({ mediaType }: Props) => {
 
   return (
     <div className="relative min-h-screen bg-background">
+      <AppPromoDialog />
       <Navbar />
       <div className="pt-16">
         <VideoPlayer
