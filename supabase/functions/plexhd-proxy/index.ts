@@ -49,8 +49,14 @@ Deno.serve(async (req) => {
 
     // --- JSON endpoints (X-AUTH-KEY) ---
     if (JSON_ACTIONS[action]) {
-      const target = buildUrl(JSON_ACTIONS[action], url.searchParams);
-      const resp = await fetch(target, { headers: { "X-AUTH-KEY": API_KEY } });
+      const targetUrl = new URL(buildUrl(JSON_ACTIONS[action], url.searchParams));
+      if (action === "vid-source") targetUrl.searchParams.set("_", String(Date.now()));
+      const resp = await fetch(targetUrl.toString(), {
+        headers: {
+          "X-AUTH-KEY": API_KEY,
+          ...(action === "vid-source" ? { "Cache-Control": "no-cache", "Pragma": "no-cache" } : {}),
+        },
+      });
       const text = await resp.text();
       let body = text;
       // For vid-source we rewrite stream/caption URLs so token stays hidden.
