@@ -145,14 +145,11 @@ function lsSet(key: string, value: unknown, ttl = CACHE_TTL_MS) {
   }
 }
 
-function proxiedPlaybackUrl(url: string) {
+function directPlaybackUrl(url: string) {
   try {
     const parsed = new URL(url, window.location.origin);
     if (parsed.pathname.includes("/functions/v1/plexhd-proxy") && parsed.searchParams.get("action") === "stream") {
-      return url;
-    }
-    if (/hakunaymatata\.com/i.test(parsed.hostname)) {
-      return `${FN_URL}?${new URLSearchParams({ action: "stream", url }).toString()}`;
+      return parsed.searchParams.get("url") || url;
     }
   } catch { /* keep original */ }
   return url;
@@ -163,7 +160,7 @@ function normalizeVidSource(source: PlexHDVidSource): PlexHDVidSource {
     ...source,
     stream: (source.stream ?? []).map((stream) => ({
       ...stream,
-      url: proxiedPlaybackUrl(stream.url),
+      url: directPlaybackUrl(stream.url),
     })),
     caption: source.caption ?? [],
   };
