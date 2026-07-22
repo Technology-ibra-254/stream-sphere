@@ -193,24 +193,14 @@ export const plexhd = {
 
   async vidSource(detailPath: string, sea = 0, eps = 0, opts?: { forceRefresh?: boolean }): Promise<PlexHDVidSource> {
     const key = `plexhd:vid:${detailPath}:${sea}:${eps}`;
-    const mem = VID_CACHE.get(key);
-    if (!opts?.forceRefresh && mem && mem.expires > Date.now()) return normalizeVidSource(mem.value);
-    if (mem && mem.expires <= Date.now()) VID_CACHE.delete(key);
-    const cached = opts?.forceRefresh ? null : lsGet<PlexHDVidSource>(key);
-    if (cached) {
-      const normalized = normalizeVidSource(cached);
-      VID_CACHE.set(key, { value: normalized, expires: Date.now() + VID_CACHE_TTL_MS });
-      lsSet(key, normalized, VID_CACHE_TTL_MS);
-      return normalized;
-    }
+    VID_CACHE.delete(key);
+    try { localStorage.removeItem(key); } catch { /* ignore */ }
     const res = normalizeVidSource(await callJson<PlexHDVidSource>("vid-source", {
       detailPath,
       sea,
       eps,
       ...(opts?.forceRefresh ? { _ts: Date.now() } : {}),
     }));
-    VID_CACHE.set(key, { value: res, expires: Date.now() + VID_CACHE_TTL_MS });
-    lsSet(key, res, VID_CACHE_TTL_MS);
     return res;
   },
 
