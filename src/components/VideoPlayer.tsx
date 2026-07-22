@@ -66,6 +66,8 @@ const VideoPlayer = ({
   // resolutions from a previous title/episode can no-op instead of clobbering
   // state after navigation.
   const loadTokenRef = useRef(0);
+  const activeOnlineSourceRef = useRef<{ detailPath: string; season: number; episode: number } | null>(null);
+  const streamRefreshAttemptsRef = useRef(0);
   // Track the currently-active offline blob URL so we can revoke it even if
   // the offline useEffect cleanup misses it (e.g. offline→online switch).
   const activeBlobUrlRef = useRef<string | null>(null);
@@ -188,12 +190,13 @@ const VideoPlayer = ({
     return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
   };
 
-  const loadSources = useCallback(async () => {
+  const loadSources = useCallback(async (opts?: { forceRefresh?: boolean }) => {
     const token = ++loadTokenRef.current;
     const isStale = () => token !== loadTokenRef.current;
 
     setStatus("loading");
     setErrorMsg("");
+    if (!opts?.forceRefresh) streamRefreshAttemptsRef.current = 0;
     resumeAppliedRef.current = false;
     playAfterSeekRef.current = false;
 
@@ -257,7 +260,8 @@ const VideoPlayer = ({
       }
       const seaArg = type === "tv" ? season : 0;
       const epsArg = type === "tv" ? episode : 0;
-      const src = await plexhd.vidSource(dp, seaArg, epsArg);
+      activeOnlineSourceRef.current = { detailPath: dp, season: seaArg, episode: epsArg };
+      const src = await plexhd.vidSource(dp, seaArg, epsArg, { forceRefresh: opts?.forceRefresh });
       if (isStale()) return;
       if (!src.stream?.length) {
         setStatus("error");
@@ -407,8 +411,21 @@ const VideoPlayer = ({
     };
 
     const handleError = () => {
-      if (qualityIdx < streams.length - 1) setQualityIdx((i) => i + 1);
-      else { setStatus("error"); setErrorMsg("Playback failed on all qualities."); }
+      if (qualityIdx < streams.length - 1) {
+        setQualityIdx((i) => i + 1);
+        return;
+      }
+
+      const active = activeOnlineSourceRef.current;
+      if (active && streamRefreshAttemptsRef.current < 1) {
+        streamRefreshAttemptsRef.current += 1;
+        plexhd.clearVidSource(active.detailPath, active.season, active.episode);
+        void loadSources({ forceRefresh: true });
+        return;
+      }
+
+      setStatus("error");
+      setErrorMsg("Playback source is busy. Try again in a moment or pick another title.");
     };
 
     video.addEventListener("canplay", handleCanPlay);
