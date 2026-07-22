@@ -145,6 +145,27 @@ function lsSet(key: string, value: unknown, ttl = CACHE_TTL_MS) {
   }
 }
 
+function directPlaybackUrl(url: string) {
+  try {
+    const parsed = new URL(url, window.location.origin);
+    if (parsed.pathname.includes("/functions/v1/plexhd-proxy") && parsed.searchParams.get("action") === "stream") {
+      return parsed.searchParams.get("url") || url;
+    }
+  } catch { /* keep original */ }
+  return url;
+}
+
+function normalizeVidSource(source: PlexHDVidSource): PlexHDVidSource {
+  return {
+    ...source,
+    stream: (source.stream ?? []).map((stream) => ({
+      ...stream,
+      url: directPlaybackUrl(stream.url),
+    })),
+    caption: source.caption ?? [],
+  };
+}
+
 export const plexhd = {
   search: (keyword: string, page = 1) =>
     callJson<{ items: PlexHDSearchItem[]; pager?: PlexHDPager }>("search", { keyword, page }),
@@ -173,11 +194,16 @@ export const plexhd = {
   async vidSource(detailPath: string, sea = 0, eps = 0, opts?: { forceRefresh?: boolean }): Promise<PlexHDVidSource> {
     const key = `plexhd:vid:${detailPath}:${sea}:${eps}`;
     const mem = VID_CACHE.get(key);
-    if (!opts?.forceRefresh && mem && mem.expires > Date.now()) return mem.value;
+    if (!opts?.forceRefresh && mem && mem.expires > Date.now()) return normalizeVidSource(mem.value);
     if (mem && mem.expires <= Date.now()) VID_CACHE.delete(key);
     const cached = opts?.forceRefresh ? null : lsGet<PlexHDVidSource>(key);
-    if (cached) { VID_CACHE.set(key, { value: cached, expires: Date.now() + VID_CACHE_TTL_MS }); return cached; }
-    const res = await callJson<PlexHDVidSource>("vid-source", { detailPath, sea, eps });
+    if (cached) {
+      const normalized = normalizeVidSource(cached);
+      VID_CACHE.set(key, { value: normalized, expires: Date.now() + VID_CACHE_TTL_MS });
+      lsSet(key, normalized, VID_CACHE_TTL_MS);
+      return normalized;
+    }
+    const res = normalizeVidSource(await callJson<PlexHDVidSource>("vid-source", { detailPath, sea, eps }));
     VID_CACHE.set(key, { value: res, expires: Date.now() + VID_CACHE_TTL_MS });
     lsSet(key, res, VID_CACHE_TTL_MS);
     return res;
