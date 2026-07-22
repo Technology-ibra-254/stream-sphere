@@ -176,7 +176,7 @@ export const plexhd = {
     if (!opts?.forceRefresh && mem && mem.expires > Date.now()) return mem.value;
     if (mem && mem.expires <= Date.now()) VID_CACHE.delete(key);
     const cached = opts?.forceRefresh ? null : lsGet<PlexHDVidSource>(key);
-    if (cached) { VID_CACHE.set(key, cached); return cached; }
+    if (cached) { VID_CACHE.set(key, { value: cached, expires: Date.now() + VID_CACHE_TTL_MS }); return cached; }
     const res = await callJson<PlexHDVidSource>("vid-source", { detailPath, sea, eps });
     VID_CACHE.set(key, { value: res, expires: Date.now() + VID_CACHE_TTL_MS });
     lsSet(key, res, VID_CACHE_TTL_MS);
