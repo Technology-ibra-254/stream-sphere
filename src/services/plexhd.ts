@@ -203,7 +203,12 @@ export const plexhd = {
       lsSet(key, normalized, VID_CACHE_TTL_MS);
       return normalized;
     }
-    const res = normalizeVidSource(await callJson<PlexHDVidSource>("vid-source", { detailPath, sea, eps }));
+    const res = normalizeVidSource(await callJson<PlexHDVidSource>("vid-source", {
+      detailPath,
+      sea,
+      eps,
+      ...(opts?.forceRefresh ? { _ts: Date.now() } : {}),
+    }));
     VID_CACHE.set(key, { value: res, expires: Date.now() + VID_CACHE_TTL_MS });
     lsSet(key, res, VID_CACHE_TTL_MS);
     return res;
