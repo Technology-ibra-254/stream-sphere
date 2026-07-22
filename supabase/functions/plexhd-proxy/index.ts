@@ -113,9 +113,34 @@ Deno.serve(async (req) => {
       const range = req.headers.get("range");
       if (range) (forwardHeaders as Record<string, string>)["Range"] = range;
 
-      const resp = await fetch(target, { headers: forwardHeaders });
+      // Retry a few times on transient 429/5xx from the mirror.
+      let resp: Response | null = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        resp = await fetch(target, { headers: forwardHeaders });
+        if (resp.status !== 429 && resp.status < 500) break;
+        // Peek body to detect "Too Many Requests" wrapped as 500.
+        if (resp.status >= 500) {
+          const ct = resp.headers.get("content-type") ?? "";
+          if (ct.includes("application/json")) {
+            const text = await resp.clone().text();
+            if (!/too many requests/i.test(text)) break;
+          } else {
+            break;
+          }
+        }
+        await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+      }
+      if (!resp) throw new Error("No upstream response");
+
+      // Normalize upstream rate-limit to a real 429 so the client can react.
+      if (resp.status === 429 || (resp.status >= 500 && /too many requests/i.test(await resp.clone().text().catch(() => "")))) {
+        return new Response(
+          JSON.stringify({ error: "rate_limited", message: "Source is busy. Please try again in a moment." }),
+          { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "30" } },
+        );
+      }
+
       const respHeaders = new Headers(resp.headers);
-      // Strip hop-by-hop/CORS-blocking headers, add ours.
       respHeaders.delete("content-encoding");
       respHeaders.delete("transfer-encoding");
       for (const [k, v] of Object.entries(corsHeaders)) respHeaders.set(k, v);
