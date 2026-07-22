@@ -66,6 +66,8 @@ const VideoPlayer = ({
   // resolutions from a previous title/episode can no-op instead of clobbering
   // state after navigation.
   const loadTokenRef = useRef(0);
+  const activeOnlineSourceRef = useRef<{ detailPath: string; season: number; episode: number } | null>(null);
+  const streamRefreshAttemptsRef = useRef(0);
   // Track the currently-active offline blob URL so we can revoke it even if
   // the offline useEffect cleanup misses it (e.g. offline→online switch).
   const activeBlobUrlRef = useRef<string | null>(null);
@@ -188,12 +190,13 @@ const VideoPlayer = ({
     return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
   };
 
-  const loadSources = useCallback(async () => {
+  const loadSources = useCallback(async (opts?: { forceRefresh?: boolean }) => {
     const token = ++loadTokenRef.current;
     const isStale = () => token !== loadTokenRef.current;
 
     setStatus("loading");
     setErrorMsg("");
+    if (!opts?.forceRefresh) streamRefreshAttemptsRef.current = 0;
     resumeAppliedRef.current = false;
     playAfterSeekRef.current = false;
 
@@ -257,14 +260,18 @@ const VideoPlayer = ({
       }
       const seaArg = type === "tv" ? season : 0;
       const epsArg = type === "tv" ? episode : 0;
-      const src = await plexhd.vidSource(dp, seaArg, epsArg);
+      activeOnlineSourceRef.current = { detailPath: dp, season: seaArg, episode: epsArg };
+      const src = await plexhd.vidSource(dp, seaArg, epsArg, { forceRefresh: opts?.forceRefresh });
       if (isStale()) return;
       if (!src.stream?.length) {
         setStatus("error");
         setErrorMsg("iBlix source currently unavailable. Try after some time.");
         return;
       }
-      const sorted = [...src.stream].sort((a, b) => b.quality - a.quality);
+      // Start with the lightest stream. The mirror can rate-limit when the
+      // browser rapidly probes multiple large qualities, so avoid hammering all
+      // qualities on initial load; users can still switch quality manually.
+      const sorted = [...src.stream].sort((a, b) => a.quality - b.quality);
       setStreams(sorted);
       setCaptions(src.caption ?? []);
       // Subtitles start OFF — user opts in from the Subtitles tab.
@@ -407,8 +414,16 @@ const VideoPlayer = ({
     };
 
     const handleError = () => {
-      if (qualityIdx < streams.length - 1) setQualityIdx((i) => i + 1);
-      else { setStatus("error"); setErrorMsg("Playback failed on all qualities."); }
+      const active = activeOnlineSourceRef.current;
+      if (active && streamRefreshAttemptsRef.current < 1) {
+        streamRefreshAttemptsRef.current += 1;
+        plexhd.clearVidSource(active.detailPath, active.season, active.episode);
+        void loadSources({ forceRefresh: true });
+        return;
+      }
+
+      setStatus("error");
+      setErrorMsg("Playback source is busy. Try again in a moment or pick another title.");
     };
 
     video.addEventListener("canplay", handleCanPlay);
@@ -700,7 +715,6 @@ const VideoPlayer = ({
         preload="metadata"
         controlsList="nodownload noremoteplayback noplaybackrate"
         disablePictureInPicture={false}
-        crossOrigin="anonymous"
         onClick={(e) => { e.stopPropagation(); revealControls(); }}
       />
 
@@ -743,7 +757,7 @@ const VideoPlayer = ({
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-background px-4 text-center">
           <AlertTriangle className="h-10 w-10 text-destructive" />
           <p className="text-sm font-bold text-foreground">{errorMsg || "Playback error"}</p>
-          <Button variant="outline" size="sm" className="gap-2" onClick={loadSources}>
+          <Button variant="outline" size="sm" className="gap-2" onClick={() => void loadSources({ forceRefresh: true })}>
             <RefreshCw className="h-4 w-4" /> Retry
           </Button>
         </div>

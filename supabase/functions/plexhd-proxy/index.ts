@@ -49,8 +49,14 @@ Deno.serve(async (req) => {
 
     // --- JSON endpoints (X-AUTH-KEY) ---
     if (JSON_ACTIONS[action]) {
-      const target = buildUrl(JSON_ACTIONS[action], url.searchParams);
-      const resp = await fetch(target, { headers: { "X-AUTH-KEY": API_KEY } });
+      const targetUrl = new URL(buildUrl(JSON_ACTIONS[action], url.searchParams));
+      if (action === "vid-source") targetUrl.searchParams.set("_", String(Date.now()));
+      const resp = await fetch(targetUrl.toString(), {
+        headers: {
+          "X-AUTH-KEY": API_KEY,
+          ...(action === "vid-source" ? { "Cache-Control": "no-cache", "Pragma": "no-cache" } : {}),
+        },
+      });
       const text = await resp.text();
       let body = text;
       // For vid-source we rewrite stream/caption URLs so token stays hidden.
@@ -62,11 +68,7 @@ Deno.serve(async (req) => {
           // so rewriting from that would 404. Force the public path.
           const origin = url.origin.replace(/^http:/, "https:");
           const base = `${origin}/functions/v1/plexhd-proxy`;
-          const rewriteStream = (s: string, filename?: string) => {
-            const q = new URLSearchParams({ action: "stream", url: s });
-            if (filename) q.set("filename", filename);
-            return `${base}?${q.toString()}`;
-          };
+          const rewriteStream = (s: string) => s;
           const rewriteDownload = (s: string, filename: string) =>
             `${base}?${new URLSearchParams({ action: "download", url: s, filename }).toString()}`;
           const rewriteSub = (s: string) =>
@@ -104,10 +106,10 @@ Deno.serve(async (req) => {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      const extra: Record<string, string> = { token: TOKEN };
+      const extra: Record<string, string> = action === "stream" ? {} : { token: TOKEN };
       const filename = url.searchParams.get("filename");
       if (filename) extra.filename = filename;
-      const target = buildUrl(PROXY_ACTIONS[action], url.searchParams, extra);
+      const target = action === "stream" ? streamUrl : buildUrl(PROXY_ACTIONS[action], url.searchParams, extra);
 
       const forwardHeaders: HeadersInit = {};
       const range = req.headers.get("range");
@@ -116,7 +118,12 @@ Deno.serve(async (req) => {
       // Retry a few times on transient 429/5xx from the mirror.
       let resp: Response | null = null;
       for (let attempt = 0; attempt < 3; attempt++) {
-        resp = await fetch(target, { headers: forwardHeaders });
+        resp = await fetch(target, {
+          headers: {
+            ...forwardHeaders,
+            ...(action === "stream" ? { "User-Agent": "Mozilla/5.0", "Accept": "video/mp4,video/*;q=0.9,*/*;q=0.8" } : {}),
+          },
+        });
         if (resp.status !== 429 && resp.status < 500) break;
         // Peek body to detect "Too Many Requests" wrapped as 500.
         if (resp.status >= 500) {

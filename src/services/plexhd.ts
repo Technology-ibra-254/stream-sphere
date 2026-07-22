@@ -118,8 +118,9 @@ async function callJson<T>(action: string, params: Record<string, string | numbe
 // detailPaths (title→PlexHD id) and vidSource results (playable stream URLs +
 // captions), which are by far the heaviest edge-function calls.
 const RESOLVE_CACHE = new Map<string, { detailPath: string; subjectId: string } | null>();
-const VID_CACHE = new Map<string, PlexHDVidSource>();
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h
+const VID_CACHE = new Map<string, { value: PlexHDVidSource; expires: number }>();
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h for catalogue/detail matches
+const VID_CACHE_TTL_MS = 6 * 60 * 1000; // signed playback URLs expire quickly; keep them fresh
 
 function lsGet<T>(key: string): T | null {
   try {
@@ -130,8 +131,8 @@ function lsGet<T>(key: string): T | null {
     return parsed.v;
   } catch { return null; }
 }
-function lsSet(key: string, value: unknown) {
-  try { localStorage.setItem(key, JSON.stringify({ v: value, e: Date.now() + CACHE_TTL_MS })); }
+function lsSet(key: string, value: unknown, ttl = CACHE_TTL_MS) {
+  try { localStorage.setItem(key, JSON.stringify({ v: value, e: Date.now() + ttl })); }
   catch {
     // Quota exceeded — evict old plexhd entries.
     try {
@@ -139,9 +140,30 @@ function lsSet(key: string, value: unknown) {
         const k = localStorage.key(i);
         if (k && k.startsWith("plexhd:")) localStorage.removeItem(k);
       }
-      localStorage.setItem(key, JSON.stringify({ v: value, e: Date.now() + CACHE_TTL_MS }));
+      localStorage.setItem(key, JSON.stringify({ v: value, e: Date.now() + ttl }));
     } catch { /* give up */ }
   }
+}
+
+function directPlaybackUrl(url: string) {
+  try {
+    const parsed = new URL(url, window.location.origin);
+    if (parsed.pathname.includes("/functions/v1/plexhd-proxy") && parsed.searchParams.get("action") === "stream") {
+      return parsed.searchParams.get("url") || url;
+    }
+  } catch { /* keep original */ }
+  return url;
+}
+
+function normalizeVidSource(source: PlexHDVidSource): PlexHDVidSource {
+  return {
+    ...source,
+    stream: (source.stream ?? []).map((stream) => ({
+      ...stream,
+      url: directPlaybackUrl(stream.url),
+    })),
+    caption: source.caption ?? [],
+  };
 }
 
 export const plexhd = {
@@ -163,14 +185,22 @@ export const plexhd = {
   details: (subjectId: string) =>
     callJson<PlexHDDetails>("movie-details", { id: subjectId }),
 
-  async vidSource(detailPath: string, sea = 0, eps = 0): Promise<PlexHDVidSource> {
+  clearVidSource(detailPath: string, sea = 0, eps = 0) {
     const key = `plexhd:vid:${detailPath}:${sea}:${eps}`;
-    if (VID_CACHE.has(key)) return VID_CACHE.get(key)!;
-    const cached = lsGet<PlexHDVidSource>(key);
-    if (cached) { VID_CACHE.set(key, cached); return cached; }
-    const res = await callJson<PlexHDVidSource>("vid-source", { detailPath, sea, eps });
-    VID_CACHE.set(key, res);
-    lsSet(key, res);
+    VID_CACHE.delete(key);
+    try { localStorage.removeItem(key); } catch { /* ignore */ }
+  },
+
+  async vidSource(detailPath: string, sea = 0, eps = 0, opts?: { forceRefresh?: boolean }): Promise<PlexHDVidSource> {
+    const key = `plexhd:vid:${detailPath}:${sea}:${eps}`;
+    VID_CACHE.delete(key);
+    try { localStorage.removeItem(key); } catch { /* ignore */ }
+    const res = normalizeVidSource(await callJson<PlexHDVidSource>("vid-source", {
+      detailPath,
+      sea,
+      eps,
+      ...(opts?.forceRefresh ? { _ts: Date.now() } : {}),
+    }));
     return res;
   },
 
