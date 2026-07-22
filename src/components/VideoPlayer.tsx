@@ -760,7 +760,7 @@ const VideoPlayer = ({
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-background px-4 text-center">
           <AlertTriangle className="h-10 w-10 text-destructive" />
           <p className="text-sm font-bold text-foreground">{errorMsg || "Playback error"}</p>
-          <Button variant="outline" size="sm" className="gap-2" onClick={loadSources}>
+          <Button variant="outline" size="sm" className="gap-2" onClick={() => void loadSources({ forceRefresh: true })}>
             <RefreshCw className="h-4 w-4" /> Retry
           </Button>
         </div>
