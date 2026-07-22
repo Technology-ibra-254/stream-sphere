@@ -268,7 +268,10 @@ const VideoPlayer = ({
         setErrorMsg("iBlix source currently unavailable. Try after some time.");
         return;
       }
-      const sorted = [...src.stream].sort((a, b) => b.quality - a.quality);
+      // Start with the lightest stream. The mirror can rate-limit when the
+      // browser rapidly probes multiple large qualities, so avoid hammering all
+      // qualities on initial load; users can still switch quality manually.
+      const sorted = [...src.stream].sort((a, b) => a.quality - b.quality);
       setStreams(sorted);
       setCaptions(src.caption ?? []);
       // Subtitles start OFF — user opts in from the Subtitles tab.
@@ -411,11 +414,6 @@ const VideoPlayer = ({
     };
 
     const handleError = () => {
-      if (qualityIdx < streams.length - 1) {
-        setQualityIdx((i) => i + 1);
-        return;
-      }
-
       const active = activeOnlineSourceRef.current;
       if (active && streamRefreshAttemptsRef.current < 1) {
         streamRefreshAttemptsRef.current += 1;
