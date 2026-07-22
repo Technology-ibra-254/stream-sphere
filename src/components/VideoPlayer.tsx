@@ -717,7 +717,6 @@ const VideoPlayer = ({
         preload="metadata"
         controlsList="nodownload noremoteplayback noplaybackrate"
         disablePictureInPicture={false}
-        crossOrigin="anonymous"
         onClick={(e) => { e.stopPropagation(); revealControls(); }}
       />
 
