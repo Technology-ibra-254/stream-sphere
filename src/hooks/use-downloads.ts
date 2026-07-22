@@ -195,6 +195,9 @@ async function startDownload(item: DownloadItem, resume = false) {
         update(item.id, { received: 0, progress: 0 });
         return startDownload(item, false);
       }
+      if (response.status === 429) {
+        throw new Error("Source is busy right now. Please try again in a moment.");
+      }
       throw new Error("Unable to download movie.");
     }
 
