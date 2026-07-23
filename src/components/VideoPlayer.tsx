@@ -9,7 +9,6 @@ import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
 import { getSavedProgress, saveProgressToStore } from "@/hooks/use-watchlist";
 import { fetchRemoteProgress } from "@/services/progress-sync";
-import FallbackPlayer from "@/components/FallbackPlayer";
 
 interface NextEpisodeInfo {
   season: number;
@@ -754,17 +753,7 @@ const VideoPlayer = ({
         )}
       </AnimatePresence>
 
-      {status === "error" && !isOfflineMovie && (
-        <FallbackPlayer
-          tmdbId={tmdbId}
-          type={type}
-          season={season}
-          episode={episode}
-          reason={errorMsg || "Primary source unavailable"}
-          onRetryPrimary={() => void loadSources({ forceRefresh: true })}
-        />
-      )}
-      {status === "error" && isOfflineMovie && (
+      {status === "error" && (
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-background px-4 text-center">
           <AlertTriangle className="h-10 w-10 text-destructive" />
           <p className="text-sm font-bold text-foreground">{errorMsg || "Playback error"}</p>

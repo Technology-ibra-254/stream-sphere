@@ -186,27 +186,16 @@ async function startDownload(item: DownloadItem, resume = false) {
     if (resumeFrom > 0) headers.Range = `bytes=${resumeFrom}-`;
     const controller = new AbortController();
     abortControllers.set(item.id, controller);
-    // Retry on transient 429 / 5xx from upstream mirrors before giving up.
-    // Small linear backoff — the proxy already retries internally, so this is
-    // just a second-line safety net so a busy mirror doesn't kill the download.
-    let response: Response | null = null;
-    const maxAttempts = 3;
-    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      response = await fetch(item.url, { headers, signal: controller.signal });
-      if (response.ok) break;
-      const transient = response.status === 429 || response.status >= 500;
-      if (!transient || attempt === maxAttempts) break;
-      await new Promise((r) => setTimeout(r, 1500 * attempt));
-    }
+    const response = await fetch(item.url, { headers, signal: controller.signal });
 
-    if (!response || !response.ok || !response.body) {
+    if (!response.ok || !response.body) {
       // If server ignored/refused the Range request, restart from scratch.
-      if (resumeFrom > 0 && response && response.status !== 206) {
+      if (resumeFrom > 0 && response.status !== 206) {
         partialChunks.delete(item.id);
         update(item.id, { received: 0, progress: 0 });
         return startDownload(item, false);
       }
-      if (response?.status === 429) {
+      if (response.status === 429) {
         throw new Error("Source is busy right now. Please try again in a moment.");
       }
       throw new Error("Unable to download movie.");

@@ -52,11 +52,7 @@ export const usePlexByGenre = (
 ) =>
   useQuery({
     queryKey: ["plex-genre", type, genre, page],
-    queryFn: async () => {
-      // "__all__" sentinel = no genre filter, just fetch by type.
-      const params = genre === "__all__" ? { type, page } : { type, genre, page };
-      return (await plexhd.filter(params)).items ?? [];
-    },
+    queryFn: async () => (await plexhd.filter({ type, genre, page })).items ?? [],
     staleTime: stale,
     enabled: !!genre,
   });
