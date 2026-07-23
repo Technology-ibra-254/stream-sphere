@@ -30,22 +30,29 @@ const Browse = () => {
 
   // Trending overrides ranking; popular uses the same ranking endpoint but
   // labels the page as "Popular". Type=movie/tv still filters ranking.
+  // "All" tab pulls the full catalogue via the filter endpoint (ranking list
+  // often has few/no TV items, which caused the Series → All view to render
+  // blank). Genre chips still use the filter endpoint with a genre param.
   const ranked = usePlexRanking(type === 2 ? "tv" : "movie");
   const trending = usePlexTrending();
+  const allByType = usePlexByGenre(type, "__all__"); // sentinel — see hook
   const filtered = usePlexByGenre(type, selectedGenre);
 
   const isTrending = sort === "trending";
   const showGenre = !!selectedGenre;
+  const rankedItems = ranked.data ?? [];
   const items = showGenre
     ? filtered.data
     : isTrending
       ? trending.data
-      : ranked.data;
+      : rankedItems.length > 0
+        ? rankedItems
+        : allByType.data;
   const isLoading = showGenre
     ? filtered.isLoading
     : isTrending
       ? trending.isLoading
-      : ranked.isLoading;
+      : ranked.isLoading || (rankedItems.length === 0 && allByType.isLoading);
 
   const heading = isTrending
     ? "Trending Now"
