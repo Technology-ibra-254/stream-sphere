@@ -753,7 +753,17 @@ const VideoPlayer = ({
         )}
       </AnimatePresence>
 
-      {status === "error" && (
+      {status === "error" && !isOfflineMovie && (
+        <FallbackPlayer
+          tmdbId={tmdbId}
+          type={type}
+          season={season}
+          episode={episode}
+          reason={errorMsg || "Primary source unavailable"}
+          onRetryPrimary={() => void loadSources({ forceRefresh: true })}
+        />
+      )}
+      {status === "error" && isOfflineMovie && (
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-background px-4 text-center">
           <AlertTriangle className="h-10 w-10 text-destructive" />
           <p className="text-sm font-bold text-foreground">{errorMsg || "Playback error"}</p>
