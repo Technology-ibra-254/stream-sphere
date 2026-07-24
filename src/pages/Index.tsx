@@ -17,6 +17,7 @@ import BottomNav from "@/components/BottomNav";
 
 import { SplashScreen } from "@/components/SplashScreen";
 import InstallAppBanner from "@/components/InstallAppBanner";
+import MaintenanceBanner from "@/components/MaintenanceBanner";
 import { OnboardingScreen, shouldShowOnboarding } from "@/components/OnboardingScreen";
 import {
   usePlexHome,
