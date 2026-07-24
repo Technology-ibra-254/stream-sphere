@@ -103,7 +103,19 @@ const AppPromoDialog = () => {
             </button>
 
             <div className="flex items-center gap-3">
-              <img src={logoAsset.url} alt="iBlix" className="w-14 h-14 rounded-xl object-cover ring-1 ring-white/10" />
+              <img
+                src={logoAsset.url}
+                alt="iBlix"
+                onError={(e) => {
+                  const el = e.currentTarget;
+                  el.style.display = "none";
+                  el.insertAdjacentHTML(
+                    "afterend",
+                    '<div class="w-14 h-14 rounded-xl bg-black ring-1 ring-white/10 flex items-center justify-center text-primary font-black text-xl">iB</div>'
+                  );
+                }}
+                className="w-14 h-14 rounded-xl object-cover ring-1 ring-white/10"
+              />
               <div className="flex-1">
                 <p className="text-[10px] font-black tracking-[0.3em] text-primary uppercase">iBlix Mobile</p>
                 <h2 className="text-lg font-black text-white leading-tight">
