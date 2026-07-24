@@ -20,6 +20,7 @@ const InstallAppBanner = ({ onContinue }: Props) => {
   const [downloading, setDownloading] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [logoBroken, setLogoBroken] = useState(false);
 
   useEffect(() => {
     if (isInstalled) return;
