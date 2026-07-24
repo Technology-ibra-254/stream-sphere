@@ -20,6 +20,7 @@ const InstallAppBanner = ({ onContinue }: Props) => {
   const [downloading, setDownloading] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [logoBroken, setLogoBroken] = useState(false);
 
   useEffect(() => {
     if (isInstalled) return;
@@ -36,48 +37,42 @@ const InstallAppBanner = ({ onContinue }: Props) => {
   const download = async () => {
     if (downloading) return;
     setError(null);
+    setShowGuide(true);
+
+    // Always kick off a plain browser download first — this is what actually
+    // saves the 12MB APK to the device (works cross-browser, mobile & desktop).
+    const a = document.createElement("a");
+    a.href = apkAsset.url;
+    a.download = "iBlix-v3.1.apk";
+    a.rel = "noopener";
+    a.target = "_self";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    // Then, best-effort, fetch in parallel so we can show a progress bar.
     setDownloading(true);
     setProgress(0);
-    setShowGuide(true);
     try {
       const res = await fetch(apkAsset.url);
       if (!res.ok) throw new Error(`Failed (${res.status})`);
       const total = Number(res.headers.get("content-length")) || apkAsset.size || 0;
       const reader = res.body?.getReader();
-      const chunks: Uint8Array[] = [];
       let loaded = 0;
       if (reader) {
         while (true) {
           const { done: rd, value } = await reader.read();
           if (rd) break;
           if (value) {
-            chunks.push(value);
             loaded += value.length;
-            if (total) setProgress(Math.min(99, Math.round((loaded / total) * 100)));
+            if (total) setProgress(Math.min(100, Math.round((loaded / total) * 100)));
           }
         }
       }
-      const blob = new Blob(chunks as BlobPart[], { type: "application/vnd.android.package-archive" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "iBlix-v3.1.apk";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
       setProgress(100);
       setDone(true);
-    } catch (e) {
-      // Fallback: direct navigation download
-      setError("Retrying direct download…");
-      const a = document.createElement("a");
-      a.href = apkAsset.url;
-      a.download = "iBlix-v3.1.apk";
-      a.rel = "noopener";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+    } catch {
+      // The plain anchor click above still gives the user their APK — just no bar.
       setProgress(100);
       setDone(true);
     } finally {
@@ -123,14 +118,20 @@ const InstallAppBanner = ({ onContinue }: Props) => {
                 initial={{ scale: 0.6, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 200, damping: 18, delay: 0.15 }}
-                className="relative w-28 h-28 rounded-[26px] overflow-hidden shadow-[0_20px_60px_-10px_rgba(229,9,20,0.7)] ring-1 ring-white/10 bg-black"
+                className="relative w-28 h-28 rounded-[26px] overflow-hidden shadow-[0_20px_60px_-10px_rgba(229,9,20,0.7)] ring-1 ring-white/10 bg-black flex items-center justify-center"
               >
-                <img
-                  src={logoAsset.url}
-                  alt="iBlix"
-                  className="w-full h-full object-cover"
-                />
+                {logoBroken ? (
+                  <span className="text-4xl font-black tracking-tight text-primary">iB</span>
+                ) : (
+                  <img
+                    src={logoAsset.url}
+                    alt="iBlix"
+                    onError={() => setLogoBroken(true)}
+                    className="w-full h-full object-cover"
+                  />
+                )}
               </motion.div>
+
 
               <p className="mt-5 text-[11px] font-black tracking-[0.4em] text-primary uppercase">
                 iBlix
