@@ -130,6 +130,8 @@ const InstallAppBanner = ({ onContinue }: Props) => {
                     className="w-full h-full object-cover"
                   />
                 )}
+              </motion.div>
+
 
               <p className="mt-5 text-[11px] font-black tracking-[0.4em] text-primary uppercase">
                 iBlix
