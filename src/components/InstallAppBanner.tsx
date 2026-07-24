@@ -118,14 +118,18 @@ const InstallAppBanner = ({ onContinue }: Props) => {
                 initial={{ scale: 0.6, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 200, damping: 18, delay: 0.15 }}
-                className="relative w-28 h-28 rounded-[26px] overflow-hidden shadow-[0_20px_60px_-10px_rgba(229,9,20,0.7)] ring-1 ring-white/10 bg-black"
+                className="relative w-28 h-28 rounded-[26px] overflow-hidden shadow-[0_20px_60px_-10px_rgba(229,9,20,0.7)] ring-1 ring-white/10 bg-black flex items-center justify-center"
               >
-                <img
-                  src={logoAsset.url}
-                  alt="iBlix"
-                  className="w-full h-full object-cover"
-                />
-              </motion.div>
+                {logoBroken ? (
+                  <span className="text-4xl font-black tracking-tight text-primary">iB</span>
+                ) : (
+                  <img
+                    src={logoAsset.url}
+                    alt="iBlix"
+                    onError={() => setLogoBroken(true)}
+                    className="w-full h-full object-cover"
+                  />
+                )}
 
               <p className="mt-5 text-[11px] font-black tracking-[0.4em] text-primary uppercase">
                 iBlix
