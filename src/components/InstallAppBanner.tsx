@@ -6,10 +6,6 @@ import { useInstalledApp } from "@/hooks/use-installed-app";
 import apkAsset from "@/assets/iblixV3.1.apk.asset.json";
 import logoAsset from "@/assets/iblix-logo.jpg.asset.json";
 
-// Resolve to an absolute URL so a page hosted on a preview origin (or embedded
-// in an iframe whose base URL doesn't proxy /__l5e/) still downloads correctly.
-const APK_URL = new URL(apkAsset.url, window.location.origin).toString();
-
 const DISMISSED_KEY = "iblix_install_banner_dismissed_v1";
 
 interface Props {
