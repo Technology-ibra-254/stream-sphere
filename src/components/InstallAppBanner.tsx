@@ -37,48 +37,42 @@ const InstallAppBanner = ({ onContinue }: Props) => {
   const download = async () => {
     if (downloading) return;
     setError(null);
+    setShowGuide(true);
+
+    // Always kick off a plain browser download first — this is what actually
+    // saves the 12MB APK to the device (works cross-browser, mobile & desktop).
+    const a = document.createElement("a");
+    a.href = apkAsset.url;
+    a.download = "iBlix-v3.1.apk";
+    a.rel = "noopener";
+    a.target = "_self";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    // Then, best-effort, fetch in parallel so we can show a progress bar.
     setDownloading(true);
     setProgress(0);
-    setShowGuide(true);
     try {
       const res = await fetch(apkAsset.url);
       if (!res.ok) throw new Error(`Failed (${res.status})`);
       const total = Number(res.headers.get("content-length")) || apkAsset.size || 0;
       const reader = res.body?.getReader();
-      const chunks: Uint8Array[] = [];
       let loaded = 0;
       if (reader) {
         while (true) {
           const { done: rd, value } = await reader.read();
           if (rd) break;
           if (value) {
-            chunks.push(value);
             loaded += value.length;
-            if (total) setProgress(Math.min(99, Math.round((loaded / total) * 100)));
+            if (total) setProgress(Math.min(100, Math.round((loaded / total) * 100)));
           }
         }
       }
-      const blob = new Blob(chunks as BlobPart[], { type: "application/vnd.android.package-archive" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "iBlix-v3.1.apk";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
       setProgress(100);
       setDone(true);
-    } catch (e) {
-      // Fallback: direct navigation download
-      setError("Retrying direct download…");
-      const a = document.createElement("a");
-      a.href = apkAsset.url;
-      a.download = "iBlix-v3.1.apk";
-      a.rel = "noopener";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+    } catch {
+      // The plain anchor click above still gives the user their APK — just no bar.
       setProgress(100);
       setDone(true);
     } finally {
