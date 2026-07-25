@@ -165,7 +165,7 @@ const PaymentSuccess = () => {
               </div>
               <h1 className="text-2xl font-black mb-2">Still waiting on confirmation</h1>
               <p className="text-sm text-white/60 mb-6">
-                Your payment is still being processed. If you approved it, Premium will activate as soon as IntaSend confirms it — usually within a minute.
+                Your payment is still being processed. If you approved it, Premium will activate as soon as Paystack confirms it — usually within a minute.
               </p>
               <div className="flex gap-2 justify-center">
                 <button
