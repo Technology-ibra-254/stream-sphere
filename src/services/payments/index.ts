@@ -1,15 +1,15 @@
 import type { PaymentProvider } from "./types";
-import { intasendProvider } from "./intasend";
+import { paystackProvider } from "./paystack";
 
 /**
  * Provider registry. Add new providers here — the rest of the app
  * only talks to `getPaymentProvider()`.
  */
 const providers: Record<string, PaymentProvider> = {
-  intasend: intasendProvider,
+  paystack: paystackProvider,
 };
 
-export const getPaymentProvider = (id: keyof typeof providers = "intasend"): PaymentProvider => {
+export const getPaymentProvider = (id: keyof typeof providers = "paystack"): PaymentProvider => {
   return providers[id];
 };
 

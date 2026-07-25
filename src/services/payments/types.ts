@@ -5,7 +5,7 @@ export type PaymentMethod = "mpesa" | "card";
 export interface CheckoutRequest {
   planId: PlanId;
   method: PaymentMethod;
-  /** Phone number (E.164) for M-PESA. Ignored for card. */
+  /** Phone number (E.164) — passed to Paystack as metadata for M-PESA. */
   phone?: string;
   /** Optional local currency amount for audit; backend always charges KES. */
   amountLocal?: number;
@@ -13,19 +13,19 @@ export interface CheckoutRequest {
 }
 
 export interface CheckoutResult {
-  /** Provider-specific reference (invoice_id / tracking_id). */
+  /** Provider-specific reference. */
   providerRef: string;
-  /** Hosted checkout URL, if the provider redirects. */
+  /** Hosted checkout URL. */
   redirectUrl?: string;
-  /** M-PESA STK push id when applicable. */
-  stkPushId?: string;
+  /** Paystack access code (unused client-side but returned for completeness). */
+  accessCode?: string;
   /** Our subscription_payments row id — used by the success page for polling. */
   paymentId?: string;
   status: "pending" | "success" | "failed";
 }
 
 export interface PaymentProvider {
-  id: "intasend";
+  id: "paystack";
   displayName: string;
   supportsMpesa: (country: string) => boolean;
   supportsCard: () => boolean;

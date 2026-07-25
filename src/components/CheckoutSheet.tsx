@@ -26,10 +26,9 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
   const [phone, setPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [pendingUrl, setPendingUrl] = useState<string | null>(null);
 
   const reset = () => {
-    setError(""); setPendingUrl(null); setSubmitting(false);
+    setError(""); setSubmitting(false);
   };
 
   const handleClose = () => { reset(); onClose(); };
@@ -45,7 +44,7 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
     }
     setSubmitting(true); setError("");
     try {
-      const provider = getPaymentProvider("intasend");
+      const provider = getPaymentProvider("paystack");
       const res = await provider.createCheckout({
         planId: plan.id,
         method,
@@ -54,24 +53,14 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
         currency: price.currency,
       });
       const paymentId = (res as { paymentId?: string }).paymentId;
-      if (method === "card") {
-        if (!res.redirectUrl) {
-          throw new Error("The card checkout page could not be opened. Please try again or use M-PESA.");
-        }
-        if (paymentId) sessionStorage.setItem("iblix.pendingPaymentId", paymentId);
-        window.location.assign(res.redirectUrl);
-        return;
+      if (!res.redirectUrl) {
+        throw new Error("The checkout page could not be opened. Please try again in a moment.");
       }
-      // M-PESA: STK push has been triggered — take the user to the confirmation
-      // page where we poll for completion and show congratulations.
-      if (paymentId) {
-        navigate(`/payment/success?paymentId=${paymentId}`);
-      } else {
-        setPendingUrl("stk");
-      }
+      if (paymentId) sessionStorage.setItem("iblix.pendingPaymentId", paymentId);
+      // Paystack hosts a single unified checkout page for both card and M-PESA.
+      window.location.assign(res.redirectUrl);
     } catch (e) {
       const raw = e instanceof Error ? e.message : "Payment could not be started.";
-      // Friendlier fallbacks for common IntaSend messages
       const msg = /unauthorized|jwt|session/i.test(raw)
         ? "Your login session expired. Please sign in again, then retry payment."
         : /non-2xx|Edge Function/i.test(raw)
@@ -158,7 +147,7 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
                     <span className="rounded-lg bg-white px-2 py-1"><MastercardLogo className="h-5 w-8" /></span>
                   </div>
                   <div className="flex items-center gap-1 text-[11px] text-white/45 font-bold shrink-0">
-                    <ExternalLink className="h-3 w-3" /> IntaSend
+                    <ExternalLink className="h-3 w-3" /> Paystack
                   </div>
                 </div>
               </div>
@@ -176,7 +165,7 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
                     className="mt-1 w-full h-12 rounded-xl bg-white/5 border border-white/10 px-4 text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                   <p className="text-[11px] text-white/50 mt-1">
-                    You'll receive an STK push on this number.
+                    You'll confirm the M-PESA payment on Paystack's secure checkout page.
                   </p>
                 </div>
               )}
@@ -188,13 +177,7 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
                 </div>
               )}
 
-              {pendingUrl === "stk" && (
-                <div className="rounded-xl border border-primary/40 bg-primary/10 p-3">
-                  <p className="text-xs text-yellow-200 font-semibold">
-                    Check your phone and enter your M-PESA PIN to complete payment. Your premium activates automatically once confirmed.
-                  </p>
-                </div>
-              )}
+
 
               <button
                 onClick={handlePay}
@@ -208,7 +191,7 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
 
               <div className="flex items-center justify-center gap-1.5 text-[11px] text-white/40">
                 <ShieldCheck className="h-3 w-3" />
-                <span>Secured by IntaSend · Kenya M-PESA & global cards</span>
+                <span>Secured by Paystack · Kenya M-PESA & global cards</span>
               </div>
             </div>
           </motion.div>
