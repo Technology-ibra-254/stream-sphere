@@ -26,10 +26,9 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
   const [phone, setPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [pendingUrl, setPendingUrl] = useState<string | null>(null);
 
   const reset = () => {
-    setError(""); setPendingUrl(null); setSubmitting(false);
+    setError(""); setSubmitting(false);
   };
 
   const handleClose = () => { reset(); onClose(); };
@@ -178,13 +177,7 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
                 </div>
               )}
 
-              {pendingUrl === "stk" && (
-                <div className="rounded-xl border border-primary/40 bg-primary/10 p-3">
-                  <p className="text-xs text-yellow-200 font-semibold">
-                    Check your phone and enter your M-PESA PIN to complete payment. Your premium activates automatically once confirmed.
-                  </p>
-                </div>
-              )}
+
 
               <button
                 onClick={handlePay}
