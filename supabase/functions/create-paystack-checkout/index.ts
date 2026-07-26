@@ -8,13 +8,23 @@ const PLANS: Record<string, { priceKes: number; durationDays: number; label: str
   premium_yearly: { priceKes: 499, durationDays: 150, label: 'iBlix Premium 5 Months' },
 };
 
+type PaystackMethod = 'mpesa' | 'card' | 'bank' | 'ussd' | 'qr' | 'bank_transfer' | 'apple_pay';
 interface CheckoutBody {
   planId: string;
-  method: 'mpesa' | 'card';
+  method: PaystackMethod;
   phone?: string;
   amountLocal?: number;
   currency?: string;
 }
+const METHOD_CHANNELS: Record<PaystackMethod, string[]> = {
+  mpesa: ['mobile_money'],
+  card: ['card'],
+  bank: ['bank'],
+  ussd: ['ussd'],
+  qr: ['qr'],
+  bank_transfer: ['bank_transfer'],
+  apple_pay: ['apple_pay'],
+};
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -71,8 +81,7 @@ Deno.serve(async (req: Request) => {
     // Paystack expects amount in the smallest unit (kobo/cents). KES uses cents.
     const amountMinor = Math.round(plan.priceKes * 100);
 
-    // Preferred channels: mobile_money for KE M-PESA via Paystack, card for cards.
-    const channels = body.method === 'mpesa' ? ['mobile_money'] : ['card'];
+    const channels = METHOD_CHANNELS[body.method] ?? ['card'];
 
     const payload = {
       email: userEmail,
