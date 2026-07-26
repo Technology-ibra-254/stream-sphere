@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { X, Loader2, AlertTriangle, ShieldCheck, ExternalLink } from "lucide-react";
+import {
+  X, Loader2, AlertTriangle, ShieldCheck, ExternalLink,
+  CreditCard, Smartphone, Building2, Hash, QrCode, ArrowLeftRight, Apple, ChevronRight,
+} from "lucide-react";
 import { getPlan, formatMoney, detectCountry, type PlanId } from "@/lib/pricing";
 import { useLocalPrice } from "@/hooks/use-local-price";
 import { getPaymentProvider, type PaymentMethod } from "@/services/payments";
@@ -14,6 +17,24 @@ interface Props {
   planId: PlanId | null;
 }
 
+interface MethodDef {
+  id: PaymentMethod;
+  label: string;
+  sub: string;
+  icon: React.ReactNode;
+  region?: "KE" | "any";
+}
+
+const ALL_METHODS: MethodDef[] = [
+  { id: "mpesa", label: "M-PESA", sub: "Safaricom, Airtel Money & more", icon: <Smartphone className="h-5 w-5" />, region: "KE" },
+  { id: "card", label: "Credit / Debit Card", sub: "Visa, Mastercard, Verve", icon: <CreditCard className="h-5 w-5" /> },
+  { id: "bank", label: "Bank Account", sub: "Pay directly from your bank", icon: <Building2 className="h-5 w-5" /> },
+  { id: "bank_transfer", label: "Bank Transfer", sub: "One-time transfer", icon: <ArrowLeftRight className="h-5 w-5" /> },
+  { id: "ussd", label: "USSD", sub: "Dial from your phone", icon: <Hash className="h-5 w-5" /> },
+  { id: "qr", label: "QR Code", sub: "Scan with your bank app", icon: <QrCode className="h-5 w-5" /> },
+  { id: "apple_pay", label: "Apple Pay", sub: "Fast, secure checkout", icon: <Apple className="h-5 w-5" /> },
+];
+
 export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -22,33 +43,26 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
   const plan = planId ? getPlan(planId) : null;
   const price = useLocalPrice(plan?.priceKes ?? 0);
 
+  const methods = ALL_METHODS.filter((m) => m.region !== "KE" || isKenya);
   const [method, setMethod] = useState<PaymentMethod>(isKenya ? "mpesa" : "card");
-  const [phone, setPhone] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [submitting, setSubmitting] = useState<PaymentMethod | null>(null);
   const [error, setError] = useState("");
 
-  const reset = () => {
-    setError(""); setSubmitting(false);
-  };
+  const handleClose = () => { setError(""); setSubmitting(null); onClose(); };
 
-  const handleClose = () => { reset(); onClose(); };
-
-  const handlePay = async () => {
+  const handlePay = async (chosen: PaymentMethod) => {
     if (!plan || !user) {
       navigate("/profile?mode=signin");
       return;
     }
-    if (method === "mpesa" && !/^\+?\d{9,15}$/.test(phone.replace(/\s+/g, ""))) {
-      setError("Enter a valid M-PESA phone number (e.g. +2547XXXXXXXX).");
-      return;
-    }
-    setSubmitting(true); setError("");
+    setMethod(chosen);
+    setSubmitting(chosen);
+    setError("");
     try {
       const provider = getPaymentProvider("paystack");
       const res = await provider.createCheckout({
         planId: plan.id,
-        method,
-        phone: method === "mpesa" ? phone : undefined,
+        method: chosen,
         amountLocal: price.localAmount,
         currency: price.currency,
       });
@@ -57,7 +71,6 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
         throw new Error("The checkout page could not be opened. Please try again in a moment.");
       }
       if (paymentId) sessionStorage.setItem("iblix.pendingPaymentId", paymentId);
-      // Paystack hosts a single unified checkout page for both card and M-PESA.
       window.location.assign(res.redirectUrl);
     } catch (e) {
       const raw = e instanceof Error ? e.message : "Payment could not be started.";
@@ -67,8 +80,7 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
           ? "Payment could not be started right now. Please try again in a moment."
           : raw;
       setError(msg);
-    } finally {
-      setSubmitting(false);
+      setSubmitting(null);
     }
   };
 
@@ -79,119 +91,125 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={handleClose}
-            className="fixed inset-0 z-[90] bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 z-[90] bg-black/60 backdrop-blur-sm"
           />
           <motion.div
             initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
             transition={{ type: "spring", stiffness: 320, damping: 34 }}
-            className="fixed inset-x-0 bottom-0 z-[91] max-h-[90vh] bg-neutral-950 border-t border-white/10 rounded-t-3xl shadow-2xl flex flex-col"
+            className="fixed inset-x-0 bottom-0 z-[91] max-h-[92vh] bg-white text-neutral-900 border-t border-neutral-200 rounded-t-3xl shadow-2xl flex flex-col"
           >
             <div className="flex justify-center pt-2 pb-1">
-              <div className="w-12 h-1.5 rounded-full bg-white/20" />
+              <div className="w-12 h-1.5 rounded-full bg-neutral-300" />
             </div>
-            <div className="flex items-center justify-between px-5 pb-3">
+
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 pt-2 pb-4 border-b border-neutral-100">
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-white/50 font-bold">Checkout</p>
-                <h2 className="text-lg font-black text-white">{plan.label} Plan</h2>
+                <p className="text-[11px] uppercase tracking-[0.2em] text-[hsl(357_95%_47%)] font-black">iBlix</p>
+                <h2 className="text-xl font-black text-neutral-900 leading-tight">Complete your subscription</h2>
               </div>
-              <button onClick={handleClose} className="h-9 w-9 rounded-full bg-white/5 flex items-center justify-center">
-                <X className="h-4 w-4 text-white/70" />
+              <button
+                onClick={handleClose}
+                className="h-9 w-9 rounded-full bg-neutral-100 hover:bg-neutral-200 flex items-center justify-center transition-colors"
+                aria-label="Close"
+              >
+                <X className="h-4 w-4 text-neutral-700" />
               </button>
             </div>
 
-            <div className="overflow-y-auto px-5 pb-8 space-y-4">
-              {/* Price summary */}
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="overflow-y-auto px-6 pb-8 pt-5 space-y-5">
+              {/* Plan summary */}
+              <div className="rounded-2xl bg-neutral-50 border border-neutral-200 p-5">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-sm text-white/70 font-semibold">Total due today</span>
-                  <span className="text-2xl font-black text-white">{formatMoney(plan.priceKes, "KES")}</span>
-                </div>
-                {price.isConverted && price.ready && (
-                  <p className="text-xs text-white/50 mt-1">
-                    Approx. <span className="text-white font-bold">{price.display}</span> · charged in KES
-                  </p>
-                )}
-                <p className="text-xs text-white/50 mt-2">
-                  Access for {plan.durationDays} days. Auto-expires — no auto-renew.
-                </p>
-              </div>
-
-              {/* Payment method */}
-              <div>
-                <p className="text-[11px] uppercase tracking-wider text-white/50 font-bold mb-2">Payment method</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {isKenya && (
-                    <MethodChip
-                      active={method === "mpesa"}
-                      onClick={() => setMethod("mpesa")}
-                      logo={<MpesaLogo className="h-7 w-16" />}
-                      label="M-PESA"
-                      sub="STK push"
-                    />
-                  )}
-                  <MethodChip
-                    active={method === "card"}
-                    onClick={() => setMethod("card")}
-                    logo={<CardLogos />}
-                    label="Visa Card"
-                    sub="Hosted page"
-                  />
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-lg bg-white px-2 py-1"><MpesaLogo className="h-6 w-14" /></span>
-                    <span className="rounded-lg bg-white px-2 py-1"><VisaLogo className="h-5 w-10" /></span>
-                    <span className="rounded-lg bg-white px-2 py-1"><MastercardLogo className="h-5 w-8" /></span>
+                  <div>
+                    <p className="text-[11px] uppercase tracking-wider text-neutral-500 font-bold">
+                      {plan.label} Plan
+                    </p>
+                    <p className="text-xs text-neutral-500 mt-0.5">
+                      {plan.durationDays} days · no auto-renew
+                    </p>
                   </div>
-                  <div className="flex items-center gap-1 text-[11px] text-white/45 font-bold shrink-0">
+                  <div className="text-right">
+                    <p className="text-2xl font-black text-neutral-900">
+                      {formatMoney(plan.priceKes, "KES")}
+                    </p>
+                    {price.isConverted && price.ready && (
+                      <p className="text-[11px] text-neutral-500 mt-0.5">
+                        ≈ {price.display}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Payment methods list — Netflix style */}
+              <div>
+                <p className="text-[11px] uppercase tracking-wider text-neutral-500 font-black mb-2">
+                  Choose a payment method
+                </p>
+                <div className="rounded-2xl border border-neutral-200 divide-y divide-neutral-100 overflow-hidden bg-white">
+                  {methods.map((m) => {
+                    const isSubmitting = submitting === m.id;
+                    const isActive = method === m.id;
+                    return (
+                      <button
+                        key={m.id}
+                        onClick={() => handlePay(m.id)}
+                        disabled={submitting !== null}
+                        className={`w-full flex items-center gap-4 px-4 py-4 text-left transition-colors ${
+                          isActive ? "bg-[hsl(357_95%_47%)]/5" : "hover:bg-neutral-50"
+                        } disabled:opacity-60`}
+                      >
+                        <span className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${
+                          isActive ? "bg-[hsl(357_95%_47%)] text-white" : "bg-neutral-100 text-neutral-700"
+                        }`}>
+                          {m.icon}
+                        </span>
+                        <span className="flex-1 min-w-0">
+                          <span className="block text-[15px] font-black text-neutral-900 leading-tight">
+                            {m.label}
+                          </span>
+                          <span className="block text-[12px] font-semibold text-neutral-500 mt-0.5 truncate">
+                            {m.sub}
+                          </span>
+                        </span>
+                        {isSubmitting ? (
+                          <Loader2 className="h-5 w-5 text-[hsl(357_95%_47%)] animate-spin shrink-0" />
+                        ) : (
+                          <ChevronRight className="h-5 w-5 text-neutral-400 shrink-0" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Supported brands */}
+              <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-3">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="rounded-lg bg-white border border-neutral-200 px-2 py-1"><MpesaLogo className="h-6 w-14" /></span>
+                    <span className="rounded-lg bg-white border border-neutral-200 px-2 py-1"><VisaLogo className="h-5 w-10" /></span>
+                    <span className="rounded-lg bg-white border border-neutral-200 px-2 py-1"><MastercardLogo className="h-5 w-8" /></span>
+                    <span className="rounded-lg bg-white border border-neutral-200 px-2 py-1 text-[10px] font-black text-neutral-700">VERVE</span>
+                    <span className="rounded-lg bg-white border border-neutral-200 px-2 py-1 text-[10px] font-black text-neutral-700">AIRTEL</span>
+                  </div>
+                  <div className="flex items-center gap-1 text-[11px] text-neutral-500 font-bold shrink-0">
                     <ExternalLink className="h-3 w-3" /> Paystack
                   </div>
                 </div>
               </div>
 
-              {method === "mpesa" && (
-                <div>
-                  <label className="text-[11px] uppercase tracking-wider text-white/50 font-bold">
-                    M-PESA phone number
-                  </label>
-                  <input
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+2547XXXXXXXX"
-                    inputMode="tel"
-                    className="mt-1 w-full h-12 rounded-xl bg-white/5 border border-white/10 px-4 text-white placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-primary"
-                  />
-                  <p className="text-[11px] text-white/50 mt-1">
-                    You'll confirm the M-PESA payment on Paystack's secure checkout page.
-                  </p>
-                </div>
-              )}
-
               {error && (
-                <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 flex gap-2">
-                  <AlertTriangle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
-                  <p className="text-xs text-red-200">{error}</p>
+                <div className="rounded-xl border border-red-200 bg-red-50 p-3 flex gap-2">
+                  <AlertTriangle className="h-4 w-4 text-red-600 shrink-0 mt-0.5" />
+                  <p className="text-xs text-red-700 font-semibold">{error}</p>
                 </div>
               )}
 
-
-
-              <button
-                onClick={handlePay}
-                disabled={submitting}
-                className="w-full h-12 rounded-2xl font-black text-white text-base disabled:opacity-60 flex items-center justify-center gap-2"
-                style={{ background: "linear-gradient(90deg, hsl(357 95% 55%), hsl(357 95% 47%))" }}
-              >
-                {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
-                {submitting ? "Starting payment..." : `Pay ${formatMoney(plan.priceKes, "KES")}`}
-              </button>
-
-              <div className="flex items-center justify-center gap-1.5 text-[11px] text-white/40">
-                <ShieldCheck className="h-3 w-3" />
-                <span>Secured by Paystack · Kenya M-PESA & global cards</span>
+              <div className="flex items-center justify-center gap-1.5 text-[11px] text-neutral-500 font-bold">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>Secured by Paystack · 256-bit encryption</span>
               </div>
             </div>
           </motion.div>
@@ -200,33 +218,5 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
     </AnimatePresence>
   );
 };
-
-const MethodChip = ({
-  active, onClick, logo, label, sub,
-}: {
-  active: boolean; onClick: () => void; logo: React.ReactNode; label: string; sub?: string;
-}) => (
-  <button
-    onClick={onClick}
-    className={`rounded-xl px-3 py-3 border text-left transition-colors ${
-      active ? "border-primary bg-primary/10" : "border-white/10 bg-white/5"
-    }`}
-  >
-    <div className="flex items-center gap-2 mb-1">
-      <span className="h-9 min-w-12 rounded-lg bg-white flex items-center justify-center px-1.5">
-        {logo}
-      </span>
-      <span className="text-sm font-black text-white leading-tight">{label}</span>
-    </div>
-    {sub && <p className="text-[10px] text-white/50">{sub}</p>}
-  </button>
-);
-
-const CardLogos = () => (
-  <span className="flex items-center gap-1">
-    <VisaLogo className="h-5 w-9" />
-    <MastercardLogo className="h-5 w-5" />
-  </span>
-);
 
 export default CheckoutSheet;
