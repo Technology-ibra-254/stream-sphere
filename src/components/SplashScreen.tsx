@@ -58,14 +58,6 @@ export const SplashScreen = ({
           transition={{ duration: 0.6, ease: "easeInOut" }}
           className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-black overflow-hidden"
         >
-          {/* Ambient red glow behind wordmark */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.4 }}
-            animate={{ opacity: 0.35, scale: 1.4 }}
-            transition={{ duration: 3, ease: "easeOut" }}
-            className="absolute w-[560px] h-[560px] rounded-full bg-red-600/25 blur-3xl pointer-events-none"
-          />
-
           {/* Wordmark slides slowly from far left to center */}
           <motion.div
             initial={{ x: "-120vw", opacity: 0 }}
@@ -74,7 +66,7 @@ export const SplashScreen = ({
             className="relative"
           >
             <span
-              className="font-black tracking-tighter text-red-600 leading-none drop-shadow-[0_0_60px_rgba(220,38,38,0.7)]"
+              className="font-black tracking-tighter text-red-600 leading-none"
               style={{ fontSize: "clamp(6rem, 26vw, 14rem)" }}
             >
               iBlix
