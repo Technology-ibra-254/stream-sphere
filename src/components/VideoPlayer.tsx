@@ -414,6 +414,12 @@ const VideoPlayer = ({
     };
 
     const handleError = () => {
+      // First: try the next available quality (usually a different mirror URL).
+      if (qualityIdx < streams.length - 1) {
+        setQualityIdx((i) => i + 1);
+        return;
+      }
+      // All qualities exhausted — refresh the vid-source once in case URLs went stale.
       const active = activeOnlineSourceRef.current;
       if (active && streamRefreshAttemptsRef.current < 1) {
         streamRefreshAttemptsRef.current += 1;
