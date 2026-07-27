@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  X, Loader2, AlertTriangle, ShieldCheck, ExternalLink,
-  CreditCard, Smartphone, Building2, Hash, QrCode, ArrowLeftRight, Apple, ChevronRight,
-} from "lucide-react";
+import { X, Loader2, AlertTriangle, ShieldCheck, ChevronRight } from "lucide-react";
 import { getPlan, formatMoney, detectCountry, type PlanId } from "@/lib/pricing";
 import { useLocalPrice } from "@/hooks/use-local-price";
 import { getPaymentProvider, type PaymentMethod } from "@/services/payments";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
-import { MastercardLogo, MpesaLogo, VisaLogo } from "@/components/PaymentLogos";
+import {
+  MastercardLogo, MpesaLogo, VisaLogo, VerveLogo, AirtelLogo, PaystackLogo,
+  BankLogo, EftLogo, UssdLogo, QrLogo, ApplePayLogo,
+} from "@/components/PaymentLogos";
 
 interface Props {
   open: boolean;
@@ -21,18 +21,29 @@ interface MethodDef {
   id: PaymentMethod;
   label: string;
   sub: string;
-  icon: React.ReactNode;
+  logo: React.ReactNode;
   region?: "KE" | "any";
 }
 
 const ALL_METHODS: MethodDef[] = [
-  { id: "mpesa", label: "M-PESA", sub: "Safaricom, Airtel Money & more", icon: <Smartphone className="h-5 w-5" />, region: "KE" },
-  { id: "card", label: "Credit / Debit Card", sub: "Visa, Mastercard, Verve", icon: <CreditCard className="h-5 w-5" /> },
-  { id: "bank", label: "Bank Account", sub: "Pay directly from your bank", icon: <Building2 className="h-5 w-5" /> },
-  { id: "bank_transfer", label: "Bank Transfer", sub: "One-time transfer", icon: <ArrowLeftRight className="h-5 w-5" /> },
-  { id: "ussd", label: "USSD", sub: "Dial from your phone", icon: <Hash className="h-5 w-5" /> },
-  { id: "qr", label: "QR Code", sub: "Scan with your bank app", icon: <QrCode className="h-5 w-5" /> },
-  { id: "apple_pay", label: "Apple Pay", sub: "Fast, secure checkout", icon: <Apple className="h-5 w-5" /> },
+  { id: "mpesa", label: "M-PESA", sub: "Safaricom, Airtel Money & more", logo: <MpesaLogo className="h-7 w-16" />, region: "KE" },
+  {
+    id: "card", label: "Credit / Debit Card", sub: "Visa, Mastercard, Verve",
+    logo: (
+      <div className="flex flex-col items-center justify-center gap-1">
+        <VisaLogo className="h-5 w-11" />
+        <div className="flex items-center gap-1.5">
+          <MastercardLogo className="h-4 w-6" />
+          <VerveLogo className="h-3 w-10" />
+        </div>
+      </div>
+    ),
+  },
+  { id: "bank", label: "Bank Account", sub: "Pay directly from your bank", logo: <BankLogo className="h-10 w-11" /> },
+  { id: "bank_transfer", label: "Bank Transfer", sub: "One-time transfer", logo: <EftLogo className="h-10 w-20" /> },
+  { id: "ussd", label: "USSD", sub: "Dial from your phone", logo: <UssdLogo className="h-11 w-14" /> },
+  { id: "qr", label: "QR Code", sub: "Scan with your bank app", logo: <QrLogo className="h-10 w-10" /> },
+  { id: "apple_pay", label: "Apple Pay", sub: "Fast, secure checkout", logo: <ApplePayLogo className="h-6 w-16" /> },
 ];
 
 export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
