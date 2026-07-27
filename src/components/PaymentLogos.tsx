@@ -20,3 +20,85 @@ export const MastercardLogo = ({ className = "" }: { className?: string }) => (
     <path fill="#FF5F00" d="M12 6.18A7.38 7.38 0 0 0 9.17 12 7.38 7.38 0 0 0 12 17.82 7.38 7.38 0 0 0 14.83 12 7.38 7.38 0 0 0 12 6.18Z" />
   </svg>
 );
+
+export const VerveLogo = ({ className = "" }: { className?: string }) => (
+  <svg viewBox="0 0 80 24" className={className} role="img" aria-label="Verve">
+    <text x="40" y="18" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="18" fill="#00425F">verve</text>
+    <circle cx="70" cy="12" r="3" fill="#ED1C24" />
+  </svg>
+);
+
+export const AirtelLogo = ({ className = "" }: { className?: string }) => (
+  <svg viewBox="0 0 100 28" className={className} role="img" aria-label="Airtel">
+    <path d="M8 6c-3 0-6 3-6 8s3 8 6 8c2 0 4-1 5-3 1 2 3 3 5 3 3 0 5-2 5-5V6h-4v11c0 1-1 2-2 2s-2-1-2-2V6h-4v11c0 1-1 2-2 2s-2-1-2-2-1-2-1-3 0-3 1-4 1-2 2-2 2 1 2 2v1h4V6z" fill="#ED1C24" />
+    <text x="30" y="20" fontFamily="Arial, sans-serif" fontWeight="900" fontSize="16" fill="#ED1C24">airtel</text>
+  </svg>
+);
+
+export const PaystackLogo = ({ className = "" }: { className?: string }) => (
+  <svg viewBox="0 0 100 24" className={className} role="img" aria-label="Paystack">
+    <rect x="2" y="4" width="14" height="3" rx="1" fill="#00C3F7" />
+    <rect x="2" y="9" width="10" height="3" rx="1" fill="#00C3F7" />
+    <rect x="2" y="14" width="12" height="3" rx="1" fill="#00C3F7" />
+    <text x="20" y="18" fontFamily="Arial, sans-serif" fontWeight="800" fontSize="15" fill="#011B33">Paystack</text>
+  </svg>
+);
+
+export const BankLogo = ({ className = "" }: { className?: string }) => (
+  <svg viewBox="0 0 48 48" className={className} role="img" aria-label="Bank">
+    <path d="M24 4 4 14v3h40v-3L24 4z" fill="#0B3D91" />
+    <rect x="7" y="19" width="4" height="18" fill="#0B3D91" />
+    <rect x="15" y="19" width="4" height="18" fill="#0B3D91" />
+    <rect x="23" y="19" width="4" height="18" fill="#0B3D91" />
+    <rect x="31" y="19" width="4" height="18" fill="#0B3D91" />
+    <rect x="37" y="19" width="4" height="18" fill="#0B3D91" />
+    <rect x="4" y="39" width="40" height="4" fill="#0B3D91" />
+  </svg>
+);
+
+export const EftLogo = ({ className = "" }: { className?: string }) => (
+  <svg viewBox="0 0 120 40" className={className} role="img" aria-label="EFT Bank Transfer">
+    <text x="4" y="22" fontFamily="Arial Black, Arial, sans-serif" fontWeight="900" fontStyle="italic" fontSize="22" fill="#0F3D2E">EFT</text>
+    <line x1="4" y1="26" x2="60" y2="26" stroke="#2FA84F" strokeWidth="2" />
+    <line x1="8" y1="30" x2="56" y2="30" stroke="#2FA84F" strokeWidth="1.5" />
+    <line x1="12" y1="33" x2="52" y2="33" stroke="#2FA84F" strokeWidth="1" />
+    <text x="4" y="39" fontFamily="Arial, sans-serif" fontWeight="700" fontSize="6" fill="#0F3D2E">BANK TRANSFER</text>
+  </svg>
+);
+
+export const UssdLogo = ({ className = "" }: { className?: string }) => (
+  <svg viewBox="0 0 60 48" className={className} role="img" aria-label="USSD">
+    <rect x="6" y="4" width="48" height="30" rx="4" fill="none" stroke="#2FA84F" strokeWidth="2.5" />
+    <text x="30" y="24" textAnchor="middle" fontFamily="Arial Black, Arial, sans-serif" fontWeight="900" fontSize="14" fill="#2FA84F">USSD</text>
+    <text x="16" y="45" fontFamily="Arial Black, Arial, sans-serif" fontWeight="900" fontSize="14" fill="#2FA84F">*</text>
+    <text x="40" y="45" fontFamily="Arial Black, Arial, sans-serif" fontWeight="900" fontSize="14" fill="#2FA84F">#</text>
+  </svg>
+);
+
+export const QrLogo = ({ className = "" }: { className?: string }) => (
+  <svg viewBox="0 0 48 48" className={className} role="img" aria-label="QR Code">
+    <path d="M2 2h6v2H4v4H2V2zm38 0h6v6h-2V4h-4V2zM2 40h2v4h4v2H2v-6zm42 0h2v6h-6v-2h4v-4z" fill="#ED1C24" />
+    <rect x="8" y="8" width="10" height="10" fill="#111" />
+    <rect x="11" y="11" width="4" height="4" fill="#fff" />
+    <rect x="30" y="8" width="10" height="10" fill="#111" />
+    <rect x="33" y="11" width="4" height="4" fill="#fff" />
+    <rect x="8" y="30" width="10" height="10" fill="#111" />
+    <rect x="11" y="33" width="4" height="4" fill="#fff" />
+    <rect x="22" y="8" width="3" height="3" fill="#111" />
+    <rect x="22" y="14" width="3" height="3" fill="#111" />
+    <rect x="22" y="22" width="3" height="3" fill="#111" />
+    <rect x="28" y="22" width="3" height="3" fill="#111" />
+    <rect x="34" y="22" width="3" height="3" fill="#111" />
+    <rect x="22" y="28" width="3" height="3" fill="#111" />
+    <rect x="28" y="28" width="3" height="3" fill="#111" />
+    <rect x="34" y="34" width="3" height="3" fill="#111" />
+    <rect x="28" y="34" width="3" height="3" fill="#111" />
+  </svg>
+);
+
+export const ApplePayLogo = ({ className = "" }: { className?: string }) => (
+  <svg viewBox="0 0 60 24" className={className} role="img" aria-label="Apple Pay">
+    <path d="M12.5 6.2c-.7.9-1.9 1.6-3 1.5-.2-1.2.4-2.4 1.1-3.2.7-.9 2-1.6 3-1.6.1 1.2-.4 2.4-1.1 3.3zm1.1 1.7c-1.7-.1-3.1.9-3.9.9s-2-.9-3.4-.9c-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.3 2.6 1.3-.1 1.8-.9 3.4-.9s2.1.9 3.5.8c1.5 0 2.4-1.2 3.3-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.8-1.1-2.8-4.2 0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.8-2z" fill="#111" />
+    <text x="22" y="18" fontFamily="-apple-system, Arial, sans-serif" fontWeight="600" fontSize="16" fill="#111">Pay</text>
+  </svg>
+);
