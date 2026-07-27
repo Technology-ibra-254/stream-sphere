@@ -131,21 +131,21 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
             <div className="overflow-y-auto px-6 pb-8 pt-5 space-y-5">
               {/* Plan summary */}
               <div className="rounded-2xl bg-neutral-50 border border-neutral-200 p-5">
-                <div className="flex items-baseline justify-between">
+                <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-[11px] uppercase tracking-wider text-neutral-500 font-bold">
+                    <p className="text-[12px] uppercase tracking-wider text-[hsl(357_95%_47%)] font-black">
                       {plan.label} Plan
                     </p>
-                    <p className="text-xs text-neutral-500 mt-0.5">
+                    <p className="text-xs text-neutral-500 mt-1">
                       {plan.durationDays} days · no auto-renew
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-2xl font-black text-neutral-900">
+                    <p className="text-2xl font-black text-[hsl(357_95%_47%)] leading-none">
                       {formatMoney(plan.priceKes, "KES")}
                     </p>
                     {price.isConverted && price.ready && (
-                      <p className="text-[11px] text-neutral-500 mt-0.5">
+                      <p className="text-[11px] text-neutral-500 mt-1.5">
                         ≈ {price.display}
                       </p>
                     )}
@@ -161,20 +161,15 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
                 <div className="rounded-2xl border border-neutral-200 divide-y divide-neutral-100 overflow-hidden bg-white">
                   {methods.map((m) => {
                     const isSubmitting = submitting === m.id;
-                    const isActive = method === m.id;
                     return (
                       <button
                         key={m.id}
                         onClick={() => handlePay(m.id)}
                         disabled={submitting !== null}
-                        className={`w-full flex items-center gap-4 px-4 py-4 text-left transition-colors ${
-                          isActive ? "bg-[hsl(357_95%_47%)]/5" : "hover:bg-neutral-50"
-                        } disabled:opacity-60`}
+                        className="w-full flex items-center gap-4 px-4 py-4 text-left transition-colors hover:bg-neutral-50 disabled:opacity-60"
                       >
-                        <span className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${
-                          isActive ? "bg-[hsl(357_95%_47%)] text-white" : "bg-neutral-100 text-neutral-700"
-                        }`}>
-                          {m.icon}
+                        <span className="h-12 w-16 flex items-center justify-center shrink-0">
+                          {m.logo}
                         </span>
                         <span className="flex-1 min-w-0">
                           <span className="block text-[15px] font-black text-neutral-900 leading-tight">
@@ -196,18 +191,14 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
               </div>
 
               {/* Supported brands */}
-              <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-3">
-                <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="rounded-lg bg-white border border-neutral-200 px-2 py-1"><MpesaLogo className="h-6 w-14" /></span>
-                    <span className="rounded-lg bg-white border border-neutral-200 px-2 py-1"><VisaLogo className="h-5 w-10" /></span>
-                    <span className="rounded-lg bg-white border border-neutral-200 px-2 py-1"><MastercardLogo className="h-5 w-8" /></span>
-                    <span className="rounded-lg bg-white border border-neutral-200 px-2 py-1 text-[10px] font-black text-neutral-700">VERVE</span>
-                    <span className="rounded-lg bg-white border border-neutral-200 px-2 py-1 text-[10px] font-black text-neutral-700">AIRTEL</span>
-                  </div>
-                  <div className="flex items-center gap-1 text-[11px] text-neutral-500 font-bold shrink-0">
-                    <ExternalLink className="h-3 w-3" /> Paystack
-                  </div>
+              <div className="rounded-2xl border border-neutral-200 bg-neutral-50 px-3 py-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="rounded-lg bg-white border border-neutral-200 px-2 py-1.5 flex items-center justify-center"><MpesaLogo className="h-5 w-12" /></span>
+                  <span className="rounded-lg bg-white border border-neutral-200 px-3 py-1.5 flex items-center justify-center"><VisaLogo className="h-5 w-9" /></span>
+                  <span className="rounded-lg bg-white border border-neutral-200 px-3 py-1.5 flex items-center justify-center"><MastercardLogo className="h-6 w-7" /></span>
+                  <span className="rounded-lg bg-white border border-neutral-200 px-2 py-1.5 flex items-center justify-center"><VerveLogo className="h-4 w-10" /></span>
+                  <span className="rounded-lg bg-white border border-neutral-200 px-2 py-1.5 flex items-center justify-center"><AirtelLogo className="h-4 w-12" /></span>
+                  <span className="rounded-lg bg-white border border-neutral-200 px-2 py-1.5 flex items-center justify-center"><PaystackLogo className="h-4 w-16" /></span>
                 </div>
               </div>
 
