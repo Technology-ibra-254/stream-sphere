@@ -68,7 +68,8 @@ Deno.serve(async (req) => {
           // so rewriting from that would 404. Force the public path.
           const origin = url.origin.replace(/^http:/, "https:");
           const base = `${origin}/functions/v1/plexhd-proxy`;
-          const rewriteStream = (s: string) => s;
+          const rewriteStream = (s: string) =>
+            `${base}?${new URLSearchParams({ action: "stream", url: s }).toString()}`;
           const rewriteDownload = (s: string, filename: string) =>
             `${base}?${new URLSearchParams({ action: "download", url: s, filename }).toString()}`;
           const rewriteSub = (s: string) =>
