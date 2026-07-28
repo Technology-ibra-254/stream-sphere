@@ -108,9 +108,33 @@ async function callJson<T>(action: string, params: Record<string, string | numbe
   if (anonKey) (headers as Record<string, string>)["apikey"] = anonKey;
   const token = session?.access_token || anonKey;
   if (token) (headers as Record<string, string>)["Authorization"] = `Bearer ${token}`;
-  const res = await fetch(`${FN_URL}?${q.toString()}`, { headers });
-  if (!res.ok) throw new Error(`PlexHD ${action} failed: ${res.status}`);
-  return res.json() as Promise<T>;
+
+  // Resilient fetch: retry on transient network failures (edge function cold
+  // starts surface as "Failed to fetch") and on 429/5xx from upstream.
+  const url = `${FN_URL}?${q.toString()}`;
+  const maxAttempts = 3;
+  let lastErr: unknown = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 25_000);
+      const res = await fetch(url, { headers, signal: controller.signal }).finally(() =>
+        clearTimeout(timeout),
+      );
+      if (res.ok) return (await res.json()) as T;
+      // Retry rate-limits and server errors, otherwise fail fast.
+      if (res.status !== 429 && res.status < 500) {
+        throw new Error(`PlexHD ${action} failed: ${res.status}`);
+      }
+      lastErr = new Error(`PlexHD ${action} failed: ${res.status}`);
+    } catch (err) {
+      lastErr = err;
+    }
+    if (attempt < maxAttempts) {
+      await new Promise((r) => setTimeout(r, 600 * attempt));
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new Error(`PlexHD ${action} failed`);
 }
 
 // In-memory + persistent localStorage caches (24h TTL) so revisiting a title
