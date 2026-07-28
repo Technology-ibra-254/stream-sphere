@@ -169,23 +169,12 @@ function lsSet(key: string, value: unknown, ttl = CACHE_TTL_MS) {
   }
 }
 
-function directPlaybackUrl(url: string) {
-  try {
-    const parsed = new URL(url, window.location.origin);
-    if (parsed.pathname.includes("/functions/v1/plexhd-proxy") && parsed.searchParams.get("action") === "stream") {
-      return parsed.searchParams.get("url") || url;
-    }
-  } catch { /* keep original */ }
-  return url;
-}
-
 function normalizeVidSource(source: PlexHDVidSource): PlexHDVidSource {
   return {
     ...source,
-    stream: (source.stream ?? []).map((stream) => ({
-      ...stream,
-      url: directPlaybackUrl(stream.url),
-    })),
+    // Keep the proxied stream URLs as-is — playing through the edge function
+    // avoids CORS/expired-mirror failures and gives us Range + retries.
+    stream: source.stream ?? [],
     caption: source.caption ?? [],
   };
 }
