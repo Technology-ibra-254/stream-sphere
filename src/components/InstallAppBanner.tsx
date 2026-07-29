@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Download, ChevronRight, ShieldCheck, Settings, FileCheck2, X, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useInstalledApp } from "@/hooks/use-installed-app";
-import apkAsset from "@/assets/iBlixV4.0.apk.asset.json";
+import { APK_URL, APK_FILENAME, APK_SIZE_BYTES } from "@/lib/apk";
 import logoAsset from "@/assets/iblix-logo.jpg.asset.json";
 
 const DISMISSED_KEY = "iblix_install_banner_dismissed_v1";
@@ -42,8 +42,8 @@ const InstallAppBanner = ({ onContinue }: Props) => {
     // Always kick off a plain browser download first — this is what actually
     // saves the 12MB APK to the device (works cross-browser, mobile & desktop).
     const a = document.createElement("a");
-    a.href = apkAsset.url;
-    a.download = "iBlix-v4.0.apk";
+    a.href = APK_URL;
+    a.download = APK_FILENAME;
     a.rel = "noopener";
     a.target = "_self";
     document.body.appendChild(a);
@@ -54,9 +54,9 @@ const InstallAppBanner = ({ onContinue }: Props) => {
     setDownloading(true);
     setProgress(0);
     try {
-      const res = await fetch(apkAsset.url);
+      const res = await fetch(APK_URL);
       if (!res.ok) throw new Error(`Failed (${res.status})`);
-      const total = Number(res.headers.get("content-length")) || apkAsset.size || 0;
+      const total = Number(res.headers.get("content-length")) || APK_SIZE_BYTES || 0;
       const reader = res.body?.getReader();
       let loaded = 0;
       if (reader) {
