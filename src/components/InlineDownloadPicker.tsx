@@ -7,6 +7,7 @@ import { downloadsManager } from "@/hooks/use-downloads";
 import { useAuth } from "@/contexts/AuthContext";
 import { useDownloadPermission } from "@/hooks/use-download-permission";
 import PremiumLockedDialog from "@/components/PremiumLockedDialog";
+import AppRequiredDialog from "@/components/AppRequiredDialog";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 interface Props {
@@ -33,7 +34,7 @@ export const InlineDownloadPicker = ({
 }: Props) => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { requestDownload, dialogOpen, closeDialog, role } = useDownloadPermission();
+  const { requestDownload, dialogOpen, closeDialog, appDialogOpen, closeAppDialog, role } = useDownloadPermission();
   const [streams, setStreams] = useState<PlexHDStream[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -114,6 +115,7 @@ export const InlineDownloadPicker = ({
           </button>
         </div>
         <PremiumLockedDialog open={dialogOpen} onClose={closeDialog} />
+        <AppRequiredDialog open={appDialogOpen} onClose={closeAppDialog} />
       </>
     );
   }
@@ -212,6 +214,7 @@ export const InlineDownloadPicker = ({
         )}
       </div>
       <PremiumLockedDialog open={dialogOpen} onClose={closeDialog} />
+      <AppRequiredDialog open={appDialogOpen} onClose={closeAppDialog} />
     </div>
   );
 };

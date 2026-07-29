@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Download, X, Sparkles, Zap, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useInstalledApp } from "@/hooks/use-installed-app";
-import apkAsset from "@/assets/iBlixV4.0.apk.asset.json";
+import { APK_URL, APK_FILENAME, APK_SIZE_BYTES } from "@/lib/apk";
 import logoAsset from "@/assets/iblix-logo.jpg.asset.json";
 
 const SHOWN_KEY = "iblix_app_promo_shown_v1";
@@ -34,8 +34,8 @@ const AppPromoDialog = () => {
     setDownloading(true);
     setProgress(0);
     try {
-      const res = await fetch(apkAsset.url);
-      const total = Number(res.headers.get("content-length")) || apkAsset.size || 0;
+      const res = await fetch(APK_URL);
+      const total = Number(res.headers.get("content-length")) || APK_SIZE_BYTES || 0;
       const reader = res.body?.getReader();
       const chunks: Uint8Array[] = [];
       let loaded = 0;
@@ -54,7 +54,7 @@ const AppPromoDialog = () => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "iBlix-v4.0.apk";
+      a.download = APK_FILENAME;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -63,8 +63,8 @@ const AppPromoDialog = () => {
       setDone(true);
     } catch {
       const a = document.createElement("a");
-      a.href = apkAsset.url;
-      a.download = "iBlix-v4.0.apk";
+      a.href = APK_URL;
+      a.download = APK_FILENAME;
       document.body.appendChild(a);
       a.click();
       a.remove();
