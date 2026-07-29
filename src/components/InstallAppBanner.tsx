@@ -220,6 +220,16 @@ const InstallAppBanner = ({ onContinue }: Props) => {
             <p className="mt-5 text-[10px] font-bold uppercase tracking-widest text-white/40 text-center">
               APK · Android 7.0+ · Outside Play Store
             </p>
+            <p className="mt-2 text-[10px] font-semibold text-white/40 text-center break-all">
+              Direct link:{" "}
+              <a
+                href={APK_URL}
+                download={APK_FILENAME}
+                className="text-primary/80 hover:text-primary underline"
+              >
+                {APK_URL}
+              </a>
+            </p>
           </motion.div>
         </motion.div>
       )}
