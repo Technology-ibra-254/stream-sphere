@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Download, ChevronRight, ShieldCheck, Settings, FileCheck2, X, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useInstalledApp } from "@/hooks/use-installed-app";
-import apkAsset from "@/assets/iblixV3.1.apk.asset.json";
+import apkAsset from "@/assets/iBlixV4.0.apk.asset.json";
 import logoAsset from "@/assets/iblix-logo.jpg.asset.json";
 
 const DISMISSED_KEY = "iblix_install_banner_dismissed_v1";
@@ -43,7 +43,7 @@ const InstallAppBanner = ({ onContinue }: Props) => {
     // saves the 12MB APK to the device (works cross-browser, mobile & desktop).
     const a = document.createElement("a");
     a.href = apkAsset.url;
-    a.download = "iBlix-v3.1.apk";
+    a.download = "iBlix-v4.0.apk";
     a.rel = "noopener";
     a.target = "_self";
     document.body.appendChild(a);
@@ -208,7 +208,7 @@ const InstallAppBanner = ({ onContinue }: Props) => {
                       How to install
                     </p>
                     <ol className="space-y-2.5">
-                      <Step n={1} icon={<FileCheck2 className="h-4 w-4" />} title="Open the APK" desc="Tap the downloaded iBlix-v3.1.apk file in your notifications or Downloads folder." />
+                      <Step n={1} icon={<FileCheck2 className="h-4 w-4" />} title="Open the APK" desc="Tap the downloaded iBlix-v4.0.apk file in your notifications or Downloads folder." />
                       <Step n={2} icon={<Settings className="h-4 w-4" />} title="Allow unknown apps" desc="Android will ask permission — tap Settings and enable 'Allow from this source' for your browser." />
                       <Step n={3} icon={<ShieldCheck className="h-4 w-4" />} title="Install & launch" desc="Tap Install, then Open. iBlix will appear on your home screen like any other app." />
                     </ol>

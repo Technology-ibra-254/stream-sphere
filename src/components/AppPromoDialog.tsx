@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Download, X, Sparkles, Zap, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useInstalledApp } from "@/hooks/use-installed-app";
-import apkAsset from "@/assets/iblixV3.1.apk.asset.json";
+import apkAsset from "@/assets/iBlixV4.0.apk.asset.json";
 import logoAsset from "@/assets/iblix-logo.jpg.asset.json";
 
 const SHOWN_KEY = "iblix_app_promo_shown_v1";
@@ -54,7 +54,7 @@ const AppPromoDialog = () => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "iBlix-v3.1.apk";
+      a.download = "iBlix-v4.0.apk";
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -64,7 +64,7 @@ const AppPromoDialog = () => {
     } catch {
       const a = document.createElement("a");
       a.href = apkAsset.url;
-      a.download = "iBlix-v3.1.apk";
+      a.download = "iBlix-v4.0.apk";
       document.body.appendChild(a);
       a.click();
       a.remove();
