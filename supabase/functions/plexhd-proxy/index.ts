@@ -73,25 +73,30 @@ Deno.serve(async (req) => {
           // so rewriting from that would 404. Force the public path.
           const origin = url.origin.replace(/^http:/, "https:");
           const base = `${origin}/functions/v1/plexhd-proxy`;
-          const rewriteStream = (s: string) =>
-            `${base}?${new URLSearchParams({ action: "stream", url: s }).toString()}`;
-          const rewriteDownload = (s: string, filename: string) =>
-            `${base}?${new URLSearchParams({ action: "download", url: s, filename }).toString()}`;
-          const rewriteSub = (s: string) =>
-            `${base}?${new URLSearchParams({ action: "subtitle", url: s }).toString()}`;
           if (Array.isArray(json.stream)) {
-            json.stream = json.stream.map((s: { url: string; quality: number }) => ({
-              ...s,
-              url: rewriteStream(s.url),
-              downloadUrl: rewriteDownload(s.url, `stream_${s.quality}p.mp4`),
-            }));
+            json.stream = await Promise.all(
+              json.stream.map(async (s: { url: string; quality: number }) => ({
+                ...s,
+                url: await buildSignedProxyUrl(base, "stream", s.url, STREAM_TTL),
+                downloadUrl: await buildSignedProxyUrl(
+                  base,
+                  "download",
+                  s.url,
+                  DOWNLOAD_TTL,
+                  `stream_${s.quality}p.mp4`,
+                ),
+              })),
+            );
           }
           if (Array.isArray(json.caption)) {
-            json.caption = json.caption.map((c: { url: string }) => ({
-              ...c,
-              url: rewriteSub(c.url),
-            }));
+            json.caption = await Promise.all(
+              json.caption.map(async (c: { url: string }) => ({
+                ...c,
+                url: await buildSignedProxyUrl(base, "subtitle", c.url, STREAM_TTL),
+              })),
+            );
           }
+
           body = JSON.stringify(json);
         } catch {
           // fall back to raw text
