@@ -208,6 +208,26 @@ export const plexhd = {
     const key = `plexhd:vid:${detailPath}:${sea}:${eps}`;
     VID_CACHE.delete(key);
     try { localStorage.removeItem(key); } catch { /* ignore */ }
+
+    // Signed-in users get temporary signed URLs minted by the authenticated
+    // endpoint (API key injected server-side). Fall back to the proxy action.
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session?.access_token) {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/plexhd-stream-url`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+              import.meta.env.VITE_SUPABASE_ANON_KEY) as string,
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({ detailPath, sea, eps }),
+        });
+        if (res.ok) return normalizeVidSource(await res.json());
+      } catch { /* fall through to proxy */ }
+    }
+
     const res = normalizeVidSource(await callJson<PlexHDVidSource>("vid-source", {
       detailPath,
       sea,
@@ -216,6 +236,7 @@ export const plexhd = {
     }));
     return res;
   },
+
 
 
 
