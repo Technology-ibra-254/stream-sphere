@@ -1,10 +1,15 @@
 // PlexHD proxy edge function. Keeps X-AUTH-KEY and proxy token server-side.
 // Client hits: /functions/v1/plexhd-proxy?action=<action>&...
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { buildSignedProxyUrl, verifyUrl } from "../_shared/plexhd-sign.ts";
 
 const BASE = Deno.env.get("PLEXHD_BASE_URL") ?? "https://plexhd-server.pages.dev";
 const API_KEY = Deno.env.get("PLEXHD_API_KEY") ?? "";
 const TOKEN = Deno.env.get("PLEXHD_TOKEN") ?? "";
+
+const STREAM_TTL = 60 * 30;
+const DOWNLOAD_TTL = 60 * 60 * 6;
+
 
 const JSON_ACTIONS: Record<string, string> = {
   "movie-details": "/api/stream/movie-details",
