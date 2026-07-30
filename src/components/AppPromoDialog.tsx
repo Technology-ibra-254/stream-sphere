@@ -29,50 +29,23 @@ const AppPromoDialog = () => {
     return () => clearTimeout(t);
   }, [isInstalled]);
 
-  const download = async () => {
+  const download = () => {
     if (downloading) return;
     setDownloading(true);
-    setProgress(0);
-    try {
-      const res = await fetch(APK_URL);
-      const total = Number(res.headers.get("content-length")) || APK_SIZE_BYTES || 0;
-      const reader = res.body?.getReader();
-      const chunks: Uint8Array[] = [];
-      let loaded = 0;
-      if (reader) {
-        while (true) {
-          const { done: rd, value } = await reader.read();
-          if (rd) break;
-          if (value) {
-            chunks.push(value);
-            loaded += value.length;
-            if (total) setProgress(Math.min(99, Math.round((loaded / total) * 100)));
-          }
-        }
-      }
-      const blob = new Blob(chunks as BlobPart[], { type: "application/vnd.android.package-archive" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = APK_FILENAME;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setProgress(10);
+    // Direct attachment download so the browser saves a real .apk file.
+    const a = document.createElement("a");
+    a.href = APK_URL;
+    a.download = APK_FILENAME;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => {
       setProgress(100);
       setDone(true);
-    } catch {
-      const a = document.createElement("a");
-      a.href = APK_URL;
-      a.download = APK_FILENAME;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setProgress(100);
-      setDone(true);
-    } finally {
       setDownloading(false);
-    }
+    }, 900);
   };
 
   if (isInstalled) return null;
