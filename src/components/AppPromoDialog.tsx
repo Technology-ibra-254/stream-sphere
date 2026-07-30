@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Download, X, Sparkles, Zap, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useInstalledApp } from "@/hooks/use-installed-app";
-import { APK_URL, APK_FILENAME, APK_SIZE_BYTES } from "@/lib/apk";
+import { APK_URL, APK_FILENAME } from "@/lib/apk";
 import logoAsset from "@/assets/iblix-logo.jpg.asset.json";
 
 const SHOWN_KEY = "iblix_app_promo_shown_v1";
