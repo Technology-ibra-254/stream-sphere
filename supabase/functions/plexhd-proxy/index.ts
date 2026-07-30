@@ -31,7 +31,7 @@ const PROXY_ACTIONS: Record<string, string> = {
 function buildUrl(path: string, params: URLSearchParams, extra: Record<string, string> = {}) {
   const u = new URL(BASE + path);
   for (const [k, v] of params.entries()) {
-    if (k === "action") continue;
+    if (k === "action" || k === "exp" || k === "sig") continue;
     u.searchParams.set(k, v);
   }
   for (const [k, v] of Object.entries(extra)) u.searchParams.set(k, v);
