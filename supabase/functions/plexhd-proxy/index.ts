@@ -1,10 +1,15 @@
 // PlexHD proxy edge function. Keeps X-AUTH-KEY and proxy token server-side.
 // Client hits: /functions/v1/plexhd-proxy?action=<action>&...
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { buildSignedProxyUrl, verifyUrl } from "../_shared/plexhd-sign.ts";
 
 const BASE = Deno.env.get("PLEXHD_BASE_URL") ?? "https://plexhd-server.pages.dev";
 const API_KEY = Deno.env.get("PLEXHD_API_KEY") ?? "";
 const TOKEN = Deno.env.get("PLEXHD_TOKEN") ?? "";
+
+const STREAM_TTL = 60 * 30;
+const DOWNLOAD_TTL = 60 * 60 * 6;
+
 
 const JSON_ACTIONS: Record<string, string> = {
   "movie-details": "/api/stream/movie-details",
@@ -26,7 +31,7 @@ const PROXY_ACTIONS: Record<string, string> = {
 function buildUrl(path: string, params: URLSearchParams, extra: Record<string, string> = {}) {
   const u = new URL(BASE + path);
   for (const [k, v] of params.entries()) {
-    if (k === "action") continue;
+    if (k === "action" || k === "exp" || k === "sig") continue;
     u.searchParams.set(k, v);
   }
   for (const [k, v] of Object.entries(extra)) u.searchParams.set(k, v);
@@ -68,25 +73,30 @@ Deno.serve(async (req) => {
           // so rewriting from that would 404. Force the public path.
           const origin = url.origin.replace(/^http:/, "https:");
           const base = `${origin}/functions/v1/plexhd-proxy`;
-          const rewriteStream = (s: string) =>
-            `${base}?${new URLSearchParams({ action: "stream", url: s }).toString()}`;
-          const rewriteDownload = (s: string, filename: string) =>
-            `${base}?${new URLSearchParams({ action: "download", url: s, filename }).toString()}`;
-          const rewriteSub = (s: string) =>
-            `${base}?${new URLSearchParams({ action: "subtitle", url: s }).toString()}`;
           if (Array.isArray(json.stream)) {
-            json.stream = json.stream.map((s: { url: string; quality: number }) => ({
-              ...s,
-              url: rewriteStream(s.url),
-              downloadUrl: rewriteDownload(s.url, `stream_${s.quality}p.mp4`),
-            }));
+            json.stream = await Promise.all(
+              json.stream.map(async (s: { url: string; quality: number }) => ({
+                ...s,
+                url: await buildSignedProxyUrl(base, "stream", s.url, STREAM_TTL),
+                downloadUrl: await buildSignedProxyUrl(
+                  base,
+                  "download",
+                  s.url,
+                  DOWNLOAD_TTL,
+                  `stream_${s.quality}p.mp4`,
+                ),
+              })),
+            );
           }
           if (Array.isArray(json.caption)) {
-            json.caption = json.caption.map((c: { url: string }) => ({
-              ...c,
-              url: rewriteSub(c.url),
-            }));
+            json.caption = await Promise.all(
+              json.caption.map(async (c: { url: string }) => ({
+                ...c,
+                url: await buildSignedProxyUrl(base, "subtitle", c.url, STREAM_TTL),
+              })),
+            );
           }
+
           body = JSON.stringify(json);
         } catch {
           // fall back to raw text
@@ -107,10 +117,27 @@ Deno.serve(async (req) => {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      const extra: Record<string, string> = action === "stream" ? {} : { token: TOKEN };
       const filename = url.searchParams.get("filename");
+
+      // Only serve assets whose signed, unexpired URL we minted ourselves.
+      const valid = await verifyUrl(
+        action,
+        streamUrl,
+        url.searchParams.get("exp"),
+        url.searchParams.get("sig"),
+        filename ?? "",
+      );
+      if (!valid) {
+        return new Response(
+          JSON.stringify({ error: "invalid_or_expired_url" }),
+          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+
+      const extra: Record<string, string> = action === "stream" ? {} : { token: TOKEN };
       if (filename) extra.filename = filename;
       const target = action === "stream" ? streamUrl : buildUrl(PROXY_ACTIONS[action], url.searchParams, extra);
+
 
       const forwardHeaders: HeadersInit = {};
       const range = req.headers.get("range");
