@@ -271,7 +271,7 @@ const Index = () => {
     <>
       {showSplash && <SplashScreen ready={contentReady} onComplete={handleSplashComplete} />}
       {!showSplash && <MaintenanceBanner />}
-      {!showSplash && <InstallAppBanner />}
+      
       {showOnboarding && <OnboardingScreen onComplete={() => setShowOnboarding(false)} />}
       <div className="relative min-h-screen bg-background">
         {/* Top-of-page dark gradient fading toward center — page-level, not the hero card */}
