@@ -117,10 +117,27 @@ Deno.serve(async (req) => {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      const extra: Record<string, string> = action === "stream" ? {} : { token: TOKEN };
       const filename = url.searchParams.get("filename");
+
+      // Only serve assets whose signed, unexpired URL we minted ourselves.
+      const valid = await verifyUrl(
+        action,
+        streamUrl,
+        url.searchParams.get("exp"),
+        url.searchParams.get("sig"),
+        filename ?? "",
+      );
+      if (!valid) {
+        return new Response(
+          JSON.stringify({ error: "invalid_or_expired_url" }),
+          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+
+      const extra: Record<string, string> = action === "stream" ? {} : { token: TOKEN };
       if (filename) extra.filename = filename;
       const target = action === "stream" ? streamUrl : buildUrl(PROXY_ACTIONS[action], url.searchParams, extra);
+
 
       const forwardHeaders: HeadersInit = {};
       const range = req.headers.get("range");
