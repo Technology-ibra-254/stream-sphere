@@ -30,6 +30,8 @@ const Me = lazy(() => import("./pages/Me"));
 const Premium = lazy(() => import("./pages/Premium"));
 const Admin = lazy(() => import("./pages/Admin"));
 const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
+const GetApp = lazy(() => import("./pages/GetApp"));
+
 
 const queryClient = new QueryClient({
   defaultOptions: {
