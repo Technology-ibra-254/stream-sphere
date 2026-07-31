@@ -108,10 +108,13 @@ const App = () => {
                   <Route path="/premium" element={<Premium />} />
                   <Route path="/admin" element={<Admin />} />
                   <Route path="/payment/success" element={<PaymentSuccess />} />
+                  <Route path="/get-app" element={<GetApp />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
+              <GetAppBar />
             </BrowserRouter>
+
           </TooltipProvider>
         </InAppBrowserProvider>
       </AuthProvider>
