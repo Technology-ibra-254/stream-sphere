@@ -90,6 +90,13 @@ export const AppRequiredDialog = ({ open, onClose }: Props) => {
                     <Download className="h-4 w-4" /> Download the App (APK)
                   </button>
                   <button
+                    onClick={() => { onClose(); navigate("/get-app"); }}
+                    className="w-full h-10 rounded-xl border border-white/15 text-white/80 hover:text-white text-sm font-bold"
+                  >
+                    See app details
+                  </button>
+                  <button
+
                     onClick={onClose}
                     className="w-full h-10 rounded-xl text-white/60 hover:text-white/90 text-sm font-bold"
                   >
