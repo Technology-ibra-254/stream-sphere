@@ -4,6 +4,8 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import GetAppBar from "@/components/GetAppBar";
+
 import { AuthProvider } from "@/contexts/AuthContext";
 import { InAppBrowserProvider } from "@/components/InAppBrowser";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
