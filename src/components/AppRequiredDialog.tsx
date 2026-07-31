@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 import { Download, X, Smartphone, WifiOff, Zap } from "lucide-react";
-import { APK_URL, APK_FILENAME } from "@/lib/apk";
+import { downloadApk } from "@/lib/apk";
 import logoAsset from "@/assets/iblix-logo.jpg.asset.json";
 
 interface Props {
@@ -14,15 +15,9 @@ interface Props {
  * offer the APK instead of starting a video download.
  */
 export const AppRequiredDialog = ({ open, onClose }: Props) => {
-  const install = () => {
-    const a = document.createElement("a");
-    a.href = APK_URL;
-    a.download = APK_FILENAME;
-    a.rel = "noopener";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  };
+  const navigate = useNavigate();
+  const install = () => downloadApk();
+
 
   return (
     <AnimatePresence>
@@ -95,6 +90,13 @@ export const AppRequiredDialog = ({ open, onClose }: Props) => {
                     <Download className="h-4 w-4" /> Download the App (APK)
                   </button>
                   <button
+                    onClick={() => { onClose(); navigate("/get-app"); }}
+                    className="w-full h-10 rounded-xl border border-white/15 text-white/80 hover:text-white text-sm font-bold"
+                  >
+                    See app details
+                  </button>
+                  <button
+
                     onClick={onClose}
                     className="w-full h-10 rounded-xl text-white/60 hover:text-white/90 text-sm font-bold"
                   >

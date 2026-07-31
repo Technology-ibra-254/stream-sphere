@@ -4,6 +4,8 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import GetAppBar from "@/components/GetAppBar";
+
 import { AuthProvider } from "@/contexts/AuthContext";
 import { InAppBrowserProvider } from "@/components/InAppBrowser";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
@@ -30,6 +32,8 @@ const Me = lazy(() => import("./pages/Me"));
 const Premium = lazy(() => import("./pages/Premium"));
 const Admin = lazy(() => import("./pages/Admin"));
 const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
+const GetApp = lazy(() => import("./pages/GetApp"));
+
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -104,10 +108,13 @@ const App = () => {
                   <Route path="/premium" element={<Premium />} />
                   <Route path="/admin" element={<Admin />} />
                   <Route path="/payment/success" element={<PaymentSuccess />} />
+                  <Route path="/get-app" element={<GetApp />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
+              <GetAppBar />
             </BrowserRouter>
+
           </TooltipProvider>
         </InAppBrowserProvider>
       </AuthProvider>
