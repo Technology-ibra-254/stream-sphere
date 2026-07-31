@@ -36,8 +36,10 @@ const GetApp = () => {
           animate={{ scale: 1, opacity: 1 }}
           src={logoAsset.url}
           alt="iBlix Android app icon"
-          className="mx-auto h-24 w-24 rounded-2xl object-cover ring-1 ring-white/10 shadow-2xl shadow-primary/20"
+          onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
+          className="mx-auto h-24 w-24 rounded-2xl object-cover bg-black ring-1 ring-white/10 shadow-2xl shadow-primary/20"
         />
+
         <p className="mt-5 text-[10px] font-black uppercase tracking-[0.35em] text-primary">iBlix Mobile</p>
         <h2 className="mt-2 text-2xl font-black leading-tight">
           Stream free. Download offline.
