@@ -134,9 +134,13 @@ Deno.serve(async (req) => {
         );
       }
 
-      const extra: Record<string, string> = action === "stream" ? {} : { token: TOKEN };
+      // Always send binary traffic through Railway's dedicated proxy routes.
+      // Fetching a mirror URL directly from this function can hang before the
+      // first byte when the mirror rejects datacenter traffic; Railway owns the
+      // upstream token, redirects, and byte-range handling for these assets.
+      const extra: Record<string, string> = { token: TOKEN };
       if (filename) extra.filename = filename;
-      const target = action === "stream" ? streamUrl : buildUrl(PROXY_ACTIONS[action], url.searchParams, extra);
+      const target = buildUrl(PROXY_ACTIONS[action], url.searchParams, extra);
 
 
       const forwardHeaders: HeadersInit = {};
