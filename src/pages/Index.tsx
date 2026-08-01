@@ -17,7 +17,7 @@ import BottomNav from "@/components/BottomNav";
 
 import { SplashScreen } from "@/components/SplashScreen";
 
-import MaintenanceBanner from "@/components/MaintenanceBanner";
+import DownloadAppBanner from "@/components/DownloadAppBanner";
 import { OnboardingScreen, shouldShowOnboarding } from "@/components/OnboardingScreen";
 import {
   usePlexHome,
@@ -270,7 +270,7 @@ const Index = () => {
   return (
     <>
       {showSplash && <SplashScreen ready={contentReady} onComplete={handleSplashComplete} />}
-      {!showSplash && <MaintenanceBanner />}
+      {!showSplash && <DownloadAppBanner />}
       
       {showOnboarding && <OnboardingScreen onComplete={() => setShowOnboarding(false)} />}
       <div className="relative min-h-screen bg-background">

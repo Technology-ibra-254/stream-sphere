@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Download, X, Smartphone, WifiOff, Zap } from "lucide-react";
 import { downloadApk } from "@/lib/apk";
-import logoAsset from "@/assets/iblix-logo.jpg.asset.json";
+const logoAsset = { url: "/iblix-app-logo.jpg" };
 
 interface Props {
   open: boolean;
@@ -35,7 +35,7 @@ export const AppRequiredDialog = ({ open, onClose }: Props) => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ type: "spring", stiffness: 380, damping: 32 }}
-            className="fixed left-1/2 top-1/2 z-[91] w-[92%] max-w-md -translate-x-1/2 -translate-y-1/2"
+            className="fixed left-1/2 top-1/2 z-[91] w-[92%] max-w-md max-h-[88vh] overflow-y-auto -translate-x-1/2 -translate-y-1/2"
           >
             <div className="relative overflow-hidden rounded-3xl bg-neutral-950 border border-white/10 shadow-2xl">
               <div className="h-1.5 w-full bg-primary" />
@@ -87,7 +87,7 @@ export const AppRequiredDialog = ({ open, onClose }: Props) => {
                     onClick={install}
                     className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-white font-black text-sm flex items-center justify-center gap-2"
                   >
-                    <Download className="h-4 w-4" /> Download the App (APK)
+                    <Download className="h-4 w-4" /> Get the App
                   </button>
                   <button
                     onClick={() => { onClose(); navigate("/get-app"); }}
@@ -96,7 +96,6 @@ export const AppRequiredDialog = ({ open, onClose }: Props) => {
                     See app details
                   </button>
                   <button
-
                     onClick={onClose}
                     className="w-full h-10 rounded-xl text-white/60 hover:text-white/90 text-sm font-bold"
                   >
@@ -105,8 +104,9 @@ export const AppRequiredDialog = ({ open, onClose }: Props) => {
                 </div>
 
                 <p className="mt-4 text-[10px] font-bold uppercase tracking-widest text-white/40">
-                  APK · Android 7.0+ · Outside Play Store
+                  iBK Store · Android 7.0+ · Outside Play Store
                 </p>
+
               </div>
             </div>
           </motion.div>
