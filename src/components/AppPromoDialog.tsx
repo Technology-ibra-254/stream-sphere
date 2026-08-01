@@ -3,8 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Download, X, Sparkles, Zap, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useInstalledApp } from "@/hooks/use-installed-app";
-import { APK_URL, APK_FILENAME } from "@/lib/apk";
-import logoAsset from "@/assets/iblix-logo.jpg.asset.json";
+import { downloadApk } from "@/lib/apk";
+import logoAsset from "@/assets/iblix-store-logo.jpg.asset.json";
 
 const SHOWN_KEY = "iblix_app_promo_shown_v1";
 
@@ -15,9 +15,6 @@ const SHOWN_KEY = "iblix_app_promo_shown_v1";
 const AppPromoDialog = () => {
   const isInstalled = useInstalledApp();
   const [open, setOpen] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [downloading, setDownloading] = useState(false);
-  const [done, setDone] = useState(false);
 
   useEffect(() => {
     if (isInstalled) return;
@@ -30,23 +27,10 @@ const AppPromoDialog = () => {
   }, [isInstalled]);
 
   const download = () => {
-    if (downloading) return;
-    setDownloading(true);
-    setProgress(10);
-    // Direct attachment download so the browser saves a real .apk file.
-    const a = document.createElement("a");
-    a.href = APK_URL;
-    a.download = APK_FILENAME;
-    a.rel = "noopener";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => {
-      setProgress(100);
-      setDone(true);
-      setDownloading(false);
-    }, 900);
+    downloadApk();
+    setOpen(false);
   };
+
 
   if (isInstalled) return null;
 
@@ -111,18 +95,11 @@ const AppPromoDialog = () => {
             <div className="mt-4 space-y-2">
               <Button
                 onClick={download}
-                disabled={downloading}
-                className="w-full h-11 rounded-md bg-primary hover:bg-primary/90 text-white font-black text-sm gap-2 disabled:opacity-100"
+                className="w-full h-11 rounded-md bg-primary hover:bg-primary/90 text-white font-black text-sm gap-2"
               >
-                {done ? "Downloaded — Open the APK" : downloading ? `Downloading… ${progress}%` : (
-                  <><Download className="h-4 w-4" /> Get the App</>
-                )}
+                <Download className="h-4 w-4" /> Get the App
               </Button>
-              {(downloading || done) && (
-                <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                  <motion.div className="h-full bg-primary" animate={{ width: `${progress}%` }} transition={{ ease: "linear", duration: 0.2 }} />
-                </div>
-              )}
+
               <button
                 onClick={() => setOpen(false)}
                 className="w-full h-9 text-white/70 hover:text-white text-xs font-bold"
