@@ -145,7 +145,20 @@ Deno.serve(async (req) => {
 
       const forwardHeaders: HeadersInit = {};
       const range = req.headers.get("range");
-      if (range) (forwardHeaders as Record<string, string>)["Range"] = range;
+      if (range) {
+        // Chromium commonly asks for `bytes=0-`. Some upstream proxies expand
+        // that to the entire multi-GB file, which exceeds the edge runtime's
+        // streaming connection lifetime. Convert open-ended requests into
+        // small byte windows; the media element will request the next window.
+        const openEnded = range.match(/^bytes=(\d+)-$/i);
+        if (openEnded) {
+          const start = Number(openEnded[1]);
+          const chunkSize = 4 * 1024 * 1024;
+          (forwardHeaders as Record<string, string>)["Range"] = `bytes=${start}-${start + chunkSize - 1}`;
+        } else {
+          (forwardHeaders as Record<string, string>)["Range"] = range;
+        }
+      }
 
       // Retry a few times on transient 429/5xx from the mirror.
       let resp: Response | null = null;
