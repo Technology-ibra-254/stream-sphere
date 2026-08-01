@@ -4,7 +4,7 @@ import { Download, X, Sparkles, Zap, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import { downloadApk } from "@/lib/apk";
-import logoAsset from "@/assets/iblix-store-logo.jpg.asset.json";
+const logoAsset = { url: "/iblix-app-logo.jpg" };
 
 const SHOWN_KEY = "iblix_app_promo_shown_v1";
 

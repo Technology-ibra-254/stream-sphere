@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Download, X, Smartphone, WifiOff, Zap } from "lucide-react";
 import { downloadApk } from "@/lib/apk";
-import logoAsset from "@/assets/iblix-store-logo.jpg.asset.json";
+const logoAsset = { url: "/iblix-app-logo.jpg" };
 
 interface Props {
   open: boolean;

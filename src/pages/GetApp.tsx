@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { APK_SIZE_BYTES, downloadApk } from "@/lib/apk";
 import { useInstalledApp } from "@/hooks/use-installed-app";
-import logoAsset from "@/assets/iblix-store-logo.jpg.asset.json";
+const logoAsset = { url: "/iblix-app-logo.jpg" };
 
 const sizeMb = (APK_SIZE_BYTES / (1024 * 1024)).toFixed(1);
 

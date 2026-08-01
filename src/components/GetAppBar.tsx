@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Download, ChevronRight, X } from "lucide-react";
 import { useInstalledApp } from "@/hooks/use-installed-app";
-import logoAsset from "@/assets/iblix-store-logo.jpg.asset.json";
+const logoAsset = { url: "/iblix-app-logo.jpg" };
 
 const HIDDEN_ROUTES = ["/get-app"];
 
