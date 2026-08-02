@@ -129,7 +129,33 @@ const partialChunks: Map<string, Uint8Array[]> = new Map();
 // Active abort controllers keyed by download id — enables pause on the web.
 const abortControllers: Map<string, AbortController> = new Map();
 
+/**
+ * Signed proxy URLs expire (6h for downloads). If a stored URL is stale the
+ * proxy answers 403 invalid_or_expired_url — re-mint a fresh signed URL for the
+ * same title/quality instead of failing the download.
+ */
+async function resignUrl(item: DownloadItem): Promise<string | null> {
+  if (!item.plexDetailPath) return null;
+  try {
+    const { plexhd } = await import("@/services/plexhd");
+    const src = await plexhd.vidSource(
+      item.plexDetailPath,
+      item.season ?? 0,
+      item.episode ?? 0,
+      { forceRefresh: true },
+    );
+    const streams = src.stream ?? [];
+    const match =
+      streams.find((s) => s.quality === item.quality) ??
+      [...streams].sort((a, b) => b.quality - a.quality)[0];
+    return match?.downloadUrl ?? null;
+  } catch {
+    return null;
+  }
+}
+
 async function startDownload(item: DownloadItem, resume = false) {
+
 
   update(item.id, {
     status: "downloading",
