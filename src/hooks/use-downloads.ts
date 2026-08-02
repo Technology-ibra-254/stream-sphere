@@ -184,16 +184,33 @@ async function startDownload(item: DownloadItem, resume = false) {
 
     if (isNative) {
 
+      // The plugin echoes back its own (possibly normalised / redirected) URL,
+      // so a strict `event.url !== item.url` check silently dropped every
+      // progress event and the UI sat at 0% for the whole download.
+      const sameUrl = (a: string, b: string) => {
+        if (a === b) return true;
+        try {
+          const ua = new URL(a, window.location.origin);
+          const ub = new URL(b, window.location.origin);
+          return ua.pathname === ub.pathname && ua.host === ub.host;
+        } catch {
+          return false;
+        }
+      };
+
       const progressListener = await Filesystem.addListener(
         "progress",
         (event: { url: string; bytes: number; contentLength: number }) => {
-          if (event.url !== item.url) return;
+          const cur = state.find((d) => d.id === item.id);
+          if (!cur) return;
+          if (event.url && !sameUrl(event.url, cur.url) && !sameUrl(event.url, item.url)) return;
           update(item.id, {
+            status: cur.status === "paused" ? cur.status : "downloading",
             received: event.bytes,
-            total: event.contentLength,
+            total: event.contentLength || cur.total,
             progress: event.contentLength
-              ? event.bytes / event.contentLength
-              : 0,
+              ? Math.min(1, event.bytes / event.contentLength)
+              : cur.progress,
           });
         }
       );
@@ -206,9 +223,11 @@ async function startDownload(item: DownloadItem, resume = false) {
           progress: true,
         });
 
+        const finished = state.find((d) => d.id === item.id);
         update(item.id, {
           status: "done",
           progress: 1,
+          received: finished?.received || finished?.total || 0,
           localPath: result.path ?? "",
           downloadedAt: Date.now(),
         });
@@ -218,6 +237,7 @@ async function startDownload(item: DownloadItem, resume = false) {
 
       return;
     }
+
 
     /* ---------- Web fallback with range-resume ---------- */
 
