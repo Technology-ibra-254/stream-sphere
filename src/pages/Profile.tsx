@@ -30,7 +30,13 @@ const Profile = () => {
   }, [user, navigate]);
 
   
-  const [view, setView] = useState<AuthView>("signin");
+  const [view, setView] = useState<AuthView>(() =>
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("view") === "signup"
+      ? "signup"
+      : "signin",
+  );
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
