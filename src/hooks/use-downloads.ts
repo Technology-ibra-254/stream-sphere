@@ -293,6 +293,10 @@ async function startDownload(item: DownloadItem, resume = false) {
     } else if (contentLen) {
       total = contentLen;
     }
+    // Chunked responses have no content-length — fall back to the catalogue
+    // size so the bar moves instead of freezing at 0%.
+    if (!total && item.sizeMB) total = Math.round(item.sizeMB * 1024 * 1024);
+
 
     const reader = response.body.getReader();
 
