@@ -31,9 +31,10 @@ export const useDownloadPermission = () => {
         return;
       }
       if (role === "guest") {
-        setDialogOpen(true);
+        navigate("/profile?view=signup");
         return;
       }
+
       navigate("/premium");
     },
     [role, loading, navigate],
