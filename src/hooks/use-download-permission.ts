@@ -23,7 +23,7 @@ export const useDownloadPermission = () => {
     (onAllowed: () => void) => {
       if (loading) return;
       if (!detectInstalledApp()) {
-        setAppDialogOpen(true);
+        navigate("/get-app");
         return;
       }
       if (role === "premium") {
