@@ -167,7 +167,20 @@ async function startDownload(item: DownloadItem, resume = false) {
   const resumeFrom = resume ? current.received || 0 : 0;
   if (!resume) partialChunks.delete(item.id);
 
+  // Refresh the signed URL up-front when its `exp` has already passed.
   try {
+    const exp = Number(new URL(item.url, window.location.origin).searchParams.get("exp"));
+    if (Number.isFinite(exp) && exp > 0 && exp * 1000 < Date.now() + 60_000) {
+      const fresh = await resignUrl(item);
+      if (fresh) {
+        item = { ...item, url: fresh };
+        update(item.id, { url: fresh });
+      }
+    }
+  } catch { /* not a signed URL — use as-is */ }
+
+  try {
+
 
     if (isNative) {
 
