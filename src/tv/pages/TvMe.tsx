@@ -81,13 +81,13 @@ export default function TvMe() {
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 17, fontWeight: 800 }}>
                 <span>{d.title}</span>
                 <span style={{ color: "#9a9a9a" }}>
-                  {d.status === "completed"
+                  {d.status === "done"
                     ? formatBytes(d.total || 0)
                     : `${Math.round(d.progress || 0)}%`}
                 </span>
               </div>
               <div className="tv-cw-bar" style={{ marginTop: 8 }}>
-                <div style={{ width: `${d.status === "completed" ? 100 : d.progress || 0}%` }} />
+                <div style={{ width: `${d.status === "done" ? 100 : d.progress || 0}%` }} />
               </div>
             </div>
           ))
