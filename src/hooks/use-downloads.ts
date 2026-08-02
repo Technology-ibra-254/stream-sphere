@@ -230,13 +230,25 @@ async function startDownload(item: DownloadItem, resume = false) {
     // just a second-line safety net so a busy mirror doesn't kill the download.
     let response: Response | null = null;
     const maxAttempts = 3;
+    let resigned = false;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       response = await fetch(item.url, { headers, signal: controller.signal });
       if (response.ok) break;
+      // Signed URL expired mid-flight — mint a new one once and retry.
+      if (response.status === 403 && !resigned) {
+        resigned = true;
+        const fresh = await resignUrl(item);
+        if (fresh) {
+          item = { ...item, url: fresh };
+          update(item.id, { url: fresh });
+          continue;
+        }
+      }
       const transient = response.status === 429 || response.status >= 500;
       if (!transient || attempt === maxAttempts) break;
       await new Promise((r) => setTimeout(r, 1500 * attempt));
     }
+
 
     if (!response || !response.ok || !response.body) {
       // If server ignored/refused the Range request, restart from scratch.
