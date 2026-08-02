@@ -129,7 +129,33 @@ const partialChunks: Map<string, Uint8Array[]> = new Map();
 // Active abort controllers keyed by download id — enables pause on the web.
 const abortControllers: Map<string, AbortController> = new Map();
 
+/**
+ * Signed proxy URLs expire (6h for downloads). If a stored URL is stale the
+ * proxy answers 403 invalid_or_expired_url — re-mint a fresh signed URL for the
+ * same title/quality instead of failing the download.
+ */
+async function resignUrl(item: DownloadItem): Promise<string | null> {
+  if (!item.plexDetailPath) return null;
+  try {
+    const { plexhd } = await import("@/services/plexhd");
+    const src = await plexhd.vidSource(
+      item.plexDetailPath,
+      item.season ?? 0,
+      item.episode ?? 0,
+      { forceRefresh: true },
+    );
+    const streams = src.stream ?? [];
+    const match =
+      streams.find((s) => s.quality === item.quality) ??
+      [...streams].sort((a, b) => b.quality - a.quality)[0];
+    return match?.downloadUrl ?? null;
+  } catch {
+    return null;
+  }
+}
+
 async function startDownload(item: DownloadItem, resume = false) {
+
 
   update(item.id, {
     status: "downloading",
@@ -141,7 +167,20 @@ async function startDownload(item: DownloadItem, resume = false) {
   const resumeFrom = resume ? current.received || 0 : 0;
   if (!resume) partialChunks.delete(item.id);
 
+  // Refresh the signed URL up-front when its `exp` has already passed.
   try {
+    const exp = Number(new URL(item.url, window.location.origin).searchParams.get("exp"));
+    if (Number.isFinite(exp) && exp > 0 && exp * 1000 < Date.now() + 60_000) {
+      const fresh = await resignUrl(item);
+      if (fresh) {
+        item = { ...item, url: fresh };
+        update(item.id, { url: fresh });
+      }
+    }
+  } catch { /* not a signed URL — use as-is */ }
+
+  try {
+
 
     if (isNative) {
 
@@ -191,13 +230,25 @@ async function startDownload(item: DownloadItem, resume = false) {
     // just a second-line safety net so a busy mirror doesn't kill the download.
     let response: Response | null = null;
     const maxAttempts = 3;
+    let resigned = false;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       response = await fetch(item.url, { headers, signal: controller.signal });
       if (response.ok) break;
+      // Signed URL expired mid-flight — mint a new one once and retry.
+      if (response.status === 403 && !resigned) {
+        resigned = true;
+        const fresh = await resignUrl(item);
+        if (fresh) {
+          item = { ...item, url: fresh };
+          update(item.id, { url: fresh });
+          continue;
+        }
+      }
       const transient = response.status === 429 || response.status >= 500;
       if (!transient || attempt === maxAttempts) break;
       await new Promise((r) => setTimeout(r, 1500 * attempt));
     }
+
 
     if (!response || !response.ok || !response.body) {
       // If server ignored/refused the Range request, restart from scratch.

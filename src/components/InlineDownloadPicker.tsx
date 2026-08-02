@@ -78,8 +78,9 @@ export const InlineDownloadPicker = ({
       const epSeg = typeof season === "number" && typeof episode === "number" && (season || episode)
         ? `_S${season}E${episode}` : "";
       const filename = `${safe}${epSeg}_${s.quality}p.mp4`;
+      // Do NOT mutate the signed URL — `filename` is part of the HMAC payload,
+      // changing it makes the proxy reject the request with 403.
       const url = new URL(s.downloadUrl, window.location.origin);
-      url.searchParams.set("filename", filename);
       const id = `${safe}${epSeg}_${s.quality}`;
       downloadsManager.enqueue({
         id,
