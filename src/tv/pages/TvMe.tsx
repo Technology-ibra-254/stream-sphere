@@ -1,0 +1,110 @@
+import { useAuth } from "@/contexts/AuthContext";
+import { useSubscription } from "@/hooks/use-subscription";
+import { useProfile } from "@/hooks/use-profile";
+import { useDownloads, formatBytes } from "@/hooks/use-downloads";
+import { useContinueWatching } from "@/hooks/use-watchlist";
+import { Crown, Download, User } from "lucide-react";
+
+/** TV account screen — mirrors the phone "Me" page: identity, subscription,
+ *  download progress and watch history, all synced from the same backend. */
+export default function TvMe() {
+  const { user } = useAuth();
+  const { profile } = useProfile();
+  const { role, plan, active, expiry, daysRemaining, loading } = useSubscription();
+  const downloads = useDownloads();
+  const { items: continueItems } = useContinueWatching();
+
+  return (
+    <div style={{ padding: "112px 64px 96px" }}>
+      <h1 style={{ fontSize: 44, fontWeight: 900, marginBottom: 24 }}>My Account</h1>
+
+      <div className="tv-panel">
+        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          <span
+            style={{
+              height: 64, width: 64, borderRadius: 999,
+              background: "rgba(255,255,255,0.1)",
+              display: "inline-flex", alignItems: "center", justifyContent: "center",
+              overflow: "hidden",
+            }}
+          >
+            {profile?.avatar_url ? (
+              <img src={profile.avatar_url} alt="" style={{ height: "100%", width: "100%", objectFit: "cover" }} />
+            ) : (
+              <User size={30} />
+            )}
+          </span>
+          <div>
+            <div className="tv-panel-title" style={{ marginBottom: 4 }}>
+              {profile?.display_name || user?.email || "Guest"}
+            </div>
+            <div className="tv-panel-text">
+              {user ? user.email : "Sign in on your phone — this TV syncs automatically."}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="tv-panel">
+        <div className="tv-panel-title">
+          <Crown size={20} style={{ verticalAlign: "-3px", marginRight: 8, color: "#e50914" }} />
+          Subscription
+        </div>
+        {loading ? (
+          <div className="tv-panel-text">Checking your plan…</div>
+        ) : (
+          <>
+            <span className={active ? "tv-pill tv-pill-premium" : "tv-pill tv-pill-free"}>
+              {active ? `Premium · ${plan}` : role === "guest" ? "Signed out" : "Free"}
+            </span>
+            <div className="tv-panel-text" style={{ marginTop: 12 }}>
+              {active
+                ? `${daysRemaining} day${daysRemaining === 1 ? "" : "s"} remaining${
+                    expiry ? ` · renews ${new Date(expiry).toLocaleDateString()}` : ""
+                  }`
+                : "Streaming is free. Premium unlocks offline downloads — upgrade from the iBlix phone app."}
+            </div>
+          </>
+        )}
+      </div>
+
+      <div className="tv-panel">
+        <div className="tv-panel-title">
+          <Download size={20} style={{ verticalAlign: "-3px", marginRight: 8, color: "#e50914" }} />
+          Downloads
+        </div>
+        {downloads.length === 0 ? (
+          <div className="tv-panel-text">No downloads yet.</div>
+        ) : (
+          downloads.map((d) => (
+            <div key={d.id} style={{ marginTop: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 17, fontWeight: 800 }}>
+                <span>{d.title}</span>
+                <span style={{ color: "#9a9a9a" }}>
+                  {d.status === "completed"
+                    ? formatBytes(d.total || 0)
+                    : `${Math.round(d.progress || 0)}%`}
+                </span>
+              </div>
+              <div className="tv-cw-bar" style={{ marginTop: 8 }}>
+                <div style={{ width: `${d.status === "completed" ? 100 : d.progress || 0}%` }} />
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      <div className="tv-panel">
+        <div className="tv-panel-title">Continue Watching</div>
+        {continueItems.length === 0 ? (
+          <div className="tv-panel-text">Nothing in progress.</div>
+        ) : (
+          <div className="tv-panel-text">
+            {continueItems.length} title{continueItems.length === 1 ? "" : "s"} in progress — synced
+            with your phone.
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
