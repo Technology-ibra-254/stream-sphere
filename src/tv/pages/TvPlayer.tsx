@@ -2,6 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { plexhd, PlexHDStream, PlexHDCaption, PlexHDSearchItem } from "@/services/plexhd";
 import { TvFocusable } from "../components/Focusable";
 import { ArrowLeft, Loader2 } from "lucide-react";
+import { detailPathToId } from "@/hooks/use-plexhd";
+import {
+  getSavedProgress,
+  saveProgressToStore,
+  useContinueWatching,
+} from "@/hooks/use-watchlist";
 
 const SEEK_STEP = 10;
 const CONTROLS_HIDE_MS = 4000;
@@ -9,9 +15,13 @@ const CONTROLS_HIDE_MS = 4000;
 export default function TvPlayer({
   item,
   onExit,
+  season,
+  episode,
 }: {
   item: PlexHDSearchItem;
   onExit: () => void;
+  season?: number;
+  episode?: number;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [streams, setStreams] = useState<PlexHDStream[]>([]);
@@ -20,23 +30,26 @@ export default function TvPlayer({
   const [error, setError] = useState<string | null>(null);
   const [showControls, setShowControls] = useState(true);
   const hideTimer = useRef<number | null>(null);
+  const { upsert } = useContinueWatching();
+
+  const isSeries = item.type === 2;
+  const s = isSeries ? season || 1 : 0;
+  const e = isSeries ? episode || 1 : 0;
+  const mediaType: "movie" | "tv" = isSeries ? "tv" : "movie";
+  const mediaId = detailPathToId(item.detailPath);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     const load = async () => {
       try {
-        const src = await plexhd.vidSource(
-          item.detailPath,
-          item.type === 2 ? 1 : 0,
-          item.type === 2 ? 1 : 0
-        );
+        const src = await plexhd.vidSource(item.detailPath, s, e);
         if (cancelled) return;
         const sorted = (src.stream || []).slice().sort((a, b) => b.quality - a.quality);
         setStreams(sorted);
         setCaptions(src.caption || []);
-      } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : "Failed to load");
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -45,7 +58,22 @@ export default function TvPlayer({
     return () => {
       cancelled = true;
     };
-  }, [item.subjectId, item.type]);
+  }, [item.detailPath, s, e]);
+
+  // Register in Continue Watching as soon as playback starts.
+  useEffect(() => {
+    upsert({
+      id: mediaId,
+      type: mediaType,
+      title: item.title,
+      poster_path: item.imageUrl ?? null,
+      backdrop_path: item.imageUrl ?? null,
+      season: s,
+      episode: e,
+      plexDetailPath: item.detailPath,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item.detailPath, s, e]);
 
   const armHide = () => {
     if (hideTimer.current) window.clearTimeout(hideTimer.current);
@@ -61,30 +89,30 @@ export default function TvPlayer({
   }, []);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
+    const onKey = (ev: KeyboardEvent) => {
       const v = videoRef.current;
       if (!v) return;
       armHide();
-      switch (e.key) {
+      switch (ev.key) {
         case "Enter":
         case " ":
         case "MediaPlayPause":
-          e.preventDefault();
+          ev.preventDefault();
           if (v.paused) v.play();
           else v.pause();
           break;
         case "ArrowLeft":
-          e.preventDefault();
+          ev.preventDefault();
           v.currentTime = Math.max(0, v.currentTime - SEEK_STEP);
           break;
         case "ArrowRight":
-          e.preventDefault();
+          ev.preventDefault();
           v.currentTime = Math.min(v.duration || Infinity, v.currentTime + SEEK_STEP);
           break;
         case "Backspace":
         case "Escape":
         case "GoBack":
-          e.preventDefault();
+          ev.preventDefault();
           onExit();
           break;
       }
@@ -124,6 +152,17 @@ export default function TvPlayer({
           src={first.url}
           autoPlay
           controls={false}
+          onLoadedMetadata={(ev) => {
+            const saved = getSavedProgress(mediaId, mediaType, s, e);
+            if (saved?.time && saved.time > 5) {
+              ev.currentTarget.currentTime = saved.time;
+            }
+          }}
+          onTimeUpdate={(ev) => {
+            const v = ev.currentTarget;
+            if (!v.duration || Math.floor(v.currentTime) % 5 !== 0) return;
+            saveProgressToStore(mediaId, mediaType, s, e, v.currentTime, v.duration);
+          }}
           style={{ width: "100%", height: "100%", background: "#000" }}
         >
           {captions.slice(0, 6).map((c) => (
@@ -143,6 +182,7 @@ export default function TvPlayer({
           </TvFocusable>
           <div className="tv-btn tv-btn-secondary" style={{ padding: "12px 20px", fontSize: 16, pointerEvents: "none" }}>
             {item.title}
+            {isSeries ? ` · S${s} E${e}` : ""}
           </div>
         </div>
       )}
