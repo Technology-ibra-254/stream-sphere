@@ -256,7 +256,7 @@ const PlexWatch = ({ mediaType }: Props) => {
 
         <div className="flex flex-wrap gap-3 mb-8">
           <Button
-            className="gap-2 bg-primary text-primary-foreground hover:brightness-110 font-black uppercase tracking-wide rounded-md"
+            className="gap-2 bg-white text-black hover:bg-white/90 font-black uppercase tracking-wide rounded-md"
             onClick={() => toggle({
               id: tmdbLikeId,
               type: mediaType,
@@ -269,7 +269,7 @@ const PlexWatch = ({ mediaType }: Props) => {
             {inList ? "In My List" : "My List"}
           </Button>
           <Button
-            className="gap-2 bg-gradient-to-r from-primary via-primary to-primary text-primary-foreground hover:brightness-110 font-black uppercase tracking-wide rounded-md shadow-md shadow-primary/30"
+            className="gap-2 bg-primary text-primary-foreground hover:brightness-110 font-black uppercase tracking-wide rounded-md shadow-md shadow-primary/30"
             onClick={() => {
               setTab("downloads");
               requestAnimationFrame(() =>
@@ -281,7 +281,7 @@ const PlexWatch = ({ mediaType }: Props) => {
           </Button>
           <Button
             variant="outline"
-            className="gap-2 font-black uppercase tracking-wide rounded-md"
+            className="gap-2 bg-neutral-800 border-neutral-700 text-neutral-200 hover:bg-neutral-700 hover:text-white font-black uppercase tracking-wide rounded-md"
             onClick={showDetailsTab}
           >
             <Info className="h-4 w-4" /> Full Details
@@ -294,7 +294,7 @@ const PlexWatch = ({ mediaType }: Props) => {
             <TabButton active={tab === "episodes"} onClick={() => setTab("episodes")} icon={<ListVideo className="h-4 w-4" />} label="Episodes" />
           )}
           <TabButton active={tab === "subtitles"} onClick={() => setTab("subtitles")} icon={<Subtitles className="h-4 w-4" />} label={`Subtitles${captions.length ? ` (${captions.length})` : ""}`} />
-          <TabButton active={tab === "downloads"} onClick={() => setTab("downloads")} icon={<DownloadIcon className="h-4 w-4" />} label="Download" />
+          <TabButton active={tab === "downloads"} onClick={() => setTab("downloads")} icon={<DownloadIcon className="h-4 w-4" />} label="Download" accent />
           <TabButton active={tab === "details"} onClick={() => setTab("details")} icon={<Info className="h-4 w-4" />} label="Details" />
         </div>
 
@@ -483,18 +483,30 @@ interface TabButtonProps {
   onClick: () => void;
   icon: React.ReactNode;
   label: string;
+  /** Only the Download tab keeps the dark-red brand accent. */
+  accent?: boolean;
 }
-const TabButton = ({ active, onClick, icon, label }: TabButtonProps) => (
+const TabButton = ({ active, onClick, icon, label, accent }: TabButtonProps) => (
   <button
     type="button"
     onClick={onClick}
     className={`relative flex items-center gap-2 px-4 py-3 text-sm font-black uppercase tracking-wide transition-colors whitespace-nowrap ${
-      active ? "text-[hsl(357_95%_47%)]" : "text-neutral-400 hover:text-white"
+      active
+        ? accent
+          ? "text-primary"
+          : "text-white"
+        : "text-neutral-500 hover:text-neutral-300"
     }`}
   >
     {icon}
     {label}
-    {active && <span className="absolute left-2 right-2 -bottom-px h-0.5 bg-[hsl(357_95%_47%)] rounded-full" />}
+    {active && (
+      <span
+        className={`absolute left-2 right-2 -bottom-px h-0.5 rounded-full ${
+          accent ? "bg-primary" : "bg-white"
+        }`}
+      />
+    )}
   </button>
 );
 

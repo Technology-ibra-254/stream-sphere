@@ -5,6 +5,7 @@ import Hls from "hls.js";
 import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, ListVideo } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
 import { getSavedProgress, saveProgressToStore } from "@/hooks/use-watchlist";
@@ -79,6 +80,16 @@ const VideoPlayer = ({
   const [captionIdx, setCaptionIdx] = useState<number>(-1);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [errorMsg, setErrorMsg] = useState<string>("");
+
+  // Failures surface as a short-lived toast rather than covering the player.
+  useEffect(() => {
+    if (status !== "error") return;
+    toast.error(errorMsg || "Playback failed", {
+      description: "Tap retry to try this title again.",
+      duration: 4000,
+    });
+  }, [status, errorMsg]);
+
   const [locked, setLocked] = useState(false);
   const [menuOpen, setMenuOpen] = useState<null | "quality" | "subtitle" | "season">(null);
   const [autoRotated, setAutoRotated] = useState(false);
@@ -727,7 +738,7 @@ const VideoPlayer = ({
       {/* Netflix-style gradient scrims */}
       <div
         className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-300 ${
-          controlsVisible && !locked && status === "ready" ? "opacity-100" : "opacity-0"
+          controlsVisible && !locked ? "opacity-100" : "opacity-0"
         }`}
         style={{
           background:
@@ -740,16 +751,16 @@ const VideoPlayer = ({
         {status === "loading" && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="absolute inset-0 z-20 flex items-center justify-center bg-black overflow-hidden"
+            className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center overflow-hidden"
           >
             {posterUrl && (
               <>
                 <img
                   src={posterUrl}
                   alt=""
-                  className="absolute inset-0 h-full w-full object-cover opacity-70 blur-sm scale-110"
+                  className="absolute inset-0 h-full w-full object-cover opacity-40 blur-md scale-110"
                 />
-                <div className="absolute inset-0 bg-black/40" />
+                <div className="absolute inset-0 bg-black/30" />
               </>
             )}
             <div className="relative">
@@ -759,24 +770,8 @@ const VideoPlayer = ({
         )}
       </AnimatePresence>
 
-      {status === "error" && !isOfflineMovie && (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-background px-4 text-center">
-          <AlertTriangle className="h-10 w-10 text-destructive" />
-          <p className="max-w-sm text-sm font-bold text-foreground">{errorMsg || "Playback error"}</p>
-          <Button variant="outline" size="sm" className="gap-2" onClick={() => void loadSources({ forceRefresh: true })}>
-            <RefreshCw className="h-4 w-4" /> Retry
-          </Button>
-        </div>
-      )}
-      {status === "error" && isOfflineMovie && (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-background px-4 text-center">
-          <AlertTriangle className="h-10 w-10 text-destructive" />
-          <p className="text-sm font-bold text-foreground">{errorMsg || "Playback error"}</p>
-          <Button variant="outline" size="sm" className="gap-2" onClick={() => void loadSources({ forceRefresh: true })}>
-            <RefreshCw className="h-4 w-4" /> Retry
-          </Button>
-        </div>
-      )}
+      {/* Playback failures never take over the player — a transient toast is
+          shown instead so the controls stay usable. */}
 
       {/* Lock overlay: blocks taps but never pauses playback. */}
       {locked && (
@@ -911,7 +906,7 @@ const VideoPlayer = ({
       </AnimatePresence>
 
       {/* Center play/pause + skip controls (Netflix-style) */}
-      {status === "ready" && !locked && (
+      {!locked && (
         <div
           className={`pointer-events-none absolute inset-0 z-40 flex items-center justify-center gap-8 sm:gap-14 transition-opacity duration-300 ${
             controlsVisible ? "opacity-100" : "opacity-0"
@@ -1000,7 +995,7 @@ const VideoPlayer = ({
       </AnimatePresence>
 
       {/* Bottom scrubber (Netflix-style) */}
-      {status === "ready" && !locked && (
+      {!locked && (
         <div
           className={`absolute inset-x-0 bottom-0 z-40 px-3 sm:px-6 pb-3 sm:pb-4 transition-opacity duration-300 ${
             controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"

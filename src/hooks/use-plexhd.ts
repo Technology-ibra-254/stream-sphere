@@ -112,3 +112,33 @@ export const detailPathToId = (detailPath: string): number => {
   // Positive int in the safe range.
   return Math.abs(h) + 1_000_000_000;
 };
+
+/**
+ * Provider/network listing. PlexHD has no network filter, so we resolve a
+ * curated set of signature titles for the network through search and keep the
+ * best match for each — every returned item is therefore playable.
+ */
+export const usePlexProvider = (titles: string[] | undefined, key: string) =>
+  useQuery({
+    queryKey: ["plex-provider", key],
+    queryFn: async () => {
+      const results = await Promise.all(
+        (titles ?? []).map(async (t) => {
+          try {
+            const r = await plexhd.search(t);
+            return r.items?.[0] ?? null;
+          } catch {
+            return null;
+          }
+        }),
+      );
+      const seen = new Set<string>();
+      return results.filter((i): i is PlexHDSearchItem => {
+        if (!i || seen.has(i.detailPath)) return false;
+        seen.add(i.detailPath);
+        return true;
+      });
+    },
+    staleTime: stale,
+    enabled: !!titles?.length,
+  });

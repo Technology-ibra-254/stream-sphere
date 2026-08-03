@@ -13,6 +13,7 @@ import PlexRow from "@/components/PlexRow";
 import PlexCard from "@/components/PlexCard";
 import ContinueWatchingRow from "@/components/ContinueWatchingRow";
 import GoPremiumBanner from "@/components/GoPremiumBanner";
+import ProvidersRow from "@/components/ProvidersRow";
 import BottomNav from "@/components/BottomNav";
 
 import { SplashScreen } from "@/components/SplashScreen";
@@ -284,6 +285,7 @@ const Index = () => {
         <PlexHero items={heroItems ?? []} />
 
         <div className="relative z-10 mt-4 space-y-2 pb-24">
+          <ProvidersRow />
           <GoPremiumBanner />
           <ContinueWatchingRow />
 
