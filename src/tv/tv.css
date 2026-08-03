@@ -85,7 +85,7 @@
 .tv-brand-name {
   font-size: 30px;
   font-weight: 900;
-  color: #e50914;
+  color: #750a12;
   letter-spacing: -0.02em;
   line-height: 1;
 }
@@ -115,7 +115,7 @@
 .tv-side-rail-item.active {
   color: #fff;
   background: rgba(255,255,255,0.10);
-  border-left-color: #e50914;
+  border-left-color: #750a12;
 }
 
 .tv-rail-spacer { flex: 1; }
@@ -144,7 +144,7 @@
   padding: 8px 6px;
   cursor: pointer;
 }
-.tv-topnav-item.active { color: #e50914; }
+.tv-topnav-item.active { color: #750a12; }
 .tv-topbar-right { margin-left: auto; display: flex; align-items: center; gap: 22px; }
 .tv-icon-btn {
   height: 52px; width: 52px;
@@ -189,7 +189,7 @@
   display: flex; align-items: center; gap: 14px;
   font-size: 17px; font-weight: 800; color: #dcdcdc; margin-bottom: 18px;
 }
-.tv-hero-dot { color: #e50914; font-size: 18px; }
+.tv-hero-dot { color: #750a12; font-size: 18px; }
 .tv-hero-desc { font-size: 19px; color: #cfcfcf; margin-bottom: 28px; line-height: 1.5; }
 .tv-hero-actions { display: flex; gap: 16px; }
 
@@ -264,7 +264,7 @@
 .tv-cw-title { font-size: 17px; font-weight: 900; color: #fff; }
 .tv-cw-sub { font-size: 14px; font-weight: 700; color: #9a9a9a; }
 .tv-cw-bar { margin-top: auto; height: 4px; background: rgba(255,255,255,0.2); border-radius: 999px; }
-.tv-cw-bar > div { height: 100%; background: #e50914; border-radius: 999px; }
+.tv-cw-bar > div { height: 100%; background: #750a12; border-radius: 999px; }
 
 /* Grid */
 .tv-grid {
@@ -289,7 +289,7 @@
   display: inline-block; padding: 6px 14px; border-radius: 999px;
   font-size: 13px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase;
 }
-.tv-pill-premium { background: #e50914; color: #fff; }
+.tv-pill-premium { background: #750a12; color: #fff; }
 .tv-pill-free { background: rgba(255,255,255,0.14); color: #fff; }
 
 .tv-detail-hero { position: relative; height: 60vh; }

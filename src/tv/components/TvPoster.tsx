@@ -27,7 +27,7 @@ export function TvPoster({
       <div className="tv-poster" style={{ backgroundImage: bg }}>
         {item.imdbRatingValue && (
           <span className="tv-poster-rating">
-            <Star size={12} fill="#e50914" color="#e50914" /> {item.imdbRatingValue}
+            <Star size={12} fill="#750a12" color="#750a12" /> {item.imdbRatingValue}
           </span>
         )}
         {showDownload && (
