@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Search, X, Info, Compass, Heart, ChevronRight, User as UserIcon } from "lucide-react";
+import { Search, X, Info, Compass, Heart, ChevronRight, ChevronDown, User as UserIcon } from "lucide-react";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
 import HomeIcon from "@/components/icons/HomeIcon";
 import ClapperboardPlayIcon from "@/components/icons/ClapperboardPlayIcon";
@@ -14,6 +14,7 @@ import logo from "@/assets/logo.png";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfile } from "@/hooks/use-profile";
+import CategoriesSheet from "@/components/CategoriesSheet";
 
 const SEARCH_PLACEHOLDERS = [
   "Search movies...",
@@ -70,6 +71,7 @@ const Navbar = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [scrolled, setScrolled] = useState(false);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const isHome = location.pathname === "/";
@@ -103,8 +105,12 @@ const Navbar = () => {
     }
   };
 
+  // Header is homepage-only — every other page relies on the bottom nav.
+  if (!isHome) return null;
+
   return (
     <>
+      <CategoriesSheet open={categoriesOpen} onClose={() => setCategoriesOpen(false)} />
       <nav className={`fixed top-0 left-0 right-0 z-50 border-b transition-all duration-300 ${scrolled ? "bg-background/30 backdrop-blur-md border-border/20" : "bg-transparent backdrop-blur-none border-transparent"}`}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex h-14 items-center gap-3">
@@ -121,7 +127,14 @@ const Navbar = () => {
                   {link.label}
                 </Link>
               ))}
+              <button
+                onClick={() => setCategoriesOpen(true)}
+                className="flex items-center gap-1 text-sm font-bold text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Categories <ChevronDown className="h-4 w-4" />
+              </button>
             </div>
+
 
             {/* Netflix-style search — only on Home. Icon collapses to expanding input. */}
             {isHome && (
@@ -218,7 +231,14 @@ const Navbar = () => {
                   </Link>
                 );
               })}
+              <button
+                onClick={() => setCategoriesOpen(true)}
+                className="relative flex-shrink-0 pb-1.5 focus:outline-none flex items-center gap-1 text-[15px] font-bold tracking-tight text-neutral-400 hover:text-white transition-colors"
+              >
+                Categories <ChevronDown className="h-4 w-4" />
+              </button>
             </div>
+
           )}
         </div>
       </nav>
