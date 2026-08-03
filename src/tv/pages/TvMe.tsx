@@ -47,7 +47,7 @@ export default function TvMe() {
 
       <div className="tv-panel">
         <div className="tv-panel-title">
-          <Crown size={20} style={{ verticalAlign: "-3px", marginRight: 8, color: "#e50914" }} />
+          <Crown size={20} style={{ verticalAlign: "-3px", marginRight: 8, color: "#750a12" }} />
           Subscription
         </div>
         {loading ? (
@@ -70,7 +70,7 @@ export default function TvMe() {
 
       <div className="tv-panel">
         <div className="tv-panel-title">
-          <Download size={20} style={{ verticalAlign: "-3px", marginRight: 8, color: "#e50914" }} />
+          <Download size={20} style={{ verticalAlign: "-3px", marginRight: 8, color: "#750a12" }} />
           Downloads
         </div>
         {downloads.length === 0 ? (
