@@ -61,7 +61,7 @@ const Premium = () => {
             className="absolute inset-0 opacity-70"
             style={{
               background:
-                "radial-gradient(120% 80% at 0% 0%, hsl(357 95% 25% / 0.9), transparent 55%), radial-gradient(120% 80% at 100% 100%, hsl(357 95% 47% / 0.35), transparent 55%), linear-gradient(180deg, #1a1a1a, #0a0a0a)",
+                "radial-gradient(120% 80% at 0% 0%, hsl(357 80% 18% / 0.9), transparent 55%), radial-gradient(120% 80% at 100% 100%, hsl(357 80% 28% / 0.35), transparent 55%), linear-gradient(180deg, #1a1a1a, #0a0a0a)",
             }}
           />
           <div className="relative px-6 py-8 sm:px-10 sm:py-12">
