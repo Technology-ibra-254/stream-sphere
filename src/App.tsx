@@ -33,6 +33,7 @@ const Premium = lazy(() => import("./pages/Premium"));
 const Admin = lazy(() => import("./pages/Admin"));
 const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 const GetApp = lazy(() => import("./pages/GetApp"));
+const LinkTv = lazy(() => import("./pages/LinkTv"));
 
 
 const queryClient = new QueryClient({
@@ -109,6 +110,7 @@ const App = () => {
                   <Route path="/admin" element={<Admin />} />
                   <Route path="/payment/success" element={<PaymentSuccess />} />
                   <Route path="/get-app" element={<GetApp />} />
+                  <Route path="/link" element={<LinkTv />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
