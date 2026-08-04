@@ -212,6 +212,36 @@ export type Database = {
         }
         Relationships: []
       }
+      tv_link_codes: {
+        Row: {
+          code: string
+          consumed: boolean
+          created_at: string
+          expires_at: string
+          id: string
+          token_hash: string | null
+          user_id: string | null
+        }
+        Insert: {
+          code: string
+          consumed?: boolean
+          created_at?: string
+          expires_at?: string
+          id?: string
+          token_hash?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          code?: string
+          consumed?: boolean
+          created_at?: string
+          expires_at?: string
+          id?: string
+          token_hash?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       user_downloads: {
         Row: {
           created_at: string

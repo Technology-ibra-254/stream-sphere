@@ -8,22 +8,27 @@ import {
   Tv as TvIcon,
   TrendingUp,
   Bookmark,
+  Layers,
   Settings as SettingsIcon,
 } from "lucide-react";
-import { TvFocusable } from "./components/Focusable";
+import { TvFocusable, useFocusFirst, useSpatialNavigation } from "./components/Focusable";
 import TvHome from "./pages/TvHome";
 import TvDetail from "./pages/TvDetail";
 import TvPlayer from "./pages/TvPlayer";
 import TvSearch from "./pages/TvSearch";
 import TvCatalog, { CatalogKind } from "./pages/TvCatalog";
+import TvCategories from "./pages/TvCategories";
 import TvMe from "./pages/TvMe";
+import TvSync from "./pages/TvSync";
 import "./tv.css";
 
 type Screen =
   | { name: "home" }
   | { name: "search" }
   | { name: "me" }
+  | { name: "sync" }
   | { name: "settings" }
+  | { name: "categories" }
   | { name: "catalog"; kind: CatalogKind }
   | { name: "detail"; item: PlexHDSearchItem }
   | { name: "player"; item: PlexHDSearchItem; season?: number; episode?: number };
@@ -32,6 +37,7 @@ const RAIL = [
   { key: "home", label: "Home", Icon: Home },
   { key: "movies", label: "Movies", Icon: Film },
   { key: "series", label: "Series", Icon: TvIcon },
+  { key: "categories", label: "Categories", Icon: Layers },
   { key: "trending", label: "Trending", Icon: TrendingUp },
   { key: "mylist", label: "My List", Icon: Bookmark },
   { key: "settings", label: "Settings", Icon: SettingsIcon },
@@ -41,6 +47,7 @@ const TOP_NAV = [
   { key: "home", label: "Home" },
   { key: "movies", label: "Movies" },
   { key: "series", label: "Series" },
+  { key: "categories", label: "Categories" },
   { key: "trending", label: "Trending" },
   { key: "popular", label: "Popular" },
 ] as const;
@@ -53,6 +60,10 @@ const TOP_NAV = [
 export default function TvApp() {
   const [screen, setScreen] = useState<Screen>({ name: "home" });
   const [history, setHistory] = useState<Screen[]>([]);
+
+  // Global D-Pad spatial navigation for every TV screen.
+  useSpatialNavigation(screen.name !== "player");
+  useFocusFirst(screen.name === "catalog" ? screen.kind : screen.name);
 
   const goto = useCallback((next: Screen) => {
     setScreen((prev) => {
@@ -76,10 +87,11 @@ export default function TvApp() {
     const onKey = (e: KeyboardEvent) => {
       if (screen.name === "player") return; // player owns Back
       if (e.key === "Backspace" || e.key === "Escape" || e.key === "GoBack") {
-        if (history.length > 0) {
-          e.preventDefault();
-          back();
-        }
+        const el = document.activeElement as HTMLElement | null;
+        if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA")) return;
+        e.preventDefault();
+        if (history.length > 0) back();
+        else if (screen.name !== "home") setScreen({ name: "home" });
       }
     };
     window.addEventListener("keydown", onKey);
@@ -95,9 +107,14 @@ export default function TvApp() {
     if (key === "home") setScreen({ name: "home" });
     else if (key === "settings") setScreen({ name: "settings" });
     else if (key === "me") setScreen({ name: "me" });
+    else if (key === "sync") setScreen({ name: "sync" });
     else if (key === "search") setScreen({ name: "search" });
+    else if (key === "categories") setScreen({ name: "categories" });
     else setScreen({ name: "catalog", kind: key as CatalogKind });
   };
+
+  /** Used from inside screens (rows, tiles) — keeps history so Back works. */
+  const pushCatalog = (kind: string) => goto({ name: "catalog", kind });
 
   const activeKey =
     screen.name === "catalog"
@@ -187,13 +204,17 @@ export default function TvApp() {
       </div>
 
       <main className="tv-main">
-        {screen.name === "home" && <TvHome onOpen={openDetail} onPlay={openPlayer} />}
+        {screen.name === "home" && (
+          <TvHome onOpen={openDetail} onPlay={openPlayer} onNavigate={pushCatalog} />
+        )}
         {screen.name === "catalog" && <TvCatalog kind={screen.kind} onOpen={openDetail} />}
+        {screen.name === "categories" && <TvCategories onOpen={pushCatalog} />}
         {screen.name === "search" && <TvSearch onOpen={openDetail} />}
         {screen.name === "detail" && (
           <TvDetail item={screen.item} onBack={back} onPlay={openPlayer} />
         )}
-        {screen.name === "me" && <TvMe />}
+        {screen.name === "me" && <TvMe onSync={() => navTo("sync")} />}
+        {screen.name === "sync" && <TvSync onDone={() => navTo("me")} />}
         {screen.name === "settings" && (
           <div style={{ padding: "112px 64px", color: "#fff" }}>
             <h1 style={{ fontSize: 44, fontWeight: 900, marginBottom: 16 }}>Settings</h1>
@@ -201,6 +222,14 @@ export default function TvApp() {
               Playback and account settings are managed from the iBlix phone app and sync
               automatically to this TV.
             </p>
+            <div style={{ marginTop: 24, display: "flex", gap: 16 }}>
+              <TvFocusable autoFocus className="tv-btn tv-btn-primary" onClick={() => navTo("sync")}>
+                Sync account
+              </TvFocusable>
+              <TvFocusable className="tv-btn tv-btn-secondary" onClick={() => navTo("me")}>
+                My account
+              </TvFocusable>
+            </div>
           </div>
         )}
       </main>
