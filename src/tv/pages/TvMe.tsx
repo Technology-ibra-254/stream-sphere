@@ -3,11 +3,12 @@ import { useSubscription } from "@/hooks/use-subscription";
 import { useProfile } from "@/hooks/use-profile";
 import { useDownloads, formatBytes } from "@/hooks/use-downloads";
 import { useContinueWatching } from "@/hooks/use-watchlist";
-import { Crown, Download, User } from "lucide-react";
+import { Crown, Download, User, Tv } from "lucide-react";
+import { TvFocusable } from "../components/Focusable";
 
 /** TV account screen — mirrors the phone "Me" page: identity, subscription,
  *  download progress and watch history, all synced from the same backend. */
-export default function TvMe() {
+export default function TvMe({ onSync }: { onSync?: () => void } = {}) {
   const { user } = useAuth();
   const { profile } = useProfile();
   const { role, plan, active, expiry, daysRemaining, loading } = useSubscription();
@@ -92,6 +93,21 @@ export default function TvMe() {
             </div>
           ))
         )}
+      </div>
+
+      <div className="tv-panel">
+        <div className="tv-panel-title">
+          <Tv size={20} style={{ verticalAlign: "-3px", marginRight: 8, color: "#750a12" }} />
+          Account sync
+        </div>
+        <div className="tv-panel-text" style={{ marginBottom: 14 }}>
+          {user
+            ? "This TV is linked to your iBlix account. History, My List and Premium status sync automatically."
+            : "Link this TV to your phone account to sync history, My List, downloads and Premium."}
+        </div>
+        <TvFocusable autoFocus className="tv-btn tv-btn-primary" onClick={() => onSync?.()}>
+          {user ? "Manage sync" : "Sync account"}
+        </TvFocusable>
       </div>
 
       <div className="tv-panel">
