@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
-import { usePlexHome, usePlexTrending } from "@/hooks/use-plexhd";
+import { usePlexHome, usePlexTrending, usePlexRanking, usePlexProvider } from "@/hooks/use-plexhd";
 import { PlexHDSearchItem } from "@/services/plexhd";
 import { useContinueWatching } from "@/hooks/use-watchlist";
+import { useTvFilterInfinite, flattenPages } from "../hooks/use-tv-catalog";
 import { TvFocusable, TvRow } from "../components/Focusable";
 import { TvPoster } from "../components/TvPoster";
+import { CATEGORIES } from "@/components/CategoriesSheet";
+import { PROVIDERS, type ProviderDef } from "@/lib/providers";
 import { Play, Plus, TrendingUp, Star } from "lucide-react";
 
 /** Map a stored continue-watching entry back to a Plex item the TV shell can open. */
@@ -21,15 +24,39 @@ const toPlexItem = (i: {
   detailPath: i.plexDetailPath || "",
 });
 
+function ProviderRow({
+  provider,
+  onOpen,
+}: {
+  provider: ProviderDef;
+  onOpen: (item: PlexHDSearchItem) => void;
+}) {
+  const { data } = usePlexProvider(provider.titles, provider.id);
+  const items = (data as PlexHDSearchItem[] | undefined) ?? [];
+  if (items.length === 0) return null;
+  return (
+    <TvRow title={provider.name}>
+      {items.map((it, i) => (
+        <TvPoster key={it.detailPath + i} item={it} onSelect={onOpen} showDownload onDownload={onOpen} />
+      ))}
+    </TvRow>
+  );
+}
+
 export default function TvHome({
   onOpen,
   onPlay,
+  onNavigate,
 }: {
   onOpen: (item: PlexHDSearchItem) => void;
   onPlay: (item: PlexHDSearchItem, season?: number, episode?: number) => void;
+  onNavigate: (kind: string) => void;
 }) {
   const home = usePlexHome();
   const trending = usePlexTrending();
+  const ranking = usePlexRanking("all");
+  const movies = useTvFilterInfinite(1);
+  const series = useTvFilterInfinite(2);
   const { items: continueItems } = useContinueWatching();
   const rows = (home.data as { title?: string; items?: PlexHDSearchItem[] }[]) || [];
   const [heroIdx, setHeroIdx] = useState(0);
@@ -37,6 +64,34 @@ export default function TvHome({
   const heroList = ((trending.data as PlexHDSearchItem[]) || []).slice(0, 9);
   const hero = heroList[heroIdx];
   const resumable = continueItems.filter((i) => !!i.plexDetailPath);
+
+  const trendingItems = (trending.data as PlexHDSearchItem[]) || [];
+  const popularItems = (ranking.data as PlexHDSearchItem[]) || [];
+  const movieItems = flattenPages(movies.data?.pages).slice(0, 24);
+  const seriesItems = flattenPages(series.data?.pages).slice(0, 24);
+  const recentlyAdded = movieItems
+    .concat(seriesItems)
+    .slice()
+    .sort((a, b) => (b.releaseDate || "").localeCompare(a.releaseDate || ""))
+    .slice(0, 20);
+  const topRated = trendingItems
+    .concat(popularItems)
+    .filter((i) => Number(i.imdbRatingValue) > 0)
+    .sort((a, b) => Number(b.imdbRatingValue) - Number(a.imdbRatingValue))
+    .slice(0, 20);
+  const recommended = (() => {
+    const genre = resumable[0] ? undefined : undefined;
+    void genre;
+    const pool = popularItems.concat(trendingItems);
+    const seen = new Set<string>();
+    return pool
+      .filter((i) => {
+        if (seen.has(i.detailPath)) return false;
+        seen.add(i.detailPath);
+        return true;
+      })
+      .slice(0, 20);
+  })();
 
   useEffect(() => {
     if (heroList.length < 2) return;
@@ -107,6 +162,19 @@ export default function TvHome({
       )}
 
       <div style={{ padding: "0 0 96px" }}>
+        {/* Categories shortcut row */}
+        <TvRow title="Categories">
+          {CATEGORIES.map((c) => (
+            <TvFocusable
+              key={`${c.label}-${c.type}`}
+              className="tv-chip"
+              onClick={() => onNavigate(`genre:${c.type}:${c.genre}`)}
+            >
+              {c.label}
+            </TvFocusable>
+          ))}
+        </TvRow>
+
         {resumable.length > 0 && (
           <TvRow title="Continue Watching">
             {resumable.map((i) => {
@@ -146,6 +214,66 @@ export default function TvHome({
             })}
           </TvRow>
         )}
+
+        {trendingItems.length > 0 && (
+          <TvRow title="Trending Now">
+            {trendingItems.slice(0, 20).map((it, i) => (
+              <TvPoster key={it.detailPath + i} item={it} onSelect={onOpen} showDownload onDownload={onOpen} />
+            ))}
+          </TvRow>
+        )}
+
+        {popularItems.length > 0 && (
+          <TvRow title="Popular on iBlix">
+            {popularItems.slice(0, 20).map((it, i) => (
+              <TvPoster key={it.detailPath + i} item={it} onSelect={onOpen} showDownload onDownload={onOpen} />
+            ))}
+          </TvRow>
+        )}
+
+        {recommended.length > 0 && (
+          <TvRow title="Recommended for You">
+            {recommended.map((it, i) => (
+              <TvPoster key={it.detailPath + i} item={it} onSelect={onOpen} showDownload onDownload={onOpen} />
+            ))}
+          </TvRow>
+        )}
+
+        {movieItems.length > 0 && (
+          <TvRow title="Movies">
+            {movieItems.map((it, i) => (
+              <TvPoster key={it.detailPath + i} item={it} onSelect={onOpen} showDownload onDownload={onOpen} />
+            ))}
+          </TvRow>
+        )}
+
+        {seriesItems.length > 0 && (
+          <TvRow title="Series">
+            {seriesItems.map((it, i) => (
+              <TvPoster key={it.detailPath + i} item={it} onSelect={onOpen} showDownload onDownload={onOpen} />
+            ))}
+          </TvRow>
+        )}
+
+        {recentlyAdded.length > 0 && (
+          <TvRow title="Recently Added">
+            {recentlyAdded.map((it, i) => (
+              <TvPoster key={it.detailPath + i} item={it} onSelect={onOpen} showDownload onDownload={onOpen} />
+            ))}
+          </TvRow>
+        )}
+
+        {topRated.length > 0 && (
+          <TvRow title="Top Rated">
+            {topRated.map((it, i) => (
+              <TvPoster key={it.detailPath + i} item={it} onSelect={onOpen} showDownload onDownload={onOpen} />
+            ))}
+          </TvRow>
+        )}
+
+        {PROVIDERS.map((p) => (
+          <ProviderRow key={p.id} provider={p} onOpen={onOpen} />
+        ))}
 
         {rows.map((row, ri) => (
           <TvRow key={ri} title={row.title || `Row ${ri + 1}`}>
