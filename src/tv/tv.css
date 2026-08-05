@@ -331,3 +331,75 @@
 .tv-pbtn:focus, .tv-pbtn:focus-visible { background: #fff; color: #000; }
 .tv-trailer-bar { position: absolute; top: 100px; right: 48px; display: flex; align-items: center; gap: 14px; z-index: 18; }
 .tv-trailer-tag { color: #fff; font-size: 16px; font-weight: 800; background: rgba(0,0,0,.6); padding: 10px 16px; border-radius: 999px; }
+
+/* ---------------- TV launch screen ---------------- */
+.tv-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  transition: opacity 0.65s ease;
+}
+.tv-splash.leaving { opacity: 0; }
+.tv-splash-glow {
+  position: absolute;
+  width: 900px;
+  height: 900px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(117, 10, 18, 0.55) 0%, rgba(0, 0, 0, 0) 68%);
+  animation: tv-splash-pulse 2.6s ease-out infinite;
+}
+@keyframes tv-splash-pulse {
+  0% { transform: scale(0.85); opacity: 0.5; }
+  50% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(0.85); opacity: 0.5; }
+}
+.tv-splash-mark {
+  position: relative;
+  text-align: center;
+  animation: tv-splash-in 1.05s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes tv-splash-in {
+  from { transform: scale(1.35); opacity: 0; letter-spacing: 0.3em; }
+  to { transform: scale(1); opacity: 1; letter-spacing: -0.02em; }
+}
+.tv-splash-name {
+  font-size: 132px;
+  font-weight: 900;
+  line-height: 1;
+  color: #e50914;
+  text-shadow: 0 0 60px rgba(229, 9, 20, 0.45);
+}
+.tv-splash-sub {
+  margin-top: 10px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+.tv-splash-bar {
+  position: relative;
+  width: 320px;
+  height: 4px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.12);
+}
+.tv-splash-bar span {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #e50914;
+  transform-origin: left;
+  animation: tv-splash-load 1.6s ease-out forwards;
+}
+@keyframes tv-splash-load {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

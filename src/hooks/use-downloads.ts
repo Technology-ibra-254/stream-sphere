@@ -381,6 +381,37 @@ async function startDownload(item: DownloadItem, resume = false) {
 
     }
 
+/* ---------------- Multi-download queue ----------------
+ * Downloads are scheduled through a module-level queue so several titles can
+ * be requested at once without saturating the connection. Two run in parallel;
+ * the rest sit in "queued" until a slot frees up. Because the queue lives at
+ * module scope it survives route changes.
+ */
+
+const MAX_CONCURRENT = 2;
+const pendingQueue: { item: DownloadItem; resume: boolean }[] = [];
+let activeCount = 0;
+
+function pump() {
+  while (activeCount < MAX_CONCURRENT && pendingQueue.length > 0) {
+    const next = pendingQueue.shift()!;
+    // A download cancelled/paused while waiting must not start.
+    const live = state.find((d) => d.id === next.item.id);
+    if (!live || live.status === "paused" || live.status === "done") continue;
+    activeCount++;
+    void startDownload(next.item, next.resume).finally(() => {
+      activeCount--;
+      pump();
+    });
+  }
+}
+
+function schedule(item: DownloadItem, resume = false) {
+  if (pendingQueue.some((q) => q.item.id === item.id)) return;
+  pendingQueue.push({ item, resume });
+  pump();
+}
+
 /* ---------------- Manager ---------------- */
 
 export const downloadsManager = {
@@ -431,7 +462,7 @@ export const downloadsManager = {
     emit();
     syncItem(item.id);
 
-    void startDownload(item);
+    schedule(item);
 
   },
 
@@ -439,7 +470,7 @@ export const downloadsManager = {
   rehydrate(id: string) {
     const item = state.find((d) => d.id === id);
     if (!item || item.status !== "cloud") return;
-    void startDownload({ ...item, status: "queued", progress: 0, received: 0, total: 0 });
+    schedule({ ...item, status: "queued", progress: 0, received: 0, total: 0 });
   },
 
   /**
@@ -450,7 +481,7 @@ export const downloadsManager = {
     const item = state.find((d) => d.id === id);
     if (!item) return;
     if (item.status !== "error" && item.status !== "paused") return;
-    void startDownload(item, true);
+    schedule(item, true);
   },
 
   /** Pause an in-flight web download. Native downloads can't be paused mid-flight. */
@@ -469,7 +500,7 @@ export const downloadsManager = {
   resume(id: string) {
     const item = state.find((d) => d.id === id);
     if (!item || item.status !== "paused") return;
-    void startDownload(item, true);
+    schedule(item, true);
   },
 
 

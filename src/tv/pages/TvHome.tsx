@@ -5,7 +5,7 @@ import { useContinueWatching } from "@/hooks/use-watchlist";
 import { useTvFilterInfinite, flattenPages } from "../hooks/use-tv-catalog";
 import { TvFocusable, TvRow } from "../components/Focusable";
 import { TvPoster } from "../components/TvPoster";
-import { CATEGORIES } from "@/components/CategoriesSheet";
+import { CATEGORIES } from "@/lib/categories";
 import { PROVIDERS, type ProviderDef } from "@/lib/providers";
 import { Play, Plus, TrendingUp, Star } from "lucide-react";
 

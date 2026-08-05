@@ -1,12 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
+import { Loader2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import PlexCard from "@/components/PlexCard";
 import { Skeleton } from "@/components/ui/skeleton";
-import { usePlexByGenre, usePlexRanking, usePlexTrending, usePlexProvider } from "@/hooks/use-plexhd";
+import {
+  usePlexByGenreInfinite,
+  usePlexRanking,
+  usePlexTrending,
+  usePlexProvider,
+} from "@/hooks/use-plexhd";
 import { getProvider } from "@/lib/providers";
+
 
 const GENRES: { label: string; value: string }[] = [
   { label: "All", value: "" },
@@ -35,31 +42,60 @@ const Browse = () => {
   // Keep the chip selection in sync when arriving from the Categories picker.
   useEffect(() => setSelectedGenre(genreParam), [genreParam]);
 
-  const ranked = usePlexRanking(type === 2 ? "tv" : "movie");
-  const trending = usePlexTrending();
-  const allByType = usePlexByGenre(type, "__all__"); // sentinel — see hook
-  const filtered = usePlexByGenre(type, selectedGenre);
-  const providerQ = usePlexProvider(provider?.titles, provider?.id ?? "none");
-
   const isTrending = sort === "trending";
   const showGenre = !!selectedGenre;
+
+  const ranked = usePlexRanking(type === 2 ? "tv" : "movie");
+  const trending = usePlexTrending();
+  const providerQ = usePlexProvider(provider?.titles, provider?.id ?? "none");
+  // Endless scroll feed — genre filter, or the whole type when no genre is set.
+  const feed = usePlexByGenreInfinite(type, selectedGenre || "__all__");
+
+  const feedItems = useMemo(() => {
+    const seen = new Set<string>();
+    const out: NonNullable<typeof trending.data> = [];
+    for (const page of feed.data?.pages ?? []) {
+      for (const it of page.items ?? []) {
+        if (!it?.detailPath || seen.has(it.detailPath)) continue;
+        seen.add(it.detailPath);
+        out.push(it);
+      }
+    }
+    return out;
+  }, [feed.data]);
+
   const rankedItems = ranked.data ?? [];
   const items = provider
     ? providerQ.data
-    : showGenre
-      ? filtered.data
-      : isTrending
-        ? trending.data
-        : rankedItems.length > 0
-          ? rankedItems
-          : allByType.data;
+    : isTrending
+      ? trending.data
+      : !showGenre && rankedItems.length > 0
+        ? [...rankedItems, ...feedItems.filter((f) => !rankedItems.some((r) => r.detailPath === f.detailPath))]
+        : feedItems;
   const isLoading = provider
     ? providerQ.isLoading
-    : showGenre
-      ? filtered.isLoading
-      : isTrending
-        ? trending.isLoading
-        : ranked.isLoading || (rankedItems.length === 0 && allByType.isLoading);
+    : isTrending
+      ? trending.isLoading
+      : feed.isLoading && rankedItems.length === 0;
+
+  // Infinite scroll sentinel — only active for the paged feed.
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const canPage = !provider && !isTrending;
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || !canPage) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && feed.hasNextPage && !feed.isFetchingNextPage) {
+          void feed.fetchNextPage();
+        }
+      },
+      { rootMargin: "600px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [canPage, feed.hasNextPage, feed.isFetchingNextPage, feed.fetchNextPage, feed]);
+
 
   const heading = provider
     ? `${provider.name} Movies & Series`
@@ -112,7 +148,30 @@ const Browse = () => {
                 </motion.div>
               ))}
         </div>
+
+        {canPage && (
+          <>
+            <div ref={sentinelRef} className="h-4 w-full" />
+            {feed.isFetchingNextPage && (
+              <div className="flex justify-center py-8">
+                <Loader2 className="h-6 w-6 animate-spin text-primary" />
+              </div>
+            )}
+            {!feed.hasNextPage && !isLoading && (items?.length ?? 0) > 0 && (
+              <p className="py-8 text-center text-sm font-semibold text-muted-foreground">
+                You've reached the end
+              </p>
+            )}
+          </>
+        )}
+
+        {!isLoading && (items?.length ?? 0) === 0 && (
+          <p className="py-16 text-center text-sm font-semibold text-muted-foreground">
+            Nothing here yet. Try another category.
+          </p>
+        )}
       </div>
+
       <BottomNav />
     </div>
   );
