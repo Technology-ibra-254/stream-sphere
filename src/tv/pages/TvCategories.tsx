@@ -1,6 +1,6 @@
 import { PlexHDSearchItem } from "@/services/plexhd";
 import { usePlexByGenre } from "@/hooks/use-plexhd";
-import { CATEGORIES, type CategoryDef } from "@/components/CategoriesSheet";
+import { CATEGORIES, type CategoryDef } from "@/lib/categories";
 import { PROVIDERS } from "@/lib/providers";
 import { TvFocusable } from "../components/Focusable";
 

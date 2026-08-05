@@ -73,18 +73,23 @@ export const usePlexByCountry = (
     enabled: !!country,
   });
 
-/** Infinite (endless-scroll) version of the genre filter. */
+/** Infinite (endless-scroll) version of the genre filter. "__all__" = no genre. */
 export const usePlexByGenreInfinite = (type: 1 | 2, genre: string) =>
   useInfiniteQuery({
     queryKey: ["plex-genre-inf", type, genre],
     initialPageParam: 1 as number | string,
     queryFn: async ({ pageParam }) =>
-      plexhd.filter({ type, genre, page: pageParam ?? 1 }),
+      plexhd.filter({
+        type,
+        ...(genre && genre !== "__all__" ? { genre } : {}),
+        page: pageParam ?? 1,
+      }),
     getNextPageParam: (last: { items: PlexHDSearchItem[]; pager?: PlexHDPager }) =>
       last.pager?.hasMore ? last.pager?.nextPage ?? undefined : undefined,
     staleTime: stale,
     enabled: !!genre,
   });
+
 
 /** Infinite (endless-scroll) version of the country filter. */
 export const usePlexByCountryInfinite = (type: 1 | 2, country: string) =>

@@ -5,6 +5,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import GetAppBar from "@/components/GetAppBar";
+import DownloadProgressBar from "@/components/DownloadProgressBar";
 
 import { AuthProvider } from "@/contexts/AuthContext";
 import { InAppBrowserProvider } from "@/components/InAppBrowser";
@@ -34,6 +35,7 @@ const Admin = lazy(() => import("./pages/Admin"));
 const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 const GetApp = lazy(() => import("./pages/GetApp"));
 const LinkTv = lazy(() => import("./pages/LinkTv"));
+const Categories = lazy(() => import("./pages/Categories"));
 
 
 const queryClient = new QueryClient({
@@ -93,6 +95,7 @@ const App = () => {
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/browse" element={<Browse />} />
+                  <Route path="/categories" element={<Categories />} />
                   {/* Legacy TMDB routes removed — content now flows exclusively through PlexHD */}
                   <Route path="/p/movie/:detailPath" element={<PlexMovieDetail />} />
                   <Route path="/p/tv/:detailPath" element={<PlexSeriesDetail />} />
@@ -115,6 +118,7 @@ const App = () => {
                 </Routes>
               </Suspense>
               <GetAppBar />
+              <DownloadProgressBar />
             </BrowserRouter>
 
           </TooltipProvider>

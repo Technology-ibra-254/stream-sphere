@@ -20,6 +20,7 @@ import TvCatalog, { CatalogKind } from "./pages/TvCatalog";
 import TvCategories from "./pages/TvCategories";
 import TvMe from "./pages/TvMe";
 import TvSync from "./pages/TvSync";
+import TvSplash from "./components/TvSplash";
 import "./tv.css";
 
 type Screen =
@@ -58,6 +59,7 @@ const TOP_NAV = [
  * logic is duplicated; phone UI is completely untouched.
  */
 export default function TvApp() {
+  const [booting, setBooting] = useState(true);
   const [screen, setScreen] = useState<Screen>({ name: "home" });
   const [history, setHistory] = useState<Screen[]>([]);
 
@@ -122,6 +124,8 @@ export default function TvApp() {
       : screen.name === "detail"
         ? "home"
         : screen.name;
+
+  if (booting) return <TvSplash onDone={() => setBooting(false)} />;
 
   // Player is fullscreen — no rail.
   if (screen.name === "player") {
