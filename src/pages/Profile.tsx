@@ -134,14 +134,14 @@ const Profile = () => {
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(90% 70% at 8% 108%, hsl(357 80% 36% / 0.85) 0%, hsl(357 80% 28% / 0.55) 22%, hsl(357 74% 26% / 0.28) 48%, transparent 72%)",
+              "radial-gradient(90% 70% at 8% 108%, hsl(357 74% 50% / 0.85) 0%, hsl(357 74% 42% / 0.55) 22%, hsl(357 74% 26% / 0.28) 48%, transparent 72%)",
           }}
         />
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(70% 50% at 100% 108%, hsl(357 80% 32% / 0.30) 0%, transparent 65%)",
+              "radial-gradient(70% 50% at 100% 108%, hsl(357 74% 46% / 0.30) 0%, transparent 65%)",
           }}
         />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.6)_100%)]" />
