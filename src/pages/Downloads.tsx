@@ -547,7 +547,7 @@ const DownloadRow = ({
                 <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="3" />
                 <circle
                   cx="18" cy="18" r="15" fill="none"
-                  stroke="hsl(357 80% 28%)" strokeWidth="3"
+                  stroke="hsl(357 74% 42%)" strokeWidth="3"
                   strokeDasharray={`${(pct / 100) * 94.25} 94.25`}
                   strokeLinecap="round"
                 />
