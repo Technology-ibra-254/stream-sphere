@@ -8,6 +8,8 @@ import GetAppBar from "@/components/GetAppBar";
 import DownloadProgressBar from "@/components/DownloadProgressBar";
 
 import { AuthProvider } from "@/contexts/AuthContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
+
 import { InAppBrowserProvider } from "@/components/InAppBrowser";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import Index from "./pages/Index";
