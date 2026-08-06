@@ -1055,28 +1055,88 @@ const VideoPlayer = ({
             <span>-{fmt(Math.max(0, (duration || 0) - currentTime))}</span>
           </div>
 
-          {/* Netflix-style bottom control row */}
-          <div className="mt-2 flex items-center justify-end gap-2 flex-wrap">
-            {streams.length > 0 && (
+          {/* TV-style control row — left aligned pills */}
+          <div className="mt-2 flex items-center gap-2 overflow-x-auto scrollbar-hide">
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); togglePlay(); }}
+              className={`${PILL} !px-2.5`}
+              aria-label={isPlaying ? "Pause" : "Play"}
+            >
+              {isPlaying
+                ? <Pause className="h-5 w-5 fill-current" strokeWidth={0} />
+                : <Play className="h-5 w-5 fill-current" strokeWidth={0} />}
+            </button>
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); skip(-10); }}
+              className={`${PILL} !px-2.5`}
+              aria-label="Rewind 10 seconds"
+            >
+              <RotateCcw className="h-4.5 w-4.5 h-[18px] w-[18px]" />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); skip(10); }}
+              className={`${PILL} !px-2.5`}
+              aria-label="Forward 10 seconds"
+            >
+              <RotateCw className="h-[18px] w-[18px]" />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); skip(INTRO_SKIP_SECONDS); }}
+              className={PILL}
+            >
+              <span className="text-xs font-bold">Skip Intro</span>
+            </button>
+            {nextEpisode && onPlayNext && (
               <button
                 type="button"
-                onClick={(e) => { e.stopPropagation(); setMenuOpen(menuOpen === "quality" ? null : "quality"); }}
-                className="flex items-center gap-1 rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75"
-                aria-label="Quality"
+                onClick={(e) => { e.stopPropagation(); onPlayNext(); }}
+                className={PILL}
               >
-                <Settings2 className="h-3.5 w-3.5" />
-                <span className="text-xs font-bold">{currentQuality ? `${currentQuality}p` : "Auto"}</span>
+                <SkipForward className="h-4 w-4" />
+                <span className="text-xs font-bold">Next Episode</span>
               </button>
             )}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                const next = (speedIdx + 1) % SPEEDS.length;
+                setSpeedIdx(next);
+                if (videoRef.current) videoRef.current.playbackRate = SPEEDS[next];
+                revealControls();
+              }}
+              className={PILL}
+              aria-label="Playback speed"
+            >
+              <Gauge className="h-4 w-4" />
+              <span className="text-xs font-bold">{SPEEDS[speedIdx]}x</span>
+            </button>
             {captions.length > 0 && (
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); setMenuOpen(menuOpen === "subtitle" ? null : "subtitle"); }}
-                className="flex items-center gap-1 rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75"
+                className={PILL}
                 aria-label="Subtitles"
               >
-                <Subtitles className="h-3.5 w-3.5" />
-                <span className="text-xs font-bold">CC</span>
+                <Subtitles className="h-4 w-4" />
+                <span className="text-xs font-bold">
+                  {captionIdx >= 0 ? (captions[captionIdx]?.lanName || captions[captionIdx]?.lan) : "Subtitles Off"}
+                </span>
+              </button>
+            )}
+            {streams.length > 0 && (
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); setMenuOpen(menuOpen === "quality" ? null : "quality"); }}
+                className={PILL}
+                aria-label="Quality"
+              >
+                <Settings2 className="h-4 w-4" />
+                <span className="text-xs font-bold">{currentQuality ? `${currentQuality}p` : "Auto"}</span>
               </button>
             )}
             <button
@@ -1092,30 +1152,31 @@ const VideoPlayer = ({
                 } catch { /* ignore */ }
               }}
               aria-label="Picture in picture"
-              className="flex items-center gap-1 rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75"
+              className={PILL}
             >
-              <PictureInPicture2 className="h-3.5 w-3.5" />
+              <PictureInPicture2 className="h-4 w-4" />
               <span className="text-xs font-bold">PiP</span>
             </button>
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); void toggleRotate(); }}
               aria-label="Rotate screen"
-              className="flex items-center gap-1 rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75"
+              className={PILL}
             >
-              <Smartphone className="h-3.5 w-3.5" />
+              <Smartphone className="h-4 w-4" />
               <span className="text-xs font-bold">Rotate</span>
             </button>
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); void toggleFullscreen(); }}
               aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-              className="flex items-center gap-1 rounded-lg bg-black/55 backdrop-blur-md px-2.5 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75"
+              className={PILL}
             >
-              {isFullscreen ? <Minimize className="h-3.5 w-3.5" /> : <Maximize className="h-3.5 w-3.5" />}
+              {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
               <span className="text-xs font-bold">{isFullscreen ? "Exit" : "Full"}</span>
             </button>
           </div>
+
         </div>
       )}
     </div>
