@@ -128,7 +128,9 @@ const App = () => {
           </TooltipProvider>
         </InAppBrowserProvider>
       </AuthProvider>
+      </ThemeProvider>
     </QueryClientProvider>
+
   );
 };
 
