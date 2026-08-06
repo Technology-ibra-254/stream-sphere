@@ -53,9 +53,7 @@ const Loading = () => (
 const App = () => {
   const isTv = useTv();
   useEffect(() => {
-    // Force dark theme always.
-    document.documentElement.classList.remove("light");
-    document.documentElement.classList.add("dark");
+
 
     const initializeApp = async () => {
       if (!Capacitor.isNativePlatform()) return;
