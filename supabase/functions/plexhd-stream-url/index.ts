@@ -59,8 +59,9 @@ Deno.serve(async (req) => {
       return json({ error: "sea and eps must be numbers" }, 400);
     }
 
-    // --- Upstream call with the server-only API key ---
-    const target = new URL(BASE + "/api/stream/vid-source");
+    // --- Upstream call with the server-only API key (VPS first, Railway fallback) ---
+    const target = new URL((await resolveBase(API_KEY)) + "/api/stream/vid-source");
+
     target.searchParams.set("detailPath", detailPath);
     target.searchParams.set("sea", sea);
     target.searchParams.set("eps", eps);
