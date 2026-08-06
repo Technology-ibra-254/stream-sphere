@@ -905,43 +905,8 @@ const VideoPlayer = ({
         )}
       </AnimatePresence>
 
-      {/* Center play/pause + skip controls (Netflix-style) */}
-      {!locked && (
-        <div
-          className={`pointer-events-none absolute inset-0 z-40 flex items-center justify-center gap-8 sm:gap-14 transition-opacity duration-300 ${
-            controlsVisible ? "opacity-100" : "opacity-0"
-          }`}
-        >
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); skip(-10); }}
-            className="pointer-events-auto relative flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-black/45 backdrop-blur-sm text-white transition-transform hover:scale-110 active:scale-95"
-            aria-label="Rewind 10 seconds"
-          >
-            <RotateCcw className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.4} />
-            <span className="absolute text-[9px] font-black mt-0.5">10</span>
-          </button>
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); togglePlay(); }}
-            className="pointer-events-auto flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-white text-black shadow-2xl transition-transform hover:scale-110 active:scale-95"
-            aria-label={isPlaying ? "Pause" : "Play"}
-          >
-            {isPlaying
-              ? <Pause className="h-8 w-8 sm:h-10 sm:w-10 fill-current" strokeWidth={0} />
-              : <Play className="h-8 w-8 sm:h-10 sm:w-10 fill-current ml-1" strokeWidth={0} />}
-          </button>
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); skip(10); }}
-            className="pointer-events-auto relative flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-black/45 backdrop-blur-sm text-white transition-transform hover:scale-110 active:scale-95"
-            aria-label="Forward 10 seconds"
-          >
-            <RotateCw className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.4} />
-            <span className="absolute text-[9px] font-black mt-0.5">10</span>
-          </button>
-        </div>
-      )}
+
+
 
       {/* Up Next panel */}
       <AnimatePresence>
