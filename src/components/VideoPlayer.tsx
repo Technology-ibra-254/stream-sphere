@@ -2,7 +2,12 @@ import { Capacitor } from "@capacitor/core";
 import { getOfflineMovie, resolveOfflineSrc } from "@/services/offline";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
-import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, ListVideo } from "lucide-react";
+import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, ListVideo, SkipForward, Gauge } from "lucide-react";
+
+const SPEEDS = [0.5, 1, 1.25, 1.5, 2];
+const INTRO_SKIP_SECONDS = 85;
+/** TV-player style control pill. */
+const PILL = "flex flex-shrink-0 items-center gap-1.5 rounded-lg bg-black/55 backdrop-blur-md px-3 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75 active:scale-95";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
