@@ -97,14 +97,14 @@ Deno.serve(async (req) => {
           // Inside the runtime url.pathname is `/plexhd-proxy` (no `/functions/v1/`),
           // so rewriting from that would 404. Force the public path.
           const origin = url.origin.replace(/^http:/, "https:");
-          const base = `${origin}/functions/v1/plexhd-proxy`;
+          const selfBase = `${origin}/functions/v1/plexhd-proxy`;
           if (Array.isArray(json.stream)) {
             json.stream = await Promise.all(
               json.stream.map(async (s: { url: string; quality: number }) => ({
                 ...s,
-                url: await buildSignedProxyUrl(base, "stream", s.url, STREAM_TTL),
+                url: await buildSignedProxyUrl(selfBase, "stream", s.url, STREAM_TTL),
                 downloadUrl: await buildSignedProxyUrl(
-                  base,
+                  selfBase,
                   "download",
                   s.url,
                   DOWNLOAD_TTL,
@@ -117,7 +117,8 @@ Deno.serve(async (req) => {
             json.caption = await Promise.all(
               json.caption.map(async (c: { url: string }) => ({
                 ...c,
-                url: await buildSignedProxyUrl(base, "subtitle", c.url, STREAM_TTL),
+                url: await buildSignedProxyUrl(selfBase, "subtitle", c.url, STREAM_TTL),
+
               })),
             );
           }
