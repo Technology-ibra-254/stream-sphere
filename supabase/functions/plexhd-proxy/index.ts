@@ -56,18 +56,38 @@ Deno.serve(async (req) => {
 
     const url = new URL(req.url);
     const action = url.searchParams.get("action") ?? "";
+    const base = await resolveBase(API_KEY);
+    const { primary, fallback } = upstreamBases();
 
     // --- JSON endpoints (X-AUTH-KEY) ---
     if (JSON_ACTIONS[action]) {
-      const targetUrl = new URL(buildUrl(JSON_ACTIONS[action], url.searchParams));
-      if (action === "vid-source") targetUrl.searchParams.set("_", String(Date.now()));
-      const resp = await fetch(targetUrl.toString(), {
-        headers: {
-          "X-AUTH-KEY": API_KEY,
-          ...(action === "vid-source" ? { "Cache-Control": "no-cache", "Pragma": "no-cache" } : {}),
-        },
-      });
+      const jsonFetch = async (b: string) => {
+        const targetUrl = new URL(buildUrl(b, JSON_ACTIONS[action], url.searchParams));
+        if (action === "vid-source") targetUrl.searchParams.set("_", String(Date.now()));
+        return await fetch(targetUrl.toString(), {
+          headers: {
+            "X-AUTH-KEY": API_KEY,
+            ...(action === "vid-source" ? { "Cache-Control": "no-cache", "Pragma": "no-cache" } : {}),
+          },
+        });
+      };
+
+      let resp: Response;
+      try {
+        resp = await jsonFetch(base);
+        // Primary answered but is broken — demote it and retry on Railway.
+        if (base === primary && resp.status >= 500) {
+          markPrimaryUnhealthy();
+          resp = await jsonFetch(fallback);
+        }
+      } catch (e) {
+        if (base === primary) {
+          markPrimaryUnhealthy();
+          resp = await jsonFetch(fallback);
+        } else throw e;
+      }
       const text = await resp.text();
+
       let body = text;
       // For vid-source we rewrite stream/caption URLs so token stays hidden.
       if (action === "vid-source" && resp.ok) {
