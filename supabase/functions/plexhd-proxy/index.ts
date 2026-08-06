@@ -159,13 +159,15 @@ Deno.serve(async (req) => {
         );
       }
 
-      // Always send binary traffic through Railway's dedicated proxy routes.
-      // Fetching a mirror URL directly from this function can hang before the
-      // first byte when the mirror rejects datacenter traffic; Railway owns the
-      // upstream token, redirects, and byte-range handling for these assets.
+      // Binary traffic goes through the resolved backend's dedicated proxy
+      // routes (VPS first, Railway as the silent fallback). Fetching a mirror
+      // URL directly from this function can hang before the first byte when the
+      // mirror rejects datacenter traffic; the backend owns the upstream token,
+      // redirects, and byte-range handling for these assets.
       const extra: Record<string, string> = { token: TOKEN };
       if (filename) extra.filename = filename;
-      const target = buildUrl(PROXY_ACTIONS[action], url.searchParams, extra);
+      const targetFor = (b: string) => buildUrl(b, PROXY_ACTIONS[action], url.searchParams, extra);
+      let target = targetFor(base);
 
 
       const forwardHeaders: HeadersInit = {};
@@ -185,15 +187,36 @@ Deno.serve(async (req) => {
         }
       }
 
-      // Retry a few times on transient 429/5xx from the mirror.
-      let resp: Response | null = null;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        resp = await fetch(target, {
+      const binFetch = (t: string) =>
+        fetch(t, {
           headers: {
             ...forwardHeaders,
             ...(action === "stream" ? { "User-Agent": "Mozilla/5.0", "Accept": "video/mp4,video/*;q=0.9,*/*;q=0.8" } : {}),
           },
         });
+
+      // Retry a few times on transient 429/5xx from the mirror.
+      let resp: Response | null = null;
+      let usingPrimary = base === primary;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          resp = await binFetch(target);
+        } catch (e) {
+          if (usingPrimary) {
+            markPrimaryUnhealthy();
+            usingPrimary = false;
+            target = targetFor(fallback);
+            continue;
+          }
+          throw e;
+        }
+        // The primary is answering with server errors — fail over silently.
+        if (usingPrimary && resp.status >= 500) {
+          markPrimaryUnhealthy();
+          usingPrimary = false;
+          target = targetFor(fallback);
+          continue;
+        }
         if (resp.status !== 429 && resp.status < 500) break;
         // Peek body to detect "Too Many Requests" wrapped as 500.
         if (resp.status >= 500) {
@@ -208,6 +231,7 @@ Deno.serve(async (req) => {
         await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
       }
       if (!resp) throw new Error("No upstream response");
+
 
       // Normalize upstream rate-limit to a real 429 so the client can react.
       if (resp.status === 429 || (resp.status >= 500 && /too many requests/i.test(await resp.clone().text().catch(() => "")))) {
