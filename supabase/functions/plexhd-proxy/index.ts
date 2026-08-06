@@ -1,9 +1,13 @@
 // PlexHD proxy edge function. Keeps X-AUTH-KEY and proxy token server-side.
 // Client hits: /functions/v1/plexhd-proxy?action=<action>&...
+//
+// Upstream selection is handled by `_shared/upstream.ts`: the primary VPS
+// backend is always attempted first and Railway is only used when the primary
+// is confirmed unreachable. The switch is silent to the client.
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { buildSignedProxyUrl, verifyUrl } from "../_shared/plexhd-sign.ts";
+import { markPrimaryUnhealthy, resolveBase, upstreamBases } from "../_shared/upstream.ts";
 
-const BASE = Deno.env.get("PLEXHD_BASE_URL") ?? "https://plexhd-server.pages.dev";
 const API_KEY = Deno.env.get("PLEXHD_API_KEY") ?? "";
 const TOKEN = Deno.env.get("PLEXHD_TOKEN") ?? "";
 
@@ -28,8 +32,8 @@ const PROXY_ACTIONS: Record<string, string> = {
   "subtitle-download": "/api/stream/subtitle-download",
 };
 
-function buildUrl(path: string, params: URLSearchParams, extra: Record<string, string> = {}) {
-  const u = new URL(BASE + path);
+function buildUrl(base: string, path: string, params: URLSearchParams, extra: Record<string, string> = {}) {
+  const u = new URL(base + path);
   for (const [k, v] of params.entries()) {
     if (k === "action" || k === "exp" || k === "sig") continue;
     u.searchParams.set(k, v);
@@ -37,6 +41,7 @@ function buildUrl(path: string, params: URLSearchParams, extra: Record<string, s
   for (const [k, v] of Object.entries(extra)) u.searchParams.set(k, v);
   return u.toString();
 }
+
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
