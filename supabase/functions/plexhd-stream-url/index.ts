@@ -7,9 +7,10 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildSignedProxyUrl } from "../_shared/plexhd-sign.ts";
+import { resolveBase } from "../_shared/upstream.ts";
 
-const BASE = Deno.env.get("PLEXHD_BASE_URL") ?? "https://plexhd-server.pages.dev";
 const API_KEY = Deno.env.get("PLEXHD_API_KEY") ?? "";
+
 
 // Short-lived by design: playback URLs are re-minted on demand.
 const STREAM_TTL = 60 * 30; // 30 min
