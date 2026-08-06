@@ -73,20 +73,24 @@ const App = () => {
   if (isTv) {
     return (
       <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <Suspense fallback={<Loading />}>
-            <TvApp />
-          </Suspense>
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <Suspense fallback={<Loading />}>
+              <TvApp />
+            </Suspense>
+          </AuthProvider>
+        </ThemeProvider>
       </QueryClientProvider>
     );
   }
 
   return (
     <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
       <AuthProvider>
         <InAppBrowserProvider>
           <TooltipProvider>
+
             <Toaster />
             <Sonner />
             <UpdateChecker />
