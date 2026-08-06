@@ -5,7 +5,52 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 @layer base {
+  /* Light theme (default when `.dark` is absent) */
   :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 8%;
+
+    --card: 0 0% 99%;
+    --card-foreground: 0 0% 8%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 8%;
+
+    --primary: 357 74% 42%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 0 0% 94%;
+    --secondary-foreground: 0 0% 12%;
+
+    --muted: 0 0% 94%;
+    --muted-foreground: 0 0% 40%;
+
+    --accent: 0 0% 91%;
+    --accent-foreground: 0 0% 12%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 0% 87%;
+    --input: 0 0% 87%;
+    --ring: 357 74% 42%;
+
+    --radius: 0.5rem;
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 0 0% 12%;
+    --sidebar-primary: 357 74% 42%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 94%;
+    --sidebar-accent-foreground: 0 0% 12%;
+    --sidebar-border: 0 0% 87%;
+    --sidebar-ring: 357 74% 42%;
+
+    --gradient-dark: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(0 0% 96%) 100%);
+    --shadow-cinematic: 0 20px 60px -15px hsl(0 0% 0% / 0.18);
+  }
+
+  .dark {
     --background: 0 0% 10%;
     --foreground: 0 0% 96%;
 
@@ -15,7 +60,7 @@
     --popover: 0 0% 13%;
     --popover-foreground: 0 0% 96%;
 
-    --primary: 357 80% 28%;
+    --primary: 357 74% 42%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 0 0% 17%;
@@ -32,24 +77,23 @@
 
     --border: 0 0% 20%;
     --input: 0 0% 20%;
-    --ring: 357 80% 28%;
-
-    --radius: 0.5rem;
+    --ring: 357 74% 42%;
 
     --sidebar-background: 0 0% 11%;
     --sidebar-foreground: 0 0% 96%;
-    --sidebar-primary: 357 80% 28%;
+    --sidebar-primary: 357 74% 42%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 0 0% 17%;
     --sidebar-accent-foreground: 0 0% 96%;
     --sidebar-border: 0 0% 20%;
-    --sidebar-ring: 357 80% 28%;
+    --sidebar-ring: 357 74% 42%;
 
     --gradient-dark: linear-gradient(180deg, hsl(0 0% 10%) 0%, hsl(0 0% 14%) 100%);
     --shadow-cinematic: 0 20px 60px -15px hsl(0 0% 0% / 0.6);
   }
 
 }
+
 
 @layer base {
   * {
@@ -107,7 +151,7 @@
 
 /* Brand: iBlix wordmark uses Netflix red. */
 .logo-red {
-  color: hsl(357 80% 28%) !important;
+  color: hsl(var(--primary)) !important;
 }
 
 /* Global primary overrides — solid Netflix red everywhere.
@@ -115,57 +159,57 @@
  * Opacity variants (bg-primary/20, etc.) remain HSL-based tints. */
 @layer utilities {
   .bg-primary {
-    background: hsl(357 80% 28%) !important;
+    background: hsl(var(--primary)) !important;
   }
 
   .text-primary {
-    color: hsl(357 80% 28%) !important;
+    color: hsl(var(--primary)) !important;
   }
 
   .text-gradient-primary {
-    color: hsl(357 80% 28%) !important;
+    color: hsl(var(--primary)) !important;
     background: none !important;
   }
 
   .fill-primary {
-    fill: hsl(357 80% 28%) !important;
+    fill: hsl(var(--primary)) !important;
   }
 
   .stroke-primary {
-    stroke: hsl(357 80% 28%) !important;
+    stroke: hsl(var(--primary)) !important;
   }
 
   .border-primary {
-    border-color: hsl(357 80% 28%) !important;
+    border-color: hsl(var(--primary)) !important;
   }
 
   .from-primary {
-    --tw-gradient-from: hsl(357 80% 28%) !important;
+    --tw-gradient-from: hsl(var(--primary)) !important;
   }
 
   .to-primary {
-    --tw-gradient-to: hsl(357 80% 28%) !important;
+    --tw-gradient-to: hsl(var(--primary)) !important;
   }
 
   .via-primary {
-    --tw-gradient-via: hsl(357 80% 28%) !important;
+    --tw-gradient-via: hsl(var(--primary)) !important;
   }
 
   .bg-red-500,
   .bg-red-600,
   .bg-red-700 {
-    background: hsl(357 80% 28%) !important;
+    background: hsl(var(--primary)) !important;
   }
 
   .ring-red-500,
   .ring-red-600 {
-    --tw-ring-color: hsl(357 80% 28%) !important;
+    --tw-ring-color: hsl(var(--primary)) !important;
   }
 
   .border-red-500,
   .border-red-600,
   .border-red-700 {
-    border-color: hsl(357 80% 28%) !important;
+    border-color: hsl(var(--primary)) !important;
   }
 }
   

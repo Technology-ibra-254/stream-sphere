@@ -61,7 +61,7 @@ const Premium = () => {
             className="absolute inset-0 opacity-70"
             style={{
               background:
-                "radial-gradient(120% 80% at 0% 0%, hsl(357 80% 18% / 0.9), transparent 55%), radial-gradient(120% 80% at 100% 100%, hsl(357 80% 28% / 0.35), transparent 55%), linear-gradient(180deg, #1a1a1a, #0a0a0a)",
+                "radial-gradient(120% 80% at 0% 0%, hsl(357 74% 26% / 0.9), transparent 55%), radial-gradient(120% 80% at 100% 100%, hsl(357 74% 42% / 0.35), transparent 55%), linear-gradient(180deg, #1a1a1a, #0a0a0a)",
             }}
           />
           <div className="relative px-6 py-8 sm:px-10 sm:py-12">
@@ -72,7 +72,7 @@ const Premium = () => {
               Download once.<br />
               <span
                 className="bg-clip-text text-transparent"
-                style={{ backgroundImage: "linear-gradient(90deg, hsl(357 80% 36%), hsl(357 80% 28%))" }}
+                style={{ backgroundImage: "linear-gradient(90deg, hsl(357 74% 50%), hsl(357 74% 42%))" }}
               >
                 Watch anywhere, offline.
               </span>
@@ -108,7 +108,7 @@ const Premium = () => {
               >
                 <div
                   className="h-8 w-8 rounded-lg flex items-center justify-center shrink-0"
-                  style={{ background: "linear-gradient(135deg, hsl(357 80% 36%), hsl(357 80% 28%))" }}
+                  style={{ background: "linear-gradient(135deg, hsl(357 74% 50%), hsl(357 74% 42%))" }}
                 >
                   <b.icon className="h-4 w-4 text-white" strokeWidth={2.4} />
                 </div>
@@ -202,7 +202,7 @@ const PlanCard = ({ plan, index, onSelect, current }: {
           className="absolute inset-0 rounded-2xl pointer-events-none"
           style={{
             padding: 1,
-            background: "linear-gradient(135deg, hsl(357 80% 36%), hsl(357 80% 28%))",
+            background: "linear-gradient(135deg, hsl(357 74% 50%), hsl(357 74% 42%))",
             WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
             WebkitMaskComposite: "xor",
             maskComposite: "exclude",
@@ -212,7 +212,7 @@ const PlanCard = ({ plan, index, onSelect, current }: {
       {highlight && (
         <span
           className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full text-black"
-          style={{ background: "linear-gradient(90deg, hsl(357 80% 36%), hsl(357 80% 28%))" }}
+          style={{ background: "linear-gradient(90deg, hsl(357 74% 50%), hsl(357 74% 42%))" }}
         >
           Best Value
         </span>
@@ -254,7 +254,7 @@ const PlanCard = ({ plan, index, onSelect, current }: {
           highlight ? "text-white" : "text-white bg-white/10 hover:bg-white/15"
         }`}
         style={highlight ? {
-          background: "linear-gradient(90deg, hsl(357 80% 36%), hsl(357 80% 28%))",
+          background: "linear-gradient(90deg, hsl(357 74% 50%), hsl(357 74% 42%))",
         } : undefined}
       >
         {current ? "Active" : "Choose plan"}

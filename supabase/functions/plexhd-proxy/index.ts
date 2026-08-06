@@ -1,9 +1,13 @@
 // PlexHD proxy edge function. Keeps X-AUTH-KEY and proxy token server-side.
 // Client hits: /functions/v1/plexhd-proxy?action=<action>&...
+//
+// Upstream selection is handled by `_shared/upstream.ts`: the primary VPS
+// backend is always attempted first and Railway is only used when the primary
+// is confirmed unreachable. The switch is silent to the client.
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { buildSignedProxyUrl, verifyUrl } from "../_shared/plexhd-sign.ts";
+import { markPrimaryUnhealthy, resolveBase, upstreamBases } from "../_shared/upstream.ts";
 
-const BASE = Deno.env.get("PLEXHD_BASE_URL") ?? "https://plexhd-server.pages.dev";
 const API_KEY = Deno.env.get("PLEXHD_API_KEY") ?? "";
 const TOKEN = Deno.env.get("PLEXHD_TOKEN") ?? "";
 
@@ -28,8 +32,8 @@ const PROXY_ACTIONS: Record<string, string> = {
   "subtitle-download": "/api/stream/subtitle-download",
 };
 
-function buildUrl(path: string, params: URLSearchParams, extra: Record<string, string> = {}) {
-  const u = new URL(BASE + path);
+function buildUrl(base: string, path: string, params: URLSearchParams, extra: Record<string, string> = {}) {
+  const u = new URL(base + path);
   for (const [k, v] of params.entries()) {
     if (k === "action" || k === "exp" || k === "sig") continue;
     u.searchParams.set(k, v);
@@ -37,6 +41,7 @@ function buildUrl(path: string, params: URLSearchParams, extra: Record<string, s
   for (const [k, v] of Object.entries(extra)) u.searchParams.set(k, v);
   return u.toString();
 }
+
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -51,18 +56,38 @@ Deno.serve(async (req) => {
 
     const url = new URL(req.url);
     const action = url.searchParams.get("action") ?? "";
+    const base = await resolveBase(API_KEY);
+    const { primary, fallback } = upstreamBases();
 
     // --- JSON endpoints (X-AUTH-KEY) ---
     if (JSON_ACTIONS[action]) {
-      const targetUrl = new URL(buildUrl(JSON_ACTIONS[action], url.searchParams));
-      if (action === "vid-source") targetUrl.searchParams.set("_", String(Date.now()));
-      const resp = await fetch(targetUrl.toString(), {
-        headers: {
-          "X-AUTH-KEY": API_KEY,
-          ...(action === "vid-source" ? { "Cache-Control": "no-cache", "Pragma": "no-cache" } : {}),
-        },
-      });
+      const jsonFetch = async (b: string) => {
+        const targetUrl = new URL(buildUrl(b, JSON_ACTIONS[action], url.searchParams));
+        if (action === "vid-source") targetUrl.searchParams.set("_", String(Date.now()));
+        return await fetch(targetUrl.toString(), {
+          headers: {
+            "X-AUTH-KEY": API_KEY,
+            ...(action === "vid-source" ? { "Cache-Control": "no-cache", "Pragma": "no-cache" } : {}),
+          },
+        });
+      };
+
+      let resp: Response;
+      try {
+        resp = await jsonFetch(base);
+        // Primary answered but is broken — demote it and retry on Railway.
+        if (base === primary && resp.status >= 500) {
+          markPrimaryUnhealthy();
+          resp = await jsonFetch(fallback);
+        }
+      } catch (e) {
+        if (base === primary) {
+          markPrimaryUnhealthy();
+          resp = await jsonFetch(fallback);
+        } else throw e;
+      }
       const text = await resp.text();
+
       let body = text;
       // For vid-source we rewrite stream/caption URLs so token stays hidden.
       if (action === "vid-source" && resp.ok) {
@@ -72,14 +97,14 @@ Deno.serve(async (req) => {
           // Inside the runtime url.pathname is `/plexhd-proxy` (no `/functions/v1/`),
           // so rewriting from that would 404. Force the public path.
           const origin = url.origin.replace(/^http:/, "https:");
-          const base = `${origin}/functions/v1/plexhd-proxy`;
+          const selfBase = `${origin}/functions/v1/plexhd-proxy`;
           if (Array.isArray(json.stream)) {
             json.stream = await Promise.all(
               json.stream.map(async (s: { url: string; quality: number }) => ({
                 ...s,
-                url: await buildSignedProxyUrl(base, "stream", s.url, STREAM_TTL),
+                url: await buildSignedProxyUrl(selfBase, "stream", s.url, STREAM_TTL),
                 downloadUrl: await buildSignedProxyUrl(
-                  base,
+                  selfBase,
                   "download",
                   s.url,
                   DOWNLOAD_TTL,
@@ -92,7 +117,8 @@ Deno.serve(async (req) => {
             json.caption = await Promise.all(
               json.caption.map(async (c: { url: string }) => ({
                 ...c,
-                url: await buildSignedProxyUrl(base, "subtitle", c.url, STREAM_TTL),
+                url: await buildSignedProxyUrl(selfBase, "subtitle", c.url, STREAM_TTL),
+
               })),
             );
           }
@@ -134,13 +160,15 @@ Deno.serve(async (req) => {
         );
       }
 
-      // Always send binary traffic through Railway's dedicated proxy routes.
-      // Fetching a mirror URL directly from this function can hang before the
-      // first byte when the mirror rejects datacenter traffic; Railway owns the
-      // upstream token, redirects, and byte-range handling for these assets.
+      // Binary traffic goes through the resolved backend's dedicated proxy
+      // routes (VPS first, Railway as the silent fallback). Fetching a mirror
+      // URL directly from this function can hang before the first byte when the
+      // mirror rejects datacenter traffic; the backend owns the upstream token,
+      // redirects, and byte-range handling for these assets.
       const extra: Record<string, string> = { token: TOKEN };
       if (filename) extra.filename = filename;
-      const target = buildUrl(PROXY_ACTIONS[action], url.searchParams, extra);
+      const targetFor = (b: string) => buildUrl(b, PROXY_ACTIONS[action], url.searchParams, extra);
+      let target = targetFor(base);
 
 
       const forwardHeaders: HeadersInit = {};
@@ -160,15 +188,36 @@ Deno.serve(async (req) => {
         }
       }
 
-      // Retry a few times on transient 429/5xx from the mirror.
-      let resp: Response | null = null;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        resp = await fetch(target, {
+      const binFetch = (t: string) =>
+        fetch(t, {
           headers: {
             ...forwardHeaders,
             ...(action === "stream" ? { "User-Agent": "Mozilla/5.0", "Accept": "video/mp4,video/*;q=0.9,*/*;q=0.8" } : {}),
           },
         });
+
+      // Retry a few times on transient 429/5xx from the mirror.
+      let resp: Response | null = null;
+      let usingPrimary = base === primary;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          resp = await binFetch(target);
+        } catch (e) {
+          if (usingPrimary) {
+            markPrimaryUnhealthy();
+            usingPrimary = false;
+            target = targetFor(fallback);
+            continue;
+          }
+          throw e;
+        }
+        // The primary is answering with server errors — fail over silently.
+        if (usingPrimary && resp.status >= 500) {
+          markPrimaryUnhealthy();
+          usingPrimary = false;
+          target = targetFor(fallback);
+          continue;
+        }
         if (resp.status !== 429 && resp.status < 500) break;
         // Peek body to detect "Too Many Requests" wrapped as 500.
         if (resp.status >= 500) {
@@ -183,6 +232,7 @@ Deno.serve(async (req) => {
         await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
       }
       if (!resp) throw new Error("No upstream response");
+
 
       // Normalize upstream rate-limit to a real 429 so the client can react.
       if (resp.status === 429 || (resp.status >= 500 && /too many requests/i.test(await resp.clone().text().catch(() => "")))) {

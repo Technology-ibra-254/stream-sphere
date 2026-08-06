@@ -7,9 +7,10 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildSignedProxyUrl } from "../_shared/plexhd-sign.ts";
+import { resolveBase } from "../_shared/upstream.ts";
 
-const BASE = Deno.env.get("PLEXHD_BASE_URL") ?? "https://plexhd-server.pages.dev";
 const API_KEY = Deno.env.get("PLEXHD_API_KEY") ?? "";
+
 
 // Short-lived by design: playback URLs are re-minted on demand.
 const STREAM_TTL = 60 * 30; // 30 min
@@ -58,8 +59,9 @@ Deno.serve(async (req) => {
       return json({ error: "sea and eps must be numbers" }, 400);
     }
 
-    // --- Upstream call with the server-only API key ---
-    const target = new URL(BASE + "/api/stream/vid-source");
+    // --- Upstream call with the server-only API key (VPS first, Railway fallback) ---
+    const target = new URL((await resolveBase(API_KEY)) + "/api/stream/vid-source");
+
     target.searchParams.set("detailPath", detailPath);
     target.searchParams.set("sea", sea);
     target.searchParams.set("eps", eps);

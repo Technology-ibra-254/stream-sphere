@@ -212,6 +212,74 @@ export type Database = {
         }
         Relationships: []
       }
+      title_comments: {
+        Row: {
+          body: string
+          created_at: string
+          detail_path: string
+          id: string
+          media_type: string
+          parent_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          detail_path: string
+          id?: string
+          media_type?: string
+          parent_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          detail_path?: string
+          id?: string
+          media_type?: string
+          parent_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "title_comments_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "title_comments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      title_likes: {
+        Row: {
+          created_at: string
+          detail_path: string
+          id: string
+          media_type: string
+          title: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          detail_path: string
+          id?: string
+          media_type?: string
+          title?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          detail_path?: string
+          id?: string
+          media_type?: string
+          title?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       tv_link_codes: {
         Row: {
           code: string

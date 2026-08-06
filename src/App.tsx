@@ -8,6 +8,8 @@ import GetAppBar from "@/components/GetAppBar";
 import DownloadProgressBar from "@/components/DownloadProgressBar";
 
 import { AuthProvider } from "@/contexts/AuthContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
+
 import { InAppBrowserProvider } from "@/components/InAppBrowser";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import Index from "./pages/Index";
@@ -53,9 +55,7 @@ const Loading = () => (
 const App = () => {
   const isTv = useTv();
   useEffect(() => {
-    // Force dark theme always.
-    document.documentElement.classList.remove("light");
-    document.documentElement.classList.add("dark");
+
 
     const initializeApp = async () => {
       if (!Capacitor.isNativePlatform()) return;
@@ -73,20 +73,24 @@ const App = () => {
   if (isTv) {
     return (
       <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <Suspense fallback={<Loading />}>
-            <TvApp />
-          </Suspense>
-        </AuthProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <Suspense fallback={<Loading />}>
+              <TvApp />
+            </Suspense>
+          </AuthProvider>
+        </ThemeProvider>
       </QueryClientProvider>
     );
   }
 
   return (
     <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
       <AuthProvider>
         <InAppBrowserProvider>
           <TooltipProvider>
+
             <Toaster />
             <Sonner />
             <UpdateChecker />
@@ -124,7 +128,9 @@ const App = () => {
           </TooltipProvider>
         </InAppBrowserProvider>
       </AuthProvider>
+      </ThemeProvider>
     </QueryClientProvider>
+
   );
 };
 
