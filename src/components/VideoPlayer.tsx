@@ -43,8 +43,11 @@ interface VideoPlayerProps {
   selectedCaptionUrl?: string | null;
   nextEpisode?: NextEpisodeInfo | null;
   onPlayNext?: () => void;
+  /** Trailer URL — played first inside the player with a Skip Trailer button. */
+  trailerUrl?: string | null;
   /** Available season numbers for the current show (TV only). Enables the in-player season picker. */
   seasons?: number[];
+
   /** Called when the user picks a season from the in-player picker. */
   onSelectSeason?: (season: number) => void;
 }
