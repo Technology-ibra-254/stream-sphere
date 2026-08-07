@@ -56,6 +56,8 @@ const SETTINGS_SECTIONS = [
 const Settings = () => {
   const navigate = useNavigate();
   const isInstalledApp = useInstalledApp();
+  const { theme, toggleTheme } = useTheme();
+
 
   const [toggles, setToggles] = useState<Record<string, boolean>>({
     Notifications: true,
