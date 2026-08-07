@@ -54,7 +54,7 @@ const PlexHero = ({ items: allItems }: Props) => {
   if (!allItems.length) {
     return (
       <div className="relative z-0 w-full">
-        <div className="w-full h-[80vh] min-h-[520px] max-h-[720px] bg-neutral-900 animate-pulse" />
+        <div className="w-full h-[58vh] min-h-[380px] max-h-[520px] bg-neutral-900 animate-pulse" />
       </div>
     );
   }
@@ -82,7 +82,7 @@ const PlexHero = ({ items: allItems }: Props) => {
 
   return (
     <div className="relative z-0 w-full">
-      <div className="relative w-full h-[80vh] min-h-[520px] max-h-[720px] overflow-hidden bg-black">
+      <div className="relative w-full h-[58vh] min-h-[380px] max-h-[520px] overflow-hidden bg-black">
         {/* True crossfade: slides are stacked and fade in/out simultaneously,
             so there is never a black frame between them. */}
         {items.map((s, i) => (

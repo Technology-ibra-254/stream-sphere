@@ -43,8 +43,11 @@ interface VideoPlayerProps {
   selectedCaptionUrl?: string | null;
   nextEpisode?: NextEpisodeInfo | null;
   onPlayNext?: () => void;
+  /** Trailer URL — played first inside the player with a Skip Trailer button. */
+  trailerUrl?: string | null;
   /** Available season numbers for the current show (TV only). Enables the in-player season picker. */
   seasons?: number[];
+
   /** Called when the user picks a season from the in-player picker. */
   onSelectSeason?: (season: number) => void;
 }
@@ -62,7 +65,9 @@ const VideoPlayer = ({
   originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved,
   selectedCaptionUrl,
   nextEpisode, onPlayNext,
+  trailerUrl,
   seasons, onSelectSeason,
+
 }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -112,6 +117,27 @@ const VideoPlayer = ({
   const [upNextDismissed, setUpNextDismissed] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [speedIdx, setSpeedIdx] = useState(1);
+
+  // ---- Trailer-first playback ------------------------------------------------
+  // The trailer plays inside this same player (no standalone trailer page). When
+  // it ends — or the user taps Skip Trailer — the main title takes over instantly
+  // because it has been buffering underneath the whole time.
+  const trailerVideoRef = useRef<HTMLVideoElement>(null);
+  const [trailerDone, setTrailerDone] = useState(false);
+  useEffect(() => { setTrailerDone(false); }, [plexDetailPath, tmdbId, season, episode, trailerUrl]);
+  const trailerActive = !!trailerUrl && !trailerDone;
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (trailerActive) {
+      v.muted = true;
+      v.pause();
+    } else if (trailerUrl) {
+      v.muted = false;
+      v.play().catch(() => { /* user gesture may be required */ });
+    }
+  }, [trailerActive, trailerUrl]);
+
   const revealControls = useCallback(() => {
     setControlsVisible(true);
     if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
@@ -740,6 +766,33 @@ const VideoPlayer = ({
         disablePictureInPicture={false}
         onClick={(e) => { e.stopPropagation(); revealControls(); }}
       />
+
+      {/* Trailer layer — sits on top of the main video until it ends or is skipped. */}
+      {trailerActive && (
+        <div className="absolute inset-0 z-[45] bg-black">
+          <video
+            ref={trailerVideoRef}
+            src={trailerUrl || undefined}
+            className="absolute inset-0 h-full w-full object-contain bg-black"
+            autoPlay
+            playsInline
+            controls={false}
+            onEnded={() => setTrailerDone(true)}
+            onError={() => setTrailerDone(true)}
+          />
+          <span className="absolute left-3 top-3 rounded bg-black/70 px-2 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-white/90">
+            Trailer
+          </span>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setTrailerDone(true); }}
+            className="absolute bottom-4 right-4 flex items-center gap-2 rounded-md bg-white px-4 py-2 text-sm font-black uppercase tracking-wide text-black shadow-lg transition hover:bg-white/90 active:scale-95"
+          >
+            <SkipForward className="h-4 w-4" /> Skip Trailer
+          </button>
+        </div>
+      )}
+
 
       {/* Netflix-style gradient scrims */}
       <div

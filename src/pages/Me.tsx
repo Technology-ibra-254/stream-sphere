@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import {
   ChevronRight, Crown, ListChecks, History,
   Users, PlusCircle, Heart, MessageSquare,
-  MessageCircle, LogOut, User as UserIcon, Camera,
+  MessageCircle, LogOut, User as UserIcon, Camera, Tv,
 } from "lucide-react";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
 const SettingsIcon = SettingsGearIcon;
@@ -211,7 +211,9 @@ const Me = () => {
         <div className="rounded-2xl bg-neutral-800/70 px-3.5 mb-4">
           <MenuRow icon={ListChecks} label="My List" value={watchlist.length} tint="bg-red-600" onClick={() => navigate("/me")} />
           <MenuRow icon={History} label="Watch History" tint="bg-primary" onClick={() => navigate("/me")} />
+          <MenuRow icon={Tv} label="Sync to TV" tint="bg-indigo-600" onClick={() => navigate("/link")} />
         </div>
+
 
         <div className="rounded-2xl bg-neutral-800/70 px-3.5 mb-4">
           <MenuRow icon={Users} label="Community" tint="bg-blue-500" />
