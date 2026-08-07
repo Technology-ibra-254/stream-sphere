@@ -117,6 +117,27 @@ const VideoPlayer = ({
   const [upNextDismissed, setUpNextDismissed] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [speedIdx, setSpeedIdx] = useState(1);
+
+  // ---- Trailer-first playback ------------------------------------------------
+  // The trailer plays inside this same player (no standalone trailer page). When
+  // it ends — or the user taps Skip Trailer — the main title takes over instantly
+  // because it has been buffering underneath the whole time.
+  const trailerVideoRef = useRef<HTMLVideoElement>(null);
+  const [trailerDone, setTrailerDone] = useState(false);
+  useEffect(() => { setTrailerDone(false); }, [plexDetailPath, tmdbId, season, episode, trailerUrl]);
+  const trailerActive = !!trailerUrl && !trailerDone;
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (trailerActive) {
+      v.muted = true;
+      v.pause();
+    } else if (trailerUrl) {
+      v.muted = false;
+      v.play().catch(() => { /* user gesture may be required */ });
+    }
+  }, [trailerActive, trailerUrl]);
+
   const revealControls = useCallback(() => {
     setControlsVisible(true);
     if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
