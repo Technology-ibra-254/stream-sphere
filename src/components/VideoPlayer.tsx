@@ -767,6 +767,33 @@ const VideoPlayer = ({
         onClick={(e) => { e.stopPropagation(); revealControls(); }}
       />
 
+      {/* Trailer layer — sits on top of the main video until it ends or is skipped. */}
+      {trailerActive && (
+        <div className="absolute inset-0 z-[45] bg-black">
+          <video
+            ref={trailerVideoRef}
+            src={trailerUrl || undefined}
+            className="absolute inset-0 h-full w-full object-contain bg-black"
+            autoPlay
+            playsInline
+            controls={false}
+            onEnded={() => setTrailerDone(true)}
+            onError={() => setTrailerDone(true)}
+          />
+          <span className="absolute left-3 top-3 rounded bg-black/70 px-2 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-white/90">
+            Trailer
+          </span>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); setTrailerDone(true); }}
+            className="absolute bottom-4 right-4 flex items-center gap-2 rounded-md bg-white px-4 py-2 text-sm font-black uppercase tracking-wide text-black shadow-lg transition hover:bg-white/90 active:scale-95"
+          >
+            <SkipForward className="h-4 w-4" /> Skip Trailer
+          </button>
+        </div>
+      )}
+
+
       {/* Netflix-style gradient scrims */}
       <div
         className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-300 ${
