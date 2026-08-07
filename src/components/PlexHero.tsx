@@ -54,7 +54,7 @@ const PlexHero = ({ items: allItems }: Props) => {
   if (!allItems.length) {
     return (
       <div className="relative z-0 w-full">
-        <div className="w-full h-[80vh] min-h-[520px] max-h-[720px] bg-neutral-900 animate-pulse" />
+        <div className="w-full h-[58vh] min-h-[380px] max-h-[520px] bg-neutral-900 animate-pulse" />
       </div>
     );
   }
