@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import {
   ChevronRight, Crown, ListChecks, History,
   Users, PlusCircle, Heart, MessageSquare,
-  MessageCircle, LogOut, User as UserIcon, Camera,
+  MessageCircle, LogOut, User as UserIcon, Camera, Tv,
 } from "lucide-react";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
 const SettingsIcon = SettingsGearIcon;
