@@ -462,18 +462,25 @@ const PlexWatch = ({ mediaType }: Props) => {
             {/* Cast */}
             {details?.star && <PlexCastRow cast={details.star} />}
 
-            {/* Similar */}
-            {similar.length > 0 && (
+            {/* Likes & comments */}
+            <TitleSocial detailPath={detailPath} mediaType={mediaType} title={title} />
+
+            {/* Recommended — endless scroll */}
+            {recItems.length > 0 && (
               <div className="-mx-4 sm:-mx-6">
                 <PlexRow
-                  title="More Like This"
-                  icon={<Zap className="h-5 w-5 text-primary" />}
-                  items={similar}
-                  isLoading={similarQ.isLoading}
+                  title="Recommended For You"
+                  icon={<Sparkles className="h-5 w-5 text-primary" />}
+                  items={recItems}
+                  isLoading={similarQ.isLoading && recItems.length === 0}
                 />
+                <div ref={recSentinelRef} className="h-14 flex items-center justify-center">
+                  {similarQ.isFetching && <Loader2 className="h-5 w-5 animate-spin text-primary" />}
+                </div>
               </div>
             )}
           </section>
+
         )}
 
         {/* Downloads tab */}
