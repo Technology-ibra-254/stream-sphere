@@ -152,11 +152,36 @@ const PlexWatch = ({ mediaType }: Props) => {
   const rating = rawRating && Number(rawRating) > 0 ? Number(rawRating).toFixed(1) : null;
   const genres = (subj?.genre || item?.genre || "").split(",").map((g) => g.trim()).filter(Boolean);
   const inList = isInWatchlist(tmdbLikeId, mediaType);
+  const trailerUrl = subj?.trailer?.videoAddress?.url;
 
-  // Similar via first genre
+  // Recommendations via first genre — paginated and accumulated for endless scroll.
   const firstGenre = useMemo(() => genres[0] || "", [genres]);
-  const similarQ = usePlexByGenre(mediaType === "movie" ? 1 : 2, firstGenre, 1);
-  const similar = (similarQ.data || []).filter((i) => i.detailPath !== detailPath).slice(0, 20);
+  const [recPage, setRecPage] = useState(1);
+  const similarQ = usePlexByGenre(mediaType === "movie" ? 1 : 2, firstGenre, recPage);
+  const [recItems, setRecItems] = useState<PlexItem[]>([]);
+  useEffect(() => { setRecItems([]); setRecPage(1); }, [firstGenre, detailPath]);
+  useEffect(() => {
+    const page = similarQ.data;
+    if (!page?.length) return;
+    setRecItems((prev) => {
+      const seen = new Set(prev.map((p) => p.detailPath));
+      const next = page.filter((p) => p.detailPath !== detailPath && !seen.has(p.detailPath));
+      return next.length ? [...prev, ...next] : prev;
+    });
+  }, [similarQ.data, detailPath]);
+  const recSentinelRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = recSentinelRef.current;
+    if (!el || tab !== "details") return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting) && !similarQ.isFetching) {
+        setRecPage((p) => p + 1);
+      }
+    }, { rootMargin: "600px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [tab, similarQ.isFetching, recItems.length]);
+
 
   // TV: episodes for current season
   const seasons = details?.resource?.seasons || [];
