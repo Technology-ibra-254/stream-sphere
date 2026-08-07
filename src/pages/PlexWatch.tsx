@@ -250,12 +250,13 @@ const PlexWatch = ({ mediaType }: Props) => {
           selectedCaptionUrl={selectedCaptionUrl}
           nextEpisode={nextEpisodeInfo}
           onPlayNext={handlePlayNext}
+          trailerUrl={trailerUrl}
           seasons={mediaType === "tv" ? seasons.map((s) => s.se) : undefined}
           onSelectSeason={(s) => openEpisode(s, 1)}
         />
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 pb-24">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 pb-24">
         <button
           onClick={() => navigate(-1)}
           className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4 transition-colors"
@@ -265,37 +266,30 @@ const PlexWatch = ({ mediaType }: Props) => {
 
         <h1 className="text-2xl sm:text-4xl font-black text-foreground mb-2 leading-tight">{title}</h1>
 
-        <div className="flex items-center gap-3 text-sm font-bold text-foreground/80 flex-wrap mb-4">
-          {year && <span>{year}</span>}
-          {mediaType === "tv" && (
-            <span className="text-primary">· S{season} · E{episode}</span>
-          )}
-          {mediaType === "movie" && runtimeMin ? <span>· {runtimeMin} min</span> : null}
+        {/* Netflix-style meta row */}
+        <div className="flex items-center gap-2.5 text-[13px] font-bold text-muted-foreground flex-wrap mb-5">
+          {year && <span className="text-foreground/85">{year}</span>}
+          {mediaType === "tv" && <span className="text-foreground/85">S{season} · E{episode}</span>}
+          {mediaType === "movie" && runtimeMin ? <span className="text-foreground/85">{runtimeMin} min</span> : null}
           {rating && (
-            <span className="inline-flex items-center gap-1 text-primary">
-              <Star className="h-4 w-4 fill-primary" /> {rating}
+            <span className="inline-flex items-center gap-1 rounded bg-secondary px-1.5 py-0.5 text-foreground">
+              <Star className="h-3 w-3 fill-primary text-primary" /> {rating}
             </span>
           )}
-          {item?.countryName && <span className="text-muted-foreground">· {item.countryName}</span>}
-          <span className="rounded border border-border/70 px-1.5 text-[10px] uppercase tracking-widest text-muted-foreground">HD</span>
+          <span className="rounded border border-border/70 px-1.5 py-0.5 text-[10px] uppercase tracking-widest">HD</span>
+          {item?.countryName && <span>{item.countryName}</span>}
         </div>
 
-        <div className="flex flex-wrap gap-3 mb-8">
+        {/* Primary actions — stacked full-width like the reference */}
+        <div className="space-y-2.5 mb-6">
           <Button
-            className="gap-2 bg-white text-black hover:bg-white/90 font-black uppercase tracking-wide rounded-md"
-            onClick={() => toggle({
-              id: tmdbLikeId,
-              type: mediaType,
-              title,
-              poster_path: item?.imageUrl ?? null,
-              backdrop_path: item?.imageUrl ?? null,
-            })}
+            className="w-full h-12 gap-2 rounded-md bg-white text-black hover:bg-white/90 font-black uppercase tracking-wide text-[15px]"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           >
-            {inList ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-            {inList ? "In My List" : "My List"}
+            <Play className="h-5 w-5 fill-black" /> Play
           </Button>
           <Button
-            className="gap-2 bg-primary text-primary-foreground hover:brightness-110 font-black uppercase tracking-wide rounded-md shadow-md shadow-primary/30"
+            className="w-full h-12 gap-2 rounded-md bg-secondary text-foreground hover:bg-secondary/80 font-black uppercase tracking-wide text-[15px]"
             onClick={() => {
               setTab("downloads");
               requestAnimationFrame(() =>
@@ -303,16 +297,40 @@ const PlexWatch = ({ mediaType }: Props) => {
               );
             }}
           >
-            <DownloadIcon className="h-4 w-4" /> Download
-          </Button>
-          <Button
-            variant="outline"
-            className="gap-2 bg-neutral-800 border-neutral-700 text-neutral-200 hover:bg-neutral-700 hover:text-white font-black uppercase tracking-wide rounded-md"
-            onClick={showDetailsTab}
-          >
-            <Info className="h-4 w-4" /> Full Details
+            <DownloadIcon className="h-5 w-5" /> Download
           </Button>
         </div>
+
+        {/* Secondary actions */}
+        <div className="flex items-center gap-8 mb-7 pl-1">
+          <button
+            onClick={() => toggle({
+              id: tmdbLikeId,
+              type: mediaType,
+              title,
+              poster_path: item?.imageUrl ?? null,
+              backdrop_path: item?.imageUrl ?? null,
+            })}
+            className="flex flex-col items-center gap-1 text-[11px] font-bold text-muted-foreground hover:text-foreground transition-colors"
+          >
+            {inList ? <Check className="h-6 w-6" /> : <Plus className="h-6 w-6" />}
+            {inList ? "In My List" : "My List"}
+          </button>
+          <button
+            onClick={showDetailsTab}
+            className="flex flex-col items-center gap-1 text-[11px] font-bold text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <Info className="h-6 w-6" /> Details
+          </button>
+        </div>
+
+        {/* Synopsis preview */}
+        {description && (
+          <p className="mb-7 max-w-3xl text-sm leading-relaxed text-foreground/85 line-clamp-4">
+            {description}
+          </p>
+        )}
+
 
         {/* Tabs — Netflix-style row: Episodes (TV only) · Subtitles · Details */}
         <div ref={tabsRef} className="flex items-center gap-1 sm:gap-2 border-b border-border/60 mb-6 overflow-x-auto">
