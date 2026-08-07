@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ChevronLeft, Info, Mail,
-  MessageCircle, Globe, ChevronRight, Eye, Download, Loader2,
+  MessageCircle, Globe, ChevronRight, Eye, Download, Loader2, Moon, Sun,
 } from "lucide-react";
 import { NotificationIcon } from "@/components/icons/NotificationIcon";
 import { PrivacyShieldIcon } from "@/components/icons/PrivacyShieldIcon";
@@ -11,6 +11,7 @@ import { TermsClipboardIcon } from "@/components/icons/TermsClipboardIcon";
 import BottomNav from "@/components/BottomNav";
 import UpdateDialog from "@/components/UpdateDialog";
 import { useInstalledApp } from "@/hooks/use-installed-app";
+import { useTheme } from "@/contexts/ThemeContext";
 import { openUrl } from "@/lib/open-url";
 import {
   canCheckForNativeUpdates,
@@ -18,6 +19,7 @@ import {
   type UpdateManifest,
 } from "@/services/app-updater";
 import { toast } from "sonner";
+
 
 
 const SETTINGS_SECTIONS = [
