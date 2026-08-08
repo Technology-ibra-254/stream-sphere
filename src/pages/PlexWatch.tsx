@@ -330,7 +330,7 @@ const PlexWatch = ({ mediaType }: Props) => {
               window.scrollTo({ top: 0, behavior: scrollBehavior() });
             }}
           >
-            <Play className="h-5 w-5 fill-black" /> {canResume ? "Resume" : "Play"}
+            <Play className="h-5 w-5 fill-current" /> {canResume ? "Resume" : "Play"}
           </Button>
           <Button
             className="w-full h-12 gap-2 rounded-md bg-secondary text-foreground hover:bg-secondary/80 font-black text-[17px]"
