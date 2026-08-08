@@ -71,7 +71,7 @@ const VideoPlayer = ({
   originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved,
   selectedCaptionUrl,
   nextEpisode, onPlayNext,
-  trailerUrl,
+  trailerUrl, playToken = 0, onPlaybackState,
   seasons, onSelectSeason,
 
 }: VideoPlayerProps) => {
