@@ -125,9 +125,9 @@ const VideoPlayer = ({
   const [speedIdx, setSpeedIdx] = useState(1);
 
   // ---- Trailer-first playback ------------------------------------------------
-  // The trailer plays inside this same player (no standalone trailer page). When
-  // it ends — or the user taps Skip Trailer — the main title takes over instantly
-  // because it has been buffering underneath the whole time.
+  // The trailer plays inside this same player (no standalone trailer page and no
+  // Skip button) — tapping Play on the page skips straight to the title, which has
+  // been buffering underneath the whole time.
   const trailerVideoRef = useRef<HTMLVideoElement>(null);
   const [trailerDone, setTrailerDone] = useState(false);
   useEffect(() => { setTrailerDone(false); }, [plexDetailPath, tmdbId, season, episode, trailerUrl]);
@@ -143,6 +143,23 @@ const VideoPlayer = ({
       v.play().catch(() => { /* user gesture may be required */ });
     }
   }, [trailerActive, trailerUrl]);
+
+  // Page Play/Resume button — skip any trailer, then play or resume the title.
+  useEffect(() => {
+    if (!playToken) return;
+    setTrailerDone(true);
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = false;
+    v.play().catch(() => { /* ignore */ });
+  }, [playToken]);
+
+  // Report playback state upward (Play vs Resume, remaining time).
+  useEffect(() => {
+    onPlaybackState?.({ playing: isPlaying && !trailerActive, currentTime, duration });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPlaying, currentTime, duration, trailerActive]);
+
 
   const revealControls = useCallback(() => {
     setControlsVisible(true);
