@@ -5,7 +5,7 @@ import TitleSocial from "@/components/TitleSocial";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import VideoPlayer from "@/components/VideoPlayer";
-import PlexRow from "@/components/PlexRow";
+import PlexCard from "@/components/PlexCard";
 import PlexCastRow from "@/components/PlexCastRow";
 import { Button } from "@/components/ui/button";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
