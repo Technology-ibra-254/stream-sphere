@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import PlexCard from "./PlexCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { PlexItem } from "@/hooks/use-plexhd";
+import { scrollBehavior } from "@/lib/scroll";
 
 interface Props {
   title: string;
@@ -24,7 +25,7 @@ const PlexRow = ({ title, icon, iconImage, items, isLoading, onLoadMore, hasMore
   const scroll = (dir: "left" | "right") => {
     if (!scrollRef.current) return;
     const amount = scrollRef.current.clientWidth * 0.75;
-    scrollRef.current.scrollBy({ left: dir === "left" ? -amount : amount, behavior: "smooth" });
+    scrollRef.current.scrollBy({ left: dir === "left" ? -amount : amount, behavior: scrollBehavior() });
   };
 
   useEffect(() => {

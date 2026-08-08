@@ -21,6 +21,7 @@ import {
 import { plexhd } from "@/services/plexhd";
 import { InlineDownloadPicker } from "@/components/InlineDownloadPicker";
 import AppPromoDialog from "@/components/AppPromoDialog";
+import { scrollBehavior } from "@/lib/scroll";
 
 interface Props {
   mediaType: "movie" | "tv";
@@ -209,7 +210,7 @@ const PlexWatch = ({ mediaType }: Props) => {
 
   const showDetailsTab = () => {
     setTab("details");
-    tabsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    tabsRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   };
 
   // Compute the next episode for TV auto-advance.
@@ -284,7 +285,7 @@ const PlexWatch = ({ mediaType }: Props) => {
         <div className="space-y-2.5 mb-6">
           <Button
             className="w-full h-12 gap-2 rounded-md bg-white text-black hover:bg-white/90 font-black uppercase tracking-wide text-[15px]"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            onClick={() => window.scrollTo({ top: 0, behavior: scrollBehavior() })}
           >
             <Play className="h-5 w-5 fill-black" /> Play
           </Button>
@@ -293,7 +294,7 @@ const PlexWatch = ({ mediaType }: Props) => {
             onClick={() => {
               setTab("downloads");
               requestAnimationFrame(() =>
-                tabsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+                tabsRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" })
               );
             }}
           >

@@ -16,6 +16,7 @@ import {
   type PlexItem,
 } from "@/hooks/use-plexhd";
 import { plexhd } from "@/services/plexhd";
+import { scrollBehavior } from "@/lib/scroll";
 
 const PlexMovieDetail = () => {
   const { detailPath: raw = "" } = useParams();
@@ -191,7 +192,7 @@ const PlexMovieDetail = () => {
           </button>
           <button
             onClick={() => {
-              document.getElementById("downloads")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              document.getElementById("downloads")?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
             }}
             className="flex items-center gap-2 font-black uppercase tracking-wide px-6 py-3 rounded-md border border-white/10 bg-neutral-800 text-white hover:bg-neutral-700 transition"
           >

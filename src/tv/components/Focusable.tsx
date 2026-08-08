@@ -1,4 +1,5 @@
 import {
+import { scrollBehavior } from "@/lib/scroll";
   forwardRef,
   ButtonHTMLAttributes,
   HTMLAttributes,
@@ -39,7 +40,7 @@ export const TvFocusable = forwardRef<HTMLButtonElement, FocusableProps>(
           e.currentTarget.scrollIntoView({
             block: "nearest",
             inline: "nearest",
-            behavior: "smooth",
+            behavior: scrollBehavior(),
           });
           onFocus?.(e);
         }}
@@ -68,9 +69,9 @@ export function TvRow({
     const cRect = container.getBoundingClientRect();
     const tRect = target.getBoundingClientRect();
     if (tRect.left < cRect.left + 100) {
-      container.scrollBy({ left: tRect.left - cRect.left - 120, behavior: "smooth" });
+      container.scrollBy({ left: tRect.left - cRect.left - 120, behavior: scrollBehavior() });
     } else if (tRect.right > cRect.right - 100) {
-      container.scrollBy({ left: tRect.right - cRect.right + 120, behavior: "smooth" });
+      container.scrollBy({ left: tRect.right - cRect.right + 120, behavior: scrollBehavior() });
     }
   };
 

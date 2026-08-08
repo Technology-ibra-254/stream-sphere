@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { scrollBehavior } from "@/lib/scroll";
 
 type Source = { kind: "hls" | "youtube"; url?: string; ytChannelId?: string; label: string };
 
@@ -722,7 +723,7 @@ const Live = () => {
                         setActive(ch);
                         setActiveSourceIdx(0);
                         try { localStorage.setItem("iblix:lastLiveChannel", ch.id); } catch {}
-                        window.scrollTo({ top: 0, behavior: "smooth" });
+                        window.scrollTo({ top: 0, behavior: scrollBehavior() });
                       }}
                     />
                   ))}

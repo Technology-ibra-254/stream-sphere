@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import MovieCard from "./MovieCard";
 import { type Movie } from "@/lib/tmdb";
 import { Skeleton } from "@/components/ui/skeleton";
+import { scrollBehavior } from "@/lib/scroll";
 
 interface MovieRowProps {
   title: string;
@@ -17,7 +18,7 @@ const MovieRow = ({ title, icon, movies, isLoading }: MovieRowProps) => {
   const scroll = (dir: "left" | "right") => {
     if (!scrollRef.current) return;
     const amount = scrollRef.current.clientWidth * 0.75;
-    scrollRef.current.scrollBy({ left: dir === "left" ? -amount : amount, behavior: "smooth" });
+    scrollRef.current.scrollBy({ left: dir === "left" ? -amount : amount, behavior: scrollBehavior() });
   };
 
   return (
