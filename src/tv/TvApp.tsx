@@ -84,8 +84,17 @@ export default function TvApp() {
   }, []);
 
   // BACK button — Android TV surfaces it as a browser back-navigation or as
-  // the standard "Escape" / "GoBack" key inside the WebView.
+  // the standard "Escape" / "GoBack" key inside the WebView. On the home screen
+  // Back exits the app, matching Android TV expectations.
   useEffect(() => {
+    const exitApp = async () => {
+      try {
+        const { App } = await import("@capacitor/app");
+        await App.exitApp();
+      } catch {
+        /* web preview — nothing to exit */
+      }
+    };
     const onKey = (e: KeyboardEvent) => {
       if (screen.name === "player") return; // player owns Back
       if (e.key === "Backspace" || e.key === "Escape" || e.key === "GoBack") {
@@ -94,11 +103,13 @@ export default function TvApp() {
         e.preventDefault();
         if (history.length > 0) back();
         else if (screen.name !== "home") setScreen({ name: "home" });
+        else exitApp();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [screen, history, back]);
+
 
   const openDetail = (item: PlexHDSearchItem) => goto({ name: "detail", item });
   const openPlayer = (item: PlexHDSearchItem, season?: number, episode?: number) =>
