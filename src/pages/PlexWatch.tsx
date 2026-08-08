@@ -324,7 +324,7 @@ const PlexWatch = ({ mediaType }: Props) => {
         {/* Primary actions — stacked full-width like Netflix */}
         <div className="space-y-2.5 mb-4">
           <Button
-            className="w-full h-12 gap-2 rounded-md bg-white text-black hover:bg-white/90 font-black text-[17px]"
+            className="w-full h-12 gap-2 rounded-md bg-foreground text-background hover:bg-foreground/90 font-black text-[17px]"
             onClick={() => {
               setPlayToken((t) => t + 1);
               window.scrollTo({ top: 0, behavior: scrollBehavior() });
