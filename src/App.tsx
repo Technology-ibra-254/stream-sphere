@@ -18,6 +18,7 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 import { createIBlixFolder } from "@/services/native/filesystem";
 import UpdateChecker from "@/components/UpdateChecker";
 import { useTv } from "@/hooks/use-tv";
+import { MotionConfig } from "framer-motion";
 const TvApp = lazy(() => import("./tv/TvApp"));
 const Browse = lazy(() => import("./pages/Browse"));
 const PlexMovieDetail = lazy(() => import("./pages/PlexMovieDetail"));
@@ -70,14 +71,23 @@ const App = () => {
     initializeApp();
   }, []);
 
+  // Perf mode: no animations / transitions / smooth scrolling on the
+  // Android app and TV, where they cause noticeable sluggishness.
+  const perfMode = isTv || Capacitor.isNativePlatform();
+  useEffect(() => {
+    document.documentElement.classList.toggle("perf-mode", perfMode);
+  }, [perfMode]);
+
   if (isTv) {
     return (
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <AuthProvider>
-            <Suspense fallback={<Loading />}>
-              <TvApp />
-            </Suspense>
+            <MotionConfig reducedMotion="always" transition={{ duration: 0 }}>
+              <Suspense fallback={<Loading />}>
+                <TvApp />
+              </Suspense>
+            </MotionConfig>
           </AuthProvider>
         </ThemeProvider>
       </QueryClientProvider>
@@ -87,6 +97,7 @@ const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
+      <MotionConfig reducedMotion={perfMode ? "always" : "never"} transition={perfMode ? { duration: 0 } : undefined}>
       <AuthProvider>
         <InAppBrowserProvider>
           <TooltipProvider>
@@ -128,6 +139,7 @@ const App = () => {
           </TooltipProvider>
         </InAppBrowserProvider>
       </AuthProvider>
+      </MotionConfig>
       </ThemeProvider>
     </QueryClientProvider>
 
