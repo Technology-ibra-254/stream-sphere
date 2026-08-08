@@ -232,6 +232,28 @@ const PlexWatch = ({ mediaType }: Props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nextEpisodeInfo]);
 
+  // Play / Resume button state — the player reports live playback back up here.
+  const [playToken, setPlayToken] = useState(0);
+  const [playback, setPlayback] = useState({ playing: false, currentTime: 0, duration: 0 });
+  useEffect(() => { setPlayToken(0); setPlayback({ playing: false, currentTime: 0, duration: 0 }); }, [detailPath, season, episode]);
+  const canResume = playback.currentTime > 5 && !playback.playing;
+  const watchedPct = playback.duration > 0 ? Math.min(100, (playback.currentTime / playback.duration) * 100) : 0;
+  const remainingLabel = playback.duration > 0
+    ? `${Math.max(0, Math.round((playback.duration - playback.currentTime) / 60))}m left`
+    : "";
+
+  const castNames = (details?.resource?.stars || subj?.stars || [])
+    .map((s: { name?: string }) => s?.name)
+    .filter(Boolean)
+    .slice(0, 4)
+    .join(", ");
+  const directorName = (details?.resource?.directors || subj?.directors || [])
+    .map((d: { name?: string }) => d?.name)
+    .filter(Boolean)
+    .slice(0, 2)
+    .join(", ");
+
+
   return (
     <div className="relative min-h-screen bg-background">
       <AppPromoDialog />
