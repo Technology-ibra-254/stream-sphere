@@ -236,3 +236,37 @@ video::-webkit-media-controls-overflow-button,
 video::-internal-media-controls-overflow-button {
   display: none !important;
 }
+
+/* ---------------------------------------------------------------
+   Perf mode: applied on Android app + TV (html.perf-mode).
+   Removes all animations, transitions and smooth scrolling so the
+   native WebView stays responsive.
+   --------------------------------------------------------------- */
+html.perf-mode,
+html.perf-mode body,
+html.perf-mode * {
+  scroll-behavior: auto !important;
+}
+
+html.perf-mode *,
+html.perf-mode *::before,
+html.perf-mode *::after {
+  animation: none !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition: none !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  will-change: auto !important;
+}
+
+/* Heavy compositing effects are the main source of TV/WebView jank */
+html.perf-mode .backdrop-blur-sm,
+html.perf-mode .backdrop-blur,
+html.perf-mode .backdrop-blur-md,
+html.perf-mode .backdrop-blur-lg,
+html.perf-mode .backdrop-blur-xl,
+html.perf-mode [class*="backdrop-blur"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
