@@ -551,19 +551,22 @@ const PlexWatch = ({ mediaType }: Props) => {
             {/* Likes & comments */}
             <TitleSocial detailPath={detailPath} mediaType={mediaType} title={title} />
 
-            {/* Recommended — endless scroll */}
+            {/* Recommended — vertical grid, endless downward scroll */}
             {recItems.length > 0 && (
-              <div className="-mx-4 sm:-mx-6">
-                <PlexRow
-                  title="Recommended For You"
-                  icon={<Sparkles className="h-5 w-5 text-primary" />}
-                  items={recItems}
-                  isLoading={similarQ.isLoading && recItems.length === 0}
-                />
+              <div className="mt-10">
+                <h3 className="mb-4 flex items-center gap-2 text-lg sm:text-xl font-black tracking-tight text-foreground">
+                  <Sparkles className="h-5 w-5 text-primary" /> Recommended For You
+                </h3>
+                <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
+                  {recItems.map((r) => (
+                    <PlexCard key={r.detailPath} item={r} />
+                  ))}
+                </div>
                 <div ref={recSentinelRef} className="h-14 flex items-center justify-center">
                   {similarQ.isFetching && <Loader2 className="h-5 w-5 animate-spin text-primary" />}
                 </div>
               </div>
+
             )}
           </section>
 
