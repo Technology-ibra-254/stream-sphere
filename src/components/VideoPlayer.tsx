@@ -777,7 +777,7 @@ const VideoPlayer = ({
     <div
       ref={containerRef}
       onClick={revealControls}
-      className="group relative w-full aspect-video overflow-hidden bg-black select-none"
+      className="keep-dark group relative w-full aspect-video overflow-hidden bg-black select-none"
     >
       <video
         ref={videoRef}
@@ -790,7 +790,7 @@ const VideoPlayer = ({
         onClick={(e) => { e.stopPropagation(); revealControls(); }}
       />
 
-      {/* Trailer layer — sits on top of the main video until it ends or is skipped. */}
+      {/* Trailer layer — plays until the user taps Play on the page. */}
       {trailerActive && (
         <div className="absolute inset-0 z-[45] bg-black">
           <video
@@ -803,16 +803,9 @@ const VideoPlayer = ({
             onEnded={() => setTrailerDone(true)}
             onError={() => setTrailerDone(true)}
           />
-          <span className="absolute left-3 top-3 rounded bg-black/70 px-2 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-white/90">
+          <span className="absolute left-3 top-3 text-[10px] font-black uppercase tracking-[0.2em] text-white/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
             Trailer
           </span>
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); setTrailerDone(true); }}
-            className="absolute bottom-4 right-4 flex items-center gap-2 rounded-md bg-white px-4 py-2 text-sm font-black uppercase tracking-wide text-black shadow-lg transition hover:bg-white/90 active:scale-95"
-          >
-            <SkipForward className="h-4 w-4" /> Skip Trailer
-          </button>
         </div>
       )}
 
@@ -829,28 +822,12 @@ const VideoPlayer = ({
       />
 
 
-      <AnimatePresence>
-        {status === "loading" && (
-          <motion.div
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center overflow-hidden"
-          >
-            {posterUrl && (
-              <>
-                <img
-                  src={posterUrl}
-                  alt=""
-                  className="absolute inset-0 h-full w-full object-cover opacity-40 blur-md scale-110"
-                />
-                <div className="absolute inset-0 bg-black/30" />
-              </>
-            )}
-            <div className="relative">
-              <LoadingSpinner size="lg" variant="primary" />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Loading — clean thumbnail only, no blur, no dim, no spinner. */}
+      {status === "loading" && posterUrl && (
+        <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden bg-black">
+          <img src={posterUrl} alt="" className="h-full w-full object-cover" />
+        </div>
+      )}
 
       {/* Playback failures never take over the player — a transient toast is
           shown instead so the controls stay usable. */}
@@ -874,10 +851,10 @@ const VideoPlayer = ({
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); setMenuOpen((m) => (m === "season" ? null : "season")); revealControls(); }}
-            className="flex items-center gap-1.5 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
+            className={PILL}
             aria-label="Select season"
           >
-            <ListVideo className="h-3.5 w-3.5 text-primary" />
+            <ListVideo className="h-4 w-4" />
             <span className="text-xs font-bold">Season {season || seasons[0]}</span>
             <ChevronDown className={`h-3.5 w-3.5 transition-transform ${menuOpen === "season" ? "rotate-180" : ""}`} />
           </button>
@@ -892,12 +869,13 @@ const VideoPlayer = ({
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); setLocked((v) => !v); revealControls(); }}
-          className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
+          className={PILL}
           aria-label={locked ? "Unlock screen" : "Lock screen"}
         >
-          {locked ? <Lock className="h-3.5 w-3.5 text-primary" /> : <Unlock className="h-3.5 w-3.5" />}
+          {locked ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
           <span className="text-xs font-bold">{locked ? "Locked" : "Lock"}</span>
         </button>
+
       </div>
 
       {/* Season picker dropdown */}
