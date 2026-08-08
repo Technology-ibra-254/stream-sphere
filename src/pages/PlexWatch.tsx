@@ -242,16 +242,18 @@ const PlexWatch = ({ mediaType }: Props) => {
     ? `${Math.max(0, Math.round((playback.duration - playback.currentTime) / 60))}m left`
     : "";
 
-  const castNames = (details?.resource?.stars || subj?.stars || [])
-    .map((s: { name?: string }) => s?.name)
+  const castNames = (details?.star || [])
+    .map((s) => s?.name)
     .filter(Boolean)
     .slice(0, 4)
     .join(", ");
-  const directorName = (details?.resource?.directors || subj?.directors || [])
-    .map((d: { name?: string }) => d?.name)
+  const directorName = (details?.star || [])
+    .filter((s) => /director/i.test(s?.character || ""))
+    .map((s) => s?.name)
     .filter(Boolean)
     .slice(0, 2)
     .join(", ");
+
 
 
   return (
