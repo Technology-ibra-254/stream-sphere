@@ -44,14 +44,19 @@ interface VideoPlayerProps {
   selectedCaptionUrl?: string | null;
   nextEpisode?: NextEpisodeInfo | null;
   onPlayNext?: () => void;
-  /** Trailer URL — played first inside the player with a Skip Trailer button. */
+  /** Trailer URL — played first inside the player, skipped as soon as the user taps Play. */
   trailerUrl?: string | null;
+  /** Bumped by the page's Play/Resume button — skips the trailer and starts/resumes the title. */
+  playToken?: number;
+  /** Reports live playback state so the page can show Play / Resume and progress. */
+  onPlaybackState?: (s: { playing: boolean; currentTime: number; duration: number }) => void;
   /** Available season numbers for the current show (TV only). Enables the in-player season picker. */
   seasons?: number[];
 
   /** Called when the user picks a season from the in-player picker. */
   onSelectSeason?: (season: number) => void;
 }
+
 
 /**
  * Native HLS/MP4 player backed by PlexHD via the plexhd-proxy edge function.
