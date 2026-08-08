@@ -323,21 +323,26 @@ export default function TvPlayer({
         </div>
       )}
 
+      {/* Back arrow is always visible so the user can leave playback at any time. */}
+      <div className="tv-player-top" style={{ opacity: showControls ? 1 : 0.75 }}>
+        <TvFocusable
+          className="tv-icon-btn plain"
+          onClick={onExit}
+          aria-label="Back to home"
+        >
+          <ArrowLeft size={26} />
+        </TvFocusable>
+        {showControls && (
+          <div className="tv-player-title">
+            {item.title}
+            {isSeries ? ` · S${s} E${e}` : ""}
+          </div>
+        )}
+      </div>
+
       {showControls && (
         <>
-          <div className="tv-player-top">
-            <TvFocusable
-              className="tv-icon-btn plain"
-              onClick={onExit}
-              aria-label="Back"
-            >
-              <ArrowLeft size={26} />
-            </TvFocusable>
-            <div className="tv-player-title">
-              {item.title}
-              {isSeries ? ` · S${s} E${e}` : ""}
-            </div>
-          </div>
+
 
           <div className="tv-player-controls">
             <div className="tv-progress">
