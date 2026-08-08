@@ -21,8 +21,6 @@ import { useTv } from "@/hooks/use-tv";
 import { MotionConfig } from "framer-motion";
 const TvApp = lazy(() => import("./tv/TvApp"));
 const Browse = lazy(() => import("./pages/Browse"));
-const PlexMovieDetail = lazy(() => import("./pages/PlexMovieDetail"));
-const PlexSeriesDetail = lazy(() => import("./pages/PlexSeriesDetail"));
 const PlexWatch = lazy(() => import("./pages/PlexWatch"));
 const Search = lazy(() => import("./pages/Search"));
 const Profile = lazy(() => import("./pages/Profile"));
@@ -112,8 +110,8 @@ const App = () => {
                   <Route path="/browse" element={<Browse />} />
                   <Route path="/categories" element={<Categories />} />
                   {/* Legacy TMDB routes removed — content now flows exclusively through PlexHD */}
-                  <Route path="/p/movie/:detailPath" element={<PlexMovieDetail />} />
-                  <Route path="/p/tv/:detailPath" element={<PlexSeriesDetail />} />
+                  <Route path="/p/movie/:detailPath" element={<PlexWatch mediaType="movie" />} />
+                  <Route path="/p/tv/:detailPath" element={<PlexWatch mediaType="tv" />} />
                   <Route path="/p/watch/movie/:detailPath" element={<PlexWatch mediaType="movie" />} />
                   <Route path="/p/watch/tv/:detailPath" element={<PlexWatch mediaType="tv" />} />
                   <Route path="/search" element={<Search />} />
