@@ -212,6 +212,48 @@
     border-color: hsl(var(--primary)) !important;
   }
 }
+
+/* ---------------------------------------------------------------
+   Light mode: pages are white and hardcoded dark surfaces/text are
+   remapped so nothing stays invisible. The video player (.keep-dark)
+   is always cinematic dark and is excluded from every rule.
+   --------------------------------------------------------------- */
+html:not(.dark) body {
+  background: hsl(var(--background));
+}
+
+html:not(.dark) *:not(.keep-dark):not(.keep-dark *) {
+  &.bg-black,
+  &.bg-black\/60,
+  &.bg-black\/70,
+  &.bg-black\/80,
+  &.bg-black\/90,
+  &.bg-neutral-900,
+  &.bg-neutral-950,
+  &.bg-zinc-900,
+  &.bg-\[\#141414\] {
+    background-color: hsl(var(--background)) !important;
+  }
+
+  &.text-white,
+  &.text-neutral-100,
+  &.text-neutral-200 {
+    color: hsl(var(--foreground)) !important;
+  }
+
+  &.text-white\/70,
+  &.text-white\/60,
+  &.text-neutral-400,
+  &.text-neutral-500 {
+    color: hsl(var(--muted-foreground)) !important;
+  }
+
+  &.border-white\/10,
+  &.border-white\/20 {
+    border-color: hsl(var(--border)) !important;
+  }
+}
+
   
 /* Red/white native video controls (Chromium/WebKit) */
 video::-webkit-media-controls-panel {
