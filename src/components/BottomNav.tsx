@@ -48,21 +48,22 @@ const BottomNav = () => {
                   <Icon
                     className={`transition-all duration-200 ${
                       item.label === "Series" ? "h-[32px] w-[32px]" : "h-[26px] w-[26px]"
-                    } ${active ? "text-white scale-[1.08]" : "text-neutral-500"}`}
+                    } ${active ? "text-foreground scale-[1.08]" : "text-muted-foreground"}`}
                   />
                   {showBadge && (
-                    <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-white text-black text-[10px] font-black flex items-center justify-center border border-black">
+                    <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-black flex items-center justify-center border border-background">
                       {downloadCount > 99 ? "99+" : downloadCount}
                     </span>
                   )}
                 </div>
                 <span
                   className={`text-[10.5px] leading-none tracking-[0.01em] transition-colors ${
-                    active ? "text-white font-black" : "text-neutral-500 font-extrabold"
+                    active ? "text-foreground font-black" : "text-muted-foreground font-extrabold"
                   }`}
                 >
                   {item.label}
                 </span>
+
               </button>
             );
           })}
