@@ -6,12 +6,12 @@ import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureIn
 
 const SPEEDS = [0.5, 1, 1.25, 1.5, 2];
 const INTRO_SKIP_SECONDS = 85;
-/** TV-player style control pill. */
-const PILL = "flex flex-shrink-0 items-center gap-1.5 rounded-lg bg-black/55 backdrop-blur-md px-3 py-1.5 text-white border border-white/15 transition-colors hover:bg-black/75 active:scale-95";
+/** Standalone control icon — no background chip, Netflix style. */
+const PILL = "flex flex-shrink-0 items-center gap-1.5 px-1.5 py-1.5 text-white/90 hover:text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] transition-colors active:scale-95";
+
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
 import { getSavedProgress, saveProgressToStore } from "@/hooks/use-watchlist";
 import { fetchRemoteProgress } from "@/services/progress-sync";
@@ -43,14 +43,19 @@ interface VideoPlayerProps {
   selectedCaptionUrl?: string | null;
   nextEpisode?: NextEpisodeInfo | null;
   onPlayNext?: () => void;
-  /** Trailer URL — played first inside the player with a Skip Trailer button. */
+  /** Trailer URL — played first inside the player, skipped as soon as the user taps Play. */
   trailerUrl?: string | null;
+  /** Bumped by the page's Play/Resume button — skips the trailer and starts/resumes the title. */
+  playToken?: number;
+  /** Reports live playback state so the page can show Play / Resume and progress. */
+  onPlaybackState?: (s: { playing: boolean; currentTime: number; duration: number }) => void;
   /** Available season numbers for the current show (TV only). Enables the in-player season picker. */
   seasons?: number[];
 
   /** Called when the user picks a season from the in-player picker. */
   onSelectSeason?: (season: number) => void;
 }
+
 
 /**
  * Native HLS/MP4 player backed by PlexHD via the plexhd-proxy edge function.
@@ -65,7 +70,7 @@ const VideoPlayer = ({
   originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved,
   selectedCaptionUrl,
   nextEpisode, onPlayNext,
-  trailerUrl,
+  trailerUrl, playToken = 0, onPlaybackState,
   seasons, onSelectSeason,
 
 }: VideoPlayerProps) => {
@@ -119,9 +124,9 @@ const VideoPlayer = ({
   const [speedIdx, setSpeedIdx] = useState(1);
 
   // ---- Trailer-first playback ------------------------------------------------
-  // The trailer plays inside this same player (no standalone trailer page). When
-  // it ends — or the user taps Skip Trailer — the main title takes over instantly
-  // because it has been buffering underneath the whole time.
+  // The trailer plays inside this same player (no standalone trailer page and no
+  // Skip button) — tapping Play on the page skips straight to the title, which has
+  // been buffering underneath the whole time.
   const trailerVideoRef = useRef<HTMLVideoElement>(null);
   const [trailerDone, setTrailerDone] = useState(false);
   useEffect(() => { setTrailerDone(false); }, [plexDetailPath, tmdbId, season, episode, trailerUrl]);
@@ -137,6 +142,23 @@ const VideoPlayer = ({
       v.play().catch(() => { /* user gesture may be required */ });
     }
   }, [trailerActive, trailerUrl]);
+
+  // Page Play/Resume button — skip any trailer, then play or resume the title.
+  useEffect(() => {
+    if (!playToken) return;
+    setTrailerDone(true);
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = false;
+    v.play().catch(() => { /* ignore */ });
+  }, [playToken]);
+
+  // Report playback state upward (Play vs Resume, remaining time).
+  useEffect(() => {
+    onPlaybackState?.({ playing: isPlaying && !trailerActive, currentTime, duration });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPlaying, currentTime, duration, trailerActive]);
+
 
   const revealControls = useCallback(() => {
     setControlsVisible(true);
@@ -754,7 +776,7 @@ const VideoPlayer = ({
     <div
       ref={containerRef}
       onClick={revealControls}
-      className="group relative w-full aspect-video overflow-hidden bg-black select-none"
+      className="keep-dark group relative w-full aspect-video overflow-hidden bg-black select-none"
     >
       <video
         ref={videoRef}
@@ -767,7 +789,7 @@ const VideoPlayer = ({
         onClick={(e) => { e.stopPropagation(); revealControls(); }}
       />
 
-      {/* Trailer layer — sits on top of the main video until it ends or is skipped. */}
+      {/* Trailer layer — plays until the user taps Play on the page. */}
       {trailerActive && (
         <div className="absolute inset-0 z-[45] bg-black">
           <video
@@ -780,16 +802,9 @@ const VideoPlayer = ({
             onEnded={() => setTrailerDone(true)}
             onError={() => setTrailerDone(true)}
           />
-          <span className="absolute left-3 top-3 rounded bg-black/70 px-2 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-white/90">
+          <span className="absolute left-3 top-3 text-[10px] font-black uppercase tracking-[0.2em] text-white/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
             Trailer
           </span>
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); setTrailerDone(true); }}
-            className="absolute bottom-4 right-4 flex items-center gap-2 rounded-md bg-white px-4 py-2 text-sm font-black uppercase tracking-wide text-black shadow-lg transition hover:bg-white/90 active:scale-95"
-          >
-            <SkipForward className="h-4 w-4" /> Skip Trailer
-          </button>
         </div>
       )}
 
@@ -806,28 +821,12 @@ const VideoPlayer = ({
       />
 
 
-      <AnimatePresence>
-        {status === "loading" && (
-          <motion.div
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center overflow-hidden"
-          >
-            {posterUrl && (
-              <>
-                <img
-                  src={posterUrl}
-                  alt=""
-                  className="absolute inset-0 h-full w-full object-cover opacity-40 blur-md scale-110"
-                />
-                <div className="absolute inset-0 bg-black/30" />
-              </>
-            )}
-            <div className="relative">
-              <LoadingSpinner size="lg" variant="primary" />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Loading — clean thumbnail only, no blur, no dim, no spinner. */}
+      {status === "loading" && posterUrl && (
+        <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden bg-black">
+          <img src={posterUrl} alt="" className="h-full w-full object-cover" />
+        </div>
+      )}
 
       {/* Playback failures never take over the player — a transient toast is
           shown instead so the controls stay usable. */}
@@ -851,10 +850,10 @@ const VideoPlayer = ({
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); setMenuOpen((m) => (m === "season" ? null : "season")); revealControls(); }}
-            className="flex items-center gap-1.5 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
+            className={PILL}
             aria-label="Select season"
           >
-            <ListVideo className="h-3.5 w-3.5 text-primary" />
+            <ListVideo className="h-4 w-4" />
             <span className="text-xs font-bold">Season {season || seasons[0]}</span>
             <ChevronDown className={`h-3.5 w-3.5 transition-transform ${menuOpen === "season" ? "rotate-180" : ""}`} />
           </button>
@@ -869,12 +868,13 @@ const VideoPlayer = ({
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); setLocked((v) => !v); revealControls(); }}
-          className="flex items-center gap-1 rounded-lg bg-background/90 backdrop-blur-md px-2.5 py-1.5 text-foreground border border-border transition-colors hover:bg-secondary"
+          className={PILL}
           aria-label={locked ? "Unlock screen" : "Lock screen"}
         >
-          {locked ? <Lock className="h-3.5 w-3.5 text-primary" /> : <Unlock className="h-3.5 w-3.5" />}
+          {locked ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
           <span className="text-xs font-bold">{locked ? "Locked" : "Lock"}</span>
         </button>
+
       </div>
 
       {/* Season picker dropdown */}

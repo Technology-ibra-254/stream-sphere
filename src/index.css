@@ -212,6 +212,46 @@
     border-color: hsl(var(--primary)) !important;
   }
 }
+
+/* ---------------------------------------------------------------
+   Light mode: pages are white and hardcoded dark surfaces/text are
+   remapped so nothing stays invisible. The video player (.keep-dark)
+   is always cinematic dark and is excluded from every rule.
+   --------------------------------------------------------------- */
+html:not(.dark) body {
+  background: hsl(var(--background));
+}
+
+html:not(.dark) .bg-black:not(.keep-dark):not(.keep-dark *),
+html:not(.dark) .bg-black\/60:not(.keep-dark):not(.keep-dark *),
+html:not(.dark) .bg-black\/70:not(.keep-dark):not(.keep-dark *),
+html:not(.dark) .bg-black\/80:not(.keep-dark):not(.keep-dark *),
+html:not(.dark) .bg-black\/90:not(.keep-dark):not(.keep-dark *),
+html:not(.dark) .bg-neutral-900:not(.keep-dark):not(.keep-dark *),
+html:not(.dark) .bg-neutral-950:not(.keep-dark):not(.keep-dark *),
+html:not(.dark) .bg-zinc-900:not(.keep-dark):not(.keep-dark *) {
+  background-color: hsl(var(--background)) !important;
+}
+
+html:not(.dark) .text-white:not(.keep-dark *),
+html:not(.dark) .text-neutral-100:not(.keep-dark *),
+html:not(.dark) .text-neutral-200:not(.keep-dark *) {
+  color: hsl(var(--foreground)) !important;
+}
+
+html:not(.dark) .text-white\/70:not(.keep-dark *),
+html:not(.dark) .text-white\/60:not(.keep-dark *),
+html:not(.dark) .text-neutral-400:not(.keep-dark *),
+html:not(.dark) .text-neutral-500:not(.keep-dark *) {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+html:not(.dark) .border-white\/10:not(.keep-dark *),
+html:not(.dark) .border-white\/20:not(.keep-dark *) {
+  border-color: hsl(var(--border)) !important;
+}
+
+
   
 /* Red/white native video controls (Chromium/WebKit) */
 video::-webkit-media-controls-panel {

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Plus, Check, Star, Sparkles, ChevronDown, Play, Subtitles, Download as DownloadIcon, Info, ListVideo, Loader2 } from "lucide-react";
+import { ArrowLeft, Plus, Check, Star, Sparkles, ChevronDown, Play, Subtitles, Download as DownloadIcon, Info, ListVideo, Loader2, ThumbsUp, Volume2 } from "lucide-react";
 import TitleSocial from "@/components/TitleSocial";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import VideoPlayer from "@/components/VideoPlayer";
-import PlexRow from "@/components/PlexRow";
+import PlexCard from "@/components/PlexCard";
 import PlexCastRow from "@/components/PlexCastRow";
 import { Button } from "@/components/ui/button";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
@@ -232,6 +232,30 @@ const PlexWatch = ({ mediaType }: Props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nextEpisodeInfo]);
 
+  // Play / Resume button state — the player reports live playback back up here.
+  const [playToken, setPlayToken] = useState(0);
+  const [playback, setPlayback] = useState({ playing: false, currentTime: 0, duration: 0 });
+  useEffect(() => { setPlayToken(0); setPlayback({ playing: false, currentTime: 0, duration: 0 }); }, [detailPath, season, episode]);
+  const canResume = playback.currentTime > 5 && !playback.playing;
+  const watchedPct = playback.duration > 0 ? Math.min(100, (playback.currentTime / playback.duration) * 100) : 0;
+  const remainingLabel = playback.duration > 0
+    ? `${Math.max(0, Math.round((playback.duration - playback.currentTime) / 60))}m left`
+    : "";
+
+  const castNames = (details?.star || [])
+    .map((s) => s?.name)
+    .filter(Boolean)
+    .slice(0, 4)
+    .join(", ");
+  const directorName = (details?.star || [])
+    .filter((s) => /director/i.test(s?.character || ""))
+    .map((s) => s?.name)
+    .filter(Boolean)
+    .slice(0, 2)
+    .join(", ");
+
+
+
   return (
     <div className="relative min-h-screen bg-background">
       <AppPromoDialog />
@@ -252,6 +276,8 @@ const PlexWatch = ({ mediaType }: Props) => {
           nextEpisode={nextEpisodeInfo}
           onPlayNext={handlePlayNext}
           trailerUrl={trailerUrl}
+          playToken={playToken}
+          onPlaybackState={setPlayback}
           seasons={mediaType === "tv" ? seasons.map((s) => s.se) : undefined}
           onSelectSeason={(s) => openEpisode(s, 1)}
         />
@@ -265,32 +291,49 @@ const PlexWatch = ({ mediaType }: Props) => {
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
 
-        <h1 className="text-2xl sm:text-4xl font-black text-foreground mb-2 leading-tight">{title}</h1>
+        {/* Brand wordmark */}
+        <div className="text-[15px] font-black uppercase tracking-[0.22em] text-primary mb-1.5">
+          iBlix
+        </div>
+
+        <h1 className="text-[27px] sm:text-4xl font-black text-foreground mb-2 leading-tight">{title}</h1>
 
         {/* Netflix-style meta row */}
         <div className="flex items-center gap-2.5 text-[13px] font-bold text-muted-foreground flex-wrap mb-5">
-          {year && <span className="text-foreground/85">{year}</span>}
-          {mediaType === "tv" && <span className="text-foreground/85">S{season} · E{episode}</span>}
-          {mediaType === "movie" && runtimeMin ? <span className="text-foreground/85">{runtimeMin} min</span> : null}
+          <ThumbsUp className="h-5 w-5 text-foreground" />
+          {year && <span className="text-foreground">{year}</span>}
+          <span className="rounded-sm bg-secondary px-1.5 py-0.5 text-[11px] text-foreground">
+            {mediaType === "tv" ? "TV-14" : "PG-13"}
+          </span>
+          {mediaType === "tv" && <span className="text-foreground">S{season} · E{episode}</span>}
+          {mediaType === "movie" && runtimeMin ? (
+            <span className="text-foreground">
+              {Math.floor(runtimeMin / 60)}h {runtimeMin % 60}m
+            </span>
+          ) : null}
+          <span className="rounded-sm border border-border px-1.5 py-0.5 text-[10px] uppercase tracking-widest text-foreground">HD</span>
+          <Volume2 className="h-4 w-4" />
+          <Subtitles className="h-4 w-4" />
           {rating && (
-            <span className="inline-flex items-center gap-1 rounded bg-secondary px-1.5 py-0.5 text-foreground">
-              <Star className="h-3 w-3 fill-primary text-primary" /> {rating}
+            <span className="inline-flex items-center gap-1 text-foreground">
+              <Star className="h-3.5 w-3.5 fill-primary text-primary" /> {rating}
             </span>
           )}
-          <span className="rounded border border-border/70 px-1.5 py-0.5 text-[10px] uppercase tracking-widest">HD</span>
-          {item?.countryName && <span>{item.countryName}</span>}
         </div>
 
-        {/* Primary actions — stacked full-width like the reference */}
-        <div className="space-y-2.5 mb-6">
+        {/* Primary actions — stacked full-width like Netflix */}
+        <div className="space-y-2.5 mb-4">
           <Button
-            className="w-full h-12 gap-2 rounded-md bg-white text-black hover:bg-white/90 font-black uppercase tracking-wide text-[15px]"
-            onClick={() => window.scrollTo({ top: 0, behavior: scrollBehavior() })}
+            className="w-full h-12 gap-2 rounded-md bg-foreground text-background hover:bg-foreground/90 font-black text-[17px]"
+            onClick={() => {
+              setPlayToken((t) => t + 1);
+              window.scrollTo({ top: 0, behavior: scrollBehavior() });
+            }}
           >
-            <Play className="h-5 w-5 fill-black" /> Play
+            <Play className="h-5 w-5 fill-current" /> {canResume ? "Resume" : "Play"}
           </Button>
           <Button
-            className="w-full h-12 gap-2 rounded-md bg-secondary text-foreground hover:bg-secondary/80 font-black uppercase tracking-wide text-[15px]"
+            className="w-full h-12 gap-2 rounded-md bg-secondary text-foreground hover:bg-secondary/80 font-black text-[17px]"
             onClick={() => {
               setTab("downloads");
               requestAnimationFrame(() =>
@@ -302,8 +345,20 @@ const PlexWatch = ({ mediaType }: Props) => {
           </Button>
         </div>
 
+        {/* Watch progress + remaining */}
+        {watchedPct > 0 && (
+          <div className="flex items-center gap-3 mb-5">
+            <div className="h-[3px] flex-1 rounded-full bg-muted overflow-hidden">
+              <div className="h-full bg-primary" style={{ width: `${watchedPct}%` }} />
+            </div>
+            <span className="text-xs font-bold text-muted-foreground whitespace-nowrap">
+              {remainingLabel}
+            </span>
+          </div>
+        )}
+
         {/* Secondary actions */}
-        <div className="flex items-center gap-8 mb-7 pl-1">
+        <div className="flex items-center gap-8 mb-6 pl-1">
           <button
             onClick={() => toggle({
               id: tmdbLikeId,
@@ -325,12 +380,24 @@ const PlexWatch = ({ mediaType }: Props) => {
           </button>
         </div>
 
-        {/* Synopsis preview */}
+        {/* Synopsis + cast/director like the reference */}
         {description && (
-          <p className="mb-7 max-w-3xl text-sm leading-relaxed text-foreground/85 line-clamp-4">
+          <p className="mb-3 max-w-3xl text-[15px] leading-relaxed text-foreground">
             {description}
           </p>
         )}
+        {castNames && (
+          <p className="mb-1 text-sm text-muted-foreground">
+            <span className="text-muted-foreground">Cast: </span>{castNames}
+          </p>
+        )}
+        {directorName && (
+          <p className="mb-7 text-sm text-muted-foreground">
+            <span className="text-muted-foreground">Director: </span>{directorName}
+          </p>
+        )}
+
+
 
 
         {/* Tabs — Netflix-style row: Episodes (TV only) · Subtitles · Details */}
@@ -484,19 +551,22 @@ const PlexWatch = ({ mediaType }: Props) => {
             {/* Likes & comments */}
             <TitleSocial detailPath={detailPath} mediaType={mediaType} title={title} />
 
-            {/* Recommended — endless scroll */}
+            {/* Recommended — vertical grid, endless downward scroll */}
             {recItems.length > 0 && (
-              <div className="-mx-4 sm:-mx-6">
-                <PlexRow
-                  title="Recommended For You"
-                  icon={<Sparkles className="h-5 w-5 text-primary" />}
-                  items={recItems}
-                  isLoading={similarQ.isLoading && recItems.length === 0}
-                />
+              <div className="mt-10">
+                <h3 className="mb-4 flex items-center gap-2 text-lg sm:text-xl font-black tracking-tight text-foreground">
+                  <Sparkles className="h-5 w-5 text-primary" /> Recommended For You
+                </h3>
+                <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
+                  {recItems.map((r) => (
+                    <PlexCard key={r.detailPath} item={r} />
+                  ))}
+                </div>
                 <div ref={recSentinelRef} className="h-14 flex items-center justify-center">
                   {similarQ.isFetching && <Loader2 className="h-5 w-5 animate-spin text-primary" />}
                 </div>
               </div>
+
             )}
           </section>
 
