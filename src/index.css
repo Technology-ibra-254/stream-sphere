@@ -222,37 +222,35 @@ html:not(.dark) body {
   background: hsl(var(--background));
 }
 
-html:not(.dark) *:not(.keep-dark):not(.keep-dark *) {
-  &.bg-black,
-  &.bg-black\/60,
-  &.bg-black\/70,
-  &.bg-black\/80,
-  &.bg-black\/90,
-  &.bg-neutral-900,
-  &.bg-neutral-950,
-  &.bg-zinc-900,
-  &.bg-\[\#141414\] {
-    background-color: hsl(var(--background)) !important;
-  }
-
-  &.text-white,
-  &.text-neutral-100,
-  &.text-neutral-200 {
-    color: hsl(var(--foreground)) !important;
-  }
-
-  &.text-white\/70,
-  &.text-white\/60,
-  &.text-neutral-400,
-  &.text-neutral-500 {
-    color: hsl(var(--muted-foreground)) !important;
-  }
-
-  &.border-white\/10,
-  &.border-white\/20 {
-    border-color: hsl(var(--border)) !important;
-  }
+html:not(.dark) .bg-black:not(.keep-dark):not(.keep-dark *),
+html:not(.dark) .bg-black\/60:not(.keep-dark):not(.keep-dark *),
+html:not(.dark) .bg-black\/70:not(.keep-dark):not(.keep-dark *),
+html:not(.dark) .bg-black\/80:not(.keep-dark):not(.keep-dark *),
+html:not(.dark) .bg-black\/90:not(.keep-dark):not(.keep-dark *),
+html:not(.dark) .bg-neutral-900:not(.keep-dark):not(.keep-dark *),
+html:not(.dark) .bg-neutral-950:not(.keep-dark):not(.keep-dark *),
+html:not(.dark) .bg-zinc-900:not(.keep-dark):not(.keep-dark *) {
+  background-color: hsl(var(--background)) !important;
 }
+
+html:not(.dark) .text-white:not(.keep-dark *),
+html:not(.dark) .text-neutral-100:not(.keep-dark *),
+html:not(.dark) .text-neutral-200:not(.keep-dark *) {
+  color: hsl(var(--foreground)) !important;
+}
+
+html:not(.dark) .text-white\/70:not(.keep-dark *),
+html:not(.dark) .text-white\/60:not(.keep-dark *),
+html:not(.dark) .text-neutral-400:not(.keep-dark *),
+html:not(.dark) .text-neutral-500:not(.keep-dark *) {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+html:not(.dark) .border-white\/10:not(.keep-dark *),
+html:not(.dark) .border-white\/20:not(.keep-dark *) {
+  border-color: hsl(var(--border)) !important;
+}
+
 
   
 /* Red/white native video controls (Chromium/WebKit) */
