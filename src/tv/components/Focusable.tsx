@@ -1,11 +1,12 @@
 import {
-import { scrollBehavior } from "@/lib/scroll";
   forwardRef,
   ButtonHTMLAttributes,
   HTMLAttributes,
   useEffect,
   useRef,
 } from "react";
+import { scrollBehavior } from "@/lib/scroll";
+
 
 const FOCUSABLE_SELECTOR =
   '.tv-focusable:not([disabled]):not([aria-hidden="true"]), input.tv-focusable, [data-tv-focusable="true"]';
