@@ -4,7 +4,7 @@ import { Star, Download, Check } from "lucide-react";
 import { posterUrl, type Movie } from "@/lib/tmdb";
 import { DownloadSheet } from "@/components/DownloadSheet";
 import { useDownloads } from "@/hooks/use-downloads";
-import { getNetworkBadge } from "@/lib/network-badge";
+import { useNetworkLogo } from "@/hooks/use-network-logo";
 
 
 interface MovieCardProps {
@@ -22,7 +22,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
   const isTV = movie.media_type === "tv" || (!!movie.name && !movie.title);
   const detailPath = isTV ? `/series/${movie.id}` : `/movie/${movie.id}`;
   const poster = posterUrl(movie.poster_path);
-  const network = getNetworkBadge(title);
+  const { logoUrl, fallback: network } = useNetworkLogo(title, isTV);
 
 
   const isDownloaded = useMemo(
@@ -53,8 +53,12 @@ const MovieCard = ({ movie }: MovieCardProps) => {
             {movie.vote_average.toFixed(1)}
           </div>
 
-          {/* Original network badge */}
-          {network && (
+          {/* Original network / studio logo */}
+          {logoUrl ? (
+            <span className="absolute top-2 right-2 z-30 flex h-8 w-8 items-center justify-center rounded-md bg-white/90 p-1 ring-1 ring-black/10 shadow">
+              <img src={logoUrl} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
+            </span>
+          ) : network ? (
             <span
               className={`keep-dark absolute top-2 right-2 z-30 flex h-8 min-w-8 items-center justify-center rounded-md px-2 ${network.bg} ring-1 ring-white/20 text-[11px] ${network.font}`}
               style={{ color: network.color }}
@@ -63,7 +67,8 @@ const MovieCard = ({ movie }: MovieCardProps) => {
             >
               {network.mark}
             </span>
-          )}
+          ) : null}
+
 
 
           {/* Permanent gradient at bottom for legibility */}
