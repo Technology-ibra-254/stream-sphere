@@ -460,12 +460,12 @@ body.iblix-pip-active #root { padding: 0 !important; }
 /* Player controls inside fullscreen still need to dodge the notch, which
    moves to the left or right edge depending on rotation direction. */
 :fullscreen [data-player-chrome],
-.iblix-fullscreen-chrome {
-  padding-top: var(--safe-top);
-  padding-bottom: var(--safe-bottom);
-  padding-left: var(--safe-left);
-  padding-right: var(--safe-right);
-  box-sizing: border-box;
+:-webkit-full-screen [data-player-chrome],
+.iblix-immersive [data-player-chrome] {
+  margin-top: var(--safe-top);
+  margin-bottom: var(--safe-bottom);
+  margin-left: var(--safe-left);
+  margin-right: var(--safe-right);
 }
 
 /* Fixed bars are viewport-anchored, so they need their own inset padding.
