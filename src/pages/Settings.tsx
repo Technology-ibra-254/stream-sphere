@@ -11,7 +11,6 @@ import { TermsClipboardIcon } from "@/components/icons/TermsClipboardIcon";
 import BottomNav from "@/components/BottomNav";
 import UpdateDialog from "@/components/UpdateDialog";
 import { useInstalledApp } from "@/hooks/use-installed-app";
-import { useTheme } from "@/contexts/ThemeContext";
 import { openUrl } from "@/lib/open-url";
 import {
   canCheckForNativeUpdates,
@@ -56,7 +55,6 @@ const SETTINGS_SECTIONS = [
 const Settings = () => {
   const navigate = useNavigate();
   const isInstalledApp = useInstalledApp();
-  const { theme, toggleTheme } = useTheme();
 
 
   const [toggles, setToggles] = useState<Record<string, boolean>>({
