@@ -1261,6 +1261,10 @@ const VideoPlayer = ({
               type="button"
               onClick={async (e) => {
                 e.stopPropagation();
+                if (Capacitor.isNativePlatform()) {
+                  await toggleNativePip();
+                  return;
+                }
                 const v = videoRef.current;
                 if (!v) return;
                 try {
