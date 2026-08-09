@@ -316,3 +316,14 @@ html, body, #root {
 [data-radix-collection-item][role="tab"] {
   border-radius: 0.5rem !important;
 }
+
+/* No sharp-cornered tab-like controls anywhere. */
+button.rounded-none,
+a.rounded-none,
+button.rounded-sm,
+a.rounded-sm,
+[role="tab"].rounded-none,
+[role="tab"].rounded-sm {
+  border-radius: 0.5rem !important;
+}
+
