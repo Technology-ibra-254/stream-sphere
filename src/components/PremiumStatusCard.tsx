@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Crown, Sparkles, Clock, Calendar, BadgeCheck, ShieldOff } from "lucide-react";
+import { Crown, Sparkles, Calendar, BadgeCheck, ShieldOff, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSubscription } from "@/hooks/use-subscription";
 import { planLabel, getPlan, formatMoney, type PlanId } from "@/lib/pricing";
@@ -68,75 +68,77 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="relative mb-6 rounded-2xl overflow-hidden border border-border bg-secondary"
-    >
-      <div
-        className="h-1"
-        style={{ background: "linear-gradient(90deg, hsl(357 74% 50%), hsl(357 74% 42%))" }}
-      />
-      <div className="p-4">
-        <div className="flex items-center gap-3 mb-3">
-          <div
-            className="keep-white h-10 w-10 rounded-xl flex items-center justify-center"
-            style={{ background: isPremium
-              ? "linear-gradient(135deg, hsl(357 74% 50%), hsl(357 74% 42%))"
-              : "rgba(255,255,255,0.08)" }}
-          >
-            {isPremium
-              ? <Crown className="h-5 w-5 text-white" strokeWidth={2.4} />
-              : <Sparkles className="h-5 w-5 text-muted-foreground" strokeWidth={2.4} />
-            }
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-bold">Membership</p>
-            <p className="text-base font-black text-foreground truncate">{planLabel(planId)}</p>
-          </div>
-          <span
-            className={`text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-md ${
-              isPremium ? "bg-green-500/15 text-green-600 dark:text-green-400" : "bg-muted text-muted-foreground"
-            }`}
-          >
-            {isPremium ? "Active" : "Inactive"}
-          </span>
+    <div className="mb-6 rounded-[3px] border border-white/10 bg-neutral-900 overflow-hidden">
+      {/* Header row */}
+      <div className="flex items-center gap-3 px-4 pt-4">
+        <div className={`h-9 w-9 rounded-[3px] flex items-center justify-center ${isPremium ? "bg-primary" : "bg-white/10"}`}>
+          {isPremium
+            ? <Crown className="h-[18px] w-[18px] text-white" strokeWidth={2} />
+            : <Sparkles className="h-[18px] w-[18px] text-white/60" strokeWidth={2} />}
         </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-[10px] uppercase tracking-[0.18em] text-white/40 font-bold">Your plan</p>
+          <p className="text-[16px] font-bold text-white truncate">{planLabel(planId)}</p>
+        </div>
+        <span
+          className={`text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-[3px] ${
+            isPremium ? "bg-primary text-white" : "bg-white/10 text-white/60"
+          }`}
+        >
+          {isPremium ? "Active" : "Inactive"}
+        </span>
+      </div>
 
-        {isPremium && (
-          <>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
-              <Meta icon={Calendar} label="Started" value={fmtDate(startedAt)} />
-              <Meta icon={Clock} label="Renews" value={fmtDate(expiry)} />
-              <Meta icon={Sparkles} label="Days left" value={String(daysRemaining)} />
-              <Meta icon={ShieldOff} label="Ads" value="Disabled" />
+      {isPremium ? (
+        <div className="px-4 pt-4">
+          {/* Renewal + days left */}
+          <div className="flex items-end justify-between">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-white/40 font-bold">Renews on</p>
+              <p className="text-[14px] font-semibold text-white mt-0.5">{fmtDate(expiry)}</p>
             </div>
+            <p className="text-[12px] text-white/50">{daysRemaining} days left</p>
+          </div>
+
+          <div className="mt-2.5 h-[3px] w-full bg-white/15 overflow-hidden rounded-full">
+            <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
+          </div>
+
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-white/45">
+            <span className="inline-flex items-center gap-1"><Calendar className="h-3 w-3" /> Started {fmtDate(startedAt)}</span>
             {planData && (
-              <p className="text-[11px] text-muted-foreground mb-2">
-                Paid <span className="text-foreground font-bold">{formatMoney(planData.priceKes, "KES")}</span> · Access for {planData.durationDays} days · No auto-renew
-              </p>
+              <span className="inline-flex items-center gap-1"><BadgeCheck className="h-3 w-3" /> {formatMoney(planData.priceKes, "KES")} · {planData.durationDays} days</span>
             )}
-            <div className="h-1.5 rounded-full bg-muted overflow-hidden mb-3">
-              <div
-                className="h-full"
-                style={{
-                  width: `${pct}%`,
-                  background: "linear-gradient(90deg, hsl(357 74% 50%), hsl(357 74% 42%))",
-                }}
-              />
-            </div>
-          </>
-        )}
+            <span className="inline-flex items-center gap-1"><ShieldOff className="h-3 w-3" /> Ads disabled</span>
+          </div>
+          <p className="mt-2 text-[11px] text-white/35">No auto-renew — we'll remind you before it ends.</p>
+        </div>
+      ) : (
+        <div className="px-4 pt-3">
+          <p className="text-[13px] text-white/60 leading-snug">
+            Upgrade to watch ad-free in 1080p and download titles to watch offline.
+          </p>
+        </div>
+      )}
 
+      <div className="p-4 pt-4 flex gap-2">
         <button
           onClick={() => navigate("/premium")}
-          className="keep-white w-full h-10 rounded-xl font-bold text-white text-sm"
-          style={{ background: "linear-gradient(90deg, hsl(357 74% 50%), hsl(357 74% 42%))" }}
+          className="flex-1 h-10 rounded-[3px] bg-primary text-white text-[14px] font-bold active:opacity-90 inline-flex items-center justify-center gap-1.5"
         >
-          {isPremium ? "Renew Subscription" : "Upgrade to Premium"}
+          {isPremium ? "Renew Plan" : "Upgrade to Premium"}
+          <ChevronRight className="h-4 w-4" />
         </button>
+        {isPremium && (
+          <button
+            onClick={() => navigate("/premium")}
+            className="h-10 px-4 rounded-[3px] border border-white/25 text-[13px] font-semibold text-white/85 active:bg-white/10"
+          >
+            Change
+          </button>
+        )}
       </div>
-    </motion.div>
+    </div>
   );
 };
 
