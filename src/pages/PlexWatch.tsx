@@ -621,7 +621,7 @@ const TabButton = ({ active, onClick, icon, label, accent }: TabButtonProps) => 
   <button
     type="button"
     onClick={onClick}
-    className={`relative flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-black uppercase tracking-wide transition-colors whitespace-nowrap ${
+    className={`relative flex items-center gap-2 px-4 py-3 rounded-[2px] text-sm font-black uppercase tracking-wide transition-colors whitespace-nowrap ${
       active
         ? accent
           ? "text-primary"

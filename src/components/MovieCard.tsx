@@ -90,7 +90,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); setShowDownload(true); }}
-          className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-md bg-secondary/70 py-1.5 text-[11px] font-black uppercase tracking-wide text-foreground/80 transition-colors hover:bg-primary hover:text-primary-foreground"
+          className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-[2px] bg-secondary/70 py-1.5 text-[11px] font-black uppercase tracking-wide text-foreground/80 transition-colors hover:bg-primary hover:text-primary-foreground"
         >
           {isDownloaded ? <Check className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
           {isDownloaded ? "Downloaded" : "Download"}
