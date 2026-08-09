@@ -64,9 +64,10 @@ const Premium = () => {
           <h1 className="relative z-10 text-2xl sm:text-4xl font-black leading-[1.15] text-white keep-white">
             Download once.<br />Watch anywhere,<br />offline.
           </h1>
-          <p className="relative z-10 mt-3 text-sm text-white/80 keep-white max-w-md">
+          <p className="relative z-10 mt-3 text-sm font-semibold text-white/95 keep-white max-w-md">
             Streaming is free for everyone. Premium unlocks unlimited downloads and full offline playback.
           </p>
+
           {active && (
             <div className="relative z-10 mt-5 inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-black/25">
               <Check className="h-4 w-4 text-white keep-white" strokeWidth={3} />
@@ -171,20 +172,21 @@ const PlanCard = ({ plan, onSelect, current }: {
         </span>
       )}
       <div className="min-w-0">
-        <p className={`text-[11px] font-black uppercase tracking-widest ${highlight ? "text-white/80 keep-white" : "text-muted-foreground"}`}>
+        <p className={`text-[11px] font-black uppercase tracking-widest ${highlight ? "text-white/90 keep-white" : "text-muted-foreground"}`}>
           {plan.label}
         </p>
         <p className={`text-lg font-black ${highlight ? "text-white keep-white" : "text-foreground"}`}>
           {formatMoney(plan.priceKes, "KES")}
           {usd && (
-            <span className={`text-xs font-bold ml-1.5 ${highlight ? "text-white/70 keep-white" : "text-white/50"}`}>
+            <span className={`text-xs font-bold ml-1.5 ${highlight ? "text-white/90 keep-white" : "text-muted-foreground"}`}>
               ~{usd}
             </span>
           )}
         </p>
-        <p className={`text-[11px] font-bold ${highlight ? "text-white/70 keep-white" : "text-muted-foreground"}`}>
+        <p className={`text-[11px] font-bold ${highlight ? "text-white/90 keep-white" : "text-muted-foreground"}`}>
           {plan.tagline} · {plan.durationDays}d
         </p>
+
       </div>
       <button
         onClick={onSelect}
