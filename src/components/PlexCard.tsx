@@ -22,11 +22,9 @@ const PlexCard = ({ item }: Props) => {
     <>
       <div
         onClick={() => navigate(to, { state: { item } })}
-        className="group relative flex-shrink-0 w-[150px] sm:w-[170px] cursor-pointer [perspective:1000px] [.grid_&]:w-full"
+        className="group relative flex-shrink-0 w-[150px] sm:w-[170px] cursor-pointer [.grid_&]:w-full"
       >
-        <div className="relative overflow-hidden rounded-xl aspect-[2/3] bg-secondary shadow-lg ring-1 ring-border/50 transition-[transform,box-shadow,filter] duration-300 ease-out will-change-transform [transform-style:preserve-3d] group-hover:ring-primary/60 group-hover:shadow-2xl group-hover:shadow-primary/25 group-hover:[transform:perspective(1000px)_rotateX(6deg)_rotateY(-6deg)_translateY(-6px)_scale(1.04)] group-active:[transform:perspective(1000px)_rotateX(3deg)_scale(0.97)] group-active:duration-150">
-          {/* Glare sweep — sells the 3D tilt on hover/press */}
-          <div className="pointer-events-none absolute -inset-x-1/2 inset-y-0 z-30 -translate-x-full skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 transition-all duration-700 group-hover:translate-x-full group-hover:opacity-100" />
+        <div className="relative overflow-hidden rounded-xl aspect-[2/3] bg-secondary shadow-lg ring-1 ring-border/50 transition-[box-shadow] duration-200 ease-out group-hover:ring-primary/60 group-hover:shadow-xl">
 
           {/* Shimmer skeleton shown until poster paints */}
           {(!item.imageUrl || !imgLoaded) && (
