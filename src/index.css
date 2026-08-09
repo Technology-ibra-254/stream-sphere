@@ -6,44 +6,44 @@
 
 @layer base {
   :root, .dark {
-    --background: 0 0% 0%;
+    --background: 215 38% 9%;
     --foreground: 0 0% 96%;
 
-    --card: 0 0% 4%;
+    --card: 215 34% 12%;
     --card-foreground: 0 0% 96%;
 
-    --popover: 0 0% 4%;
+    --popover: 215 34% 12%;
     --popover-foreground: 0 0% 96%;
 
     --primary: 357 74% 42%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 8%;
+    --secondary: 215 32% 15%;
     --secondary-foreground: 0 0% 96%;
 
-    --muted: 0 0% 8%;
+    --muted: 215 32% 15%;
     --muted-foreground: 0 0% 62%;
 
-    --accent: 0 0% 12%;
+    --accent: 215 30% 19%;
     --accent-foreground: 0 0% 96%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 14%;
-    --input: 0 0% 14%;
+    --border: 215 28% 20%;
+    --input: 215 28% 20%;
     --ring: 357 74% 42%;
 
-    --sidebar-background: 0 0% 0%;
+    --sidebar-background: 215 40% 7%;
     --sidebar-foreground: 0 0% 96%;
     --sidebar-primary: 357 74% 42%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 10%;
+    --sidebar-accent: 215 32% 16%;
     --sidebar-accent-foreground: 0 0% 96%;
-    --sidebar-border: 0 0% 14%;
+    --sidebar-border: 215 28% 20%;
     --sidebar-ring: 357 74% 42%;
 
-    --gradient-dark: linear-gradient(180deg, hsl(0 0% 0%) 0%, hsl(0 0% 4%) 100%);
+    --gradient-dark: linear-gradient(180deg, hsl(215 38% 9%) 0%, hsl(215 34% 12%) 100%);
     --shadow-cinematic: 0 20px 60px -15px hsl(0 0% 0% / 0.6);
   }
 
@@ -296,18 +296,17 @@ svg[class*="lucide-"] {
 }
 
 /* ---------------------------------------------------------------
-   Pure dark surfaces: page-level neutral backgrounds render pure
-   black. Cards, chips and images keep their own styling.
+   Page-level neutral backgrounds render the deep navy brand base. Cards, chips and images keep their own styling.
    --------------------------------------------------------------- */
 html, body, #root {
-  background-color: #000 !important;
+  background-color: hsl(215 38% 9%) !important;
 }
 
 .page-surface,
 .min-h-screen.bg-neutral-900,
 .min-h-screen.bg-neutral-950,
 .min-h-screen.bg-background {
-  background-color: #000 !important;
+  background-color: hsl(215 38% 9%) !important;
 }
 
 /* Tabs always render with soft, curved corners. */
