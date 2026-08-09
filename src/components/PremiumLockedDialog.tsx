@@ -35,7 +35,7 @@ export const PremiumLockedDialog = ({ open, onClose }: Props) => {
             transition={{ type: "spring", stiffness: 380, damping: 32 }}
             className="fixed left-1/2 top-1/2 z-[91] w-[92%] max-w-md -translate-x-1/2 -translate-y-1/2"
           >
-            <div className="page-surface relative overflow-hidden rounded-3xl bg-neutral-900 border border-white/10 shadow-2xl">
+            <div className="page-surface relative overflow-hidden rounded-[3px] bg-neutral-900 border border-white/10 shadow-2xl">
               <div
                 className="h-1.5 w-full"
                 style={{ background: "linear-gradient(90deg, hsl(357 74% 50%), hsl(357 74% 42%))" }}

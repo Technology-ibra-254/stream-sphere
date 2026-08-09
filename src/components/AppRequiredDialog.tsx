@@ -37,7 +37,7 @@ export const AppRequiredDialog = ({ open, onClose }: Props) => {
             transition={{ type: "spring", stiffness: 380, damping: 32 }}
             className="fixed left-1/2 top-1/2 z-[91] w-[92%] max-w-md max-h-[88vh] overflow-y-auto -translate-x-1/2 -translate-y-1/2"
           >
-            <div className="page-surface relative overflow-hidden rounded-3xl bg-neutral-950 border border-white/10 shadow-2xl">
+            <div className="page-surface relative overflow-hidden rounded-[3px] bg-neutral-950 border border-white/10 shadow-2xl">
               <div className="h-1.5 w-full bg-primary" />
               <button
                 onClick={onClose}

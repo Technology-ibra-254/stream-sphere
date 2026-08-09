@@ -1070,7 +1070,7 @@ const VideoPlayer = ({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="absolute bottom-16 right-3 sm:bottom-20 sm:right-6 z-50 w-[min(92%,360px)] rounded-lg bg-black/85 border border-white/10 shadow-2xl overflow-hidden"
+            className="absolute bottom-16 right-3 sm:bottom-20 sm:right-6 z-50 w-[min(92%,360px)] rounded-[3px] bg-black/85 border border-white/10 shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex gap-3 p-3">

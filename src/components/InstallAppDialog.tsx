@@ -89,7 +89,7 @@ export const InstallDialogProvider = ({ children }: { children: ReactNode }) => 
               transition={{ type: "spring", stiffness: 400, damping: 30 }}
               className="fixed inset-x-4 top-1/2 -translate-y-1/2 z-50 mx-auto max-w-sm"
             >
-              <div className="rounded-2xl bg-card border border-border p-6 shadow-2xl relative">
+              <div className="rounded-[3px] bg-card border border-border p-6 shadow-2xl relative">
                 <button
                   onClick={close}
                   className="absolute top-3 right-3 text-muted-foreground hover:text-foreground transition-colors"
