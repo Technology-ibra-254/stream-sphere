@@ -109,13 +109,13 @@ const Navbar = () => {
 
   return (
     <>
-
-      <nav className={`fixed top-0 left-0 right-0 z-50 border-b transition-all duration-300 ${scrolled ? "bg-background/30 border-border/20" : "bg-transparent border-transparent"}`}>
+      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-background/95" : "bg-transparent"}`}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex h-14 items-center gap-3">
-            <Link to="/" className="flex flex-col leading-none flex-shrink-0">
-              <span className="logo-red text-2xl font-black tracking-tight leading-none">iBlix</span>
-              <span className="text-white/60 text-[10px] font-bold tracking-wide leading-none mt-0.5">movie streams</span>
+            <Link to="/" className="flex-shrink-0">
+              <span className="text-foreground text-[26px] font-black tracking-tight leading-none">
+                For {displayName}.
+              </span>
             </Link>
 
             <div className="flex-1" />
@@ -126,123 +126,108 @@ const Navbar = () => {
                   {link.label}
                 </Link>
               ))}
-              <button
-                onClick={() => navigate("/categories")}
-                className="flex items-center gap-1 text-sm font-bold text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Categories <ChevronDown className="h-4 w-4" />
-              </button>
             </div>
 
+            <button
+              onClick={() => navigate("/link")}
+              aria-label="Cast to TV"
+              className="h-9 w-9 flex items-center justify-center text-foreground/90 hover:text-foreground flex-shrink-0"
+            >
+              <Cast className="h-[22px] w-[22px]" strokeWidth={2.2} />
+            </button>
 
-            {/* Netflix-style search — only on Home. Icon collapses to expanding input. */}
-            {isHome && (
-              <div className="flex items-center flex-shrink-0">
-                <AnimatePresence initial={false} mode="wait">
-                  {searchOpen ? (
-                    <motion.form
-                      key="search-input"
-                      onSubmit={handleSearch}
-                      initial={{ width: 40, opacity: 0 }}
-                      animate={{ width: 240, opacity: 1 }}
-                      exit={{ width: 40, opacity: 0 }}
-                      transition={{ duration: 0.25, ease: "easeOut" }}
-                      className="relative overflow-hidden"
+            <div className="flex items-center flex-shrink-0">
+              <AnimatePresence initial={false} mode="wait">
+                {searchOpen ? (
+                  <motion.form
+                    key="search-input"
+                    onSubmit={handleSearch}
+                    initial={{ width: 40, opacity: 0 }}
+                    animate={{ width: 200, opacity: 1 }}
+                    exit={{ width: 40, opacity: 0 }}
+                    transition={{ duration: 0.25, ease: "easeOut" }}
+                    className="relative overflow-hidden"
+                  >
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/70" />
+                    <input
+                      ref={inputRef}
+                      autoFocus
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onBlur={() => { if (!searchQuery) setSearchOpen(false); }}
+                      placeholder={SEARCH_PLACEHOLDERS[placeholderIndex]}
+                      className="w-full h-9 bg-black/70 border border-white/40 pl-9 pr-9 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-white"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => { setSearchQuery(""); setSearchOpen(false); }}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-white/70 hover:text-white"
+                      aria-label="Close search"
                     >
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/70" />
-                      <input
-                        ref={inputRef}
-                        autoFocus
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        onBlur={() => { if (!searchQuery) setSearchOpen(false); }}
-                        placeholder={SEARCH_PLACEHOLDERS[placeholderIndex]}
-                        className="w-full h-9 bg-black/70 border border-white/40 pl-9 pr-9 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-white"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => { setSearchQuery(""); setSearchOpen(false); }}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-white/70 hover:text-white"
-                        aria-label="Close search"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </motion.form>
-                  ) : (
-                    <motion.button
-                      key="search-btn"
-                      onClick={() => setSearchOpen(true)}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      className="h-9 w-9 flex items-center justify-center text-foreground/90 hover:text-foreground"
-                      aria-label="Open search"
-                    >
-                      <Search className="h-5 w-5" strokeWidth={2.4} />
-                    </motion.button>
-                  )}
-                </AnimatePresence>
-              </div>
-            )}
-
-            <div className="flex items-center gap-2 flex-shrink-0">
-              <button
-                onClick={() => navigate(user ? "/me" : "/profile")}
-                aria-label="Profile"
-                className="h-9 w-9 rounded-full overflow-hidden ring-2 ring-white/20 hover:ring-primary/70 transition-all bg-neutral-800 flex items-center justify-center"
-              >
-                {avatarUrl ? (
-                  <img src={avatarUrl} alt={displayName} className="h-full w-full object-cover" />
+                      <X className="h-4 w-4" />
+                    </button>
+                  </motion.form>
                 ) : (
-                  <UserIcon className="h-4 w-4 text-white/80" />
+                  <motion.button
+                    key="search-btn"
+                    onClick={() => setSearchOpen(true)}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="h-9 w-9 flex items-center justify-center text-foreground/90 hover:text-foreground"
+                    aria-label="Open search"
+                  >
+                    <Search className="h-[22px] w-[22px]" strokeWidth={2.4} />
+                  </motion.button>
                 )}
-              </button>
+              </AnimatePresence>
             </div>
+
+            <button
+              onClick={() => navigate(user ? "/me" : "/profile")}
+              aria-label="Profile"
+              className="h-8 w-8 rounded-md overflow-hidden bg-sky-700 flex items-center justify-center flex-shrink-0"
+            >
+              {avatarUrl ? (
+                <img src={avatarUrl} alt={displayName} className="h-full w-full object-cover" />
+              ) : (
+                <UserIcon className="h-4 w-4 text-white/90" />
+              )}
+            </button>
           </div>
 
-          {/* Mobile tab bar: Home / Movies / Series / Trending / Popular */}
+          {/* Pill chips: Series / Films / Categories */}
           {(isHome || location.pathname.startsWith("/browse")) && (
-            <div className="md:hidden flex items-center gap-5 overflow-x-auto scrollbar-hide -mx-4 px-4 pb-2 pt-0.5">
-              {NAV_LINKS.map((link) => {
+            <div className="md:hidden flex items-center gap-2.5 overflow-x-auto scrollbar-hide -mx-4 px-4 pb-3 pt-0.5">
+              {PILL_LINKS.map((link) => {
                 const active = link.match(location.pathname, location.search);
                 return (
                   <Link
                     key={link.to}
                     to={link.to}
-                    className="relative flex-shrink-0 pb-1.5 focus:outline-none"
+                    className={`flex-shrink-0 rounded-full border px-5 py-1.5 text-[15px] font-semibold transition-colors ${
+                      active
+                        ? "border-foreground/70 bg-foreground/10 text-foreground"
+                        : "border-foreground/25 text-foreground/90"
+                    }`}
                   >
-                    <span
-                      className={`text-[15px] tracking-tight transition-colors ${
-                        active
-                          ? "text-white font-extrabold"
-                          : "text-neutral-400 font-bold"
-                      }`}
-                    >
-                      {link.label}
-                    </span>
-                    {active && (
-                      <motion.span
-                        layoutId="nav-tab-underline"
-                        className="absolute left-0 right-0 -bottom-0.5 h-[3px] rounded-full bg-white"
-                        transition={{ type: "spring", stiffness: 500, damping: 40 }}
-                      />
-                    )}
+                    {link.label}
                   </Link>
                 );
               })}
               <button
                 onClick={() => navigate("/categories")}
-                className="relative flex-shrink-0 pb-1.5 focus:outline-none flex items-center gap-1 text-[15px] font-bold tracking-tight text-neutral-400 hover:text-white transition-colors"
+                className="flex-shrink-0 flex items-center gap-1.5 rounded-full border border-foreground/25 px-5 py-1.5 text-[15px] font-semibold text-foreground/90"
               >
-                Categories <ChevronDown className="h-4 w-4" />
+                Categories <ChevronDown className="h-[18px] w-[18px]" />
               </button>
             </div>
-
           )}
         </div>
       </nav>
     </>
   );
 };
+
 
 export default Navbar;
