@@ -31,7 +31,7 @@ const DownloadAppBanner = () => {
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-black/85 px-3 pb-4 sm:pb-0">
-      <div className="relative w-full max-w-sm max-h-[88vh] overflow-y-auto rounded-2xl border border-white/10 bg-neutral-950 p-5 shadow-[0_20px_60px_-10px_rgba(229,9,20,0.45)]">
+      <div className="page-surface relative w-full max-w-sm max-h-[88vh] overflow-y-auto rounded-2xl border border-white/10 bg-neutral-950 p-5 shadow-[0_20px_60px_-10px_rgba(229,9,20,0.45)]">
         <button
           onClick={close}
           className="absolute right-3 top-3 rounded-full p-1.5 text-white/60 hover:text-white hover:bg-white/10"
