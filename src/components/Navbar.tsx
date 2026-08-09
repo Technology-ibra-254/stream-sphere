@@ -320,10 +320,15 @@ const Navbar = () => {
                   <Link
                     to="/categories"
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold text-foreground/90 hover:bg-foreground/5"
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold transition-colors ${
+                      location.pathname === "/categories"
+                        ? "bg-foreground/10 text-foreground"
+                        : "text-foreground/90 hover:bg-foreground/5"
+                    }`}
                   >
-                    <Layers className="h-5 w-5 text-foreground/70" />
+                    <Layers className={`h-5 w-5 ${location.pathname === "/categories" ? "text-brand" : "text-foreground/70"}`} />
                     Categories
+                    {location.pathname === "/categories" && <span className="ml-auto h-2 w-2 rounded-full bg-brand" />}
                   </Link>
                   <button
                     onClick={() => { setMenuOpen(false); navigate("/link"); }}
