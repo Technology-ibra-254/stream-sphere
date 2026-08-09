@@ -4,6 +4,8 @@ import { Star, Download } from "lucide-react";
 import { motion } from "framer-motion";
 import { encodeDetail, detailPathToId, type PlexItem } from "@/hooks/use-plexhd";
 import { DownloadSheet } from "@/components/DownloadSheet";
+import { getNetworkBadge } from "@/lib/network-badge";
+
 
 interface Props {
   item: PlexItem;
@@ -17,6 +19,8 @@ const PlexCard = ({ item }: Props) => {
   const year = (item.releaseDate || "").slice(0, 4);
   const to = isTV ? `/p/tv/${encodeDetail(item.detailPath)}` : `/p/movie/${encodeDetail(item.detailPath)}`;
   const rating = item.imdbRatingValue && Number(item.imdbRatingValue) > 0 ? Number(item.imdbRatingValue).toFixed(1) : null;
+  const network = getNetworkBadge(item.title);
+
 
   return (
     <>
@@ -52,18 +56,18 @@ const PlexCard = ({ item }: Props) => {
             </div>
           )}
 
-          {/* Download button */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setDownloadOpen(true);
-            }}
-            aria-label={`Download ${item.title}`}
-            className="absolute top-2 right-2 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-background/85 text-foreground shadow transition-all duration-200 hover:scale-110 hover:bg-primary hover:text-primary-foreground"
-          >
-            <Download className="h-4 w-4" />
-          </button>
+          {/* Original network badge */}
+          {network && (
+            <span
+              className={`keep-dark absolute top-2 right-2 z-30 flex h-8 min-w-8 items-center justify-center rounded-md px-2 ${network.bg} ring-1 ring-white/20 text-[11px] ${network.font}`}
+              style={{ color: network.color }}
+              aria-label={network.name}
+              title={network.name}
+            >
+              {network.mark}
+            </span>
+          )}
+
 
           <div className="keep-gradient absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/95 via-black/40 to-transparent pointer-events-none z-10" />
 

@@ -4,6 +4,8 @@ import { Star, Download, Check } from "lucide-react";
 import { posterUrl, type Movie } from "@/lib/tmdb";
 import { DownloadSheet } from "@/components/DownloadSheet";
 import { useDownloads } from "@/hooks/use-downloads";
+import { getNetworkBadge } from "@/lib/network-badge";
+
 
 interface MovieCardProps {
   movie: Movie;
@@ -20,6 +22,8 @@ const MovieCard = ({ movie }: MovieCardProps) => {
   const isTV = movie.media_type === "tv" || (!!movie.name && !movie.title);
   const detailPath = isTV ? `/series/${movie.id}` : `/movie/${movie.id}`;
   const poster = posterUrl(movie.poster_path);
+  const network = getNetworkBadge(title);
+
 
   const isDownloaded = useMemo(
     () => downloads.some((d) => d.tmdbId === movie.id && d.status === "done"),
@@ -49,21 +53,18 @@ const MovieCard = ({ movie }: MovieCardProps) => {
             {movie.vote_average.toFixed(1)}
           </div>
 
-          {/* Download button */}
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              setShowDownload(true);
-            }}
-            className="absolute top-2 right-2 z-30 flex items-center justify-center w-8 h-8 rounded-full bg-black/60 hover:bg-primary hover:text-white text-white transition-all"
-            aria-label={isDownloaded ? "Downloaded" : "Download"}
-          >
-            {isDownloaded ? (
-              <Check className="h-4 w-4" />
-            ) : (
-              <Download className="h-4 w-4" />
-            )}
-          </button>
+          {/* Original network badge */}
+          {network && (
+            <span
+              className={`keep-dark absolute top-2 right-2 z-30 flex h-8 min-w-8 items-center justify-center rounded-md px-2 ${network.bg} ring-1 ring-white/20 text-[11px] ${network.font}`}
+              style={{ color: network.color }}
+              aria-label={network.name}
+              title={network.name}
+            >
+              {network.mark}
+            </span>
+          )}
+
 
           {/* Permanent gradient at bottom for legibility */}
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background/95 via-background/40 to-transparent pointer-events-none z-10" />
