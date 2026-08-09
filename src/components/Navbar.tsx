@@ -130,6 +130,19 @@ const Navbar = () => {
     return () => clearInterval(interval);
   }, []);
 
+  // Lock background page scroll while the categories dropdown is open.
+  useEffect(() => {
+    if (catOpen) {
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = prev;
+      };
+    }
+  }, [catOpen]);
+
+
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
@@ -299,7 +312,7 @@ const Navbar = () => {
                         key="cat-panel"
                         initial={{ opacity: 0, y: -16, scale: 0.98 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -12, scale: 0.98 }}
+                        exit={{ opacity: 0, y: -24, scale: 0.97 }}
                         transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                         className="fixed left-0 right-0 top-14 z-[55] mx-auto max-w-md overflow-hidden rounded-b-[3px] bg-[#141414] shadow-2xl ring-1 ring-white/10"
                       >
