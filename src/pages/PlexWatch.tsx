@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Plus, Check, Star, Sparkles, ChevronDown, Play, Subtitles, Download as DownloadIcon, Info, ListVideo, Loader2, ThumbsUp, Volume2 } from "lucide-react";
+import { ArrowLeft, Plus, Check, Star, ChevronDown, Play, Subtitles, Download as DownloadIcon, Info, ListVideo, Loader2, ThumbsUp, Volume2 } from "lucide-react";
 import TitleSocial from "@/components/TitleSocial";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
