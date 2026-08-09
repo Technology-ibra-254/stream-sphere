@@ -942,8 +942,21 @@ const VideoPlayer = ({
         </div>
       )}
 
-      {/* Playback failures never take over the player — a transient toast is
-          shown instead so the controls stay usable. */}
+      {/* Playback failure — persistent, dismissable retry surface. */}
+      {status === "error" && (
+        <div className="absolute inset-0 z-[45] flex flex-col items-center justify-center gap-3 bg-black/80 px-6 text-center">
+          <AlertTriangle className="h-10 w-10 text-primary" />
+          <p className="text-sm text-white/90">{errorMsg || "Playback failed"}</p>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); void loadSources({ forceRefresh: true }); }}
+            className="mt-1 inline-flex items-center gap-2 rounded-[3px] bg-primary px-5 py-2.5 text-sm font-semibold text-white"
+          >
+            <RefreshCw className="h-4 w-4" /> Retry
+          </button>
+        </div>
+      )}
+
 
       {/* Lock overlay: blocks taps but never pauses playback. */}
       {locked && (
