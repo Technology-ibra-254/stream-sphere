@@ -891,7 +891,7 @@ const VideoPlayer = ({
                 <button
                   key={s}
                   onClick={() => { onSelectSeason(s); setMenuOpen(null); }}
-                  className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
+                  className={`w-full text-left text-sm px-3 py-2 rounded-xl transition-colors ${
                     s === season ? "bg-primary/20 text-primary font-bold" : "text-foreground hover:bg-accent"
                   }`}
                 >
@@ -917,7 +917,7 @@ const VideoPlayer = ({
                 <button
                   key={s.id}
                   onClick={() => { setQualityIdx(i); setMenuOpen(null); }}
-                  className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
+                  className={`w-full text-left text-sm px-3 py-2 rounded-xl transition-colors ${
                     i === qualityIdx ? "bg-primary/20 text-primary font-bold" : "text-foreground hover:bg-accent"
                   }`}
                 >
@@ -928,14 +928,14 @@ const VideoPlayer = ({
                 <>
                   <button
                     onClick={() => { setCaptionIdx(-1); setMenuOpen(null); }}
-                    className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
+                    className={`w-full text-left text-sm px-3 py-2 rounded-xl transition-colors ${
                       captionIdx === -1 ? "bg-primary/20 text-primary font-bold" : "text-foreground hover:bg-accent"
                     }`}
                   >Off</button>
                   {captions.map((c, i) => (
                     <div
                       key={c.id}
-                      className={`flex items-stretch rounded-md overflow-hidden ${
+                      className={`flex items-stretch rounded-xl overflow-hidden ${
                         i === captionIdx ? "bg-primary/20" : "hover:bg-accent"
                       }`}
                     >
@@ -978,7 +978,7 @@ const VideoPlayer = ({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex gap-3 p-3">
-              <div className="flex-shrink-0 w-24 aspect-video rounded-md overflow-hidden bg-white/10">
+              <div className="flex-shrink-0 w-24 aspect-video rounded-xl overflow-hidden bg-white/10">
                 {nextEpisode.still ? (
                   <img src={nextEpisode.still} alt="" className="h-full w-full object-cover" />
                 ) : (

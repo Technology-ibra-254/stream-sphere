@@ -214,7 +214,7 @@ const Navbar = () => {
             <button
               onClick={() => navigate(user ? "/me" : "/profile")}
               aria-label="Profile"
-              className="h-8 w-8 rounded-md overflow-hidden bg-sky-700 flex items-center justify-center flex-shrink-0"
+              className="h-8 w-8 rounded-xl overflow-hidden bg-sky-700 flex items-center justify-center flex-shrink-0"
             >
               {avatarUrl ? (
                 <img src={avatarUrl} alt={displayName} className="h-full w-full object-cover" />
