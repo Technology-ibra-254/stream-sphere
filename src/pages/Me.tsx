@@ -1,10 +1,9 @@
 import { useState, useRef } from "react";
-import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import {
   ChevronRight, Crown, ListChecks, History,
-  Users, PlusCircle, Heart, MessageSquare,
-  MessageCircle, LogOut, User as UserIcon, Camera, Tv,
+  Download, LogOut, User as UserIcon, Camera, Tv,
+  MessageCircle, HelpCircle,
 } from "lucide-react";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
 const SettingsIcon = SettingsGearIcon;
@@ -20,30 +19,32 @@ import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import PremiumStatusCard from "@/components/PremiumStatusCard";
 
-const MenuRow = ({
-  icon: Icon, label, value, onClick, tint = "bg-neutral-600",
+/** Netflix-style flat row: plain icon, label, chevron, hairline divider */
+const NetflixRow = ({
+  icon: Icon, label, value, onClick,
 }: {
   icon: React.ElementType;
   label: string;
   value?: string | number;
   onClick?: () => void;
-  tint?: string;
 }) => (
   <button
     onClick={onClick}
-    className="w-full flex items-center gap-3.5 py-2.5 text-left"
+    className="w-full flex items-center gap-4 px-1 py-4 text-left active:bg-white/5 transition-colors"
   >
-    <span className={`flex-shrink-0 flex items-center justify-center h-8 w-8 rounded-[8px] ${tint} shadow-sm`}>
-      <Icon className="h-[17px] w-[17px] text-white" strokeWidth={2.4} />
-    </span>
-    <span className="flex-1 text-[15px] font-semibold text-white border-b border-white/5 pb-2.5 pt-0 flex items-center">
-      <span className="flex-1">{label}</span>
-      {value !== undefined && (
-        <span className="text-sm text-white/60 font-medium mr-1.5">{value}</span>
-      )}
-      <ChevronRight className="h-4 w-4 text-white/40" />
-    </span>
+    <Icon className="h-[22px] w-[22px] text-white/80 flex-shrink-0" strokeWidth={1.8} />
+    <span className="flex-1 text-[15px] text-white/90">{label}</span>
+    {value !== undefined && (
+      <span className="text-[13px] text-white/40">{value}</span>
+    )}
+    <ChevronRight className="h-4 w-4 text-white/30" />
   </button>
+);
+
+const SectionLabel = ({ children }: { children: React.ReactNode }) => (
+  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/40 mb-1 mt-7 px-1">
+    {children}
+  </p>
 );
 
 const Me = () => {
@@ -81,30 +82,25 @@ const Me = () => {
   }
 
   const displayName = profile?.display_name || (user ? (user.email?.split("@")[0] || "User") : "Guest");
-  const userId = user ? (user.id || "").replace(/-/g, "").slice(0, 12).toUpperCase() : "GUEST0000000";
   const avatarUrl = profile?.avatar_url || "";
+  const cw = history.filter((h) => !!h.plexDetailPath);
 
   return (
-    <div className="page-surface min-h-screen bg-neutral-900 text-white">
+    <div className="page-surface min-h-screen bg-black text-white">
       <Navbar />
-      <div className="pt-16 pb-32 px-5 max-w-3xl mx-auto">
-        {/* Profile header */}
-        <div className="flex items-center gap-4 pt-4 pb-5">
+      <div className="pt-16 pb-32 max-w-3xl mx-auto">
+        {/* ---- Netflix profile header ---- */}
+        <div className="px-5 pt-6 pb-2 flex flex-col items-center text-center">
           <div className="relative">
             <button
               onClick={() => user && fileInputRef.current?.click()}
-              className="w-[68px] h-[68px] rounded-full overflow-hidden flex items-center justify-center ring-[2.5px] ring-red-600 bg-neutral-900"
+              className="w-[88px] h-[88px] rounded-[6px] overflow-hidden flex items-center justify-center bg-neutral-800"
               aria-label="Change avatar"
             >
               {avatarUrl ? (
                 <img src={avatarUrl} alt={displayName} className="h-full w-full object-cover" />
               ) : (
-                <UserIcon className="h-8 w-8 text-white/60" />
-              )}
-              {user && !avatarUrl && (
-                <span className="absolute bottom-0 right-0 h-5 w-5 rounded-full bg-red-600 flex items-center justify-center ring-2 ring-black">
-                  <Camera className="h-3 w-3 text-white" />
-                </span>
+                <UserIcon className="h-10 w-10 text-white/50" />
               )}
               {uploading && (
                 <span className="absolute inset-0 bg-black/60 flex items-center justify-center">
@@ -112,68 +108,73 @@ const Me = () => {
                 </span>
               )}
             </button>
+            {user && (
+              <span className="pointer-events-none absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-primary flex items-center justify-center ring-2 ring-black">
+                <Camera className="h-3.5 w-3.5 text-white" />
+              </span>
+            )}
             <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarPick} />
           </div>
 
-          <div className="flex-1 min-w-0">
-            <h1 className="text-xl font-extrabold text-white truncate">{displayName}</h1>
-            <p className="text-xs text-white/50 mt-0.5 tracking-wide">ID: {userId}</p>
-          </div>
+          <h1 className="mt-3 text-[20px] font-bold tracking-tight truncate max-w-full">{displayName}</h1>
+          {isPremiumActive && (
+            <span className="mt-1.5 inline-flex items-center gap-1 rounded-[3px] bg-primary px-2 py-0.5 text-[10px] font-black uppercase tracking-widest">
+              <Crown className="h-3 w-3" /> Premium
+            </span>
+          )}
 
           <button
             onClick={() => navigate("/settings")}
-            aria-label="Settings"
-            className="w-10 h-10 flex items-center justify-center text-white/70"
+            className="mt-4 rounded-[3px] border border-white/25 px-4 py-1.5 text-[13px] font-medium text-white/85 active:bg-white/10"
           >
-            <SettingsIcon className="h-6 w-6" />
+            Manage Profile
           </button>
         </div>
 
         {/* Guest sign-in prompt */}
         {!user && (
-          <div className="mb-4 rounded-2xl border border-red-600/40 bg-red-600/10 px-4 py-3.5">
-            <p className="text-sm font-extrabold">You're browsing as Guest</p>
-            <p className="text-[11px] text-white/60 mt-0.5">
-              Sign in to sync watchlist, history and downloads across devices.
+          <div className="mx-5 mt-5 rounded-[3px] border border-white/10 bg-neutral-900 px-4 py-4">
+            <p className="text-sm font-bold">You're browsing as Guest</p>
+            <p className="text-[12px] text-white/55 mt-1 leading-snug">
+              Sign in to sync your list, history and downloads across devices.
             </p>
-            <div className="mt-2 flex gap-2">
-              <Button size="sm" onClick={() => navigate("/profile")} className="h-8 bg-red-600 hover:bg-red-700 text-white font-bold text-xs">
-                Sign in
-              </Button>
-            </div>
+            <Button
+              size="sm"
+              onClick={() => navigate("/profile")}
+              className="mt-3 h-9 w-full rounded-[3px] bg-primary hover:bg-primary/90 text-white font-bold text-[13px]"
+            >
+              Sign In
+            </Button>
           </div>
         )}
 
-        {/* Premium status (hides for guests) */}
-        <PremiumStatusCard />
+        <div className="px-5 mt-5">
+          <PremiumStatusCard />
+        </div>
 
-        {/* GET PREMIUM banner — hidden when user already has active premium */}
+        {/* Get premium — flat Netflix bar */}
         {!isPremiumActive && (
-          <motion.button
-            whileTap={{ scale: 0.98 }}
+          <button
             onClick={() => navigate("/premium")}
-            className="relative w-full mb-6 rounded-2xl overflow-hidden px-5 py-4 flex items-center gap-4 text-left shadow-lg"
-            style={{
-              background: "linear-gradient(90deg, #7a1a1a 0%, #b93838 30%, #d4a24a 70%, #e8c76a 100%)",
-            }}
+            className="mx-5 mt-1 w-[calc(100%-2.5rem)] flex items-center gap-3 rounded-[3px] bg-primary px-4 py-3.5 text-left active:opacity-90"
           >
-            <div className="w-11 h-11 rounded-full bg-black/25 flex items-center justify-center flex-shrink-0">
-              <Crown className="h-6 w-6 text-yellow-300" strokeWidth={2} />
-            </div>
+            <Crown className="h-5 w-5 text-white flex-shrink-0" />
             <div className="flex-1">
-              <p className="text-base font-black tracking-wide text-yellow-200">GET PREMIUM</p>
-              <p className="text-[11px] font-medium text-white/95">No ads | 1080P quality | Multi-downloads</p>
+              <p className="text-[14px] font-bold leading-tight">Get Premium</p>
+              <p className="text-[11px] text-white/80 leading-tight mt-0.5">Ad-free · 1080p · Downloads</p>
             </div>
-            <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/25 via-transparent to-transparent" />
-          </motion.button>
+            <ChevronRight className="h-4 w-4 text-white/80" />
+          </button>
         )}
 
-        {/* Continue Watching */}
-        {history.filter((h) => !!h.plexDetailPath).length > 0 && (
-          <div className="mb-6">
-            <h2 className="text-lg font-extrabold mb-3">Continue Watching</h2>
-            <div className="flex gap-2.5 overflow-x-auto scrollbar-hide -mx-5 px-5">
-              {history.filter((h) => !!h.plexDetailPath).slice(0, 10).map((h) => {
+        {/* ---- Continue Watching ---- */}
+        {cw.length > 0 && (
+          <div className="mt-8">
+            <div className="flex items-baseline justify-between px-5 mb-2.5">
+              <h2 className="text-[17px] font-bold">Continue Watching</h2>
+            </div>
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide px-5">
+              {cw.slice(0, 12).map((h) => {
                 const enc = encodeDetail(h.plexDetailPath!);
                 const to = h.type === "tv"
                   ? `/p/watch/tv/${enc}?s=${h.season || 1}&e=${h.episode || 1}`
@@ -185,21 +186,19 @@ const Me = () => {
                   <button
                     key={`${h.type}-${h.plexDetailPath}-${h.season || 0}-${h.episode || 0}`}
                     onClick={() => navigate(to)}
-                    className="flex-shrink-0 w-[120px]"
+                    className="flex-shrink-0 w-[108px]"
                   >
-                    <div className="relative aspect-[3/4] rounded-lg overflow-hidden bg-neutral-900">
+                    <div className="relative aspect-[2/3] rounded-[3px] overflow-hidden bg-neutral-900">
                       {h.poster_path && (
-                        <img src={h.poster_path} alt={h.title} className="h-full w-full object-cover" />
+                        <img src={h.poster_path} alt={h.title} className="h-full w-full object-cover" loading="lazy" />
                       )}
-                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-2">
-                        <p className="text-[11px] font-bold text-white truncate">{h.title}</p>
-                      </div>
                       {pct > 0 && (
-                        <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-white/20">
-                          <div className="h-full bg-red-600" style={{ width: `${pct}%` }} />
+                        <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-white/25">
+                          <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
                         </div>
                       )}
                     </div>
+                    <p className="mt-1.5 text-[11px] text-white/60 truncate">{h.title}</p>
                   </button>
                 );
               })}
@@ -207,35 +206,39 @@ const Me = () => {
           </div>
         )}
 
-        {/* Menu list — iOS grouped style */}
-        <div className="rounded-2xl bg-neutral-800/70 px-3.5 mb-4">
-          <MenuRow icon={ListChecks} label="My List" value={watchlist.length} tint="bg-red-600" onClick={() => navigate("/me")} />
-          <MenuRow icon={History} label="Watch History" tint="bg-primary" onClick={() => navigate("/me")} />
-          <MenuRow icon={Tv} label="Sync to TV" tint="bg-indigo-600" onClick={() => navigate("/link")} />
+        {/* ---- Menu ---- */}
+        <div className="px-5">
+          <SectionLabel>Library</SectionLabel>
+          <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
+            <NetflixRow icon={ListChecks} label="My List" value={watchlist.length} onClick={() => navigate("/browse?list=mine")} />
+            <NetflixRow icon={History} label="Watch History" value={cw.length} onClick={() => navigate("/browse?list=history")} />
+            <NetflixRow icon={Download} label="Downloads" onClick={() => navigate("/downloads")} />
+            <NetflixRow icon={Tv} label="Sync to TV" onClick={() => navigate("/link")} />
+          </div>
+
+          <SectionLabel>Account</SectionLabel>
+          <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
+            <NetflixRow icon={Crown} label="Membership & Billing" onClick={() => navigate("/premium")} />
+            <NetflixRow icon={SettingsIcon} label="App Settings" onClick={() => navigate("/settings")} />
+          </div>
+
+          <SectionLabel>Support</SectionLabel>
+          <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
+            <NetflixRow icon={HelpCircle} label="Help Centre" onClick={() => navigate("/about")} />
+            <NetflixRow icon={MessageCircle} label="Send Feedback" onClick={() => navigate("/about")} />
+          </div>
+
+          {user && (
+            <button
+              onClick={signOut}
+              className="mt-8 w-full flex items-center justify-center gap-2 rounded-[3px] border border-white/20 py-3 text-[14px] font-bold text-white/85 active:bg-white/10"
+            >
+              <LogOut className="h-4 w-4" /> Sign Out of iBlix
+            </button>
+          )}
+
+          <p className="mt-6 text-center text-[11px] text-white/25">iBlix</p>
         </div>
-
-
-        <div className="rounded-2xl bg-neutral-800/70 px-3.5 mb-4">
-          <MenuRow icon={Users} label="Community" tint="bg-blue-500" />
-          <MenuRow icon={PlusCircle} label="Posts" tint="bg-emerald-600" />
-          <MenuRow icon={Heart} label="My Likes" tint="bg-pink-600" />
-          <MenuRow icon={MessageSquare} label="My Comments" tint="bg-purple-600" />
-        </div>
-
-        <div className="rounded-2xl bg-neutral-800/70 px-3.5">
-          <MenuRow icon={SettingsIcon} label="Settings" tint="bg-neutral-500" onClick={() => navigate("/settings")} />
-          <MenuRow icon={MessageCircle} label="Feedback" tint="bg-sky-600" />
-        </div>
-
-        {/* Sign out */}
-        {user && (
-          <button
-            onClick={signOut}
-            className="mt-6 w-full flex items-center justify-center gap-2 rounded-full bg-neutral-900/80 border border-white/5 py-3 text-sm font-bold text-red-500"
-          >
-            <LogOut className="h-4 w-4" /> Sign Out
-          </button>
-        )}
       </div>
       <BottomNav />
     </div>
