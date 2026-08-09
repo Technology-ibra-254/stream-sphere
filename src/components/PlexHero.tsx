@@ -24,6 +24,7 @@ const BADGE_LABEL: Record<HeroBadge, string> = {
 const PlexHero = ({ items: allItems }: Props) => {
   const [current, setCurrent] = useState(0);
   const navigate = useNavigate();
+  const { toggle, isInWatchlist } = useWatchlist();
 
   const items = allItems.slice(0, 10);
 
