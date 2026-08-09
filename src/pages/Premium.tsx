@@ -107,7 +107,7 @@ const Premium = () => {
                 className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-3"
               >
                 <div
-                  className="keep-dark h-8 w-8 rounded-lg flex items-center justify-center shrink-0"
+                  className="keep-white h-8 w-8 rounded-lg flex items-center justify-center shrink-0"
                   style={{ background: "linear-gradient(135deg, hsl(357 74% 50%), hsl(357 74% 42%))" }}
                 >
                   <b.icon className="h-4 w-4 text-white" strokeWidth={2.4} />
@@ -251,7 +251,7 @@ const PlanCard = ({ plan, index, onSelect, current }: {
         onClick={onSelect}
         disabled={current}
         className={`relative mt-4 w-full h-11 rounded-xl font-black text-sm disabled:opacity-60 ${
-          highlight ? "text-white keep-dark" : "text-white bg-white/10 hover:bg-white/15"
+          highlight ? "text-white keep-white" : "text-white bg-white/10 hover:bg-white/15"
         }`}
         style={highlight ? {
           background: "linear-gradient(90deg, hsl(357 74% 50%), hsl(357 74% 42%))",
