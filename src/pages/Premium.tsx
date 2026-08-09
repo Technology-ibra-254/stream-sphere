@@ -1,11 +1,9 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
 import {
-  ArrowLeft, Check, Crown, Download, WifiOff, Film,
-  MonitorPlay, Zap, X,
+  ArrowLeft, Check, X, Ban, Infinity as InfinityIcon,
+  MonitorPlay, DownloadCloud, Smartphone, ShieldCheck, Download,
 } from "lucide-react";
-import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import CheckoutSheet from "@/components/CheckoutSheet";
 import PremiumStatusCard from "@/components/PremiumStatusCard";
@@ -15,12 +13,12 @@ import { useLocalPrice } from "@/hooks/use-local-price";
 import { PREMIUM_PLANS, formatMoney, type PlanId, type PremiumPlan } from "@/lib/pricing";
 
 const BENEFITS = [
-  { icon: Download, label: "Unlimited Downloads" },
-  { icon: WifiOff, label: "Watch Offline Anywhere" },
-  { icon: Film, label: "HD Downloads" },
-  { icon: MonitorPlay, label: "Full HD (1080p)" },
-  { icon: Zap, label: "4K (when available)" },
-  { icon: Crown, label: "No Ads, Ever" },
+  { icon: Ban, label: "Ad-free" },
+  { icon: MonitorPlay, label: "4K Ultra HD" },
+  { icon: DownloadCloud, label: "Offline Play" },
+  { icon: InfinityIcon, label: "Unlimited" },
+  { icon: Smartphone, label: "Multi-device" },
+  { icon: ShieldCheck, label: "Easy Cancel" },
 ];
 
 const COMPARE_ROWS: { label: string; free: boolean; premium: boolean }[] = [
@@ -40,125 +38,105 @@ const Premium = () => {
 
   return (
     <div className="page-surface min-h-screen bg-neutral-950 text-white">
-      <Navbar />
-
-      <div className="pt-16 pb-32 px-4 sm:px-6 max-w-4xl mx-auto">
+      {/* Header */}
+      <header className="sticky top-0 z-20 flex items-center px-5 pt-6 pb-4 bg-neutral-950/90">
         <button
           onClick={() => navigate(-1)}
-          className="flex items-center gap-1 text-sm text-white/60 hover:text-white mb-3 transition-colors"
+          aria-label="Back"
+          className="h-10 w-10 flex items-center justify-center rounded-full border border-white/10 active:scale-90 transition-transform"
         >
-          <ArrowLeft className="h-4 w-4" /> Back
+          <ArrowLeft className="h-5 w-5" strokeWidth={2.6} />
         </button>
+        <span className="ml-4 font-black text-lg tracking-tight">Premium</span>
+      </header>
 
+      <div className="pb-32 px-5 sm:px-6 max-w-3xl mx-auto">
         {/* Hero */}
-        <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-3xl border border-white/10 mb-6"
+        <section
+          className="keep-dark keep-gradient relative overflow-hidden rounded-[2rem] p-6 sm:p-8 mb-8"
+          style={{ background: "linear-gradient(135deg, hsl(357 74% 42%), #400000)" }}
         >
-          <div
+          <Download
             aria-hidden
-            className="absolute inset-0 opacity-70"
-            style={{
-              background:
-                "radial-gradient(120% 80% at 0% 0%, hsl(357 74% 26% / 0.9), transparent 55%), radial-gradient(120% 80% at 100% 100%, hsl(357 74% 42% / 0.35), transparent 55%), linear-gradient(180deg, #1a1a1a, #0a0a0a)",
-            }}
+            className="absolute -right-4 -top-4 h-32 w-32 text-white opacity-10"
+            strokeWidth={2.6}
           />
-          <div className="relative px-6 py-8 sm:px-10 sm:py-12">
-            <div className="inline-flex items-center gap-2 bg-white/10 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest mb-4 border border-white/10">
-              <Crown className="h-3 w-3" /> iBlix Premium
-            </div>
-            <h1 className="text-3xl sm:text-5xl font-black leading-tight mb-3">
-              Download once.<br />
-              <span
-                className="bg-clip-text text-transparent"
-                style={{ backgroundImage: "linear-gradient(90deg, hsl(357 74% 50%), hsl(357 74% 42%))" }}
-              >
-                Watch anywhere, offline.
+          <h1 className="relative z-10 text-2xl sm:text-4xl font-black leading-[1.15] text-white keep-white">
+            Download once.<br />Watch anywhere,<br />offline.
+          </h1>
+          <p className="relative z-10 mt-3 text-sm text-white/80 keep-white max-w-md">
+            Streaming is free for everyone. Premium unlocks unlimited downloads and full offline playback.
+          </p>
+          {active && (
+            <div className="relative z-10 mt-5 inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-black/25">
+              <Check className="h-4 w-4 text-white keep-white" strokeWidth={3} />
+              <span className="text-sm font-black text-white keep-white">
+                You're on Premium ({currentPlan.replace("premium_", "")})
               </span>
-            </h1>
-            <p className="text-sm sm:text-base text-white/70 max-w-xl">
-              Streaming is free for everyone. Premium unlocks unlimited downloads and full offline playback across every device you own.
-            </p>
+            </div>
+          )}
+        </section>
 
-            {active && (
-              <div className="mt-5 inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-green-500/40 bg-green-500/10">
-                <Check className="h-4 w-4 text-green-400" />
-                <span className="text-sm font-bold text-green-200">You're on Premium ({currentPlan.replace("premium_", "")})</span>
-              </div>
-            )}
-          </div>
-        </motion.section>
-
-        {/* Active subscription banner */}
         <PremiumStatusCard variant="banner" />
-
 
         {/* Benefits */}
         <section className="mb-8">
-          <h2 className="text-xl font-black mb-3">What you get</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            {BENEFITS.map((b, i) => (
-              <motion.div
+          <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-white/50 mb-4">
+            What you get
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {BENEFITS.map((b) => (
+              <div
                 key={b.label}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.04 }}
-                className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-3"
+                className="p-4 rounded-2xl bg-white/5 border border-white/10 flex flex-col gap-2"
               >
-                <div
-                  className="keep-white h-8 w-8 rounded-lg flex items-center justify-center shrink-0"
-                  style={{ background: "linear-gradient(135deg, hsl(357 74% 50%), hsl(357 74% 42%))" }}
-                >
-                  <b.icon className="h-4 w-4 text-white" strokeWidth={2.4} />
-                </div>
-                <span className="text-xs sm:text-sm font-bold text-white/90">{b.label}</span>
-              </motion.div>
+                <b.icon className="h-5 w-5 text-primary" strokeWidth={2.6} />
+                <span className="text-sm font-black">{b.label}</span>
+              </div>
             ))}
           </div>
         </section>
 
         {/* Plans */}
-        <section className="mb-8">
-          <h2 className="text-xl font-black mb-3">Choose your plan</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {PREMIUM_PLANS.map((p, i) => (
-              <PlanCard
-                key={p.id}
-                plan={p}
-                index={i}
-                onSelect={() => {
-                  if (!user) { navigate("/profile?mode=signin"); return; }
-                  setSelected(p.id);
-                }}
-                current={active && currentPlan === p.id}
-              />
-            ))}
-          </div>
-          <p className="text-[11px] text-white/40 mt-3 text-center">
+        <section className="mb-8 space-y-4">
+          <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-white/50">
+            Choose your plan
+          </h2>
+          {PREMIUM_PLANS.map((p) => (
+            <PlanCard
+              key={p.id}
+              plan={p}
+              onSelect={() => {
+                if (!user) { navigate("/profile?mode=signin"); return; }
+                setSelected(p.id);
+              }}
+              current={active && currentPlan === p.id}
+            />
+          ))}
+          <p className="text-[11px] text-white/40 pt-1 text-center">
             Prices shown in KES with USD equivalent for international users — payment is processed in KES.
           </p>
         </section>
 
         {/* Comparison */}
         <section className="mb-6">
-          <h2 className="text-xl font-black mb-3">Free vs Premium</h2>
+          <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-white/50 mb-4">
+            Free vs Premium
+          </h2>
           <div className="rounded-2xl border border-white/10 overflow-hidden">
-            <div className="grid grid-cols-[1fr_80px_100px] text-[11px] uppercase tracking-widest text-white/50 font-bold bg-white/[0.03] px-4 py-3 border-b border-white/10">
+            <div className="grid grid-cols-[1fr_70px_90px] text-[10px] uppercase tracking-widest text-white/50 font-black bg-white/5 px-4 py-3 border-b border-white/10">
               <span>Feature</span>
               <span className="text-center">Free</span>
               <span className="text-center">Premium</span>
             </div>
             {COMPARE_ROWS.map((r) => (
-              <div key={r.label} className="grid grid-cols-[1fr_80px_100px] items-center px-4 py-3 border-b border-white/5 last:border-0">
-                <span className="text-sm font-semibold text-white/90">{r.label}</span>
+              <div key={r.label} className="grid grid-cols-[1fr_70px_90px] items-center px-4 py-3 border-b border-white/5 last:border-0">
+                <span className="text-sm font-bold text-white/90">{r.label}</span>
                 <span className="flex justify-center">
                   {r.free ? <Check className="h-4 w-4 text-white/60" /> : <X className="h-4 w-4 text-white/25" />}
                 </span>
                 <span className="flex justify-center">
-                  {r.premium
-                    ? <Check className="h-4 w-4 text-green-400" />
-                    : <X className="h-4 w-4 text-white/25" />}
+                  {r.premium ? <Check className="h-4 w-4 text-primary" /> : <X className="h-4 w-4 text-white/25" />}
                 </span>
               </div>
             ))}
@@ -166,100 +144,58 @@ const Premium = () => {
         </section>
       </div>
 
-      <CheckoutSheet
-        open={!!selected}
-        onClose={() => setSelected(null)}
-        planId={selected}
-      />
-
+      <CheckoutSheet open={!!selected} onClose={() => setSelected(null)} planId={selected} />
       <BottomNav />
     </div>
   );
 };
 
-const PlanCard = ({ plan, index, onSelect, current }: {
+const PlanCard = ({ plan, onSelect, current }: {
   plan: PremiumPlan;
-  index: number;
   onSelect: () => void;
   current: boolean;
 }) => {
   const price = useLocalPrice(plan.priceKes);
   const highlight = plan.bestValue;
+  const usd = price.isConverted && price.ready ? price.display : null;
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.06 }}
-      className={`relative rounded-2xl border p-5 flex flex-col ${
-        highlight
-          ? "border-transparent bg-neutral-900/80"
-          : "border-white/10 bg-white/[0.02]"
+    <div
+      className={`relative p-5 rounded-3xl flex items-center justify-between gap-3 ${
+        highlight ? "keep-dark keep-white bg-primary" : "bg-white/5 border border-white/10"
       }`}
     >
       {highlight && (
-        <div
-          aria-hidden
-          className="absolute inset-0 rounded-2xl pointer-events-none"
-          style={{
-            padding: 1,
-            background: "linear-gradient(135deg, hsl(357 74% 50%), hsl(357 74% 42%))",
-            WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
-            WebkitMaskComposite: "xor",
-            maskComposite: "exclude",
-          }}
-        />
-      )}
-      {highlight && (
-        <span
-          className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full text-black"
-          style={{ background: "linear-gradient(90deg, hsl(357 74% 50%), hsl(357 74% 42%))" }}
-        >
+        <span className="absolute -top-3 left-6 bg-white text-primary text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full">
           Best Value
         </span>
       )}
-      <div className="relative flex items-baseline justify-between">
-        <div>
-          <p className="text-[11px] uppercase tracking-widest text-white/50 font-bold">{plan.label}</p>
-          <p className="text-xs text-white/60 mt-0.5">{plan.tagline}</p>
-        </div>
-        {current && (
-          <span className="text-[9px] font-black uppercase tracking-widest bg-green-500/20 text-green-300 px-1.5 py-0.5 rounded">
-            Current
-          </span>
-        )}
-      </div>
-      <div className="relative mt-3">
-        {price.isConverted && price.ready ? (
-          <>
-            <span className="text-3xl font-black text-white">{price.display}</span>
-            <span className="text-xs text-white/50 ml-1">/ {plan.durationDays}d</span>
-            <p className="text-[11px] text-white/40 mt-0.5">
-              {formatMoney(plan.priceKes, "KES")} charged
-            </p>
-          </>
-        ) : (
-          <>
-            <span className="text-3xl font-black text-white">{formatMoney(plan.priceKes, "KES")}</span>
-            <span className="text-xs text-white/50 ml-1">/ {plan.durationDays}d</span>
-            <p className="text-[11px] text-white/40 mt-0.5">
-              ~ {formatMoney(plan.perMonthKes, "KES")} / month
-            </p>
-          </>
-        )}
+      <div className="min-w-0">
+        <p className={`text-[11px] font-black uppercase tracking-widest ${highlight ? "text-white/80 keep-white" : "text-white/50"}`}>
+          {plan.label}
+        </p>
+        <p className={`text-lg font-black ${highlight ? "text-white keep-white" : "text-white"}`}>
+          {formatMoney(plan.priceKes, "KES")}
+          {usd && (
+            <span className={`text-xs font-bold ml-1.5 ${highlight ? "text-white/70 keep-white" : "text-white/50"}`}>
+              ~{usd}
+            </span>
+          )}
+        </p>
+        <p className={`text-[11px] font-bold ${highlight ? "text-white/70 keep-white" : "text-white/40"}`}>
+          {plan.tagline} · {plan.durationDays}d
+        </p>
       </div>
       <button
         onClick={onSelect}
         disabled={current}
-        className={`relative mt-4 w-full h-11 rounded-xl font-black text-sm disabled:opacity-60 ${
-          highlight ? "text-white keep-white" : "text-white bg-white/10 hover:bg-white/15"
+        className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-black active:scale-95 transition-all disabled:opacity-60 ${
+          highlight ? "bg-white text-primary" : "bg-white/10 text-white"
         }`}
-        style={highlight ? {
-          background: "linear-gradient(90deg, hsl(357 74% 50%), hsl(357 74% 42%))",
-        } : undefined}
       >
-        {current ? "Active" : "Choose plan"}
+        {current ? "Active" : "Choose Plan"}
       </button>
-    </motion.div>
+    </div>
   );
 };
 
