@@ -1,62 +1,33 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
-export type Theme = "light" | "dark";
+export type Theme = "dark";
 
-const STORAGE_KEY = "iblix_theme";
-
-interface ThemeContextValue {
-  theme: Theme;
-  setTheme: (t: Theme) => void;
-  toggleTheme: () => void;
-}
-
-const ThemeContext = createContext<ThemeContextValue>({
-  theme: "dark",
-  setTheme: () => {},
-  toggleTheme: () => {},
-});
-
-function readStoredTheme(): Theme {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === "light" || stored === "dark") return stored;
-  } catch {
-    /* storage unavailable */
-  }
-  return "dark";
-}
-
-function applyTheme(theme: Theme) {
-  const root = document.documentElement;
-  root.classList.toggle("dark", theme === "dark");
-  root.classList.toggle("light", theme === "light");
-  root.style.colorScheme = theme;
-  document
-    .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", theme === "dark" ? "#1a1a1a" : "#ffffff");
-}
-
+/**
+ * The app is dark-mode only. This provider simply locks the document
+ * to the dark theme; there is no light theme and no toggle.
+ */
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
-  const [theme, setThemeState] = useState<Theme>(readStoredTheme);
-
   useEffect(() => {
-    applyTheme(theme);
+    const root = document.documentElement;
+    root.classList.add("dark");
+    root.classList.remove("light");
+    root.style.colorScheme = "dark";
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", "#1a1a1a");
     try {
-      localStorage.setItem(STORAGE_KEY, theme);
+      localStorage.removeItem("iblix_theme");
     } catch {
       /* storage unavailable */
     }
-  }, [theme]);
+  }, []);
 
-  const setTheme = (t: Theme) => setThemeState(t);
-  const toggleTheme = () => setThemeState((t) => (t === "dark" ? "light" : "dark"));
-
-  return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <>{children}</>;
 };
 
 // eslint-disable-next-line react-refresh/only-export-components
-export const useTheme = () => useContext(ThemeContext);
+export const useTheme = () => ({
+  theme: "dark" as Theme,
+  setTheme: () => {},
+  toggleTheme: () => {},
+});
