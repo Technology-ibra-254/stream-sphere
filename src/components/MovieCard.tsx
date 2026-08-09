@@ -4,7 +4,7 @@ import { Star, Download, Check } from "lucide-react";
 import { posterUrl, type Movie } from "@/lib/tmdb";
 import { DownloadSheet } from "@/components/DownloadSheet";
 import { useDownloads } from "@/hooks/use-downloads";
-import { getNetworkBadge } from "@/lib/network-badge";
+import { useNetworkLogo } from "@/hooks/use-network-logo";
 
 
 interface MovieCardProps {
