@@ -138,13 +138,25 @@ const PlexHero = ({ items: allItems }: Props) => {
                   <Play className="h-5 w-5 fill-black text-black" strokeWidth={0} />
                   <span className="text-[17px]">Play</span>
                 </button>
+              const inList = isInWatchlist(detailPathToId(item.detailPath), isTV ? "tv" : "movie");
+              return (
                 <button
-                  onClick={() => navigate(detailTo(item), { state: { item } })}
-                  className="flex-1 flex items-center justify-center gap-2 bg-neutral-700/80 text-white font-bold h-12 rounded-md"
+                  onClick={() =>
+                    toggle({
+                      id: detailPathToId(item.detailPath),
+                      type: isTV ? "tv" : "movie",
+                      title: item.title,
+                      poster_path: item.imageUrl ?? null,
+                      backdrop_path: item.imageUrl ?? null,
+                      plexDetailPath: item.detailPath,
+                    })
+                  }
+                  className="flex-1 flex items-center justify-center gap-2 bg-neutral-700 text-white font-bold h-12 rounded-md active:bg-neutral-600"
                 >
-                  <Check className="h-5 w-5" strokeWidth={3} />
-                  <span className="text-[17px]">My List</span>
+                  {inList ? <Check className="h-5 w-5" strokeWidth={3} /> : <Plus className="h-5 w-5" strokeWidth={3} />}
+                  <span className="text-[17px]">{inList ? "My List" : "My List"}</span>
                 </button>
+              );
               </div>
             </motion.div>
           </AnimatePresence>
