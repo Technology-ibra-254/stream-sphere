@@ -317,6 +317,8 @@ const VideoPlayer = ({
     const isStale = () => token !== loadTokenRef.current;
 
     setStatus("loading");
+    setStarted(false);
+    setBuffering(false);
     setErrorMsg("");
     if (!opts?.forceRefresh) streamRefreshAttemptsRef.current = 0;
     resumeAppliedRef.current = false;
