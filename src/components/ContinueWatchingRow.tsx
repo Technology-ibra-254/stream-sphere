@@ -35,7 +35,7 @@ const ContinueWatchingRow = () => {
             >
               <button
                 onClick={() => navigate(path)}
-                className="relative w-full aspect-video rounded-xl overflow-hidden bg-secondary ring-1 ring-white/10 focus:outline-none"
+                className="relative w-full aspect-video rounded-2xl overflow-hidden bg-secondary ring-1 ring-white/10 focus:outline-none"
               >
                 {item.poster_path && (
                   <img
