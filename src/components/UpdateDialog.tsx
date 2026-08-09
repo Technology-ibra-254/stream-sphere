@@ -104,7 +104,7 @@ const UpdateDialog = ({ forceOpen, initialManifest, onClose }: Props) => {
           animate={{ y: 0, opacity: 1, scale: 1 }}
           exit={{ y: 60, opacity: 0 }}
           transition={{ type: "spring", damping: 26, stiffness: 300 }}
-          className="page-surface w-full max-w-md bg-neutral-900/95 border border-white/10 rounded-3xl shadow-2xl overflow-hidden"
+          className="page-surface w-full max-w-md bg-neutral-900/95 border border-white/10 rounded-[3px] shadow-2xl overflow-hidden"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}

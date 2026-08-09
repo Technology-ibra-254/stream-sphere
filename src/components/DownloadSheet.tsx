@@ -111,7 +111,7 @@ export const DownloadSheet = ({
           <motion.div
             initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
             transition={{ type: "spring", stiffness: 320, damping: 32 }}
-            className="fixed inset-x-0 bottom-0 z-[81] max-h-[70vh] bg-card border-t border-border rounded-t-2xl shadow-2xl flex flex-col safe-bottom"
+            className="fixed inset-x-0 bottom-0 z-[81] max-h-[70vh] bg-card border-t border-border rounded-t-[3px] shadow-2xl flex flex-col safe-bottom"
           >
             <div className="flex justify-center pt-2 pb-1">
               <div className="w-12 h-1.5 rounded-full bg-muted-foreground/40" />

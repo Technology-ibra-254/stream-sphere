@@ -60,7 +60,7 @@ const PWAInstallPrompt = () => {
           transition={{ type: "spring", stiffness: 300, damping: 30 }}
           className="fixed top-16 left-4 right-4 z-40 mx-auto max-w-md"
         >
-          <div className="rounded-2xl bg-card border border-border p-4 shadow-2xl flex items-center gap-3">
+          <div className="rounded-[3px] bg-card border border-border p-4 shadow-2xl flex items-center gap-3">
             <div className="flex-shrink-0 w-10 h-10 rounded-xl overflow-hidden bg-background flex items-center justify-center">
               <img src={iblixLogo} alt="iBlix" className="w-8 h-8 object-contain" />
             </div>
