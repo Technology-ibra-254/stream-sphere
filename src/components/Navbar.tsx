@@ -102,18 +102,23 @@ const Navbar = () => {
     setCatOpen(false);
   }, [location.pathname, location.search]);
 
-  // Close the categories dropdown on outside click.
+  // Close the categories dropdown on outside click or Escape key.
   useEffect(() => {
     const onPointer = (e: MouseEvent) => {
       if (catRef.current && !catRef.current.contains(e.target as Node)) {
         setCatOpen(false);
       }
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setCatOpen(false);
+    };
     document.addEventListener("mousedown", onPointer);
     document.addEventListener("touchstart", onPointer as any);
+    document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onPointer);
       document.removeEventListener("touchstart", onPointer as any);
+      document.removeEventListener("keydown", onKey);
     };
   }, []);
 
