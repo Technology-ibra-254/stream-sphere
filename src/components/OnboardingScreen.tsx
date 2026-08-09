@@ -271,7 +271,7 @@ export const OnboardingScreen = ({ onComplete }: OnboardingScreenProps) => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[190] flex flex-col bg-black overflow-hidden"
+      className="fixed inset-0 z-[190] flex flex-col bg-background overflow-hidden"
     >
       {isLanding ? (
         <div className="relative flex-1 min-h-0">
