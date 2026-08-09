@@ -326,9 +326,9 @@ const Navbar = () => {
                         : "text-foreground/90 hover:bg-foreground/5"
                     }`}
                   >
-                    <Layers className={`h-5 w-5 ${location.pathname === "/categories" ? "text-brand" : "text-foreground/70"}`} />
+                    <Layers className={`h-5 w-5 ${location.pathname === "/categories" ? "text-primary" : "text-foreground/70"}`} />
                     Categories
-                    {location.pathname === "/categories" && <span className="ml-auto h-2 w-2 rounded-full bg-brand" />}
+                    {location.pathname === "/categories" && <span className="ml-auto h-2 w-2 rounded-full bg-primary" />}
                   </Link>
                   <button
                     onClick={() => { setMenuOpen(false); navigate("/link"); }}
