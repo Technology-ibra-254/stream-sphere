@@ -555,7 +555,7 @@ const PlexWatch = ({ mediaType }: Props) => {
             {recItems.length > 0 && (
               <div className="mt-10">
                 <h3 className="mb-4 flex items-center gap-2 text-lg sm:text-xl font-black tracking-tight text-foreground">
-                  <Sparkles className="h-5 w-5 text-primary" /> Recommended For You
+                  <span className="text-white font-bold">🔥</span> Recommended For You
                 </h3>
                 <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
                   {recItems.map((r) => (
