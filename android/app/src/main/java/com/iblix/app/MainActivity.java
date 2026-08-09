@@ -50,6 +50,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DownloadPlugin.class);
         registerPlugin(ImmersivePlugin.class);
         registerPlugin(OfflinePlugin.class);
+        registerPlugin(PipPlugin.class);
+
 
         createIBlixFolder();
     }
@@ -114,4 +116,16 @@ public class MainActivity extends BridgeActivity {
             folder.mkdirs();
         }
     }
+
+    /** Forward PiP mode changes to the web layer so it can hide its chrome. */
+    @Override
+    public void onPictureInPictureModeChanged(
+            boolean isInPictureInPictureMode, Configuration newConfig) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
+        PipPlugin pip = getBridge().getPlugin("PipPlugin");
+        if (pip != null) {
+            pip.notifyPipChanged(isInPictureInPictureMode);
+        }
+    }
+
 }
