@@ -37,13 +37,13 @@ const Premium = () => {
   const [selected, setSelected] = useState<PlanId | null>(null);
 
   return (
-    <div className="page-surface min-h-screen bg-neutral-950 text-white">
+    <div className="page-surface min-h-screen bg-background text-foreground">
       {/* Header */}
-      <header className="sticky top-0 z-20 flex items-center px-5 pt-6 pb-4 bg-neutral-950/90">
+      <header className="sticky top-0 z-20 flex items-center px-5 pt-6 pb-4 bg-background/95">
         <button
           onClick={() => navigate(-1)}
           aria-label="Back"
-          className="h-10 w-10 flex items-center justify-center rounded-full border border-white/10 active:scale-90 transition-transform"
+          className="h-10 w-10 flex items-center justify-center rounded-full border border-border active:scale-90 transition-transform"
         >
           <ArrowLeft className="h-5 w-5" strokeWidth={2.6} />
         </button>
@@ -81,14 +81,14 @@ const Premium = () => {
 
         {/* Benefits */}
         <section className="mb-8">
-          <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-white/50 mb-4">
+          <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground mb-4">
             What you get
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {BENEFITS.map((b) => (
               <div
                 key={b.label}
-                className="p-4 rounded-2xl bg-white/5 border border-white/10 flex flex-col gap-2"
+                className="p-4 rounded-2xl bg-secondary border border-border flex flex-col gap-2"
               >
                 <b.icon className="h-5 w-5 text-primary" strokeWidth={2.6} />
                 <span className="text-sm font-black">{b.label}</span>
@@ -99,7 +99,7 @@ const Premium = () => {
 
         {/* Plans */}
         <section className="mb-8 space-y-4">
-          <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-white/50">
+          <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
             Choose your plan
           </h2>
           {PREMIUM_PLANS.map((p) => (
@@ -113,30 +113,30 @@ const Premium = () => {
               current={active && currentPlan === p.id}
             />
           ))}
-          <p className="text-[11px] text-white/40 pt-1 text-center">
+          <p className="text-[11px] text-muted-foreground pt-1 text-center">
             Prices shown in KES with USD equivalent for international users — payment is processed in KES.
           </p>
         </section>
 
         {/* Comparison */}
         <section className="mb-6">
-          <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-white/50 mb-4">
+          <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground mb-4">
             Free vs Premium
           </h2>
-          <div className="rounded-2xl border border-white/10 overflow-hidden">
-            <div className="grid grid-cols-[1fr_70px_90px] text-[10px] uppercase tracking-widest text-white/50 font-black bg-white/5 px-4 py-3 border-b border-white/10">
+          <div className="rounded-2xl border border-border overflow-hidden">
+            <div className="grid grid-cols-[1fr_70px_90px] text-[10px] uppercase tracking-widest text-muted-foreground font-black bg-secondary px-4 py-3 border-b border-border">
               <span>Feature</span>
               <span className="text-center">Free</span>
               <span className="text-center">Premium</span>
             </div>
             {COMPARE_ROWS.map((r) => (
-              <div key={r.label} className="grid grid-cols-[1fr_70px_90px] items-center px-4 py-3 border-b border-white/5 last:border-0">
-                <span className="text-sm font-bold text-white/90">{r.label}</span>
+              <div key={r.label} className="grid grid-cols-[1fr_70px_90px] items-center px-4 py-3 border-b border-border last:border-0">
+                <span className="text-sm font-bold text-foreground">{r.label}</span>
                 <span className="flex justify-center">
-                  {r.free ? <Check className="h-4 w-4 text-white/60" /> : <X className="h-4 w-4 text-white/25" />}
+                  {r.free ? <Check className="h-4 w-4 text-muted-foreground" /> : <X className="h-4 w-4 text-muted-foreground/50" />}
                 </span>
                 <span className="flex justify-center">
-                  {r.premium ? <Check className="h-4 w-4 text-primary" /> : <X className="h-4 w-4 text-white/25" />}
+                  {r.premium ? <Check className="h-4 w-4 text-primary" /> : <X className="h-4 w-4 text-muted-foreground/50" />}
                 </span>
               </div>
             ))}
@@ -162,7 +162,7 @@ const PlanCard = ({ plan, onSelect, current }: {
   return (
     <div
       className={`relative p-5 rounded-3xl flex items-center justify-between gap-3 ${
-        highlight ? "keep-dark keep-white bg-primary" : "bg-white/5 border border-white/10"
+        highlight ? "keep-dark keep-white bg-primary" : "bg-secondary border border-border"
       }`}
     >
       {highlight && (
@@ -171,10 +171,10 @@ const PlanCard = ({ plan, onSelect, current }: {
         </span>
       )}
       <div className="min-w-0">
-        <p className={`text-[11px] font-black uppercase tracking-widest ${highlight ? "text-white/80 keep-white" : "text-white/50"}`}>
+        <p className={`text-[11px] font-black uppercase tracking-widest ${highlight ? "text-white/80 keep-white" : "text-muted-foreground"}`}>
           {plan.label}
         </p>
-        <p className={`text-lg font-black ${highlight ? "text-white keep-white" : "text-white"}`}>
+        <p className={`text-lg font-black ${highlight ? "text-white keep-white" : "text-foreground"}`}>
           {formatMoney(plan.priceKes, "KES")}
           {usd && (
             <span className={`text-xs font-bold ml-1.5 ${highlight ? "text-white/70 keep-white" : "text-white/50"}`}>
@@ -182,7 +182,7 @@ const PlanCard = ({ plan, onSelect, current }: {
             </span>
           )}
         </p>
-        <p className={`text-[11px] font-bold ${highlight ? "text-white/70 keep-white" : "text-white/40"}`}>
+        <p className={`text-[11px] font-bold ${highlight ? "text-white/70 keep-white" : "text-muted-foreground"}`}>
           {plan.tagline} · {plan.durationDays}d
         </p>
       </div>
@@ -190,7 +190,7 @@ const PlanCard = ({ plan, onSelect, current }: {
         onClick={onSelect}
         disabled={current}
         className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-black active:scale-95 transition-all disabled:opacity-60 ${
-          highlight ? "bg-white text-primary" : "bg-white/10 text-white"
+          highlight ? "bg-white text-primary keep-white" : "bg-secondary text-foreground"
         }`}
       >
         {current ? "Active" : "Choose Plan"}
