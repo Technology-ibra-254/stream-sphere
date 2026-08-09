@@ -303,9 +303,9 @@ const Navbar = () => {
                               : "text-foreground/90 hover:bg-foreground/5"
                           }`}
                         >
-                          <Icon className={`h-5 w-5 ${active ? "text-brand" : "text-foreground/70"}`} />
+                          <Icon className={`h-5 w-5 ${active ? "text-primary" : "text-foreground/70"}`} />
                           {item.label}
-                          {active && <span className="ml-auto h-2 w-2 rounded-full bg-brand" />}
+                          {active && <span className="ml-auto h-2 w-2 rounded-full bg-primary" />}
                         </Link>
                       );
                     })}
