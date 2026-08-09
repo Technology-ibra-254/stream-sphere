@@ -36,7 +36,7 @@ const GoPremiumBanner = () => {
         </div>
 
         {/* CTA */}
-        <span className="relative flex-shrink-0 hidden xs:flex sm:flex items-center gap-1 bg-primary text-primary-foreground font-extrabold text-xs sm:text-sm px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg shadow-md shadow-primary/30 group-hover:opacity-90 transition-opacity">
+        <span className="relative flex-shrink-0 hidden xs:flex sm:flex items-center gap-1 bg-primary text-primary-foreground font-extrabold text-xs sm:text-sm px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg group-hover:opacity-90 transition-opacity">
           Go Premium
           <ChevronRight className="h-4 w-4" strokeWidth={3} />
         </span>
