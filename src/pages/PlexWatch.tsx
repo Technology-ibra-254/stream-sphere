@@ -36,6 +36,15 @@ const PlexWatch = ({ mediaType }: Props) => {
   const navigate = useNavigate();
   const location = useLocation() as { state?: { item?: PlexItem } };
   const [item, setItem] = useState<PlexItem | null>(location.state?.item ?? null);
+
+  // React Router reuses this component instance when the user taps another card
+  // (e.g. from "Recommended For You"), so the initial useState value never re-runs.
+  // Re-sync `item` (and reset per-title UI) whenever the title in the URL changes.
+  useEffect(() => {
+    setItem(location.state?.item ?? null);
+    setTab("details");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [detailPath]);
   const { toggle, isInWatchlist } = useWatchlist();
   const { upsert } = useContinueWatching();
 
