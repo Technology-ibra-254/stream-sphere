@@ -448,3 +448,13 @@ header.fixed,
 [data-fixed-bottom] {
   padding-bottom: var(--safe-bottom);
 }
+
+/* Native Android Picture-in-Picture: hide the app chrome (nav bars, bottom
+   nav, floating banners) so only the video floats in the PiP window. */
+body.iblix-pip-active nav,
+body.iblix-pip-active [data-pip-hide] {
+  display: none !important;
+}
+body.iblix-pip-active header.fixed {
+  display: none !important;
+}
