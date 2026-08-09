@@ -415,6 +415,7 @@ html, body, #root {
 /* Utility for fixed elements that must clear the notch / gesture bar */
 .safe-top { padding-top: var(--safe-top); }
 .safe-bottom { padding-bottom: var(--safe-bottom); }
+.safe-x { padding-left: var(--safe-left); padding-right: var(--safe-right); }
 
 /* Fullscreen video / PiP surfaces: navy backdrop, ignore insets so the
    picture truly covers the whole screen.
@@ -432,22 +433,77 @@ dialog::backdrop { background-color: hsl(215 40% 6%) !important; }
 :fullscreen video { background-color: #000; }
 :-webkit-full-screen video { background-color: #000; }
 
-/* When any element is fullscreen, drop the root safe-area padding */
+/* Fullscreen elements must fill the display in every rotation, ignoring
+   insets entirely (the native immersive plugin hides the system bars). */
+:fullscreen {
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  inset: 0 !important;
+}
+:-webkit-full-screen {
+  width: 100vw !important;
+  height: 100vh !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* When any element is fullscreen / immersive / PiP, drop root insets */
 html:has(:fullscreen) #root { padding: 0 !important; }
 html:has(:-webkit-full-screen) #root { padding: 0 !important; }
+html:has(:picture-in-picture) #root { padding: 0 !important; }
 body.iblix-immersive #root { padding: 0 !important; }
+body.iblix-pip-active #root { padding: 0 !important; }
 
+/* Player controls inside fullscreen still need to dodge the notch, which
+   moves to the left or right edge depending on rotation direction. */
+:fullscreen [data-player-chrome],
+.iblix-fullscreen-chrome {
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  box-sizing: border-box;
+}
 
-/* Fixed bars are viewport-anchored, so they need their own inset padding */
+/* Fixed bars are viewport-anchored, so they need their own inset padding.
+   Horizontal insets matter in landscape where the cutout sits on a side. */
 header.fixed,
 .fixed.top-0:not(:fullscreen),
 [data-fixed-top] {
   padding-top: var(--safe-top);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
 }
 .fixed.bottom-0:not(:fullscreen),
 [data-fixed-bottom] {
   padding-bottom: var(--safe-bottom);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
 }
+
+/* Landscape: the gesture bar is thin, but a cutout can eat a side edge.
+   Keep a minimum breathing room so controls never sit flush on the bezel. */
+@media (orientation: landscape) {
+  :root {
+    --safe-left: max(env(safe-area-inset-left, 0px), 0px);
+    --safe-right: max(env(safe-area-inset-right, 0px), 0px);
+  }
+  #root { padding-bottom: max(var(--safe-bottom), 0px); }
+}
+
+/* PiP window is tiny — no insets, no chrome padding at all. */
+body.iblix-pip-active .safe-top,
+body.iblix-pip-active .safe-bottom,
+body.iblix-pip-active .safe-x,
+body.iblix-pip-active header.fixed,
+body.iblix-pip-active [data-fixed-top],
+body.iblix-pip-active [data-fixed-bottom] {
+  padding: 0 !important;
+}
+
 
 /* Native Android Picture-in-Picture: hide the app chrome (nav bars, bottom
    nav, floating banners) so only the video floats in the PiP window. */
