@@ -153,7 +153,7 @@ const Me = () => {
         </div>
 
         {/* Get premium — flat Netflix bar */}
-        {!isPremiumActive && (
+        {!user && (
           <button
             onClick={() => navigate("/premium")}
             className="mx-5 mt-1 w-[calc(100%-2.5rem)] flex items-center gap-3 rounded-[3px] bg-primary px-4 py-3.5 text-left active:opacity-90"
