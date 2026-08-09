@@ -28,7 +28,7 @@ const PlexCard = ({ item }: Props) => {
 
           {/* Shimmer skeleton shown until poster paints */}
           {(!item.imageUrl || !imgLoaded) && (
-            <div className="absolute inset-0 z-0 animate-pulse bg-gradient-to-br from-muted/60 via-secondary to-muted/40" />
+            <div className="shimmer absolute inset-0 z-0" />
           )}
           {item.imageUrl ? (
             <img

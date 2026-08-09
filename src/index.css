@@ -409,3 +409,31 @@ html:not(.dark) .scrim {
   background-image: none !important;
   background-color: hsl(var(--background) / 0.9) !important;
 }
+
+/* ---------------------------------------------------------------
+   Shimmer skeleton placeholder for lazy-loaded posters.
+   Auto-disabled in perf mode (see above: html.perf-mode * animation:none).
+   --------------------------------------------------------------- */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: hsl(var(--secondary));
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    hsla(var(--muted-foreground) / 0.10) 45%,
+    hsla(var(--muted-foreground) / 0.18) 50%,
+    hsla(var(--muted-foreground) / 0.10) 55%,
+    transparent 100%
+  );
+  animation: shimmer-sweep 1.5s infinite;
+}
+@keyframes shimmer-sweep {
+  100% { transform: translateX(100%); }
+}
