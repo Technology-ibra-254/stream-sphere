@@ -77,8 +77,6 @@ const PlexHero = ({ items: allItems }: Props) => {
   const rawRating = item.imdbRatingValue || subject?.imdbRatingValue;
   const rating = rawRating && Number(rawRating) > 0 ? Number(rawRating).toFixed(1) : null;
 
-  const detailTo = (i: PlexItem) =>
-    i.type === 2 ? `/p/tv/${encodeDetail(i.detailPath)}` : `/p/movie/${encodeDetail(i.detailPath)}`;
   const watchTo = (i: PlexItem) =>
     i.type === 2
       ? `/p/watch/tv/${encodeDetail(i.detailPath)}?s=1&e=1`
