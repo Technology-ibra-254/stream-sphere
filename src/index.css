@@ -294,3 +294,18 @@ svg.lucide,
 svg[class*="lucide-"] {
   stroke-width: 2.6px;
 }
+
+/* ---------------------------------------------------------------
+   Pure dark surfaces: page-level neutral backgrounds render pure
+   black. Cards, chips and images keep their own styling.
+   --------------------------------------------------------------- */
+html, body, #root {
+  background-color: #000 !important;
+}
+
+.page-surface,
+.min-h-screen.bg-neutral-900,
+.min-h-screen.bg-neutral-950,
+.min-h-screen.bg-background {
+  background-color: #000 !important;
+}
