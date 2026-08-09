@@ -4,6 +4,9 @@ import MovieCard from "./MovieCard";
 import { type Movie } from "@/lib/tmdb";
 import { Skeleton } from "@/components/ui/skeleton";
 import { scrollBehavior } from "@/lib/scroll";
+import { posterUrl } from "@/lib/tmdb";
+import { usePrefetchRowImages } from "@/hooks/use-prefetch-row-images";
+import { prefetchImages } from "@/lib/image-prefetch";
 
 interface MovieRowProps {
   title: string;
@@ -14,6 +17,16 @@ interface MovieRowProps {
 
 const MovieRow = ({ title, icon, movies, isLoading }: MovieRowProps) => {
   const scrollRef = useRef<HTMLDivElement>(null);
+  // Warm poster images for this row once it approaches the viewport.
+  const sectionRef = usePrefetchRowImages((movies ?? []).map((m) => posterUrl(m.poster_path)));
+
+  const handleScroll = () => {
+    const el = scrollRef.current;
+    if (!el || !movies?.length) return;
+    const cardWidth = el.scrollWidth / movies.length || 1;
+    const lastVisible = Math.ceil((el.scrollLeft + el.clientWidth) / cardWidth);
+    prefetchImages(movies.slice(lastVisible, lastVisible + 10).map((m) => posterUrl(m.poster_path)), 10);
+  };
 
   const scroll = (dir: "left" | "right") => {
     if (!scrollRef.current) return;
@@ -22,7 +35,7 @@ const MovieRow = ({ title, icon, movies, isLoading }: MovieRowProps) => {
   };
 
   return (
-    <section className="relative py-4">
+    <section ref={sectionRef as React.RefObject<HTMLElement>} className="relative py-4">
       <h2 className="text-lg sm:text-xl font-bold text-foreground mb-3 px-4 sm:px-6 flex items-center gap-2">
         {icon}
         {title}
@@ -43,6 +56,7 @@ const MovieRow = ({ title, icon, movies, isLoading }: MovieRowProps) => {
 
         <div
           ref={scrollRef}
+          onScroll={handleScroll}
           className="flex gap-3 overflow-x-auto scrollbar-hide px-4 sm:px-6"
         >
           {isLoading

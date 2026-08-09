@@ -4,6 +4,8 @@ import PlexCard from "./PlexCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { PlexItem } from "@/hooks/use-plexhd";
 import { scrollBehavior } from "@/lib/scroll";
+import { usePrefetchRowImages } from "@/hooks/use-prefetch-row-images";
+import { prefetchImages } from "@/lib/image-prefetch";
 
 interface Props {
   title: string;
@@ -21,6 +23,8 @@ interface Props {
 const PlexRow = ({ title, icon, iconImage, items, isLoading, onLoadMore, hasMore, isFetchingMore }: Props) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  // Warm poster images for this row once it approaches the viewport.
+  const sectionRef = usePrefetchRowImages((items ?? []).map((i) => i.imageUrl));
 
   const scroll = (dir: "left" | "right") => {
     if (!scrollRef.current) return;
@@ -51,10 +55,20 @@ const PlexRow = ({ title, icon, iconImage, items, isLoading, onLoadMore, hasMore
     }
   }, [onLoadMore, hasMore, isFetchingMore, items?.length]);
 
+  // While scrolling this row horizontally, prefetch posters that are still
+  // off to the right so they are already cached when they slide into view.
+  const handleScroll = () => {
+    const el = scrollRef.current;
+    if (!el || !items?.length) return;
+    const cardWidth = el.scrollWidth / items.length || 1;
+    const lastVisible = Math.ceil((el.scrollLeft + el.clientWidth) / cardWidth);
+    prefetchImages(items.slice(lastVisible, lastVisible + 10).map((i) => i.imageUrl), 10);
+  };
+
   if (!isLoading && (!items || items.length === 0)) return null;
 
   return (
-    <section className="relative py-4">
+    <section ref={sectionRef as React.RefObject<HTMLElement>} className="relative py-4">
       <h2 className="text-lg sm:text-xl font-bold text-foreground mb-3 px-4 sm:px-6 flex items-center gap-2">
         {iconImage ? (
           <img
@@ -82,7 +96,7 @@ const PlexRow = ({ title, icon, iconImage, items, isLoading, onLoadMore, hasMore
           <ChevronRight className="h-6 w-6 text-foreground" />
         </button>
 
-        <div ref={scrollRef} className="flex gap-3 overflow-x-auto scrollbar-hide px-4 sm:px-6 [scroll-behavior:smooth] [-webkit-overflow-scrolling:touch] [transform:translateZ(0)]">
+        <div ref={scrollRef} onScroll={handleScroll} className="flex gap-3 overflow-x-auto scrollbar-hide px-4 sm:px-6 [scroll-behavior:smooth] [-webkit-overflow-scrolling:touch] [transform:translateZ(0)]">
           {isLoading
             ? Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} className="flex-shrink-0 w-[150px] sm:w-[170px]">
