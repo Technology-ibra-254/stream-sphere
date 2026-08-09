@@ -117,9 +117,9 @@ const Navbar = () => {
       <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-background/95" : "bg-transparent"}`}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="relative flex h-14 items-center gap-3">
-            {/* iBlix logo */}
+            {/* iBlix wordmark */}
             <Link to="/" aria-label="iBlix home" className="flex-shrink-0">
-              <img src={logo} alt="iBlix" className="h-9 w-auto object-contain" />
+              <span className="text-brand font-black text-2xl tracking-tight leading-none">iBlix</span>
             </Link>
 
             <div className="flex-1" />
