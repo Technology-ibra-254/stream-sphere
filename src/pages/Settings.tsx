@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ChevronLeft, Info, Mail,
-  MessageCircle, Globe, ChevronRight, Eye, Download, Loader2, Moon, Sun,
+  MessageCircle, Globe, ChevronRight, Eye, Download, Loader2,
 } from "lucide-react";
 import { NotificationIcon } from "@/components/icons/NotificationIcon";
 import { PrivacyShieldIcon } from "@/components/icons/PrivacyShieldIcon";

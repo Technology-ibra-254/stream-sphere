@@ -5,52 +5,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 @layer base {
-  /* Light theme (default when `.dark` is absent) */
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 8%;
-
-    --card: 0 0% 99%;
-    --card-foreground: 0 0% 8%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 8%;
-
-    --primary: 357 74% 42%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 0 0% 94%;
-    --secondary-foreground: 0 0% 12%;
-
-    --muted: 0 0% 94%;
-    --muted-foreground: 0 0% 40%;
-
-    --accent: 0 0% 91%;
-    --accent-foreground: 0 0% 12%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 0 0% 87%;
-    --input: 0 0% 87%;
-    --ring: 357 74% 42%;
-
-    --radius: 0.5rem;
-
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 0 0% 12%;
-    --sidebar-primary: 357 74% 42%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 94%;
-    --sidebar-accent-foreground: 0 0% 12%;
-    --sidebar-border: 0 0% 87%;
-    --sidebar-ring: 357 74% 42%;
-
-    --gradient-dark: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(0 0% 96%) 100%);
-    --shadow-cinematic: 0 20px 60px -15px hsl(0 0% 0% / 0.18);
-  }
-
-  .dark {
+  :root, .dark {
     --background: 0 0% 10%;
     --foreground: 0 0% 96%;
 
@@ -213,46 +168,6 @@
   }
 }
 
-/* ---------------------------------------------------------------
-   Light mode: pages are white and hardcoded dark surfaces/text are
-   remapped so nothing stays invisible. The video player (.keep-dark)
-   is always cinematic dark and is excluded from every rule.
-   --------------------------------------------------------------- */
-html:not(.dark) body {
-  background: hsl(var(--background));
-}
-
-html:not(.dark) .bg-black:not(.keep-dark):not(.keep-dark *),
-html:not(.dark) .bg-black\/60:not(.keep-dark):not(.keep-dark *),
-html:not(.dark) .bg-black\/70:not(.keep-dark):not(.keep-dark *),
-html:not(.dark) .bg-black\/80:not(.keep-dark):not(.keep-dark *),
-html:not(.dark) .bg-black\/90:not(.keep-dark):not(.keep-dark *),
-html:not(.dark) .bg-neutral-900:not(.keep-dark):not(.keep-dark *),
-html:not(.dark) .bg-neutral-950:not(.keep-dark):not(.keep-dark *),
-html:not(.dark) .bg-zinc-900:not(.keep-dark):not(.keep-dark *) {
-  background-color: hsl(var(--background)) !important;
-}
-
-html:not(.dark) .text-white:not(.keep-dark *):not(.keep-white),
-html:not(.dark) .text-neutral-100:not(.keep-dark *):not(.keep-white),
-html:not(.dark) .text-neutral-200:not(.keep-dark *):not(.keep-white) {
-  color: hsl(var(--foreground)) !important;
-}
-
-html:not(.dark) .text-white\/70:not(.keep-dark *),
-html:not(.dark) .text-white\/60:not(.keep-dark *),
-html:not(.dark) .text-neutral-400:not(.keep-dark *),
-html:not(.dark) .text-neutral-500:not(.keep-dark *) {
-  color: hsl(var(--muted-foreground)) !important;
-}
-
-html:not(.dark) .border-white\/10:not(.keep-dark *),
-html:not(.dark) .border-white\/20:not(.keep-dark *) {
-  border-color: hsl(var(--border)) !important;
-}
-
-
-  
 /* Red/white native video controls (Chromium/WebKit) */
 video::-webkit-media-controls-panel {
   background-color: rgba(0, 0, 0, 0.55);
@@ -329,85 +244,6 @@ html.perf-mode [class*="backdrop-blur"] {
 [class*="preserve-3d"] {
   perspective: none !important;
   transform-style: flat !important;
-}
-
-/* ---------------------------------------------------------------
-   LIGHT MODE: flat white surfaces, no dark gradients, readable text
-   --------------------------------------------------------------- */
-html:not(.dark) body,
-html:not(.dark) #root {
-  background: hsl(var(--background));
-}
-
-/* Page-level decorative gradient overlays are dark-only */
-html:not(.dark) .page-gradient {
-  display: none !important;
-}
-
-/* Page shells that hardcode dark backgrounds become white in light mode */
-html:not(.dark) .page-surface {
-  background: hsl(var(--background)) !important;
-  background-image: none !important;
-  color: hsl(var(--foreground)) !important;
-}
-
-/* Dark surface utilities inside those pages -> subtle light cards */
-html:not(.dark) [role="dialog"] [class*="bg-neutral-8"],
-html:not(.dark) [role="dialog"] [class*="bg-neutral-9"],
-html:not(.dark) [role="dialog"] [class*="bg-black"],
-html:not(.dark) [role="dialog"] [class*="bg-white/5"],
-html:not(.dark) [role="dialog"] [class*="bg-white/10"],
-html:not(.dark) .page-surface [class*="bg-neutral-8"],
-html:not(.dark) .page-surface [class*="bg-neutral-9"],
-html:not(.dark) .page-surface [class*="bg-zinc-8"],
-html:not(.dark) .page-surface [class*="bg-zinc-9"],
-html:not(.dark) .page-surface [class*="bg-black"],
-html:not(.dark) .page-surface [class*="bg-white/5"],
-html:not(.dark) .page-surface [class*="bg-white/10"] {
-  background-color: hsl(var(--secondary)) !important;
-}
-
-/* Kill decorative dark gradients in light mode (brand/primary ones stay) */
-html:not(.dark) .page-surface [class*="bg-gradient-to"]:not([class*="from-primary"]):not([class*="from-red"]):not(.keep-gradient) {
-  background-image: none !important;
-}
-
-/* Text contrast */
-html:not(.dark) [role="dialog"] [class*="text-white"]:not(.keep-white):not([class*="bg-primary"]):not([class*="bg-red"]):not([class*="bg-destructive"]):not([class*="bg-gradient"]),
-html:not(.dark) [role="dialog"] [class*="text-neutral-3"],
-html:not(.dark) .page-surface [class*="text-white"]:not(.keep-white):not([class*="bg-primary"]):not([class*="bg-red"]):not([class*="bg-destructive"]):not([class*="bg-gradient"]),
-html:not(.dark) .page-surface [class*="text-neutral-1"],
-html:not(.dark) .page-surface [class*="text-neutral-2"],
-html:not(.dark) .page-surface [class*="text-neutral-3"] {
-  color: hsl(var(--foreground)) !important;
-}
-
-html:not(.dark) [role="dialog"] [class*="text-neutral-4"],
-html:not(.dark) [role="dialog"] [class*="text-neutral-5"],
-html:not(.dark) .page-surface [class*="text-neutral-4"],
-html:not(.dark) .page-surface [class*="text-neutral-5"],
-html:not(.dark) .page-surface [class*="text-gray-4"] {
-  color: hsl(var(--muted-foreground)) !important;
-}
-
-/* Borders */
-html:not(.dark) [role="dialog"] [class*="border-white/"],
-html:not(.dark) .page-surface [class*="border-white/"],
-html:not(.dark) .page-surface [class*="border-neutral-8"],
-html:not(.dark) .page-surface [class*="border-neutral-7"] {
-  border-color: hsl(var(--border)) !important;
-}
-
-/* Keep true media surfaces dark even in light mode */
-html:not(.dark) .page-surface video,
-html:not(.dark) .page-surface iframe {
-  background: #000 !important;
-}
-
-/* Readability scrims flip to white in light mode instead of disappearing */
-html:not(.dark) .scrim {
-  background-image: none !important;
-  background-color: hsl(var(--background) / 0.9) !important;
 }
 
 /* ---------------------------------------------------------------
