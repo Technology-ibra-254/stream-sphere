@@ -121,7 +121,19 @@ const VideoPlayer = ({
   const [upNextCountdown, setUpNextCountdown] = useState(10);
   const [upNextDismissed, setUpNextDismissed] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isLandscapeLocked, setIsLandscapeLocked] = useState(false);
   const [speedIdx, setSpeedIdx] = useState(1);
+
+  // Release any native orientation lock when the player unmounts.
+  useEffect(() => {
+    return () => {
+      if (!Capacitor.isNativePlatform()) return;
+      void import("@capacitor/screen-orientation")
+        .then(({ ScreenOrientation }) => ScreenOrientation.unlock())
+        .catch(() => {});
+    };
+  }, []);
+
 
   // ---- Trailer-first playback ------------------------------------------------
   // The trailer plays inside this same player (no standalone trailer page and no
