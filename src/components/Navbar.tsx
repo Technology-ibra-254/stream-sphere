@@ -13,6 +13,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfile } from "@/hooks/use-profile";
+import { CATEGORIES, categoryHref } from "@/lib/categories";
 
 const SEARCH_PLACEHOLDERS = [
   "Search movies...",
