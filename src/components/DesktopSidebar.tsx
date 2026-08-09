@@ -54,7 +54,7 @@ const DesktopSidebar = () => {
 
   return (
     <aside
-      className={`hidden md:flex fixed left-3 top-1/2 -translate-y-1/2 z-40 flex-col gap-1.5 rounded-2xl border border-border/70 bg-background/85 backdrop-blur-xl p-2 shadow-2xl transition-all duration-300 ${
+      className={`hidden md:flex fixed left-3 top-1/2 -translate-y-1/2 z-40 flex-col gap-1.5 rounded-2xl border border-border/70 bg-background/85 p-2 shadow-2xl transition-all duration-300 ${
         active ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-6 pointer-events-none"
       }`}
     >

@@ -94,7 +94,7 @@ const Settings = () => {
   return (
     <div className="min-h-screen bg-gradient-to-b from-neutral-900 via-neutral-800 to-neutral-900 text-white">
       {/* Netflix-style header */}
-      <header className="sticky top-0 z-40 bg-neutral-900/85 backdrop-blur-xl border-b border-white/5">
+      <header className="sticky top-0 z-40 bg-neutral-900/85 border-b border-white/5">
         <div className="max-w-2xl mx-auto flex items-center gap-3 px-4 h-14">
           <button
             onClick={() => navigate(-1)}

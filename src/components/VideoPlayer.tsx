@@ -7,7 +7,7 @@ import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureIn
 const SPEEDS = [0.5, 1, 1.25, 1.5, 2];
 const INTRO_SKIP_SECONDS = 85;
 /** Standalone control icon — no background chip, Netflix style. */
-const PILL = "flex flex-shrink-0 items-center gap-1.5 px-1.5 py-1.5 text-white/90 hover:text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] transition-colors active:scale-95";
+const PILL = "flex flex-shrink-0 items-center gap-1.5 px-1.5 py-1.5 text-white/90 hover:text-white transition-colors active:scale-95";
 
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -802,7 +802,7 @@ const VideoPlayer = ({
             onEnded={() => setTrailerDone(true)}
             onError={() => setTrailerDone(true)}
           />
-          <span className="absolute left-3 top-3 text-[10px] font-black uppercase tracking-[0.2em] text-white/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
+          <span className="absolute left-3 top-3 text-[10px] font-black uppercase tracking-[0.2em] text-white/90">
             Trailer
           </span>
         </div>
@@ -974,7 +974,7 @@ const VideoPlayer = ({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="absolute bottom-16 right-3 sm:bottom-20 sm:right-6 z-50 w-[min(92%,360px)] rounded-xl bg-black/85 backdrop-blur-md border border-white/10 shadow-2xl overflow-hidden"
+            className="absolute bottom-16 right-3 sm:bottom-20 sm:right-6 z-50 w-[min(92%,360px)] rounded-xl bg-black/85 border border-white/10 shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex gap-3 p-3">

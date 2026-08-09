@@ -116,7 +116,7 @@ const PlexHero = ({ items: allItems }: Props) => {
                   <TrendingUp className="h-3.5 w-3.5" strokeWidth={3} />
                   <span>{BADGE_LABEL[badge]}</span>
                 </p>
-                <h1 className="text-white text-3xl sm:text-6xl font-black leading-[0.95] tracking-tight drop-shadow-lg">
+                <h1 className="text-white text-3xl sm:text-6xl font-black leading-[0.95] tracking-tight">
                   {item.title}
                 </h1>
 
@@ -148,7 +148,7 @@ const PlexHero = ({ items: allItems }: Props) => {
                   </button>
                   <button
                     onClick={() => navigate(detailTo(item), { state: { item } })}
-                    className="flex items-center gap-2 bg-neutral-500/60 backdrop-blur-md text-white font-black px-5 py-2.5 rounded-md border border-white/10"
+                    className="flex items-center gap-2 bg-neutral-500/60 text-white font-black px-5 py-2.5 rounded-md border border-white/10"
                   >
                     <Plus className="h-4 w-4" strokeWidth={3} />
                     <span className="text-sm">My List</span>
@@ -157,7 +157,7 @@ const PlexHero = ({ items: allItems }: Props) => {
               </div>
 
               {rating && (
-                <span className="absolute right-4 bottom-8 sm:right-8 sm:bottom-14 flex items-center gap-1.5 bg-black/60 backdrop-blur-md text-white text-xs font-black px-2.5 py-1.5 rounded-lg ring-1 ring-white/15">
+                <span className="absolute right-4 bottom-8 sm:right-8 sm:bottom-14 flex items-center gap-1.5 bg-black/60 text-white text-xs font-black px-2.5 py-1.5 rounded-lg ring-1 ring-white/15">
                   <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                   <span className="flex flex-col items-center leading-none">
                     <span className="text-sm">{rating}</span>

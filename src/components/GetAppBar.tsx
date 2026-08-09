@@ -43,7 +43,7 @@ export const GetAppBar = () => {
           transition={{ type: "spring", stiffness: 300, damping: 30 }}
           className="fixed inset-x-0 bottom-[4.25rem] md:bottom-0 z-[120] px-3 pb-2 md:px-0 md:pb-0"
         >
-          <div className="mx-auto max-w-3xl md:max-w-none flex items-center gap-3 rounded-xl md:rounded-none border border-border md:border-x-0 md:border-b-0 bg-neutral-900/95 backdrop-blur px-3 py-2.5 shadow-2xl">
+          <div className="mx-auto max-w-3xl md:max-w-none flex items-center gap-3 rounded-xl md:rounded-none border border-border md:border-x-0 md:border-b-0 bg-neutral-900/95 px-3 py-2.5 shadow-2xl">
             <img
               src={logoAsset.url}
               alt="iBlix app icon"

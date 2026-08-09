@@ -377,7 +377,7 @@ const Downloads = () => {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.18 }}
-                className="absolute inset-0 bg-black/75 backdrop-blur-md"
+                className="absolute inset-0 bg-black/75"
                 onClick={cancelDelete}
               />
               <motion.div
@@ -388,7 +388,7 @@ const Downloads = () => {
                 className="relative w-full max-w-[360px] overflow-hidden rounded-3xl bg-gradient-to-b from-neutral-800 to-neutral-900 border border-white/10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7)]"
               >
                 {/* Top accent glow */}
-                <div className="pointer-events-none absolute inset-x-0 -top-24 h-40 bg-gradient-to-b from-primary/25 to-transparent blur-2xl" />
+                <div className="pointer-events-none absolute inset-x-0 -top-24 h-40 bg-gradient-to-b from-primary/25 to-transparent" />
 
                 <div className="relative px-6 pt-7 pb-5 text-center">
                   <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/15 ring-8 ring-primary/5">
@@ -535,7 +535,7 @@ const DownloadRow = ({
         )}
         <div className="absolute inset-0 bg-black/35" />
         {/* iBlix badge */}
-        <span className="absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded bg-black/70 backdrop-blur px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide">
+        <span className="absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide">
           <img src={logoMark.url} alt="" className="h-3 w-3 rounded-sm object-cover" />
           iBlix
         </span>
@@ -559,7 +559,7 @@ const DownloadRow = ({
           ) : isError ? (
             <AlertTriangle className="h-6 w-6 text-primary" />
           ) : (
-            <Play className="h-8 w-8 fill-white text-white drop-shadow-lg" strokeWidth={0} />
+            <Play className="h-8 w-8 fill-white text-white" strokeWidth={0} />
           )}
         </div>
         {/* Red gradient progress/watched bar */}

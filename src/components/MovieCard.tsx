@@ -40,7 +40,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
           />
 
           {/* Rating badge */}
-          <div className="absolute top-2 left-2 z-20 flex items-center gap-1 rounded-full bg-background/80 backdrop-blur-md px-2 py-0.5 text-[10px] font-extrabold text-foreground shadow">
+          <div className="absolute top-2 left-2 z-20 flex items-center gap-1 rounded-full bg-background/80 px-2 py-0.5 text-[10px] font-extrabold text-foreground shadow">
             <Star className="h-2.5 w-2.5 text-primary fill-primary" />
             {movie.vote_average.toFixed(1)}
           </div>
@@ -51,7 +51,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
               e.stopPropagation();
               setShowDownload(true);
             }}
-            className="absolute top-2 right-2 z-30 flex items-center justify-center w-8 h-8 rounded-full bg-black/60 hover:bg-primary hover:text-white text-white backdrop-blur-md transition-all"
+            className="absolute top-2 right-2 z-30 flex items-center justify-center w-8 h-8 rounded-full bg-black/60 hover:bg-primary hover:text-white text-white transition-all"
             aria-label={isDownloaded ? "Downloaded" : "Download"}
           >
             {isDownloaded ? (
@@ -66,7 +66,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
 
           {/* Title overlay */}
           <div className="absolute inset-x-0 bottom-0 p-3 z-20">
-            <p className="text-sm font-extrabold text-foreground line-clamp-1 drop-shadow">
+            <p className="text-sm font-extrabold text-foreground line-clamp-1">
               {title}
             </p>
             {year && (
