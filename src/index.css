@@ -330,3 +330,66 @@ html.perf-mode [class*="backdrop-blur"] {
   perspective: none !important;
   transform-style: flat !important;
 }
+
+/* ---------------------------------------------------------------
+   LIGHT MODE: flat white surfaces, no dark gradients, readable text
+   --------------------------------------------------------------- */
+html:not(.dark) body,
+html:not(.dark) #root {
+  background: hsl(var(--background));
+}
+
+/* Page-level decorative gradient overlays are dark-only */
+html:not(.dark) .page-gradient {
+  display: none !important;
+}
+
+/* Page shells that hardcode dark backgrounds become white in light mode */
+html:not(.dark) .page-surface {
+  background: hsl(var(--background)) !important;
+  background-image: none !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+/* Dark surface utilities inside those pages -> subtle light cards */
+html:not(.dark) .page-surface [class*="bg-neutral-8"],
+html:not(.dark) .page-surface [class*="bg-neutral-9"],
+html:not(.dark) .page-surface [class*="bg-zinc-8"],
+html:not(.dark) .page-surface [class*="bg-zinc-9"],
+html:not(.dark) .page-surface [class*="bg-black"],
+html:not(.dark) .page-surface [class*="bg-white/5"],
+html:not(.dark) .page-surface [class*="bg-white/10"] {
+  background-color: hsl(var(--secondary)) !important;
+}
+
+/* Kill decorative dark gradients in light mode (brand/primary ones stay) */
+html:not(.dark) .page-surface [class*="bg-gradient-to"]:not([class*="from-primary"]):not([class*="from-red"]):not(.keep-gradient) {
+  background-image: none !important;
+}
+
+/* Text contrast */
+html:not(.dark) .page-surface [class*="text-white"]:not(.keep-white),
+html:not(.dark) .page-surface [class*="text-neutral-1"],
+html:not(.dark) .page-surface [class*="text-neutral-2"],
+html:not(.dark) .page-surface [class*="text-neutral-3"] {
+  color: hsl(var(--foreground)) !important;
+}
+
+html:not(.dark) .page-surface [class*="text-neutral-4"],
+html:not(.dark) .page-surface [class*="text-neutral-5"],
+html:not(.dark) .page-surface [class*="text-gray-4"] {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+/* Borders */
+html:not(.dark) .page-surface [class*="border-white/"],
+html:not(.dark) .page-surface [class*="border-neutral-8"],
+html:not(.dark) .page-surface [class*="border-neutral-7"] {
+  border-color: hsl(var(--border)) !important;
+}
+
+/* Keep true media surfaces dark even in light mode */
+html:not(.dark) .page-surface video,
+html:not(.dark) .page-surface iframe {
+  background: #000 !important;
+}
