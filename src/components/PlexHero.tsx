@@ -101,8 +101,14 @@ const PlexHero = ({ items: allItems }: Props) => {
 
         {/* Dark bottom gradient for content legibility */}
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[70%]"
-          style={{ background: "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 45%, rgba(0,0,0,0) 100%)" }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[85%]"
+          style={{ background: "linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.75) 35%, rgba(0,0,0,0.45) 60%, rgba(0,0,0,0) 100%)" }}
+        />
+
+        {/* Solid dark overlay over the very bottom for the action buttons */}
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[38%]"
+          style={{ background: "linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.55) 60%, rgba(0,0,0,0) 100%)" }}
         />
 
         {/* Content */}
