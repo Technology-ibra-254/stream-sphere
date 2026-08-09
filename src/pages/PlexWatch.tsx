@@ -498,7 +498,7 @@ const PlexWatch = ({ mediaType }: Props) => {
                         <img src={item.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />
                       )}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                      <Play className="relative h-6 w-6 text-foreground fill-foreground drop-shadow" />
+                      <Play className="relative h-6 w-6 text-foreground fill-foreground" />
                       <span className="absolute bottom-1 left-1 text-[10px] font-black text-foreground bg-black/60 rounded px-1.5">
                         S{activeSeason?.se ?? season}·E{e}
                       </span>

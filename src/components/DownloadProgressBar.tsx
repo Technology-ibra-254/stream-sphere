@@ -42,7 +42,7 @@ const DownloadProgressBar = () => {
           tabIndex={0}
           onClick={() => navigate("/downloads")}
           onKeyDown={(e) => e.key === "Enter" && navigate("/downloads")}
-          className="cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-neutral-900/95 shadow-2xl backdrop-blur-xl"
+          className="cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-neutral-900/95 shadow-2xl"
         >
           <div className="flex items-center gap-3 px-3.5 py-2.5">
             <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary">

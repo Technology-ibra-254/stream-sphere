@@ -46,7 +46,7 @@ const PlexCard = ({ item }: Props) => {
           )}
 
           {rating && (
-            <div className="absolute top-2 left-2 z-20 flex items-center gap-1 rounded-full bg-background/80 backdrop-blur-md px-2 py-0.5 text-[10px] font-extrabold text-foreground shadow">
+            <div className="absolute top-2 left-2 z-20 flex items-center gap-1 rounded-full bg-background/80 px-2 py-0.5 text-[10px] font-extrabold text-foreground shadow">
               <Star className="h-2.5 w-2.5 text-primary fill-primary" />
               {rating}
             </div>
@@ -60,7 +60,7 @@ const PlexCard = ({ item }: Props) => {
               setDownloadOpen(true);
             }}
             aria-label={`Download ${item.title}`}
-            className="absolute top-2 right-2 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-background/85 text-foreground shadow backdrop-blur-md transition-all duration-200 hover:scale-110 hover:bg-primary hover:text-primary-foreground"
+            className="absolute top-2 right-2 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-background/85 text-foreground shadow transition-all duration-200 hover:scale-110 hover:bg-primary hover:text-primary-foreground"
           >
             <Download className="h-4 w-4" />
           </button>
@@ -68,7 +68,7 @@ const PlexCard = ({ item }: Props) => {
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background/95 via-background/40 to-transparent pointer-events-none z-10" />
 
           <div className="absolute inset-x-0 bottom-0 p-3 z-20">
-            <p className="text-sm font-extrabold text-foreground line-clamp-1 drop-shadow">
+            <p className="text-sm font-extrabold text-foreground line-clamp-1">
               {item.title}
             </p>
             {year && (

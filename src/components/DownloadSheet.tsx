@@ -106,7 +106,7 @@ export const DownloadSheet = ({
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-x-0 bottom-0 top-1/2 z-[80] bg-black/40 backdrop-blur-[2px]"
+            className="fixed inset-x-0 bottom-0 top-1/2 z-[80] bg-black/40"
           />
           <motion.div
             initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}

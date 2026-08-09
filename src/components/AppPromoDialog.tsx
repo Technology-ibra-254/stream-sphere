@@ -42,7 +42,7 @@ const AppPromoDialog = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[220] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm px-4 pb-6 sm:pb-4"
+          className="fixed inset-0 z-[220] flex items-end sm:items-center justify-center bg-black/80 px-4 pb-6 sm:pb-4"
         >
           <motion.div
             initial={{ y: 40, opacity: 0 }}

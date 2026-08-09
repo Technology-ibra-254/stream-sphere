@@ -42,7 +42,7 @@ const CategoryTile = ({ cat, index }: { cat: CategoryDef; index: number }) => {
         />
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
-      <span className="absolute bottom-3 left-4 right-3 text-white font-black text-base sm:text-lg tracking-tight drop-shadow">
+      <span className="absolute bottom-3 left-4 right-3 text-white font-black text-base sm:text-lg tracking-tight">
         {cat.label}
       </span>
     </motion.button>
@@ -54,7 +54,7 @@ const Categories = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-40 flex items-center gap-3 border-b border-white/10 bg-black/70 px-4 py-3 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 flex items-center gap-3 border-b border-white/10 bg-black/70 px-4 py-3">
         <button
           onClick={() => navigate(-1)}
           aria-label="Go back"

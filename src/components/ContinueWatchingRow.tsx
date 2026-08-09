@@ -47,7 +47,7 @@ const ContinueWatchingRow = () => {
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="h-11 w-11 rounded-full bg-black/50 backdrop-blur-md ring-1 ring-white/40 flex items-center justify-center">
+                  <span className="h-11 w-11 rounded-full bg-black/50 ring-1 ring-white/40 flex items-center justify-center">
                     <Play className="h-5 w-5 text-white fill-white" strokeWidth={0} />
                   </span>
                 </div>

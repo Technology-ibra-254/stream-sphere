@@ -65,7 +65,7 @@ const Premium = () => {
             }}
           />
           <div className="relative px-6 py-8 sm:px-10 sm:py-12">
-            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest mb-4 border border-white/10">
+            <div className="inline-flex items-center gap-2 bg-white/10 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest mb-4 border border-white/10">
               <Crown className="h-3 w-3" /> iBlix Premium
             </div>
             <h1 className="text-3xl sm:text-5xl font-black leading-tight mb-3">

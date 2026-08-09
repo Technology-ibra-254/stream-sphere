@@ -87,7 +87,8 @@ const SpotlightBackdrop = ({ posters }: { posters: string[] }) => {
         initial={{ opacity: 0, scale: 0.6 }}
         animate={{ opacity: [0.35, 0.55, 0.35] }}
         transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute top-[-20%] left-1/2 -translate-x-1/2 w-[140%] h-[70%] rounded-b-full bg-[radial-gradient(ellipse_at_top,rgba(229,9,20,0.55),transparent_60%)] blur-2xl"
+        className="absolute top-[-20%] left-1/2 -translate-x-1/2 w-[140%] h-[70%] rounded-b-full bg-[radial-gradient(ellipse_at_top,rgba(229,9,20,0.55),transparent_60%)]"
+
       />
       {/* Floating hero poster */}
       {hero && (
@@ -104,7 +105,7 @@ const SpotlightBackdrop = ({ posters }: { posters: string[] }) => {
       {posters.slice(1, 3).map((p, i) => (
         <div
           key={i}
-          className={`absolute top-[26%] w-[38%] aspect-[2/3] rounded-xl overflow-hidden opacity-30 blur-[2px] ${
+          className={`absolute top-[26%] w-[38%] aspect-[2/3] rounded-xl overflow-hidden opacity-30 ${
             i === 0 ? "left-[-8%] -rotate-12" : "right-[-8%] rotate-12"
           }`}
         >
@@ -122,8 +123,6 @@ const DownloadBackdrop = ({ posters }: { posters: string[] }) => {
   return (
     <div className="absolute inset-0 overflow-hidden bg-gradient-to-br from-[#020617] via-black to-[#0a0a0a]">
       {/* Ambient blue-red aurora */}
-      <div className="absolute -top-32 -left-32 w-[420px] h-[420px] rounded-full bg-red-600/25 blur-3xl" />
-      <div className="absolute -bottom-24 -right-24 w-[420px] h-[420px] rounded-full bg-blue-600/20 blur-3xl" />
 
       {/* Phone frame */}
       <div className="absolute left-1/2 top-[8%] -translate-x-1/2 w-[62%] max-w-[280px] aspect-[9/18] rounded-[36px] bg-neutral-950 ring-4 ring-white/10 p-3 shadow-[0_40px_100px_rgba(0,0,0,0.8)]">
@@ -174,7 +173,7 @@ const LandingSlide = ({
       <div className="relative">
         {/* Backdrop collage */}
         <div className="absolute inset-0 overflow-hidden">
-          <div className="grid grid-cols-4 gap-1 opacity-60 blur-[1px]">
+          <div className="grid grid-cols-4 gap-1 opacity-60">
             {posters.slice(0, 12).map((p, i) => (
               <div key={i} className="aspect-[2/3] bg-neutral-900">
                 {p.url && <img src={p.url} alt="" className="w-full h-full object-cover" />}

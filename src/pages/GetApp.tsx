@@ -24,7 +24,7 @@ const GetApp = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-10 flex items-center gap-3 px-4 h-14 bg-background/90 backdrop-blur border-b border-border">
+      <header className="sticky top-0 z-10 flex items-center gap-3 px-4 h-14 bg-background/90 border-b border-border">
         <button onClick={() => navigate(-1)} aria-label="Back" className="h-9 w-9 rounded-full bg-white/5 flex items-center justify-center">
           <ArrowLeft className="h-4 w-4" />
         </button>

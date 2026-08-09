@@ -45,7 +45,7 @@ const HeroSlider = ({ movies }: HeroSliderProps) => {
           <img
             src={backdropUrl(movie.backdrop_path, "w1280") || posterUrl(movie.poster_path)}
             alt=""
-            className="h-full w-full object-cover blur-2xl scale-110"
+            className="h-full w-full object-cover scale-110"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/60 to-background" />
         </motion.div>
@@ -108,14 +108,14 @@ const HeroSlider = ({ movies }: HeroSliderProps) => {
         <div className="hidden sm:flex absolute inset-x-0 top-1/2 -translate-y-1/2 justify-between px-4 pointer-events-none z-30">
           <button
             onClick={() => go(-1)}
-            className="pointer-events-auto w-10 h-10 rounded-full bg-background/70 backdrop-blur-md border border-border flex items-center justify-center text-foreground hover:bg-background"
+            className="pointer-events-auto w-10 h-10 rounded-full bg-background/70 border border-border flex items-center justify-center text-foreground hover:bg-background"
             aria-label="Previous"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
           <button
             onClick={() => go(1)}
-            className="pointer-events-auto w-10 h-10 rounded-full bg-background/70 backdrop-blur-md border border-border flex items-center justify-center text-foreground hover:bg-background"
+            className="pointer-events-auto w-10 h-10 rounded-full bg-background/70 border border-border flex items-center justify-center text-foreground hover:bg-background"
             aria-label="Next"
           >
             <ChevronRight className="h-5 w-5" />
