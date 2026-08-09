@@ -140,7 +140,7 @@ const Downloads = () => {
               ].map((s, i) => (
                 <div
                   key={`${s.detailPath}-${i}`}
-                  className="aspect-[2/3] rounded-xl overflow-hidden bg-neutral-900"
+                  className="aspect-[2/3] rounded-md overflow-hidden bg-neutral-900"
                 >
                   {s.imageUrl ? (
                     <img
@@ -191,9 +191,9 @@ const Downloads = () => {
         {/* Smart Downloads banner */}
         <button
           onClick={() => navigate("/")}
-          className="w-full flex items-center gap-3 rounded-xl bg-neutral-900/80 hover:bg-neutral-800/90 transition-colors p-3 mb-6 text-left border border-white/5"
+          className="w-full flex items-center gap-3 rounded-md bg-neutral-900/80 hover:bg-neutral-800/90 transition-colors p-3 mb-6 text-left border border-white/5"
         >
-          <div className="w-10 h-10 rounded-lg bg-black flex items-center justify-center shrink-0 overflow-hidden">
+          <div className="w-10 h-10 rounded-md bg-black flex items-center justify-center shrink-0 overflow-hidden">
             <img src={logoMark.url} alt="iBlix" className="w-full h-full object-cover" />
           </div>
           <div className="flex-1 min-w-0">
@@ -228,7 +228,7 @@ const Downloads = () => {
                   <div key={s.detailPath} className="flex-shrink-0 w-[112px] group">
                     <button
                       onClick={() => navigate(to, { state: { item: s } })}
-                      className="relative w-full aspect-[2/3] rounded-lg overflow-hidden bg-neutral-900 ring-1 ring-white/5 hover:ring-red-600/60 transition-all"
+                      className="relative w-full aspect-[2/3] rounded-md overflow-hidden bg-neutral-900 ring-1 ring-white/5 hover:ring-red-600/60 transition-all"
                     >
                       {s.imageUrl && (
                         <img src={s.imageUrl} alt={s.title} loading="lazy" className="h-full w-full object-cover" />
@@ -239,7 +239,7 @@ const Downloads = () => {
                     </button>
                     <button
                       onClick={() => navigate(to, { state: { item: s } })}
-                      className="mt-1.5 w-full flex items-center justify-center gap-1 rounded-xl bg-white/10 hover:bg-red-600 active:bg-red-700 transition-colors py-1.5 text-[10px] font-black"
+                      className="mt-1.5 w-full flex items-center justify-center gap-1 rounded-md bg-white/10 hover:bg-red-600 active:bg-red-700 transition-colors py-1.5 text-[10px] font-black"
                     >
                       <Download className="h-3 w-3" /> Download
                     </button>
@@ -292,7 +292,7 @@ const Downloads = () => {
             </p>
             <button
               onClick={() => navigate("/")}
-              className="mt-6 px-6 py-2.5 rounded-xl bg-white text-black font-black text-sm hover:bg-neutral-200 transition-colors"
+              className="mt-6 px-6 py-2.5 rounded-md bg-white text-black font-black text-sm hover:bg-neutral-200 transition-colors"
             >
               Find Something to Download
             </button>
@@ -517,7 +517,7 @@ const DownloadRow = ({
       <button
         onClick={() => isDone && onPlay(item)}
         disabled={!isDone}
-        className={`relative flex-shrink-0 w-[112px] sm:w-[132px] aspect-video rounded-xl overflow-hidden bg-neutral-800 ring-1 ring-white/5 ${
+        className={`relative flex-shrink-0 w-[112px] sm:w-[132px] aspect-video rounded-md overflow-hidden bg-neutral-800 ring-1 ring-white/5 ${
           isDone ? "cursor-pointer active:scale-[0.98]" : "cursor-default"
         } transition-transform`}
       >
@@ -534,7 +534,7 @@ const DownloadRow = ({
         <div className="absolute inset-0 bg-black/35" />
         {/* iBlix badge */}
         <span className="absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide">
-          <img src={logoMark.url} alt="" className="h-3 w-3 rounded-lg object-cover" />
+          <img src={logoMark.url} alt="" className="h-3 w-3 rounded-md object-cover" />
           iBlix
         </span>
         {/* Center play / status */}
@@ -614,7 +614,7 @@ const DownloadRow = ({
               initial={{ opacity: 0, scale: 0.95, y: -4 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="absolute right-10 top-10 z-40 min-w-[170px] rounded-lg bg-neutral-800 border border-neutral-700 shadow-xl overflow-hidden"
+              className="absolute right-10 top-10 z-40 min-w-[170px] rounded-md bg-neutral-800 border border-neutral-700 shadow-xl overflow-hidden"
             >
               {isDone && (
                 <button
@@ -718,7 +718,7 @@ const CloudDownloadRow = ({
 
   return (
     <div className="relative flex items-center gap-3 rounded-2xl bg-neutral-900/60 border border-white/5 p-2 pr-3">
-      <div className="relative flex-shrink-0 w-[112px] sm:w-[132px] aspect-video rounded-xl overflow-hidden bg-neutral-800 ring-1 ring-white/5">
+      <div className="relative flex-shrink-0 w-[112px] sm:w-[132px] aspect-video rounded-md overflow-hidden bg-neutral-800 ring-1 ring-white/5">
         {item.posterUrl ? (
           <img src={item.posterUrl} alt={item.title} loading="lazy" className="w-full h-full object-cover opacity-70" />
         ) : (
