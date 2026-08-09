@@ -122,7 +122,7 @@ const Downloads = () => {
     : 0;
 
   return (
-    <div className="relative min-h-screen bg-neutral-900 text-white overflow-hidden">
+    <div className="relative page-surface min-h-screen bg-neutral-900 text-white overflow-hidden">
       {/* Hero backdrop: mosaic of movie/series cards as one blurred library wall */}
       <div
         ref={heroRef}

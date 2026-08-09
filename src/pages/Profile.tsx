@@ -128,7 +128,7 @@ const Profile = () => {
     };
 
     return (
-      <div className="relative min-h-screen bg-black text-foreground overflow-hidden">
+      <div className="relative page-surface min-h-screen bg-black text-foreground overflow-hidden">
         {/* Red radial gradient rising from the bottom-left corner, fading to black */}
         <div
           className="pointer-events-none absolute inset-0"
@@ -364,7 +364,7 @@ const Profile = () => {
 
   // Authenticated users are redirected to the Me page; this page is only for auth forms.
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center">
+    <div className="page-surface min-h-screen bg-black flex items-center justify-center">
       <LoadingSpinner size="lg" variant="white" />
     </div>
   );
