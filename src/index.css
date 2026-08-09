@@ -403,3 +403,9 @@ html:not(.dark) .page-surface video,
 html:not(.dark) .page-surface iframe {
   background: #000 !important;
 }
+
+/* Readability scrims flip to white in light mode instead of disappearing */
+html:not(.dark) .scrim {
+  background-image: none !important;
+  background-color: hsl(var(--background) / 0.9) !important;
+}
