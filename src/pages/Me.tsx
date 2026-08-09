@@ -93,13 +93,25 @@ const Me = () => {
       <div className="pt-16 pb-32 max-w-3xl mx-auto">
         {/* ---- Netflix profile header with background card ---- */}
         <div className="relative px-5 pt-6 pb-2 overflow-hidden">
-          {/* Background card */}
-          <div className="absolute inset-x-4 -top-10 bottom-0 rounded-[3px] bg-gradient-to-b from-neutral-800 via-neutral-800/70 to-transparent pointer-events-none" aria-hidden="true">
-            <div className="absolute -top-20 left-1/2 -translate-x-1/2 h-56 w-56 rounded-full bg-primary/15 blur-3xl" />
-            <div className="absolute top-1 right-1 h-24 w-24 rounded-full bg-primary/10 blur-2xl" />
+          {/* Background card: people watching movies on TV */}
+          <div className="absolute inset-x-4 -top-10 bottom-0 rounded-[3px] overflow-hidden bg-neutral-900 pointer-events-none" aria-hidden="true">
+            <img
+              src={meBackdrop}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              width={1024}
+              height={1024}
+              className="absolute inset-0 h-full w-full object-cover opacity-60"
+            />
+            {/* Cinematic overlays to keep the profile readable */}
+            <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-neutral-900/55 to-black/90" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+            <div className="absolute -top-16 left-1/2 -translate-x-1/2 h-48 w-72 rounded-full bg-primary/10 blur-3xl" />
           </div>
 
           <div className="relative flex flex-col items-center text-center">
+
 
           <div className="relative">
             <button
