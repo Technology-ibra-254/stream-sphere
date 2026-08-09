@@ -697,29 +697,69 @@ const VideoPlayer = ({
   }, [captionIdx, captions, qualityIdx, selectedCaptionUrl]);
 
 
+  // ---- Native Picture-in-Picture (Android WebView) ----
+  // WebView has no HTML5 requestPictureInPicture(), so use Android's native
+  // PiP. While native PiP is active we add a body class so the app chrome
+  // (nav / bottom bar / banners) is hidden and only the video floats.
+  const [nativePipActive, setNativePipActive] = useState(false);
+
+  useEffect(() => {
+    const apply = (active: boolean) => {
+      setNativePipActive(active);
+      document.body.classList.toggle("iblix-pip-active", active);
+      if (active) void enterImmersive();
+      else if (!document.fullscreenElement) void exitImmersive();
+    };
+    const unwatch = watchNativePip(apply);
+    return () => {
+      unwatch();
+      document.body.classList.remove("iblix-pip-active");
+      if (!document.fullscreenElement) void exitImmersive();
+    };
+  }, []);
+
+  const toggleNativePip = useCallback(async () => {
+    if (nativePipActive) {
+      await exitNativePip();
+      return;
+    }
+    const ok = await enterNativePip();
+    if (!ok) {
+      // Fall back to HTML5 PiP (desktop Chrome / Safari).
+      const v = videoRef.current as HTMLVideoElement & { requestPictureInPicture?: () => Promise<void>; webkitSetPresentationMode?: (m: string) => void };
+      if (v?.requestPictureInPicture) await v.requestPictureInPicture();
+      else if (v?.webkitSetPresentationMode) v.webkitSetPresentationMode("picture-in-picture");
+    }
+  }, [nativePipActive]);
+
+
   // Auto-Picture-in-Picture: when the tab is hidden while playing (user
   // switches apps or navigates away), request PiP so playback continues in
-  // a floating window on supported browsers and Chromium/WebView on Android.
+  // a floating window. Uses native PiP on Android, HTML5 elsewhere.
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    const doc: any = document;
-    const anyVideo: any = video;
 
-    const enterPiP = async () => {
+    const enterPip = async () => {
       try {
         if (video.paused || video.ended || video.readyState < 2) return;
+        const doc: any = document;
         if (doc.pictureInPictureElement) return;
-        if (typeof anyVideo.requestPictureInPicture === "function") {
-          await anyVideo.requestPictureInPicture();
-        } else if (typeof anyVideo.webkitSetPresentationMode === "function") {
-          anyVideo.webkitSetPresentationMode("picture-in-picture");
+        if (Capacitor.isNativePlatform()) {
+          await enterNativePip();
+        } else {
+          const anyVideo: any = video;
+          if (typeof anyVideo.requestPictureInPicture === "function") {
+            await anyVideo.requestPictureInPicture();
+          } else if (typeof anyVideo.webkitSetPresentationMode === "function") {
+            anyVideo.webkitSetPresentationMode("picture-in-picture");
+          }
         }
       } catch { /* user gesture may be required; ignore */ }
     };
 
     const onVisibility = () => {
-      if (document.visibilityState === "hidden") enterPiP();
+      if (document.visibilityState === "hidden") void enterPip();
     };
 
     document.addEventListener("visibilitychange", onVisibility);
@@ -727,6 +767,7 @@ const VideoPlayer = ({
     try { video.setAttribute("autopictureinpicture", ""); } catch { /* ignore */ }
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
+
 
 
 
