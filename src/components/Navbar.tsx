@@ -13,6 +13,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfile } from "@/hooks/use-profile";
+import { CATEGORIES, categoryHref } from "@/lib/categories";
 
 const SEARCH_PLACEHOLDERS = [
   "Search movies...",
@@ -75,6 +76,8 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [catOpen, setCatOpen] = useState(false);
+  const catRef = useRef<HTMLDivElement>(null);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -96,7 +99,23 @@ const Navbar = () => {
   // Close the drawer whenever the route changes (after navigation finishes).
   useEffect(() => {
     setMenuOpen(false);
+    setCatOpen(false);
   }, [location.pathname, location.search]);
+
+  // Close the categories dropdown on outside click.
+  useEffect(() => {
+    const onPointer = (e: MouseEvent) => {
+      if (catRef.current && !catRef.current.contains(e.target as Node)) {
+        setCatOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onPointer);
+    document.addEventListener("touchstart", onPointer as any);
+    return () => {
+      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener("touchstart", onPointer as any);
+    };
+  }, []);
 
 
   useEffect(() => {
@@ -243,12 +262,66 @@ const Navbar = () => {
                   </Link>
                 );
               })}
-              <button
-                onClick={() => navigate("/categories")}
-                className="flex-shrink-0 flex items-center gap-1.5 rounded-full border border-foreground/25 px-5 py-1.5 text-[15px] font-semibold text-foreground/90"
-              >
-                Categories <ChevronDown className="h-[18px] w-[18px]" />
-              </button>
+              <div className="relative flex-shrink-0" ref={catRef}>
+                <button
+                  onClick={() => setCatOpen((o) => !o)}
+                  aria-expanded={catOpen}
+                  aria-label="Browse categories"
+                  className={`flex items-center gap-1.5 rounded-full border px-5 py-1.5 text-[15px] font-semibold transition-colors ${
+                    catOpen
+                      ? "border-foreground bg-foreground/10 text-foreground"
+                      : "border-foreground/25 text-foreground/90"
+                  }`}
+                >
+                  Categories
+                  <ChevronDown className={`h-[18px] w-[18px] transition-transform duration-200 ${catOpen ? "rotate-180" : ""}`} />
+                </button>
+
+                <AnimatePresence>
+                  {catOpen && (
+                    <>
+                      <motion.div
+                        key="cat-backdrop"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.15 }}
+                        onClick={() => setCatOpen(false)}
+                        className="fixed inset-0 z-[45] bg-black/50"
+                        aria-hidden="true"
+                      />
+                      <motion.div
+                        key="cat-panel"
+                        initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                        transition={{ duration: 0.18, ease: "easeOut" }}
+                        className="absolute left-1/2 top-full z-[55] mt-2 w-[85vw] max-w-md -translate-x-1/2 overflow-hidden rounded-[3px] bg-[#141414] shadow-2xl ring-1 ring-white/10"
+                      >
+                        <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
+                          <Layers className="h-4 w-4 text-primary" />
+                          <span className="text-sm font-black uppercase tracking-wider text-white">Categories</span>
+                        </div>
+                        <div className="max-h-[60vh] overflow-y-auto p-2">
+                          {CATEGORIES.map((c) => (
+                            <Link
+                              key={`${c.label}-${c.type}`}
+                              to={categoryHref(c)}
+                              onClick={() => setCatOpen(false)}
+                              className="flex items-center justify-between rounded-[3px] px-3 py-2.5 text-[15px] font-semibold text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+                            >
+                              <span>{c.label}</span>
+                              <span className="text-[11px] font-bold uppercase tracking-wide text-white/40">
+                                {c.type === 2 ? "Series" : "Film"}
+                              </span>
+                            </Link>
+                          ))}
+                        </div>
+                      </motion.div>
+                    </>
+                  )}
+                </AnimatePresence>
+              </div>
             </div>
           )}
         </div>
