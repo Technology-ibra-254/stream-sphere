@@ -131,7 +131,7 @@ const PlexHero = ({ items: allItems }: Props) => {
               <div className="mt-5 flex items-center gap-3">
                 <button
                   onClick={() => navigate(watchTo(item), { state: { item } })}
-                  className="flex-1 flex items-center justify-center gap-2 bg-white text-black font-bold h-12 rounded-lg"
+                  className="hero-action flex-1 flex items-center justify-center gap-2 bg-white text-black font-bold h-12 rounded-xl"
                 >
                   <Play className="h-5 w-5 fill-black text-black" strokeWidth={0} />
                   <span className="text-[17px]">Play</span>
@@ -147,7 +147,7 @@ const PlexHero = ({ items: allItems }: Props) => {
                       plexDetailPath: item.detailPath,
                     })
                   }
-                  className="flex-1 flex items-center justify-center gap-2 bg-neutral-700 text-white font-bold h-12 rounded-lg active:bg-neutral-600"
+                  className="hero-action flex-1 flex items-center justify-center gap-2 bg-neutral-700 text-white font-bold h-12 rounded-xl active:bg-neutral-600"
                 >
                   {isInWatchlist(detailPathToId(item.detailPath), isTV ? "tv" : "movie") ? (
                     <Check className="h-5 w-5" strokeWidth={3} />

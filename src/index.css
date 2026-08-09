@@ -317,6 +317,12 @@ html, body, #root {
   border-radius: 0.5rem !important;
 }
 
+/* Hero actions match the visibly softened corners in the mobile reference. */
+.hero-action {
+  border-radius: 0.75rem !important;
+  overflow: hidden;
+}
+
 /* No sharp-cornered tab-like controls anywhere. */
 button.rounded-none,
 a.rounded-none,
