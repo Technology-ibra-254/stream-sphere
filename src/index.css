@@ -353,3 +353,36 @@ a.rounded-sm,
   border-radius: 0.5rem !important;
 }
 
+
+/* ---------------------------------------------------------------
+   Navy overlays: modal backdrops, scrims and panel surfaces share the
+   deep navy base instead of pure black. Video chrome (.keep-dark) keeps
+   its cinematic black scrims.
+   --------------------------------------------------------------- */
+:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/25 { background-color: hsl(215 40% 6% / 0.25) !important; }
+:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/35 { background-color: hsl(215 40% 6% / 0.35) !important; }
+:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/40 { background-color: hsl(215 40% 6% / 0.4) !important; }
+:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/50 { background-color: hsl(215 40% 6% / 0.5) !important; }
+:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/60 { background-color: hsl(215 40% 6% / 0.6) !important; }
+:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/70 { background-color: hsl(215 40% 6% / 0.7) !important; }
+:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/75 { background-color: hsl(215 40% 6% / 0.75) !important; }
+:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/80 { background-color: hsl(215 40% 6% / 0.8) !important; }
+:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/85 { background-color: hsl(215 40% 6% / 0.85) !important; }
+
+/* Radix dialog / sheet / drawer / popover surfaces */
+[data-radix-dialog-overlay],
+[data-radix-alert-dialog-overlay],
+[data-vaul-overlay] {
+  background-color: hsl(215 40% 6% / 0.75) !important;
+}
+
+[data-radix-dialog-content],
+[data-radix-alert-dialog-content],
+[data-radix-popover-content],
+[data-radix-dropdown-menu-content],
+[data-radix-select-content],
+[data-radix-menu-content],
+[data-vaul-drawer],
+[data-sonner-toast] {
+  background-color: hsl(215 34% 12%) !important;
+}
