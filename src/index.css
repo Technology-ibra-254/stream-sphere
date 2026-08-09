@@ -337,9 +337,9 @@ html, body, #root {
   border-radius: 0.5rem !important;
 }
 
-/* Hero actions match the visibly softened corners in the mobile reference. */
+/* Hero actions use the same 3px corner radius as the rest of the app. */
 .hero-action {
-  border-radius: 0.75rem !important;
+  border-radius: 3px !important;
   overflow: hidden;
 }
 
@@ -350,7 +350,29 @@ button.rounded-sm,
 a.rounded-sm,
 [role="tab"].rounded-none,
 [role="tab"].rounded-sm {
-  border-radius: 0.5rem !important;
+  border-radius: 3px !important;
+}
+
+/* ---------------------------------------------------------------
+   Consistent 3px corner radius on EVERY interactive element across
+   the app: buttons, tabs, inputs, menus, dropdowns, popovers,
+   modals and sheets. Circular pills, avatars, status dots, progress
+   knobs and badges keep their full rounding.
+--------------------------------------------------------------- */
+button:not(.rounded-full):not([class*="rounded-full"]),
+[role="tab"],
+[role="button"],
+[role="menuitem"],
+[role="menuitemcheckbox"],
+[role="menuitemradio"],
+[role="menu"],
+[role="dialog"],
+[role="listbox"],
+input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+select,
+textarea,
+.bg-popover {
+  border-radius: 3px !important;
 }
 
 
