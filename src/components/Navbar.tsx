@@ -292,10 +292,10 @@ const Navbar = () => {
                       />
                       <motion.div
                         key="cat-panel"
-                        initial={{ opacity: 0, y: -8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -8 }}
-                        transition={{ duration: 0.18, ease: "easeOut" }}
+                        initial={{ opacity: 0, y: -16, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -12, scale: 0.98 }}
+                        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                         className="fixed left-0 right-0 top-14 z-[55] mx-auto max-w-md overflow-hidden rounded-b-[3px] bg-[#141414] shadow-2xl ring-1 ring-white/10"
                       >
                         <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
