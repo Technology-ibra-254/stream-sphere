@@ -4,7 +4,7 @@ import { nativePipSupported, enterNativePip, exitNativePip, watchNativePip } fro
 import { getOfflineMovie, resolveOfflineSrc } from "@/services/offline";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
-import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, ListVideo, SkipForward, Gauge } from "lucide-react";
+import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, ListVideo, SkipForward, Gauge, Loader2 } from "lucide-react";
 
 const SPEEDS = [0.5, 1, 1.25, 1.5, 2];
 const INTRO_SKIP_SECONDS = 85;
@@ -96,6 +96,9 @@ const VideoPlayer = ({
   const [qualityIdx, setQualityIdx] = useState(0);
   const [captionIdx, setCaptionIdx] = useState<number>(-1);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  // True once the media element has actually rendered its first frames.
+  const [started, setStarted] = useState(false);
+  const [buffering, setBuffering] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string>("");
 
   // Failures surface as a short-lived toast rather than covering the player.
@@ -314,6 +317,8 @@ const VideoPlayer = ({
     const isStale = () => token !== loadTokenRef.current;
 
     setStatus("loading");
+    setStarted(false);
+    setBuffering(false);
     setErrorMsg("");
     if (!opts?.forceRefresh) streamRefreshAttemptsRef.current = 0;
     resumeAppliedRef.current = false;
@@ -881,6 +886,12 @@ const VideoPlayer = ({
         controlsList="nodownload noremoteplayback noplaybackrate"
         disablePictureInPicture={false}
         onClick={(e) => { e.stopPropagation(); revealControls(); }}
+        onPlaying={() => { setStarted(true); setBuffering(false); }}
+        onTimeUpdate={(e) => { if (e.currentTarget.currentTime > 0) setStarted(true); }}
+        onWaiting={() => setBuffering(true)}
+        onCanPlay={() => setBuffering(false)}
+        onSeeking={() => setBuffering(true)}
+        onSeeked={() => setBuffering(false)}
       />
 
       {/* Trailer layer — plays until the user taps Play on the page. */}
@@ -915,10 +926,19 @@ const VideoPlayer = ({
       />
 
 
-      {/* Loading — clean thumbnail only, no blur, no dim, no spinner. */}
-      {status === "loading" && posterUrl && (
+      {/* Poster stays until the movie actually starts rendering frames. */}
+      {status !== "error" && !started && !trailerActive && posterUrl && (
         <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden bg-black">
           <img src={posterUrl} alt="" className="h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-black/40" />
+        </div>
+      )}
+
+      {/* Spinner — visible while sources load, while the first frames are
+          still coming in, and on any mid-playback buffering stall. */}
+      {status !== "error" && !trailerActive && (status === "loading" || !started || buffering) && (
+        <div className="pointer-events-none absolute inset-0 z-[35] flex items-center justify-center">
+          <Loader2 className="h-11 w-11 animate-spin text-primary" strokeWidth={2.6} />
         </div>
       )}
 
