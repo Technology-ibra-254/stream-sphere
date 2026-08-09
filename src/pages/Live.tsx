@@ -383,7 +383,7 @@ const ChannelCard = ({ ch, onOpen }: { ch: Channel; onOpen: () => void }) => {
         name={ch.name}
         logo={ch.logo}
         fallbackId={ch.id}
-        className="h-12 w-auto max-w-[80%] object-contain mb-2 drop-shadow group-hover:scale-105 transition-transform"
+        className="h-12 w-auto max-w-[80%] object-contain mb-2 group-hover:scale-105 transition-transform"
       />
       <p className="text-xs font-extrabold line-clamp-2" style={{ color: fg }}>{ch.name}</p>
       <span className="mt-1 text-[10px] font-bold uppercase" style={{ color: sub }}>

@@ -161,7 +161,7 @@ const Me = () => {
               <Crown className="h-6 w-6 text-yellow-300" strokeWidth={2} />
             </div>
             <div className="flex-1">
-              <p className="text-base font-black tracking-wide text-yellow-200 drop-shadow">GET PREMIUM</p>
+              <p className="text-base font-black tracking-wide text-yellow-200">GET PREMIUM</p>
               <p className="text-[11px] font-medium text-white/95">No ads | 1080P quality | Multi-downloads</p>
             </div>
             <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/25 via-transparent to-transparent" />

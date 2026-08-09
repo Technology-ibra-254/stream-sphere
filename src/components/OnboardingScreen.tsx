@@ -105,7 +105,7 @@ const SpotlightBackdrop = ({ posters }: { posters: string[] }) => {
       {posters.slice(1, 3).map((p, i) => (
         <div
           key={i}
-          className={`absolute top-[26%] w-[38%] aspect-[2/3] rounded-xl overflow-hidden opacity-30 blur-[2px] ${
+          className={`absolute top-[26%] w-[38%] aspect-[2/3] rounded-xl overflow-hidden opacity-30 ${
             i === 0 ? "left-[-8%] -rotate-12" : "right-[-8%] rotate-12"
           }`}
         >
@@ -173,7 +173,7 @@ const LandingSlide = ({
       <div className="relative">
         {/* Backdrop collage */}
         <div className="absolute inset-0 overflow-hidden">
-          <div className="grid grid-cols-4 gap-1 opacity-60 blur-[1px]">
+          <div className="grid grid-cols-4 gap-1 opacity-60">
             {posters.slice(0, 12).map((p, i) => (
               <div key={i} className="aspect-[2/3] bg-neutral-900">
                 {p.url && <img src={p.url} alt="" className="w-full h-full object-cover" />}
