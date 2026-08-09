@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Search, X, Info, Compass, Heart, ChevronRight, ChevronDown, Cast, User as UserIcon } from "lucide-react";
+import { Search, X, Info, Compass, Heart, ChevronRight, ChevronDown, Cast, Menu, Layers, User as UserIcon } from "lucide-react";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
 import HomeIcon from "@/components/icons/HomeIcon";
 import ClapperboardPlayIcon from "@/components/icons/ClapperboardPlayIcon";
@@ -74,6 +74,7 @@ const Navbar = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [scrolled, setScrolled] = useState(false);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -116,6 +117,15 @@ const Navbar = () => {
       <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-background/95" : "bg-transparent"}`}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="relative flex h-14 items-center gap-3">
+            {/* Mobile hamburger */}
+            <button
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open menu"
+              className="md:hidden h-9 w-9 -ml-1 flex items-center justify-center text-foreground/90 hover:text-foreground flex-shrink-0"
+            >
+              <Menu className="h-[24px] w-[24px]" strokeWidth={2.2} />
+            </button>
+
             {/* iBlix wordmark */}
             <Link to="/" aria-label="iBlix home" className="flex-shrink-0">
               <span className="logo-red font-black text-2xl tracking-tight leading-none">iBlix</span>
@@ -228,6 +238,91 @@ const Navbar = () => {
           )}
         </div>
       </nav>
+
+      {/* Mobile menu drawer */}
+      <AnimatePresence>
+        {menuOpen && (
+          <>
+            <motion.div
+              key="menu-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setMenuOpen(false)}
+              className="fixed inset-0 z-[60] bg-black/60 md:hidden"
+              aria-hidden="true"
+            />
+            <motion.aside
+              key="menu-drawer"
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "tween", duration: 0.25, ease: "easeOut" }}
+              className="fixed top-0 left-0 bottom-0 z-[70] w-[82%] max-w-xs md:hidden bg-background shadow-2xl flex flex-col"
+            >
+              <div className="flex items-center justify-between h-14 px-4 border-b border-foreground/10">
+                <span className="logo-red font-black text-2xl tracking-tight leading-none">iBlix</span>
+                <button
+                  onClick={() => setMenuOpen(false)}
+                  aria-label="Close menu"
+                  className="h-9 w-9 flex items-center justify-center text-foreground/90"
+                >
+                  <X className="h-[22px] w-[22px]" />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto px-2 py-3">
+                {MENU_SECTIONS.map((section) => (
+                  <div key={section.title} className="mb-4">
+                    {section.title && (
+                      <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/70">
+                        {section.title}
+                      </p>
+                    )}
+                    {section.items.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <Link
+                          key={item.label}
+                          to={item.to}
+                          onClick={() => setMenuOpen(false)}
+                          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold text-foreground/90 hover:bg-foreground/5"
+                        >
+                          <Icon className="h-5 w-5 text-foreground/70" />
+                          {item.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ))}
+
+                {/* Categories */}
+                <div className="mb-4">
+                  <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/70">
+                    Discover
+                  </p>
+                  <Link
+                    to="/categories"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold text-foreground/90 hover:bg-foreground/5"
+                  >
+                    <Layers className="h-5 w-5 text-foreground/70" />
+                    Categories
+                  </Link>
+                  <button
+                    onClick={() => { setMenuOpen(false); navigate("/link"); }}
+                    className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold text-foreground/90 hover:bg-foreground/5"
+                  >
+                    <Cast className="h-5 w-5 text-foreground/70" />
+                    Sync to TV
+                  </button>
+                </div>
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
     </>
   );
 };
