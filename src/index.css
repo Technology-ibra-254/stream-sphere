@@ -417,28 +417,26 @@ html, body, #root {
 .safe-bottom { padding-bottom: var(--safe-bottom); }
 
 /* Fullscreen video / PiP surfaces: navy backdrop, ignore insets so the
-   picture truly covers the whole screen. */
-:fullscreen,
-:-webkit-full-screen,
-:picture-in-picture {
-  background-color: hsl(var(--background)) !important;
-}
-:fullscreen::backdrop,
-:-webkit-full-screen::backdrop,
-video::backdrop,
-dialog::backdrop {
-  background-color: hsl(215 40% 6%) !important;
-}
-:fullscreen video,
-:-webkit-full-screen video {
-  background-color: #000;
-}
+   picture truly covers the whole screen.
+   NOTE: keep each vendor selector in its own rule — one unsupported
+   selector invalidates an entire selector list. */
+:fullscreen { background-color: hsl(var(--background)) !important; }
+:-webkit-full-screen { background-color: hsl(var(--background)) !important; }
+:picture-in-picture { background-color: hsl(var(--background)) !important; }
+
+:fullscreen::backdrop { background-color: hsl(215 40% 6%) !important; }
+:-webkit-full-screen::backdrop { background-color: hsl(215 40% 6%) !important; }
+video::backdrop { background-color: hsl(215 40% 6%) !important; }
+dialog::backdrop { background-color: hsl(215 40% 6%) !important; }
+
+:fullscreen video { background-color: #000; }
+:-webkit-full-screen video { background-color: #000; }
+
 /* When any element is fullscreen, drop the root safe-area padding */
-html:has(:fullscreen) #root,
-html:has(:-webkit-full-screen) #root,
-body.iblix-immersive #root {
-  padding: 0 !important;
-}
+html:has(:fullscreen) #root { padding: 0 !important; }
+html:has(:-webkit-full-screen) #root { padding: 0 !important; }
+body.iblix-immersive #root { padding: 0 !important; }
+
 
 /* Fixed bars are viewport-anchored, so they need their own inset padding */
 header.fixed,
