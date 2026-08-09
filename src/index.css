@@ -439,3 +439,14 @@ html:has(:-webkit-full-screen) #root,
 body.iblix-immersive #root {
   padding: 0 !important;
 }
+
+/* Fixed bars are viewport-anchored, so they need their own inset padding */
+header.fixed,
+.fixed.top-0:not(:fullscreen),
+[data-fixed-top] {
+  padding-top: var(--safe-top);
+}
+.fixed.bottom-0:not(:fullscreen),
+[data-fixed-bottom] {
+  padding-bottom: var(--safe-bottom);
+}
