@@ -22,7 +22,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
   const isTV = movie.media_type === "tv" || (!!movie.name && !movie.title);
   const detailPath = isTV ? `/series/${movie.id}` : `/movie/${movie.id}`;
   const poster = posterUrl(movie.poster_path);
-  const network = getNetworkBadge(title);
+  const { logoUrl, fallback: network } = useNetworkLogo(title, isTV);
 
 
   const isDownloaded = useMemo(
