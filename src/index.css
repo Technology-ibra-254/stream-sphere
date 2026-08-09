@@ -373,9 +373,9 @@ html:not(.dark) .page-surface [class*="bg-gradient-to"]:not([class*="from-primar
 }
 
 /* Text contrast */
-html:not(.dark) [role="dialog"] [class*="text-white"]:not(.keep-white),
+html:not(.dark) [role="dialog"] [class*="text-white"]:not(.keep-white):not([class*="bg-primary"]):not([class*="bg-red"]):not([class*="bg-destructive"]):not([class*="bg-gradient"]),
 html:not(.dark) [role="dialog"] [class*="text-neutral-3"],
-html:not(.dark) .page-surface [class*="text-white"]:not(.keep-white),
+html:not(.dark) .page-surface [class*="text-white"]:not(.keep-white):not([class*="bg-primary"]):not([class*="bg-red"]):not([class*="bg-destructive"]):not([class*="bg-gradient"]),
 html:not(.dark) .page-surface [class*="text-neutral-1"],
 html:not(.dark) .page-surface [class*="text-neutral-2"],
 html:not(.dark) .page-surface [class*="text-neutral-3"] {
