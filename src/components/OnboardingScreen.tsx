@@ -123,8 +123,6 @@ const DownloadBackdrop = ({ posters }: { posters: string[] }) => {
   return (
     <div className="absolute inset-0 overflow-hidden bg-gradient-to-br from-[#020617] via-black to-[#0a0a0a]">
       {/* Ambient blue-red aurora */}
-      <div className="absolute -top-32 -left-32 w-[420px] h-[420px] rounded-full bg-red-600/25 blur-3xl" />
-      <div className="absolute -bottom-24 -right-24 w-[420px] h-[420px] rounded-full bg-blue-600/20 blur-3xl" />
 
       {/* Phone frame */}
       <div className="absolute left-1/2 top-[8%] -translate-x-1/2 w-[62%] max-w-[280px] aspect-[9/18] rounded-[36px] bg-neutral-950 ring-4 ring-white/10 p-3 shadow-[0_40px_100px_rgba(0,0,0,0.8)]">
