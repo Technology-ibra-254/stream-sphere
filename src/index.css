@@ -337,11 +337,12 @@ html, body, #root {
   border-radius: 0.5rem !important;
 }
 
-/* Hero actions use the same 3px corner radius as the rest of the app. */
+/* Hero actions use a soft 8px corner radius. */
 .hero-action {
-  border-radius: 3px !important;
+  border-radius: 8px !important;
   overflow: hidden;
 }
+
 
 /* No sharp-cornered tab-like controls anywhere. */
 button.rounded-none,

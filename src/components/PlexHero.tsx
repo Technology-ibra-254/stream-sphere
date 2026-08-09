@@ -84,7 +84,8 @@ const PlexHero = ({ items: allItems }: Props) => {
 
   return (
     <div className="relative z-0 w-full px-4 pt-[104px]">
-      <div className="keep-dark relative w-full aspect-[3/4] sm:aspect-[16/9] max-h-[72vh] overflow-hidden rounded-2xl border border-white/10 bg-black">
+      <div className="keep-dark relative w-full aspect-[3/4] sm:aspect-[16/9] max-h-[72vh] overflow-hidden rounded-[22px] border border-white/10 bg-black">
+
         {items.map((s, i) => (
           <motion.img
             key={s.item.detailPath}
@@ -101,14 +102,8 @@ const PlexHero = ({ items: allItems }: Props) => {
 
         {/* Dark bottom gradient for content legibility */}
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[85%]"
-          style={{ background: "linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.75) 35%, rgba(0,0,0,0.45) 60%, rgba(0,0,0,0) 100%)" }}
-        />
-
-        {/* Solid dark overlay over the very bottom for the action buttons */}
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[38%]"
-          style={{ background: "linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.55) 60%, rgba(0,0,0,0) 100%)" }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[55%]"
+          style={{ background: "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.55) 40%, rgba(0,0,0,0) 100%)" }}
         />
 
         {/* Content */}
@@ -121,11 +116,7 @@ const PlexHero = ({ items: allItems }: Props) => {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.6, ease: "easeInOut" }}
             >
-              <h1 className="text-white text-center text-4xl sm:text-6xl font-black leading-[0.95] tracking-tight">
-                {item.title}
-              </h1>
-
-              <p className="mt-3 text-center text-[15px] text-white font-semibold">
+              <p className="text-center text-[15px] text-white font-semibold">
                 {(genres.length ? genres : [isTV ? "Series" : "Film"]).map((g, i) => (
                   <span key={g}>
                     {i > 0 && <span className="mx-2 text-white/60">•</span>}
@@ -134,13 +125,13 @@ const PlexHero = ({ items: allItems }: Props) => {
                 ))}
               </p>
 
-              <div className="mt-5 flex items-center gap-3">
+              <div className="mt-4 flex items-center gap-3">
                 <button
                   onClick={() => navigate(watchTo(item), { state: { item } })}
-                  className="hero-action flex-1 flex items-center justify-center gap-2 bg-white text-black font-bold h-12 rounded-[3px]"
+                  className="hero-action flex-1 flex items-center justify-center gap-2 bg-white text-black font-bold h-[52px] rounded-[8px]"
                 >
-                  <Play className="h-5 w-5 fill-black text-black" strokeWidth={0} />
-                  <span className="text-[17px]">Play</span>
+                  <Play className="h-6 w-6 fill-black text-black" strokeWidth={0} />
+                  <span className="text-[19px]">Play</span>
                 </button>
                 <button
                   onClick={() =>
@@ -153,19 +144,20 @@ const PlexHero = ({ items: allItems }: Props) => {
                       plexDetailPath: item.detailPath,
                     })
                   }
-                  className="hero-action flex-1 flex items-center justify-center gap-2 bg-neutral-700 text-white font-bold h-12 rounded-[3px] active:bg-neutral-600"
+                  className="hero-action flex-1 flex items-center justify-center gap-2 bg-white/15 text-white font-bold h-[52px] rounded-[8px] active:bg-white/25"
                 >
                   {isInWatchlist(detailPathToId(item.detailPath), isTV ? "tv" : "movie") ? (
-                    <Check className="h-5 w-5" strokeWidth={3} />
+                    <Check className="h-6 w-6" strokeWidth={3} />
                   ) : (
-                    <Plus className="h-5 w-5" strokeWidth={3} />
+                    <Plus className="h-6 w-6" strokeWidth={3} />
                   )}
-                  <span className="text-[17px]">My List</span>
+                  <span className="text-[19px]">My List</span>
                 </button>
               </div>
             </motion.div>
           </AnimatePresence>
         </div>
+
       </div>
     </div>
   );
