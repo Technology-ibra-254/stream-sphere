@@ -56,8 +56,12 @@ const PlexCard = ({ item }: Props) => {
             </div>
           )}
 
-          {/* Original network badge */}
-          {network && (
+          {/* Original network / studio logo */}
+          {logoUrl ? (
+            <span className="absolute top-2 right-2 z-30 flex h-8 w-8 items-center justify-center rounded-md bg-white/90 p-1 ring-1 ring-black/10 shadow">
+              <img src={logoUrl} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
+            </span>
+          ) : network ? (
             <span
               className={`keep-dark absolute top-2 right-2 z-30 flex h-8 min-w-8 items-center justify-center rounded-md px-2 ${network.bg} ring-1 ring-white/20 text-[11px] ${network.font}`}
               style={{ color: network.color }}
@@ -66,7 +70,8 @@ const PlexCard = ({ item }: Props) => {
             >
               {network.mark}
             </span>
-          )}
+          ) : null}
+
 
 
           <div className="keep-gradient absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/95 via-black/40 to-transparent pointer-events-none z-10" />
