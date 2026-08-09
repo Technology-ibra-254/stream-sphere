@@ -107,7 +107,7 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
           <motion.div
             initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
             transition={{ type: "spring", stiffness: 320, damping: 34 }}
-            className="fixed inset-x-0 bottom-0 z-[91] max-h-[92vh] bg-white text-neutral-900 border-t border-neutral-200 rounded-t-3xl shadow-2xl flex flex-col"
+            className="fixed inset-x-0 bottom-0 z-[91] max-h-[92vh] bg-white text-neutral-900 border-t border-neutral-200 rounded-t-[3px] shadow-2xl flex flex-col"
           >
             <div className="flex justify-center pt-2 pb-1">
               <div className="w-12 h-1.5 rounded-full bg-neutral-300" />
