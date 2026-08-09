@@ -333,7 +333,7 @@ const PlexWatch = ({ mediaType }: Props) => {
         {/* Primary actions — stacked full-width like Netflix */}
         <div className="space-y-2.5 mb-4">
           <Button
-            className="w-full h-12 gap-2 rounded-md bg-foreground text-background hover:bg-foreground/90 font-black text-[17px]"
+            className="w-full h-12 gap-2 rounded-sm bg-foreground text-background hover:bg-foreground/90 font-black text-[17px]"
             onClick={() => {
               setPlayToken((t) => t + 1);
               window.scrollTo({ top: 0, behavior: scrollBehavior() });
@@ -342,7 +342,7 @@ const PlexWatch = ({ mediaType }: Props) => {
             <Play className="h-5 w-5 fill-current" /> {canResume ? "Resume" : "Play"}
           </Button>
           <Button
-            className="w-full h-12 gap-2 rounded-md bg-secondary text-foreground hover:bg-secondary/80 font-black text-[17px]"
+            className="w-full h-12 gap-2 rounded-sm bg-secondary text-foreground hover:bg-secondary/80 font-black text-[17px]"
             onClick={() => {
               setTab("downloads");
               requestAnimationFrame(() =>
