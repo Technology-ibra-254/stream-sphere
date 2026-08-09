@@ -96,6 +96,9 @@ const VideoPlayer = ({
   const [qualityIdx, setQualityIdx] = useState(0);
   const [captionIdx, setCaptionIdx] = useState<number>(-1);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  // True once the media element has actually rendered its first frames.
+  const [started, setStarted] = useState(false);
+  const [buffering, setBuffering] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string>("");
 
   // Failures surface as a short-lived toast rather than covering the player.
