@@ -89,8 +89,16 @@ const Me = () => {
     <div className="page-surface min-h-screen bg-black text-white">
       <Navbar />
       <div className="pt-16 pb-32 max-w-3xl mx-auto">
-        {/* ---- Netflix profile header ---- */}
-        <div className="px-5 pt-6 pb-2 flex flex-col items-center text-center">
+        {/* ---- Netflix profile header with background card ---- */}
+        <div className="relative px-5 pt-6 pb-2 overflow-hidden">
+          {/* Background card */}
+          <div className="absolute inset-x-4 -top-10 bottom-0 rounded-[3px] bg-gradient-to-b from-neutral-800 via-neutral-800/70 to-transparent pointer-events-none" aria-hidden="true">
+            <div className="absolute -top-20 left-1/2 -translate-x-1/2 h-56 w-56 rounded-full bg-primary/15 blur-3xl" />
+            <div className="absolute top-1 right-1 h-24 w-24 rounded-full bg-primary/10 blur-2xl" />
+          </div>
+
+          <div className="relative flex flex-col items-center text-center">
+
           <div className="relative">
             <button
               onClick={() => user && fileInputRef.current?.click()}
@@ -129,7 +137,9 @@ const Me = () => {
           >
             Manage Profile
           </button>
+          </div>
         </div>
+
 
         {/* Guest sign-in prompt */}
         {!user && (
