@@ -14,11 +14,11 @@ const GoPremiumBanner = () => {
     <div className="px-4 sm:px-6 max-w-7xl mx-auto pt-4">
       <Link
         to="/premium"
-        className="relative flex items-center gap-3 sm:gap-4 rounded-2xl p-3 sm:p-4 bg-gradient-to-br from-black/80 via-black/70 to-black/60 ring-1 ring-primary/40 shadow-lg shadow-black/50 overflow-hidden group"
+        className="keep-dark relative flex items-center gap-3 sm:gap-4 rounded-2xl p-3 sm:p-4 bg-gradient-to-br from-black/80 via-black/70 to-black/60 ring-1 ring-primary/40 overflow-hidden group"
       >
 
         {/* Crown badge */}
-        <span className="relative flex-shrink-0 h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-primary flex items-center justify-center shadow-lg shadow-primary/40">
+        <span className="relative flex-shrink-0 h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-primary flex items-center justify-center">
           <Crown className="h-6 w-6 sm:h-7 sm:w-7 text-white fill-white/90" strokeWidth={2} />
         </span>
 
@@ -36,7 +36,7 @@ const GoPremiumBanner = () => {
         </div>
 
         {/* CTA */}
-        <span className="relative flex-shrink-0 hidden xs:flex sm:flex items-center gap-1 bg-primary text-primary-foreground font-extrabold text-xs sm:text-sm px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg shadow-md shadow-primary/30 group-hover:opacity-90 transition-opacity">
+        <span className="relative flex-shrink-0 hidden xs:flex sm:flex items-center gap-1 bg-primary text-primary-foreground font-extrabold text-xs sm:text-sm px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg group-hover:opacity-90 transition-opacity">
           Go Premium
           <ChevronRight className="h-4 w-4" strokeWidth={3} />
         </span>
