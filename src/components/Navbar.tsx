@@ -123,6 +123,13 @@ const Navbar = () => {
   }, []);
 
 
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setPlaceholderIndex((prev) => (prev + 1) % SEARCH_PLACEHOLDERS.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, []);
+
   // Lock background page scroll while the categories dropdown is open.
   useEffect(() => {
     if (catOpen) {
