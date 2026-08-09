@@ -121,7 +121,19 @@ const VideoPlayer = ({
   const [upNextCountdown, setUpNextCountdown] = useState(10);
   const [upNextDismissed, setUpNextDismissed] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isLandscapeLocked, setIsLandscapeLocked] = useState(false);
   const [speedIdx, setSpeedIdx] = useState(1);
+
+  // Release any native orientation lock when the player unmounts.
+  useEffect(() => {
+    return () => {
+      if (!Capacitor.isNativePlatform()) return;
+      void import("@capacitor/screen-orientation")
+        .then(({ ScreenOrientation }) => ScreenOrientation.unlock())
+        .catch(() => {});
+    };
+  }, []);
+
 
   // ---- Trailer-first playback ------------------------------------------------
   // The trailer plays inside this same player (no standalone trailer page and no
@@ -185,6 +197,21 @@ const VideoPlayer = ({
     const el = containerRef.current as (HTMLElement & { requestFullscreen?: () => Promise<void> }) | null;
     const doc = document as Document & { fullscreenElement?: Element; exitFullscreen?: () => Promise<void> };
     const orient = screen.orientation as unknown as { lock?: (o: string) => Promise<void>; unlock?: () => void; type?: string };
+
+    // Installed Android app: use the native plugin, the web orientation API is
+    // a no-op inside the Capacitor WebView.
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const { ScreenOrientation } = await import("@capacitor/screen-orientation");
+        const current = await ScreenOrientation.orientation();
+        const goingLandscape = !current.type.startsWith("landscape");
+        await ScreenOrientation.lock({ orientation: goingLandscape ? "landscape" : "portrait" });
+        setIsLandscapeLocked(goingLandscape);
+      } catch { /* ignore */ }
+      revealControls();
+      return;
+    }
+
     const isLandscape = (orient?.type || "").startsWith("landscape");
     try {
       if (!doc.fullscreenElement && el?.requestFullscreen) {
@@ -198,6 +225,7 @@ const VideoPlayer = ({
     } catch { /* ignore */ }
     revealControls();
   }, [revealControls]);
+
 
   const toggleFullscreen = useCallback(async () => {
     const el = containerRef.current as (HTMLElement & { requestFullscreen?: () => Promise<void>; webkitRequestFullscreen?: () => Promise<void> }) | null;
@@ -1184,12 +1212,13 @@ const VideoPlayer = ({
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); void toggleRotate(); }}
-              aria-label="Rotate screen"
+              aria-label={isLandscapeLocked ? "Rotate to portrait" : "Rotate to landscape"}
               className={PILL}
             >
-              <Smartphone className="h-4 w-4" />
+              <Smartphone className={`h-4 w-4 ${isLandscapeLocked ? "rotate-90" : ""}`} />
               <span className="text-xs font-bold">Rotate</span>
             </button>
+
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); void toggleFullscreen(); }}
