@@ -291,15 +291,21 @@ const Navbar = () => {
                     )}
                     {section.items.map((item) => {
                       const Icon = item.icon;
+                      const active = isMenuItemActive(item.to);
                       return (
                         <Link
                           key={item.label}
                           to={item.to}
                           onClick={() => setMenuOpen(false)}
-                          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold text-foreground/90 hover:bg-foreground/5"
+                          className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold transition-colors ${
+                            active
+                              ? "bg-foreground/10 text-foreground"
+                              : "text-foreground/90 hover:bg-foreground/5"
+                          }`}
                         >
-                          <Icon className="h-5 w-5 text-foreground/70" />
+                          <Icon className={`h-5 w-5 ${active ? "text-brand" : "text-foreground/70"}`} />
                           {item.label}
+                          {active && <span className="ml-auto h-2 w-2 rounded-full bg-brand" />}
                         </Link>
                       );
                     })}
