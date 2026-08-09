@@ -142,14 +142,6 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
   );
 };
 
-const Meta = ({ icon: Icon, label, value }: { icon: React.ElementType; label: string; value: string }) => (
-  <div className="rounded-lg bg-muted px-2 py-2">
-    <div className="flex items-center gap-1 text-[10px] uppercase text-muted-foreground font-bold tracking-wider mb-0.5">
-      <Icon className="h-3 w-3" /> {label}
-    </div>
-    <p className="text-xs font-bold text-foreground truncate">{value}</p>
-  </div>
-);
 
 const Chip = ({ label, value, icon: Icon }: { label: string; value: string; icon?: React.ElementType }) => (
   <div className="rounded-lg bg-muted border border-border px-2 py-1.5">
