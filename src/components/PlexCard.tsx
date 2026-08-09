@@ -4,7 +4,7 @@ import { Star, Download } from "lucide-react";
 import { motion } from "framer-motion";
 import { encodeDetail, detailPathToId, type PlexItem } from "@/hooks/use-plexhd";
 import { DownloadSheet } from "@/components/DownloadSheet";
-import { getNetworkBadge } from "@/lib/network-badge";
+import { useNetworkLogo } from "@/hooks/use-network-logo";
 
 
 interface Props {
