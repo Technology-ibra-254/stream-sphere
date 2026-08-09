@@ -10,7 +10,6 @@ import PrivacyShieldIcon from "@/components/icons/PrivacyShieldIcon";
 import TermsClipboardIcon from "@/components/icons/TermsClipboardIcon";
 const Settings = SettingsGearIcon;
 import { motion, AnimatePresence } from "framer-motion";
-import logo from "@/assets/logo.png";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfile } from "@/hooks/use-profile";
