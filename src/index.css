@@ -437,3 +437,24 @@ html:not(.dark) .scrim {
 @keyframes shimmer-sweep {
   100% { transform: translateX(100%); }
 }
+
+/* ---------------------------------------------------------------
+   Standalone bold icons: icon-only wrappers lose their decorative
+   chip background / ring / shadow, and all Lucide icons render
+   with a bolder stroke. Add .keep-icon-bg to opt out.
+   --------------------------------------------------------------- */
+span:not(.keep-icon-bg):has(> svg:only-child),
+div:not(.keep-icon-bg):has(> svg:only-child) {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+  --tw-ring-color: transparent !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-shadow: 0 0 #0000 !important;
+}
+
+svg.lucide,
+svg[class*="lucide-"] {
+  stroke-width: 2.6px;
+}
