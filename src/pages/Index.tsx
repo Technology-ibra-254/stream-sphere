@@ -1,6 +1,3 @@
-import { App as CapacitorApp } from "@capacitor/app";
-import { Dialog } from "@capacitor/dialog";
-import { Capacitor } from "@capacitor/core";
 import { useState, useEffect, useRef, useMemo, type ReactNode } from "react";
 import {
   Flame, Crown, MonitorPlay, Globe2, Layers, Shuffle, Star,
@@ -36,26 +33,12 @@ const Index = () => {
   const [showSplash, setShowSplash] = useState(() => !sessionStorage.getItem(SPLASH_SHOWN_KEY));
   const [showOnboarding, setShowOnboarding] = useState(false);
 
-  useEffect(() => {
-    if (!Capacitor.isNativePlatform()) return;
-    const listener = CapacitorApp.addListener("backButton", async ({ canGoBack }) => {
-      if (canGoBack) return;
-      const { value } = await Dialog.confirm({
-        title: "Exit iBlix",
-        message: "Are you sure you want to exit the app?",
-        okButtonTitle: "Exit",
-        cancelButtonTitle: "Cancel",
-      });
-      if (value) CapacitorApp.exitApp();
-    });
-    return () => { listener.then((l) => l.remove()); };
-  }, []);
-
   const handleSplashComplete = () => {
     setShowSplash(false);
     sessionStorage.setItem(SPLASH_SHOWN_KEY, "true");
     if (shouldShowOnboarding()) setShowOnboarding(true);
   };
+
 
   const home = usePlexHome();
   const trending = usePlexTrending();
