@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import GetAppBar from "@/components/GetAppBar";
 import DownloadProgressBar from "@/components/DownloadProgressBar";
+import BackButtonHandler from "@/components/BackButtonHandler";
 
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
@@ -104,6 +105,7 @@ const App = () => {
             <Sonner />
             <UpdateChecker />
             <BrowserRouter>
+              <BackButtonHandler />
               <Suspense fallback={<Loading />}>
                 <Routes>
                   <Route path="/" element={<Index />} />
