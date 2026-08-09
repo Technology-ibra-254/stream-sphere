@@ -64,9 +64,10 @@ const Premium = () => {
           <h1 className="relative z-10 text-2xl sm:text-4xl font-black leading-[1.15] text-white keep-white">
             Download once.<br />Watch anywhere,<br />offline.
           </h1>
-          <p className="relative z-10 mt-3 text-sm text-white/80 keep-white max-w-md">
+          <p className="relative z-10 mt-3 text-sm font-semibold text-white/95 keep-white max-w-md">
             Streaming is free for everyone. Premium unlocks unlimited downloads and full offline playback.
           </p>
+
           {active && (
             <div className="relative z-10 mt-5 inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-black/25">
               <Check className="h-4 w-4 text-white keep-white" strokeWidth={3} />
