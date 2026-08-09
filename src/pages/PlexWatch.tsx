@@ -333,7 +333,7 @@ const PlexWatch = ({ mediaType }: Props) => {
         {/* Primary actions — stacked full-width like Netflix */}
         <div className="space-y-2.5 mb-4">
           <Button
-            className="w-full h-12 gap-2 rounded-[2px] bg-foreground text-background hover:bg-foreground/90 font-black text-[17px]"
+            className="w-full h-12 gap-2 rounded-[3px] bg-foreground text-background hover:bg-foreground/90 font-black text-[17px]"
             onClick={() => {
               setPlayToken((t) => t + 1);
               window.scrollTo({ top: 0, behavior: scrollBehavior() });
@@ -342,7 +342,7 @@ const PlexWatch = ({ mediaType }: Props) => {
             <Play className="h-5 w-5 fill-current" /> {canResume ? "Resume" : "Play"}
           </Button>
           <Button
-            className="w-full h-12 gap-2 rounded-[2px] bg-secondary text-foreground hover:bg-secondary/80 font-black text-[17px]"
+            className="w-full h-12 gap-2 rounded-[3px] bg-secondary text-foreground hover:bg-secondary/80 font-black text-[17px]"
             onClick={() => {
               setTab("downloads");
               requestAnimationFrame(() =>
@@ -621,7 +621,7 @@ const TabButton = ({ active, onClick, icon, label, accent }: TabButtonProps) => 
   <button
     type="button"
     onClick={onClick}
-    className={`relative flex items-center gap-2 px-4 py-3 rounded-[2px] text-sm font-black uppercase tracking-wide transition-colors whitespace-nowrap ${
+    className={`relative flex items-center gap-2 px-4 py-3 rounded-[3px] text-sm font-black uppercase tracking-wide transition-colors whitespace-nowrap ${
       active
         ? accent
           ? "text-primary"
