@@ -18,6 +18,8 @@ import BottomNav from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import PremiumStatusCard from "@/components/PremiumStatusCard";
+import meBackdrop from "@/assets/me-backdrop.jpg";
+
 
 /** Netflix-style flat row: plain icon, label, chevron, hairline divider */
 const NetflixRow = ({
