@@ -233,9 +233,9 @@ html:not(.dark) .bg-zinc-900:not(.keep-dark):not(.keep-dark *) {
   background-color: hsl(var(--background)) !important;
 }
 
-html:not(.dark) .text-white:not(.keep-dark *),
-html:not(.dark) .text-neutral-100:not(.keep-dark *),
-html:not(.dark) .text-neutral-200:not(.keep-dark *) {
+html:not(.dark) .text-white:not(.keep-dark *):not(.keep-white),
+html:not(.dark) .text-neutral-100:not(.keep-dark *):not(.keep-white),
+html:not(.dark) .text-neutral-200:not(.keep-dark *):not(.keep-white) {
   color: hsl(var(--foreground)) !important;
 }
 

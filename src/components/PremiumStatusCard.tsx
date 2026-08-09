@@ -42,7 +42,7 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
       >
         <div className="flex items-start gap-3">
           <div
-            className="h-11 w-11 rounded-xl flex items-center justify-center shrink-0"
+            className="keep-white h-11 w-11 rounded-xl flex items-center justify-center shrink-0"
             style={{ background: "linear-gradient(135deg, hsl(357 74% 50%), hsl(357 74% 42%))" }}
           >
             <BadgeCheck className="h-6 w-6 text-white" strokeWidth={2.4} />
@@ -80,7 +80,7 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
       <div className="p-4">
         <div className="flex items-center gap-3 mb-3">
           <div
-            className="h-10 w-10 rounded-xl flex items-center justify-center"
+            className="keep-white h-10 w-10 rounded-xl flex items-center justify-center"
             style={{ background: isPremium
               ? "linear-gradient(135deg, hsl(357 74% 50%), hsl(357 74% 42%))"
               : "rgba(255,255,255,0.08)" }}
@@ -130,7 +130,7 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
 
         <button
           onClick={() => navigate("/premium")}
-          className="w-full h-10 rounded-xl font-bold text-white text-sm"
+          className="keep-white w-full h-10 rounded-xl font-bold text-white text-sm"
           style={{ background: "linear-gradient(90deg, hsl(357 74% 50%), hsl(357 74% 42%))" }}
         >
           {isPremium ? "Renew Subscription" : "Upgrade to Premium"}
