@@ -32,6 +32,11 @@ const NAV_LINKS = [
   { label: "Popular", to: "/browse?sort=popular", match: (p: string, s: string) => p.startsWith("/browse") && s.includes("sort=popular") },
 ];
 
+const PILL_LINKS = [
+  { label: "Series", to: "/browse?type=tv", match: (p: string, s: string) => p.startsWith("/browse") && s.includes("type=tv") },
+  { label: "Films", to: "/browse?type=movie", match: (p: string, s: string) => p.startsWith("/browse") && s.includes("type=movie") },
+];
+
 interface MenuSection {
   title?: string;
   items: Array<{ label: string; to: string; icon: React.ComponentType<any> }>;
