@@ -882,7 +882,7 @@ const VideoPlayer = ({
         {menuOpen === "season" && !locked && seasons && onSelectSeason && (
           <motion.div
             initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
-            className="absolute top-12 left-2 z-50 bg-card border border-border rounded-md shadow-xl overflow-hidden min-w-[160px] max-h-[60%] overflow-y-auto"
+            className="absolute top-12 left-2 z-50 bg-card border border-border rounded-lg shadow-xl overflow-hidden min-w-[160px] max-h-[60%] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-1">
@@ -891,7 +891,7 @@ const VideoPlayer = ({
                 <button
                   key={s}
                   onClick={() => { onSelectSeason(s); setMenuOpen(null); }}
-                  className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
+                  className={`w-full text-left text-sm px-3 py-2 rounded-lg transition-colors ${
                     s === season ? "bg-primary/20 text-primary font-bold" : "text-foreground hover:bg-accent"
                   }`}
                 >
@@ -907,7 +907,7 @@ const VideoPlayer = ({
         {menuOpen && !locked && (
           <motion.div
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
-            className="absolute bottom-20 right-2 z-50 bg-card border border-border rounded-md shadow-xl overflow-hidden min-w-[180px] max-h-[60%] overflow-y-auto"
+            className="absolute bottom-20 right-2 z-50 bg-card border border-border rounded-lg shadow-xl overflow-hidden min-w-[180px] max-h-[60%] overflow-y-auto"
           >
             <div className="p-1">
               <p className="text-[10px] text-muted-foreground px-2 py-1 uppercase tracking-wider font-bold">
@@ -917,7 +917,7 @@ const VideoPlayer = ({
                 <button
                   key={s.id}
                   onClick={() => { setQualityIdx(i); setMenuOpen(null); }}
-                  className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
+                  className={`w-full text-left text-sm px-3 py-2 rounded-lg transition-colors ${
                     i === qualityIdx ? "bg-primary/20 text-primary font-bold" : "text-foreground hover:bg-accent"
                   }`}
                 >
@@ -928,14 +928,14 @@ const VideoPlayer = ({
                 <>
                   <button
                     onClick={() => { setCaptionIdx(-1); setMenuOpen(null); }}
-                    className={`w-full text-left text-sm px-3 py-2 rounded-md transition-colors ${
+                    className={`w-full text-left text-sm px-3 py-2 rounded-lg transition-colors ${
                       captionIdx === -1 ? "bg-primary/20 text-primary font-bold" : "text-foreground hover:bg-accent"
                     }`}
                   >Off</button>
                   {captions.map((c, i) => (
                     <div
                       key={c.id}
-                      className={`flex items-stretch rounded-md overflow-hidden ${
+                      className={`flex items-stretch rounded-lg overflow-hidden ${
                         i === captionIdx ? "bg-primary/20" : "hover:bg-accent"
                       }`}
                     >
@@ -974,11 +974,11 @@ const VideoPlayer = ({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="absolute bottom-16 right-3 sm:bottom-20 sm:right-6 z-50 w-[min(92%,360px)] rounded-md bg-black/85 border border-white/10 shadow-2xl overflow-hidden"
+            className="absolute bottom-16 right-3 sm:bottom-20 sm:right-6 z-50 w-[min(92%,360px)] rounded-lg bg-black/85 border border-white/10 shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex gap-3 p-3">
-              <div className="flex-shrink-0 w-24 aspect-video rounded-md overflow-hidden bg-white/10">
+              <div className="flex-shrink-0 w-24 aspect-video rounded-lg overflow-hidden bg-white/10">
                 {nextEpisode.still ? (
                   <img src={nextEpisode.still} alt="" className="h-full w-full object-cover" />
                 ) : (
