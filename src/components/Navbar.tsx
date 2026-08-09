@@ -118,7 +118,7 @@ const Navbar = () => {
           <div className="relative flex h-14 items-center gap-3">
             {/* iBlix wordmark */}
             <Link to="/" aria-label="iBlix home" className="flex-shrink-0">
-              <span className="text-brand font-black text-2xl tracking-tight leading-none">iBlix</span>
+              <span className="logo-red font-black text-2xl tracking-tight leading-none">iBlix</span>
             </Link>
 
             <div className="flex-1" />
