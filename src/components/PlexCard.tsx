@@ -65,14 +65,14 @@ const PlexCard = ({ item }: Props) => {
             <Download className="h-4 w-4" />
           </button>
 
-          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background/95 via-background/40 to-transparent pointer-events-none z-10" />
+          <div className="keep-gradient absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/95 via-black/40 to-transparent pointer-events-none z-10" />
 
           <div className="absolute inset-x-0 bottom-0 p-3 z-20">
-            <p className="text-sm font-extrabold text-foreground line-clamp-1">
+            <p className="text-sm font-extrabold text-white line-clamp-1">
               {item.title}
             </p>
             {year && (
-              <p className="text-[11px] font-bold text-muted-foreground">
+              <p className="text-[11px] font-bold text-white/70">
                 {year}{isTV ? " • Series" : ""}
               </p>
             )}
