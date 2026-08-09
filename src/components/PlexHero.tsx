@@ -102,8 +102,8 @@ const PlexHero = ({ items: allItems }: Props) => {
 
         {/* Dark bottom gradient for content legibility */}
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[55%]"
-          style={{ background: "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.55) 40%, rgba(0,0,0,0) 100%)" }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[70%]"
+          style={{ background: "linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.75) 35%, rgba(0,0,0,0.35) 65%, rgba(0,0,0,0) 100%)" }}
         />
 
         {/* Content */}
