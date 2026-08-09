@@ -3,10 +3,17 @@ package com.iblix.app;
 import android.app.UiModeManager;
 import android.content.Context;
 import android.content.res.Configuration;
+import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.view.KeyEvent;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
 import android.webkit.WebView;
+
+import androidx.core.view.WindowCompat;
 
 import com.getcapacitor.BridgeActivity;
 
@@ -22,6 +29,8 @@ public class MainActivity extends BridgeActivity {
 
         isTelevision = detectTelevision();
 
+        applyEdgeToEdge();
+
         WebView webView = bridge.getWebView();
         if (webView != null) {
             webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
@@ -29,6 +38,8 @@ public class MainActivity extends BridgeActivity {
             webView.getSettings().setJavaScriptEnabled(true);
             webView.setFocusable(true);
             webView.setFocusableInTouchMode(true);
+            // Deep navy behind the web content (fullscreen / PiP transitions included)
+            webView.setBackgroundColor(Color.parseColor("#0E1520"));
 
             if (isTelevision) {
                 webView.evaluateJavascript("window.__IBLIX_TV__ = true;", null);
@@ -41,6 +52,32 @@ public class MainActivity extends BridgeActivity {
 
         createIBlixFolder();
     }
+
+    /** Draw the app truly edge-to-edge: behind status/nav bars and into the display cutout. */
+    private void applyEdgeToEdge() {
+        Window window = getWindow();
+        WindowCompat.setDecorFitsSystemWindows(window, false);
+        window.setStatusBarColor(Color.TRANSPARENT);
+        window.setNavigationBarColor(Color.TRANSPARENT);
+        window.setBackgroundDrawableResource(R.color.iblixNavy);
+        window.getDecorView().setBackgroundColor(Color.parseColor("#0E1520"));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowManager.LayoutParams params = window.getAttributes();
+            params.layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            window.setAttributes(params);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.setNavigationBarContrastEnforced(false);
+            window.setStatusBarContrastEnforced(false);
+        }
+        // Light icons on the dark navy surface
+        View decor = window.getDecorView();
+        decor.setSystemUiVisibility(
+                decor.getSystemUiVisibility() & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        );
+    }
+
 
     private boolean detectTelevision() {
         UiModeManager uiModeManager = (UiModeManager) getSystemService(Context.UI_MODE_SERVICE);

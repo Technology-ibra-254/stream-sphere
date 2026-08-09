@@ -386,3 +386,67 @@ a.rounded-sm,
 [data-sonner-toast] {
   background-color: hsl(215 34% 12%) !important;
 }
+
+/* ===========================================================
+   Native shell: edge-to-edge + notch-safe insets (Android WebView)
+   =========================================================== */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+html, body, #root {
+  background-color: hsl(var(--background));
+  min-height: 100%;
+}
+
+/* App content spans the full display side-to-side; only the notch/nav
+   areas get padding so nothing is hidden behind them. */
+#root {
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  box-sizing: border-box;
+}
+
+/* Utility for fixed elements that must clear the notch / gesture bar */
+.safe-top { padding-top: var(--safe-top); }
+.safe-bottom { padding-bottom: var(--safe-bottom); }
+
+/* Fullscreen video / PiP surfaces: navy backdrop, ignore insets so the
+   picture truly covers the whole screen. */
+:fullscreen,
+:-webkit-full-screen,
+:picture-in-picture {
+  background-color: hsl(var(--background)) !important;
+}
+:fullscreen::backdrop,
+:-webkit-full-screen::backdrop,
+video::backdrop,
+dialog::backdrop {
+  background-color: hsl(215 40% 6%) !important;
+}
+:fullscreen video,
+:-webkit-full-screen video {
+  background-color: #000;
+}
+/* When any element is fullscreen, drop the root safe-area padding */
+html:has(:fullscreen) #root,
+html:has(:-webkit-full-screen) #root,
+body.iblix-immersive #root {
+  padding: 0 !important;
+}
+
+/* Fixed bars are viewport-anchored, so they need their own inset padding */
+header.fixed,
+.fixed.top-0:not(:fullscreen),
+[data-fixed-top] {
+  padding-top: var(--safe-top);
+}
+.fixed.bottom-0:not(:fullscreen),
+[data-fixed-bottom] {
+  padding-bottom: var(--safe-bottom);
+}
