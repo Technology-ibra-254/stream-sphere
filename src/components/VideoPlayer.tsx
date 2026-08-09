@@ -1212,12 +1212,13 @@ const VideoPlayer = ({
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); void toggleRotate(); }}
-              aria-label="Rotate screen"
+              aria-label={isLandscapeLocked ? "Rotate to portrait" : "Rotate to landscape"}
               className={PILL}
             >
-              <Smartphone className="h-4 w-4" />
+              <Smartphone className={`h-4 w-4 ${isLandscapeLocked ? "rotate-90" : ""}`} />
               <span className="text-xs font-bold">Rotate</span>
             </button>
+
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); void toggleFullscreen(); }}
