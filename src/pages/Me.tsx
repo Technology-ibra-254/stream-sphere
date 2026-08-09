@@ -137,7 +137,9 @@ const Me = () => {
           >
             Manage Profile
           </button>
+          </div>
         </div>
+
 
         {/* Guest sign-in prompt */}
         {!user && (
