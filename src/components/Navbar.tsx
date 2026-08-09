@@ -316,9 +316,19 @@ const Navbar = () => {
                         transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                         className="fixed left-0 right-0 top-14 z-[55] mx-auto max-w-md overflow-hidden rounded-b-[3px] bg-[#141414] shadow-2xl ring-1 ring-white/10"
                       >
-                        <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
-                          <Layers className="h-4 w-4 text-primary" />
-                          <span className="text-sm font-black uppercase tracking-wider text-white">Categories</span>
+                        <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
+                          <div className="flex items-center gap-2">
+                            <Layers className="h-4 w-4 text-primary" />
+                            <span className="text-sm font-black uppercase tracking-wider text-white">Categories</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setCatOpen(false)}
+                            aria-label="Close categories"
+                            className="flex h-9 w-9 items-center justify-center rounded-[3px] bg-white/5 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                          >
+                            <ChevronUp className="h-5 w-5" />
+                          </button>
                         </div>
                         <div className="max-h-[60vh] overflow-y-auto p-2">
                           {CATEGORIES.map((c) => (
