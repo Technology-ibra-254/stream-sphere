@@ -6,44 +6,44 @@
 
 @layer base {
   :root, .dark {
-    --background: 0 0% 10%;
+    --background: 0 0% 0%;
     --foreground: 0 0% 96%;
 
-    --card: 0 0% 13%;
+    --card: 0 0% 4%;
     --card-foreground: 0 0% 96%;
 
-    --popover: 0 0% 13%;
+    --popover: 0 0% 4%;
     --popover-foreground: 0 0% 96%;
 
     --primary: 357 74% 42%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 17%;
+    --secondary: 0 0% 8%;
     --secondary-foreground: 0 0% 96%;
 
-    --muted: 0 0% 17%;
+    --muted: 0 0% 8%;
     --muted-foreground: 0 0% 62%;
 
-    --accent: 0 0% 20%;
+    --accent: 0 0% 12%;
     --accent-foreground: 0 0% 96%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 20%;
-    --input: 0 0% 20%;
+    --border: 0 0% 14%;
+    --input: 0 0% 14%;
     --ring: 357 74% 42%;
 
-    --sidebar-background: 0 0% 11%;
+    --sidebar-background: 0 0% 0%;
     --sidebar-foreground: 0 0% 96%;
     --sidebar-primary: 357 74% 42%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 17%;
+    --sidebar-accent: 0 0% 10%;
     --sidebar-accent-foreground: 0 0% 96%;
-    --sidebar-border: 0 0% 20%;
+    --sidebar-border: 0 0% 14%;
     --sidebar-ring: 357 74% 42%;
 
-    --gradient-dark: linear-gradient(180deg, hsl(0 0% 10%) 0%, hsl(0 0% 14%) 100%);
+    --gradient-dark: linear-gradient(180deg, hsl(0 0% 0%) 0%, hsl(0 0% 4%) 100%);
     --shadow-cinematic: 0 20px 60px -15px hsl(0 0% 0% / 0.6);
   }
 
@@ -293,4 +293,19 @@ div:not(.keep-icon-bg):has(> svg:only-child) {
 svg.lucide,
 svg[class*="lucide-"] {
   stroke-width: 2.6px;
+}
+
+/* ---------------------------------------------------------------
+   Pure dark surfaces: page-level neutral backgrounds render pure
+   black. Cards, chips and images keep their own styling.
+   --------------------------------------------------------------- */
+html, body, #root {
+  background-color: #000 !important;
+}
+
+.page-surface,
+.min-h-screen.bg-neutral-900,
+.min-h-screen.bg-neutral-950,
+.min-h-screen.bg-background {
+  background-color: #000 !important;
 }
