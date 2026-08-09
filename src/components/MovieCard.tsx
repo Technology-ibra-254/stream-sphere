@@ -13,6 +13,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
   const navigate = useNavigate();
   const downloads = useDownloads();
   const [showDownload, setShowDownload] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
 
   const title = movie.title || movie.name || "";
   const year = (movie.release_date || movie.first_air_date || "").slice(0, 4);
