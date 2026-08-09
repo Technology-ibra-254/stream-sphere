@@ -172,20 +172,21 @@ const PlanCard = ({ plan, onSelect, current }: {
         </span>
       )}
       <div className="min-w-0">
-        <p className={`text-[11px] font-black uppercase tracking-widest ${highlight ? "text-white/80 keep-white" : "text-muted-foreground"}`}>
+        <p className={`text-[11px] font-black uppercase tracking-widest ${highlight ? "text-white/90 keep-white" : "text-muted-foreground"}`}>
           {plan.label}
         </p>
         <p className={`text-lg font-black ${highlight ? "text-white keep-white" : "text-foreground"}`}>
           {formatMoney(plan.priceKes, "KES")}
           {usd && (
-            <span className={`text-xs font-bold ml-1.5 ${highlight ? "text-white/70 keep-white" : "text-white/50"}`}>
+            <span className={`text-xs font-bold ml-1.5 ${highlight ? "text-white/90 keep-white" : "text-muted-foreground"}`}>
               ~{usd}
             </span>
           )}
         </p>
-        <p className={`text-[11px] font-bold ${highlight ? "text-white/70 keep-white" : "text-muted-foreground"}`}>
+        <p className={`text-[11px] font-bold ${highlight ? "text-white/90 keep-white" : "text-muted-foreground"}`}>
           {plan.tagline} · {plan.durationDays}d
         </p>
+
       </div>
       <button
         onClick={onSelect}
