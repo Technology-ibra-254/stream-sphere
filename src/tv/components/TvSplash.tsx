@@ -19,7 +19,6 @@ export default function TvSplash({ onDone }: { onDone: () => void }) {
 
   return (
     <div className={`tv-splash ${leaving ? "leaving" : ""}`}>
-      <div className="tv-splash-glow" />
       <div className="tv-splash-mark">
         <div className="tv-splash-name">iBlix</div>
         <div className="tv-splash-sub">movie streams</div>

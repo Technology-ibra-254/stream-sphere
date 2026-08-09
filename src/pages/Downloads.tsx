@@ -387,8 +387,6 @@ const Downloads = () => {
                 transition={{ type: "spring", stiffness: 320, damping: 28 }}
                 className="relative w-full max-w-[360px] overflow-hidden rounded-3xl bg-gradient-to-b from-neutral-800 to-neutral-900 border border-white/10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7)]"
               >
-                {/* Top accent glow */}
-                <div className="pointer-events-none absolute inset-x-0 -top-24 h-40 bg-gradient-to-b from-primary/25 to-transparent" />
 
                 <div className="relative px-6 pt-7 pb-5 text-center">
                   <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/15 ring-8 ring-primary/5">

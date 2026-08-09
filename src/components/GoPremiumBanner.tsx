@@ -16,8 +16,6 @@ const GoPremiumBanner = () => {
         to="/premium"
         className="relative flex items-center gap-3 sm:gap-4 rounded-2xl p-3 sm:p-4 bg-gradient-to-br from-black/80 via-black/70 to-black/60 ring-1 ring-primary/40 shadow-lg shadow-black/50 overflow-hidden group"
       >
-        {/* Ambient glow */}
-        <span className="pointer-events-none absolute -left-8 -top-8 h-32 w-32 rounded-full bg-primary/30" />
 
         {/* Crown badge */}
         <span className="relative flex-shrink-0 h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-primary flex items-center justify-center shadow-lg shadow-primary/40">
