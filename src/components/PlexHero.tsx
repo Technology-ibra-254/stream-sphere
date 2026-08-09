@@ -99,10 +99,7 @@ const PlexHero = ({ items: allItems }: Props) => {
           />
         ))}
 
-        {/* Netflix-style overlays: dark bottom fade + left-side dark for legibility */}
-        <div className="absolute inset-0 z-[2] bg-gradient-to-r from-black/95 via-black/50 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 z-[2] h-2/3 bg-gradient-to-t from-black via-black/70 to-transparent" />
-        <div className="absolute inset-x-0 top-0 z-[2] h-24 bg-gradient-to-b from-black/70 to-transparent" />
+        {/* No gradient overlays */}
 
         {/* Content */}
         <div className="absolute inset-x-0 bottom-0 z-[3] px-5 pb-8 pt-24 sm:px-10 sm:pb-12">
