@@ -101,14 +101,15 @@ const VideoPlayer = ({
   const [buffering, setBuffering] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string>("");
 
-  // Failures surface as a short-lived toast rather than covering the player.
+  // Failures also surface as a toast; the on-screen overlay owns retry.
   useEffect(() => {
     if (status !== "error") return;
     toast.error(errorMsg || "Playback failed", {
-      description: "Tap retry to try this title again.",
+      description: "Tap Retry on the player to try again.",
       duration: 4000,
     });
   }, [status, errorMsg]);
+
 
   const [locked, setLocked] = useState(false);
   const [menuOpen, setMenuOpen] = useState<null | "quality" | "subtitle" | "season">(null);
