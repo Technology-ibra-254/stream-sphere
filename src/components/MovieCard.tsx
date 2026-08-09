@@ -55,7 +55,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
 
           {/* Original network / studio logo */}
           {logoUrl ? (
-            <span className="absolute top-2 right-2 z-30 flex h-8 w-8 items-center justify-center rounded-md bg-white/90 p-1 ring-1 ring-black/10 shadow">
+            <span className="absolute top-2 right-2 z-30 flex h-8 w-8 items-center justify-center p-1">
               <img src={logoUrl} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
             </span>
           ) : network ? (
