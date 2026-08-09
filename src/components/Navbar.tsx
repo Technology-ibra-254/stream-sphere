@@ -117,6 +117,15 @@ const Navbar = () => {
       <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-background/95" : "bg-transparent"}`}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="relative flex h-14 items-center gap-3">
+            {/* Mobile hamburger */}
+            <button
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open menu"
+              className="md:hidden h-9 w-9 -ml-1 flex items-center justify-center text-foreground/90 hover:text-foreground flex-shrink-0"
+            >
+              <Menu className="h-[24px] w-[24px]" strokeWidth={2.2} />
+            </button>
+
             {/* iBlix wordmark */}
             <Link to="/" aria-label="iBlix home" className="flex-shrink-0">
               <span className="logo-red font-black text-2xl tracking-tight leading-none">iBlix</span>
