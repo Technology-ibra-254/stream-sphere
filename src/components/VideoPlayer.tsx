@@ -937,6 +937,7 @@ const VideoPlayer = ({
       {/* Top controls — Season picker (left, TV only) and Lock (right) */}
       {type === "tv" && seasons && seasons.length > 0 && onSelectSeason && (
         <div
+          data-player-chrome
           className={`absolute left-2 top-2 z-50 flex gap-2 transition-opacity duration-300 ${
             controlsVisible && !locked ? "opacity-100" : "opacity-0 pointer-events-none"
           }`}
@@ -955,6 +956,7 @@ const VideoPlayer = ({
       )}
 
       <div
+        data-player-chrome
         className={`absolute right-2 top-2 z-50 flex gap-2 transition-opacity duration-300 ${
           controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
@@ -1115,6 +1117,7 @@ const VideoPlayer = ({
       {/* Bottom scrubber (Netflix-style) */}
       {!locked && (
         <div
+          data-player-chrome
           className={`absolute inset-x-0 bottom-0 z-40 px-3 sm:px-6 pb-3 sm:pb-4 transition-opacity duration-300 ${
             controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"
           }`}
