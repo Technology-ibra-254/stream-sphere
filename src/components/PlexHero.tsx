@@ -97,6 +97,12 @@ const PlexHero = ({ items: allItems }: Props) => {
           />
         ))}
 
+        {/* Dark bottom gradient for content legibility */}
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[70%]"
+          style={{ background: "linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 45%, rgba(0,0,0,0) 100%)" }}
+        />
+
         {/* Content */}
         <div className="absolute inset-x-0 bottom-0 z-[3] px-4 pb-5">
           <AnimatePresence mode="popLayout" initial={false}>
