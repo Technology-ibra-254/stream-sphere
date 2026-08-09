@@ -1,5 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { enterImmersive, exitImmersive } from "@/lib/immersive";
+import { nativePipSupported, enterNativePip, exitNativePip, watchNativePip } from "@/lib/pip";
 import { getOfflineMovie, resolveOfflineSrc } from "@/services/offline";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
