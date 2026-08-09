@@ -87,7 +87,8 @@ const SpotlightBackdrop = ({ posters }: { posters: string[] }) => {
         initial={{ opacity: 0, scale: 0.6 }}
         animate={{ opacity: [0.35, 0.55, 0.35] }}
         transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute top-[-20%] left-1/2 -translate-x-1/2 w-[140%] h-[70%] rounded-b-full bg-[radial-gradient(ellipse_at_top,rgba(229,9,20,0.55),transparent_60%)] blur-2xl"
+        className="absolute top-[-20%] left-1/2 -translate-x-1/2 w-[140%] h-[70%] rounded-b-full bg-[radial-gradient(ellipse_at_top,rgba(229,9,20,0.55),transparent_60%)]"
+
       />
       {/* Floating hero poster */}
       {hero && (
