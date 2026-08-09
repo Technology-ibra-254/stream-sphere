@@ -1,4 +1,5 @@
 import { Capacitor } from "@capacitor/core";
+import { enterImmersive, exitImmersive } from "@/lib/immersive";
 import { getOfflineMovie, resolveOfflineSrc } from "@/services/offline";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
@@ -242,17 +243,40 @@ const VideoPlayer = ({
     revealControls();
   }, [revealControls]);
 
-  // Track fullscreen state so the button shows the right icon.
+  // Track fullscreen state so the button shows the right icon, and drive the
+  // native immersive mode so the picture clears the notch / gesture bar.
   useEffect(() => {
     const doc = document as Document & { webkitFullscreenElement?: Element };
-    const onChange = () => setIsFullscreen(!!(document.fullscreenElement || doc.webkitFullscreenElement));
+    const onChange = () => {
+      const active = !!(document.fullscreenElement || doc.webkitFullscreenElement);
+      setIsFullscreen(active);
+      void (active ? enterImmersive() : exitImmersive());
+    };
     document.addEventListener("fullscreenchange", onChange);
     document.addEventListener("webkitfullscreenchange", onChange);
     return () => {
       document.removeEventListener("fullscreenchange", onChange);
       document.removeEventListener("webkitfullscreenchange", onChange);
+      void exitImmersive();
     };
   }, []);
+
+  // Picture-in-picture also renders over the system bars on Android.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const onEnter = () => void enterImmersive();
+    const onLeave = () => {
+      if (!document.fullscreenElement) void exitImmersive();
+    };
+    v.addEventListener("enterpictureinpicture", onEnter);
+    v.addEventListener("leavepictureinpicture", onLeave);
+    return () => {
+      v.removeEventListener("enterpictureinpicture", onEnter);
+      v.removeEventListener("leavepictureinpicture", onLeave);
+    };
+  }, []);
+
 
   const downloadCaption = useCallback(async (c: PlexHDCaption) => {
     try {
