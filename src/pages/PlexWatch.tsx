@@ -311,7 +311,7 @@ const PlexWatch = ({ mediaType }: Props) => {
         <div className="flex items-center gap-2.5 text-[13px] font-bold text-muted-foreground flex-wrap mb-5">
           <ThumbsUp className="h-5 w-5 text-foreground" />
           {year && <span className="text-foreground">{year}</span>}
-          <span className="rounded-sm bg-secondary px-1.5 py-0.5 text-[11px] text-foreground">
+          <span className="rounded-lg bg-secondary px-1.5 py-0.5 text-[11px] text-foreground">
             {mediaType === "tv" ? "TV-14" : "PG-13"}
           </span>
           {mediaType === "tv" && <span className="text-foreground">S{season} · E{episode}</span>}
@@ -320,7 +320,7 @@ const PlexWatch = ({ mediaType }: Props) => {
               {Math.floor(runtimeMin / 60)}h {runtimeMin % 60}m
             </span>
           ) : null}
-          <span className="rounded-sm border border-border px-1.5 py-0.5 text-[10px] uppercase tracking-widest text-foreground">HD</span>
+          <span className="rounded-lg border border-border px-1.5 py-0.5 text-[10px] uppercase tracking-widest text-foreground">HD</span>
           <Volume2 className="h-4 w-4" />
           <Subtitles className="h-4 w-4" />
           {rating && (
@@ -333,7 +333,7 @@ const PlexWatch = ({ mediaType }: Props) => {
         {/* Primary actions — stacked full-width like Netflix */}
         <div className="space-y-2.5 mb-4">
           <Button
-            className="w-full h-12 gap-2 rounded-md bg-foreground text-background hover:bg-foreground/90 font-black text-[17px]"
+            className="w-full h-12 gap-2 rounded-xl bg-foreground text-background hover:bg-foreground/90 font-black text-[17px]"
             onClick={() => {
               setPlayToken((t) => t + 1);
               window.scrollTo({ top: 0, behavior: scrollBehavior() });
@@ -342,7 +342,7 @@ const PlexWatch = ({ mediaType }: Props) => {
             <Play className="h-5 w-5 fill-current" /> {canResume ? "Resume" : "Play"}
           </Button>
           <Button
-            className="w-full h-12 gap-2 rounded-md bg-secondary text-foreground hover:bg-secondary/80 font-black text-[17px]"
+            className="w-full h-12 gap-2 rounded-xl bg-secondary text-foreground hover:bg-secondary/80 font-black text-[17px]"
             onClick={() => {
               setTab("downloads");
               requestAnimationFrame(() =>
@@ -502,7 +502,7 @@ const PlexWatch = ({ mediaType }: Props) => {
                         : "bg-secondary/60 hover:bg-secondary border-transparent hover:border-primary/40"
                     }`}
                   >
-                    <div className="relative flex-shrink-0 w-28 aspect-video rounded-md overflow-hidden bg-background/50 flex items-center justify-center">
+                    <div className="relative flex-shrink-0 w-28 aspect-video rounded-xl overflow-hidden bg-background/50 flex items-center justify-center">
                       {item?.imageUrl && (
                         <img src={item.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />
                       )}
@@ -545,7 +545,7 @@ const PlexWatch = ({ mediaType }: Props) => {
                   {genres.map((g) => (
                     <span
                       key={g}
-                      className="text-[11px] font-black uppercase tracking-widest bg-secondary text-foreground/80 rounded-sm px-3 py-1 border-l-2 border-primary"
+                      className="text-[11px] font-black uppercase tracking-widest bg-secondary text-foreground/80 rounded-lg px-3 py-1 border-l-2 border-primary"
                     >
                       {g}
                     </span>
@@ -621,7 +621,7 @@ const TabButton = ({ active, onClick, icon, label, accent }: TabButtonProps) => 
   <button
     type="button"
     onClick={onClick}
-    className={`relative flex items-center gap-2 px-4 py-3 text-sm font-black uppercase tracking-wide transition-colors whitespace-nowrap ${
+    className={`relative flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-black uppercase tracking-wide transition-colors whitespace-nowrap ${
       active
         ? accent
           ? "text-primary"

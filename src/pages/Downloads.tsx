@@ -140,7 +140,7 @@ const Downloads = () => {
               ].map((s, i) => (
                 <div
                   key={`${s.detailPath}-${i}`}
-                  className="aspect-[2/3] rounded-md overflow-hidden bg-neutral-900"
+                  className="aspect-[2/3] rounded-xl overflow-hidden bg-neutral-900"
                 >
                   {s.imageUrl ? (
                     <img
@@ -239,7 +239,7 @@ const Downloads = () => {
                     </button>
                     <button
                       onClick={() => navigate(to, { state: { item: s } })}
-                      className="mt-1.5 w-full flex items-center justify-center gap-1 rounded-md bg-white/10 hover:bg-red-600 active:bg-red-700 transition-colors py-1.5 text-[10px] font-black"
+                      className="mt-1.5 w-full flex items-center justify-center gap-1 rounded-xl bg-white/10 hover:bg-red-600 active:bg-red-700 transition-colors py-1.5 text-[10px] font-black"
                     >
                       <Download className="h-3 w-3" /> Download
                     </button>
@@ -292,7 +292,7 @@ const Downloads = () => {
             </p>
             <button
               onClick={() => navigate("/")}
-              className="mt-6 px-6 py-2.5 rounded-md bg-white text-black font-black text-sm hover:bg-neutral-200 transition-colors"
+              className="mt-6 px-6 py-2.5 rounded-xl bg-white text-black font-black text-sm hover:bg-neutral-200 transition-colors"
             >
               Find Something to Download
             </button>
@@ -534,7 +534,7 @@ const DownloadRow = ({
         <div className="absolute inset-0 bg-black/35" />
         {/* iBlix badge */}
         <span className="absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide">
-          <img src={logoMark.url} alt="" className="h-3 w-3 rounded-sm object-cover" />
+          <img src={logoMark.url} alt="" className="h-3 w-3 rounded-lg object-cover" />
           iBlix
         </span>
         {/* Center play / status */}

@@ -309,3 +309,10 @@ html, body, #root {
 .min-h-screen.bg-background {
   background-color: #000 !important;
 }
+
+/* Tabs always render with soft, curved corners. */
+[role="tablist"] { border-radius: 0.9rem; }
+[role="tab"],
+[data-radix-collection-item][role="tab"] {
+  border-radius: 0.75rem !important;
+}
