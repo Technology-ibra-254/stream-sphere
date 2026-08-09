@@ -24,8 +24,8 @@ const ProvidersRow = () => {
             key={p.id}
             onClick={() => navigate(`/browse?provider=${p.id}`)}
             aria-label={p.name}
-            style={{ border: `2px solid ${p.color}` }}
-            className={`group relative flex-shrink-0 h-14 w-36 sm:h-16 sm:w-48 rounded-xl ${p.bg} transition-all hover:scale-[1.04] flex items-center justify-center overflow-hidden`}
+            style={{ border: `1.5px solid ${p.color}55` }}
+            className={`group relative flex-shrink-0 h-14 w-36 sm:h-16 sm:w-48 rounded-[3px] ${p.bg} transition-all hover:scale-[1.04] flex items-center justify-center overflow-hidden`}
           >
             <span
               className={`text-[15px] sm:text-lg ${p.font} whitespace-nowrap`}
