@@ -123,12 +123,18 @@ const Navbar = () => {
   }, []);
 
 
+  // Lock background page scroll while the categories dropdown is open.
   useEffect(() => {
-    const interval = setInterval(() => {
-      setPlaceholderIndex((prev) => (prev + 1) % SEARCH_PLACEHOLDERS.length);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
+    if (catOpen) {
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = prev;
+      };
+    }
+  }, [catOpen]);
+
+
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
