@@ -926,10 +926,19 @@ const VideoPlayer = ({
       />
 
 
-      {/* Loading — clean thumbnail only, no blur, no dim, no spinner. */}
-      {status === "loading" && posterUrl && (
+      {/* Poster stays until the movie actually starts rendering frames. */}
+      {status !== "error" && !started && !trailerActive && posterUrl && (
         <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden bg-black">
           <img src={posterUrl} alt="" className="h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-black/40" />
+        </div>
+      )}
+
+      {/* Spinner — visible while sources load, while the first frames are
+          still coming in, and on any mid-playback buffering stall. */}
+      {status !== "error" && !trailerActive && (status === "loading" || !started || buffering) && (
+        <div className="pointer-events-none absolute inset-0 z-[35] flex items-center justify-center">
+          <Loader2 className="h-11 w-11 animate-spin text-primary" strokeWidth={2.6} />
         </div>
       )}
 
