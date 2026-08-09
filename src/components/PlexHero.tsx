@@ -81,10 +81,8 @@ const PlexHero = ({ items: allItems }: Props) => {
       : `/p/watch/movie/${encodeDetail(i.detailPath)}`;
 
   return (
-    <div className="relative z-0 w-full">
-      <div className="relative w-full h-[58vh] min-h-[380px] max-h-[520px] overflow-hidden bg-black">
-        {/* True crossfade: slides are stacked and fade in/out simultaneously,
-            so there is never a black frame between them. */}
+    <div className="relative z-0 w-full px-4 pt-1">
+      <div className="relative w-full aspect-[3/4] sm:aspect-[16/9] max-h-[72vh] overflow-hidden rounded-2xl border border-white/10 bg-black">
         {items.map((s, i) => (
           <motion.img
             key={s.item.detailPath}
@@ -92,17 +90,15 @@ const PlexHero = ({ items: allItems }: Props) => {
             alt={s.item.title}
             aria-hidden={i !== current}
             initial={false}
-            animate={{ opacity: i === current ? 1 : 0, scale: i === current ? 1 : 1.05 }}
-            transition={{ opacity: { duration: 1.2, ease: "linear" }, scale: { duration: 7, ease: "linear" } }}
-            className="absolute inset-0 h-full w-full object-cover object-center will-change-[opacity,transform]"
+            animate={{ opacity: i === current ? 1 : 0 }}
+            transition={{ opacity: { duration: 1.2, ease: "linear" } }}
+            className="absolute inset-0 h-full w-full object-cover object-center"
             style={{ zIndex: i === current ? 1 : 0 }}
           />
         ))}
 
-        {/* No gradient overlays */}
-
         {/* Content */}
-        <div className="absolute inset-x-0 bottom-0 z-[3] px-5 pb-8 pt-24 sm:px-10 sm:pb-12">
+        <div className="absolute inset-x-0 bottom-0 z-[3] px-4 pb-5">
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.div
               key={`info-${item.detailPath}`}
@@ -111,80 +107,42 @@ const PlexHero = ({ items: allItems }: Props) => {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.6, ease: "easeInOut" }}
             >
-              <div className="max-w-[92%] sm:max-w-[62%]">
-                <p className="flex items-center gap-1.5 text-white text-[11px] font-black uppercase tracking-[0.22em] mb-3">
-                  <TrendingUp className="h-3.5 w-3.5" strokeWidth={3} />
-                  <span>{BADGE_LABEL[badge]}</span>
-                </p>
-                <h1 className="text-white text-3xl sm:text-6xl font-black leading-[0.95] tracking-tight">
-                  {item.title}
-                </h1>
+              <h1 className="text-white text-center text-4xl sm:text-6xl font-black leading-[0.95] tracking-tight">
+                {item.title}
+              </h1>
 
-                <p className="mt-3 text-[12px] sm:text-sm text-white/80 flex flex-wrap items-center gap-x-2 gap-y-1 font-bold">
-                  {year && <span>{year}</span>}
-                  {year && <span className="text-white/40">·</span>}
-                  <span>{isTV ? "TV Series" : "Movie"}</span>
-                  {genres.map((g) => (
-                    <span key={g} className="flex items-center gap-2">
-                      <span className="text-white/40">·</span>
-                      <span>{g}</span>
-                    </span>
-                  ))}
-                </p>
-
-                {description && (
-                  <p className="mt-3 text-[13px] sm:text-base text-white/85 leading-relaxed line-clamp-3 sm:line-clamp-4 max-w-xl font-semibold">
-                    {description}
-                  </p>
-                )}
-
-                <div className="mt-5 flex items-center gap-2.5">
-                  <button
-                    onClick={() => navigate(watchTo(item), { state: { item } })}
-                    className="flex items-center gap-2 bg-white text-black font-black px-6 py-2.5 rounded-md"
-                  >
-                    <Play className="h-4 w-4 fill-black text-black" strokeWidth={0} />
-                    <span className="text-sm">Play Now</span>
-                  </button>
-                  <button
-                    onClick={() => navigate(detailTo(item), { state: { item } })}
-                    className="flex items-center gap-2 bg-neutral-500/60 text-white font-black px-5 py-2.5 rounded-md border border-white/10"
-                  >
-                    <Plus className="h-4 w-4" strokeWidth={3} />
-                    <span className="text-sm">My List</span>
-                  </button>
-                </div>
-              </div>
-
-              {rating && (
-                <span className="absolute right-4 bottom-8 sm:right-8 sm:bottom-14 flex items-center gap-1.5 bg-black/60 text-white text-xs font-black px-2.5 py-1.5 rounded-lg ring-1 ring-white/15">
-                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                  <span className="flex flex-col items-center leading-none">
-                    <span className="text-sm">{rating}</span>
-                    <span className="text-[8px] font-bold text-white/60 tracking-wider mt-0.5">IMDb</span>
+              <p className="mt-3 text-center text-[15px] text-white font-semibold">
+                {(genres.length ? genres : [isTV ? "Series" : "Film"]).map((g, i) => (
+                  <span key={g}>
+                    {i > 0 && <span className="mx-2 text-white/60">•</span>}
+                    {g}
                   </span>
-                </span>
-              )}
+                ))}
+              </p>
+
+              <div className="mt-5 flex items-center gap-3">
+                <button
+                  onClick={() => navigate(watchTo(item), { state: { item } })}
+                  className="flex-1 flex items-center justify-center gap-2 bg-white text-black font-bold h-12 rounded-md"
+                >
+                  <Play className="h-5 w-5 fill-black text-black" strokeWidth={0} />
+                  <span className="text-[17px]">Play</span>
+                </button>
+                <button
+                  onClick={() => navigate(detailTo(item), { state: { item } })}
+                  className="flex-1 flex items-center justify-center gap-2 bg-neutral-700/80 text-white font-bold h-12 rounded-md"
+                >
+                  <Check className="h-5 w-5" strokeWidth={3} />
+                  <span className="text-[17px]">My List</span>
+                </button>
+              </div>
             </motion.div>
           </AnimatePresence>
-        </div>
-
-        {/* Dots — floating over hero bottom */}
-        <div className="absolute bottom-3 left-0 right-0 z-[4] flex justify-center gap-1.5">
-          {items.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setCurrent(i)}
-              aria-label={`Slide ${i + 1}`}
-              className={`h-1.5 rounded-full transition-all ${
-                i === current ? "w-6 bg-white" : "w-1.5 bg-white/30"
-              }`}
-            />
-          ))}
         </div>
       </div>
     </div>
   );
 };
+
 
 export default PlexHero;
