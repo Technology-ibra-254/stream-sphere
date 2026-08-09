@@ -116,7 +116,11 @@ const PlexHero = ({ items: allItems }: Props) => {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.6, ease: "easeInOut" }}
             >
-              <p className="text-center text-[15px] text-white font-semibold">
+              <h1 className="text-center text-2xl sm:text-3xl font-black text-white leading-tight">
+                {item.title}
+              </h1>
+
+              <p className="mt-2 text-center text-[15px] text-white font-semibold">
                 {(genres.length ? genres : [isTV ? "Series" : "Film"]).map((g, i) => (
                   <span key={g}>
                     {i > 0 && <span className="mx-2 text-white/60">•</span>}
