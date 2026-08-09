@@ -109,39 +109,6 @@ const Settings = () => {
 
       <div className="max-w-2xl mx-auto px-4 pt-5 pb-28">
         <div className="space-y-6">
-          {/* Appearance — light/dark mode, persisted locally */}
-          <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-            <p className="px-3 mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/40">
-              Appearance
-            </p>
-            <div className="bg-white/[0.04] rounded-2xl border border-white/5 overflow-hidden">
-              <div className="flex items-center gap-4 px-4 py-3.5">
-                <span className="flex items-center justify-center w-9 h-9 rounded-lg bg-white/5 text-white/80 flex-shrink-0">
-                  {theme === "dark" ? <Moon className="h-[18px] w-[18px]" /> : <Sun className="h-[18px] w-[18px]" />}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <p className="text-[15px] font-semibold tracking-tight text-white">Dark mode</p>
-                  <p className="text-[12.5px] text-white/50 truncate">
-                    {theme === "dark" ? "Dark theme is on" : "Light theme is on"}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-pressed={theme === "dark"}
-                  className={`relative w-[46px] h-[26px] rounded-full transition-colors duration-200 flex-shrink-0 ${
-                    theme === "dark" ? "bg-primary" : "bg-white/15"
-                  }`}
-                >
-                  <span
-                    className={`absolute top-1/2 -translate-y-1/2 left-[3px] w-[20px] h-[20px] rounded-full bg-white shadow-md transition-transform duration-200 ease-in-out ${
-                      theme === "dark" ? "translate-x-[20px]" : "translate-x-0"
-                    }`}
-                  />
-                </button>
-              </div>
-            </div>
-          </motion.section>
 
 
           {visibleSections.map((section, si) => (
