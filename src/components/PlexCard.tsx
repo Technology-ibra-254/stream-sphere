@@ -22,7 +22,7 @@ const PlexCard = ({ item }: Props) => {
     <>
       <div
         onClick={() => navigate(to, { state: { item } })}
-        className="group relative flex-shrink-0 w-[150px] sm:w-[170px] cursor-pointer [.grid_&]:w-full"
+        className="keep-dark group relative flex-shrink-0 w-[150px] sm:w-[170px] cursor-pointer [.grid_&]:w-full"
       >
         <div className="relative overflow-hidden rounded-xl aspect-[2/3] bg-secondary shadow-lg ring-1 ring-border/50 transition-[box-shadow] duration-200 ease-out group-hover:ring-primary/60 group-hover:shadow-xl">
 
