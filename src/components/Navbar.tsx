@@ -214,7 +214,7 @@ const Navbar = () => {
             <button
               onClick={() => navigate(user ? "/me" : "/profile")}
               aria-label="Profile"
-              className="h-8 w-8 rounded-md overflow-hidden bg-sky-700 flex items-center justify-center flex-shrink-0"
+              className="h-8 w-8 rounded-lg overflow-hidden bg-sky-700 flex items-center justify-center flex-shrink-0"
             >
               {avatarUrl ? (
                 <img src={avatarUrl} alt={displayName} className="h-full w-full object-cover" />
@@ -303,7 +303,7 @@ const Navbar = () => {
                           key={item.label}
                           to={item.to}
                           onClick={() => setMenuOpen(false)}
-                          className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-[15px] font-semibold transition-colors ${
+                          className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold transition-colors ${
                             active
                               ? "bg-foreground/10 text-foreground"
                               : "text-foreground/90 hover:bg-foreground/5"
@@ -326,7 +326,7 @@ const Navbar = () => {
                   <Link
                     to="/categories"
                     onClick={() => setMenuOpen(false)}
-                    className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-[15px] font-semibold transition-colors ${
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold transition-colors ${
                       location.pathname === "/categories"
                         ? "bg-foreground/10 text-foreground"
                         : "text-foreground/90 hover:bg-foreground/5"
@@ -338,7 +338,7 @@ const Navbar = () => {
                   </Link>
                   <button
                     onClick={() => { setMenuOpen(false); navigate("/link"); }}
-                    className="w-full flex items-center gap-3 rounded-md px-3 py-2.5 text-[15px] font-semibold text-foreground/90 hover:bg-foreground/5"
+                    className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold text-foreground/90 hover:bg-foreground/5"
                   >
                     <Cast className="h-5 w-5 text-foreground/70" />
                     Sync to TV
