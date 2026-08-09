@@ -305,9 +305,30 @@ html, body, #root {
 .page-surface,
 .min-h-screen.bg-neutral-900,
 .min-h-screen.bg-neutral-950,
+.min-h-screen.bg-black,
 .min-h-screen.bg-background {
   background-color: hsl(215 38% 9%) !important;
 }
+
+/* Opaque neutral surfaces (modals, dropdowns, sheets, empty states, inputs)
+   inherit the navy palette. Video surfaces and translucent scrims keep theirs. */
+:where(:not(video):not(.keep-black):not(.keep-black *)).bg-neutral-900,
+:where(:not(video):not(.keep-black):not(.keep-black *)).bg-neutral-950,
+:where(:not(video):not(.keep-black):not(.keep-black *)).bg-zinc-900,
+:where(:not(video):not(.keep-black):not(.keep-black *)).bg-zinc-950 {
+  background-color: hsl(215 34% 12%) !important;
+}
+
+.bg-neutral-800 { background-color: hsl(215 30% 17%) !important; }
+
+/* Radix / shadcn overlay surfaces */
+[data-radix-popper-content-wrapper] > *,
+[role="dialog"] > [data-state],
+.bg-popover,
+.bg-card {
+  background-color: hsl(215 34% 12%) !important;
+}
+
 
 /* Tabs always render with soft, curved corners. */
 [role="tablist"] { border-radius: 0.5rem; }
