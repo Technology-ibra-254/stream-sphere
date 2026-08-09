@@ -60,21 +60,40 @@ Deno.serve(async (req) => {
     }
 
     // --- Upstream call with the server-only API key (VPS first, Railway fallback) ---
-    const target = new URL((await resolveBase(API_KEY)) + "/api/stream/vid-source");
+    const fetchSource = async () => {
+      const target = new URL((await resolveBase(API_KEY)) + "/api/stream/vid-source");
+      target.searchParams.set("detailPath", detailPath);
+      target.searchParams.set("sea", sea);
+      target.searchParams.set("eps", eps);
+      target.searchParams.set("_", String(Date.now()));
+      const resp = await fetch(target.toString(), {
+        headers: { "X-AUTH-KEY": API_KEY, "Cache-Control": "no-cache", Pragma: "no-cache" },
+      });
+      if (resp.status === 429) return { rateLimited: true } as const;
+      if (!resp.ok) return null;
+      const text = await resp.text();
+      if (/"error"\s*:\s*true/.test(text)) return null;
+      try {
+        return { data: JSON.parse(text) } as const;
+      } catch {
+        return null;
+      }
+    };
 
-    target.searchParams.set("detailPath", detailPath);
-    target.searchParams.set("sea", sea);
-    target.searchParams.set("eps", eps);
-    target.searchParams.set("_", String(Date.now()));
-
-    const resp = await fetch(target.toString(), {
-      headers: { "X-AUTH-KEY": API_KEY, "Cache-Control": "no-cache", Pragma: "no-cache" },
-    });
-    if (!resp.ok) {
-      return json({ error: "upstream_error", status: resp.status }, resp.status === 429 ? 429 : 502);
+    // Mirrors intermittently fail with "Mirror Fetch Error" — retry before failing.
+    let data: Record<string, unknown> | null = null;
+    for (let i = 0; i < 3 && !data; i++) {
+      const r = await fetchSource().catch(() => null);
+      if (r && "rateLimited" in r) return json({ error: "rate_limited" }, 429);
+      if (r && "data" in r) { data = r.data; break; }
+      await new Promise((res) => setTimeout(res, 400 * (i + 1)));
     }
-    const data = await resp.json().catch(() => null);
-    if (!data) return json({ error: "Invalid upstream response" }, 502);
+    if (!data) {
+      return json(
+        { error: "source_unavailable", message: "iBlix source currently unavailable. Try again shortly." },
+        503,
+      );
+    }
 
     // --- Mint temporary signed URLs pointing at the proxy ---
     const origin = url.origin.replace(/^http:/, "https:");

@@ -72,21 +72,40 @@ Deno.serve(async (req) => {
         });
       };
 
-      let resp: Response;
-      try {
-        resp = await jsonFetch(base);
-        // Primary answered but is broken — demote it and retry on Railway.
-        if (base === primary && resp.status >= 500) {
-          markPrimaryUnhealthy();
-          resp = await jsonFetch(fallback);
+      // The upstream mirrors are flaky and intermittently answer with a 500
+      // "Mirror Fetch Error". Retry across both bases before giving up.
+      const attempt = async (b: string): Promise<{ resp: Response; text: string } | null> => {
+        try {
+          const resp = await jsonFetch(b);
+          const text = await resp.text();
+          if (resp.status >= 500) return null;
+          // Some mirrors answer 200 with an error envelope.
+          if (/"error"\s*:\s*true/.test(text)) return null;
+          return { resp, text };
+        } catch {
+          return null;
         }
-      } catch (e) {
-        if (base === primary) {
-          markPrimaryUnhealthy();
-          resp = await jsonFetch(fallback);
-        } else throw e;
+      };
+
+      const order = base === primary && primary ? [primary, fallback] : [fallback];
+      let ok: { resp: Response; text: string } | null = null;
+      outer: for (let round = 0; round < 3 && !ok; round++) {
+        for (const b of order) {
+          ok = await attempt(b);
+          if (ok) break outer;
+          if (b === primary) markPrimaryUnhealthy();
+        }
+        await new Promise((r) => setTimeout(r, 400 * (round + 1)));
       }
-      const text = await resp.text();
+
+      if (!ok) {
+        return new Response(
+          JSON.stringify({ error: "source_unavailable", message: "iBlix source currently unavailable. Try again shortly." }),
+          { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+      const resp = ok.resp;
+      const text = ok.text;
 
       let body = text;
       // For vid-source we rewrite stream/caption URLs so token stays hidden.
