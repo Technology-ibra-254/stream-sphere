@@ -144,7 +144,7 @@ const PlexHero = ({ items: allItems }: Props) => {
                       plexDetailPath: item.detailPath,
                     })
                   }
-                  className="hero-action flex-1 flex items-center justify-center gap-2 bg-gray-800 text-white font-bold h-[52px] rounded-[8px] active:bg-gray-700"
+                  className="hero-action flex-1 flex items-center justify-center gap-2 bg-neutral-700 text-white font-bold h-[52px] rounded-[8px] active:bg-neutral-600"
                 >
                   {isInWatchlist(detailPathToId(item.detailPath), isTV ? "tv" : "movie") ? (
                     <Check className="h-6 w-6" strokeWidth={3} />
