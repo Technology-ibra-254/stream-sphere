@@ -109,6 +109,15 @@ const Navbar = () => {
     }
   };
 
+  const isMenuItemActive = (to: string) => {
+    const [path, query] = to.split("?");
+    if (path !== location.pathname) return false;
+    if (!query) return true;
+    const params = new URLSearchParams(query);
+    const locParams = new URLSearchParams(location.search);
+    return [...params.entries()].every(([k, v]) => locParams.get(k) === v);
+  };
+
   // Header is homepage-only — every other page relies on the bottom nav.
   if (!isHome) return null;
 
@@ -282,15 +291,21 @@ const Navbar = () => {
                     )}
                     {section.items.map((item) => {
                       const Icon = item.icon;
+                      const active = isMenuItemActive(item.to);
                       return (
                         <Link
                           key={item.label}
                           to={item.to}
                           onClick={() => setMenuOpen(false)}
-                          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold text-foreground/90 hover:bg-foreground/5"
+                          className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold transition-colors ${
+                            active
+                              ? "bg-foreground/10 text-foreground"
+                              : "text-foreground/90 hover:bg-foreground/5"
+                          }`}
                         >
-                          <Icon className="h-5 w-5 text-foreground/70" />
+                          <Icon className={`h-5 w-5 ${active ? "text-primary" : "text-foreground/70"}`} />
                           {item.label}
+                          {active && <span className="ml-auto h-2 w-2 rounded-full bg-primary" />}
                         </Link>
                       );
                     })}
@@ -305,10 +320,15 @@ const Navbar = () => {
                   <Link
                     to="/categories"
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold text-foreground/90 hover:bg-foreground/5"
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold transition-colors ${
+                      location.pathname === "/categories"
+                        ? "bg-foreground/10 text-foreground"
+                        : "text-foreground/90 hover:bg-foreground/5"
+                    }`}
                   >
-                    <Layers className="h-5 w-5 text-foreground/70" />
+                    <Layers className={`h-5 w-5 ${location.pathname === "/categories" ? "text-primary" : "text-foreground/70"}`} />
                     Categories
+                    {location.pathname === "/categories" && <span className="ml-auto h-2 w-2 rounded-full bg-primary" />}
                   </Link>
                   <button
                     onClick={() => { setMenuOpen(false); navigate("/link"); }}
