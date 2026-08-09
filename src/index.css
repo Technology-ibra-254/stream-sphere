@@ -352,6 +352,11 @@ html:not(.dark) .page-surface {
 }
 
 /* Dark surface utilities inside those pages -> subtle light cards */
+html:not(.dark) [role="dialog"] [class*="bg-neutral-8"],
+html:not(.dark) [role="dialog"] [class*="bg-neutral-9"],
+html:not(.dark) [role="dialog"] [class*="bg-black"],
+html:not(.dark) [role="dialog"] [class*="bg-white/5"],
+html:not(.dark) [role="dialog"] [class*="bg-white/10"],
 html:not(.dark) .page-surface [class*="bg-neutral-8"],
 html:not(.dark) .page-surface [class*="bg-neutral-9"],
 html:not(.dark) .page-surface [class*="bg-zinc-8"],
@@ -368,6 +373,8 @@ html:not(.dark) .page-surface [class*="bg-gradient-to"]:not([class*="from-primar
 }
 
 /* Text contrast */
+html:not(.dark) [role="dialog"] [class*="text-white"]:not(.keep-white),
+html:not(.dark) [role="dialog"] [class*="text-neutral-3"],
 html:not(.dark) .page-surface [class*="text-white"]:not(.keep-white),
 html:not(.dark) .page-surface [class*="text-neutral-1"],
 html:not(.dark) .page-surface [class*="text-neutral-2"],
@@ -375,6 +382,8 @@ html:not(.dark) .page-surface [class*="text-neutral-3"] {
   color: hsl(var(--foreground)) !important;
 }
 
+html:not(.dark) [role="dialog"] [class*="text-neutral-4"],
+html:not(.dark) [role="dialog"] [class*="text-neutral-5"],
 html:not(.dark) .page-surface [class*="text-neutral-4"],
 html:not(.dark) .page-surface [class*="text-neutral-5"],
 html:not(.dark) .page-surface [class*="text-gray-4"] {
@@ -382,6 +391,7 @@ html:not(.dark) .page-surface [class*="text-gray-4"] {
 }
 
 /* Borders */
+html:not(.dark) [role="dialog"] [class*="border-white/"],
 html:not(.dark) .page-surface [class*="border-white/"],
 html:not(.dark) .page-surface [class*="border-neutral-8"],
 html:not(.dark) .page-surface [class*="border-neutral-7"] {
