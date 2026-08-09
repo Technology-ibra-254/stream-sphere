@@ -60,8 +60,12 @@ Deno.serve(async (req) => {
     }
 
     // --- Upstream call with the server-only API key (VPS first, Railway fallback) ---
-    const fetchSource = async () => {
-      const target = new URL((await resolveBase(API_KEY)) + "/api/stream/vid-source");
+    const { primary, fallback } = upstreamBases();
+    const preferred = await resolveBase(API_KEY);
+    const bases = [preferred, ...[primary, fallback].filter((b) => b && b !== preferred)];
+
+    const fetchSource = async (base: string) => {
+      const target = new URL(base + "/api/stream/vid-source");
       target.searchParams.set("detailPath", detailPath);
       target.searchParams.set("sea", sea);
       target.searchParams.set("eps", eps);
@@ -80,12 +84,15 @@ Deno.serve(async (req) => {
       }
     };
 
-    // Mirrors intermittently fail with "Mirror Fetch Error" — retry before failing.
+    // Mirrors intermittently fail with "Mirror Fetch Error" — retry across bases.
     let data: Record<string, unknown> | null = null;
-    for (let i = 0; i < 3 && !data; i++) {
-      const r = await fetchSource().catch(() => null);
-      if (r && "rateLimited" in r) return json({ error: "rate_limited" }, 429);
-      if (r && "data" in r) { data = r.data; break; }
+    outer: for (let i = 0; i < 3 && !data; i++) {
+      for (const b of bases) {
+        const r = await fetchSource(b).catch(() => null);
+        if (r && "rateLimited" in r) return json({ error: "rate_limited" }, 429);
+        if (r && "data" in r) { data = r.data; break outer; }
+        if (b === primary) markPrimaryUnhealthy();
+      }
       await new Promise((res) => setTimeout(res, 400 * (i + 1)));
     }
     if (!data) {
