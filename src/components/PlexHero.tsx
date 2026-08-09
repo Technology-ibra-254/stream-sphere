@@ -82,7 +82,7 @@ const PlexHero = ({ items: allItems }: Props) => {
 
   return (
     <div className="relative z-0 w-full px-4 pt-[104px]">
-      <div className="relative w-full aspect-[3/4] sm:aspect-[16/9] max-h-[72vh] overflow-hidden rounded-2xl border border-white/10 bg-black">
+      <div className="keep-dark relative w-full aspect-[3/4] sm:aspect-[16/9] max-h-[72vh] overflow-hidden rounded-2xl border border-white/10 bg-black">
         {items.map((s, i) => (
           <motion.img
             key={s.item.detailPath}
