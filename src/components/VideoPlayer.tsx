@@ -886,6 +886,12 @@ const VideoPlayer = ({
         controlsList="nodownload noremoteplayback noplaybackrate"
         disablePictureInPicture={false}
         onClick={(e) => { e.stopPropagation(); revealControls(); }}
+        onPlaying={() => { setStarted(true); setBuffering(false); }}
+        onTimeUpdate={(e) => { if (e.currentTarget.currentTime > 0) setStarted(true); }}
+        onWaiting={() => setBuffering(true)}
+        onCanPlay={() => setBuffering(false)}
+        onSeeking={() => setBuffering(true)}
+        onSeeked={() => setBuffering(false)}
       />
 
       {/* Trailer layer — plays until the user taps Play on the page. */}
