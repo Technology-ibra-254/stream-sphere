@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Play, Check, Star, TrendingUp } from "lucide-react";
+import { Play, Check, Plus, Star, TrendingUp } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { encodeDetail, usePlexDetails, type PlexItem } from "@/hooks/use-plexhd";
+import { encodeDetail, detailPathToId, usePlexDetails, type PlexItem } from "@/hooks/use-plexhd";
+import { useWatchlist } from "@/hooks/use-watchlist";
 
 export type HeroBadge = "Latest" | "Trending" | "Popular";
 export interface HeroSlide {
@@ -23,6 +24,7 @@ const BADGE_LABEL: Record<HeroBadge, string> = {
 const PlexHero = ({ items: allItems }: Props) => {
   const [current, setCurrent] = useState(0);
   const navigate = useNavigate();
+  const { toggle, isInWatchlist } = useWatchlist();
 
   const items = allItems.slice(0, 10);
 
@@ -75,8 +77,6 @@ const PlexHero = ({ items: allItems }: Props) => {
   const rawRating = item.imdbRatingValue || subject?.imdbRatingValue;
   const rating = rawRating && Number(rawRating) > 0 ? Number(rawRating).toFixed(1) : null;
 
-  const detailTo = (i: PlexItem) =>
-    i.type === 2 ? `/p/tv/${encodeDetail(i.detailPath)}` : `/p/movie/${encodeDetail(i.detailPath)}`;
   const watchTo = (i: PlexItem) =>
     i.type === 2
       ? `/p/watch/tv/${encodeDetail(i.detailPath)}?s=1&e=1`
@@ -137,10 +137,23 @@ const PlexHero = ({ items: allItems }: Props) => {
                   <span className="text-[17px]">Play</span>
                 </button>
                 <button
-                  onClick={() => navigate(detailTo(item), { state: { item } })}
-                  className="flex-1 flex items-center justify-center gap-2 bg-neutral-700/80 text-white font-bold h-12 rounded-md"
+                  onClick={() =>
+                    toggle({
+                      id: detailPathToId(item.detailPath),
+                      type: isTV ? "tv" : "movie",
+                      title: item.title,
+                      poster_path: item.imageUrl ?? null,
+                      backdrop_path: item.imageUrl ?? null,
+                      plexDetailPath: item.detailPath,
+                    })
+                  }
+                  className="flex-1 flex items-center justify-center gap-2 bg-neutral-700 text-white font-bold h-12 rounded-md active:bg-neutral-600"
                 >
-                  <Check className="h-5 w-5" strokeWidth={3} />
+                  {isInWatchlist(detailPathToId(item.detailPath), isTV ? "tv" : "movie") ? (
+                    <Check className="h-5 w-5" strokeWidth={3} />
+                  ) : (
+                    <Plus className="h-5 w-5" strokeWidth={3} />
+                  )}
                   <span className="text-[17px]">My List</span>
                 </button>
               </div>
