@@ -109,6 +109,15 @@ const Navbar = () => {
     }
   };
 
+  const isMenuItemActive = (to: string) => {
+    const [path, query] = to.split("?");
+    if (path !== location.pathname) return false;
+    if (!query) return true;
+    const params = new URLSearchParams(query);
+    const locParams = new URLSearchParams(location.search);
+    return [...params.entries()].every(([k, v]) => locParams.get(k) === v);
+  };
+
   // Header is homepage-only — every other page relies on the bottom nav.
   if (!isHome) return null;
 
