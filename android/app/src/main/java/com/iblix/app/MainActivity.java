@@ -48,6 +48,7 @@ public class MainActivity extends BridgeActivity {
         }
 
         registerPlugin(DownloadPlugin.class);
+        registerPlugin(ImmersivePlugin.class);
         registerPlugin(OfflinePlugin.class);
 
         createIBlixFolder();
