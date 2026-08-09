@@ -99,7 +99,23 @@ const Navbar = () => {
   // Close the drawer whenever the route changes (after navigation finishes).
   useEffect(() => {
     setMenuOpen(false);
+    setCatOpen(false);
   }, [location.pathname, location.search]);
+
+  // Close the categories dropdown on outside click.
+  useEffect(() => {
+    const onPointer = (e: MouseEvent) => {
+      if (catRef.current && !catRef.current.contains(e.target as Node)) {
+        setCatOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onPointer);
+    document.addEventListener("touchstart", onPointer as any);
+    return () => {
+      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener("touchstart", onPointer as any);
+    };
+  }, []);
 
 
   useEffect(() => {
