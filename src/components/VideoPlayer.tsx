@@ -185,6 +185,21 @@ const VideoPlayer = ({
     const el = containerRef.current as (HTMLElement & { requestFullscreen?: () => Promise<void> }) | null;
     const doc = document as Document & { fullscreenElement?: Element; exitFullscreen?: () => Promise<void> };
     const orient = screen.orientation as unknown as { lock?: (o: string) => Promise<void>; unlock?: () => void; type?: string };
+
+    // Installed Android app: use the native plugin, the web orientation API is
+    // a no-op inside the Capacitor WebView.
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const { ScreenOrientation } = await import("@capacitor/screen-orientation");
+        const current = await ScreenOrientation.orientation();
+        const goingLandscape = !current.type.startsWith("landscape");
+        await ScreenOrientation.lock({ orientation: goingLandscape ? "landscape" : "portrait" });
+        setIsLandscapeLocked(goingLandscape);
+      } catch { /* ignore */ }
+      revealControls();
+      return;
+    }
+
     const isLandscape = (orient?.type || "").startsWith("landscape");
     try {
       if (!doc.fullscreenElement && el?.requestFullscreen) {
@@ -198,6 +213,7 @@ const VideoPlayer = ({
     } catch { /* ignore */ }
     revealControls();
   }, [revealControls]);
+
 
   const toggleFullscreen = useCallback(async () => {
     const el = containerRef.current as (HTMLElement & { requestFullscreen?: () => Promise<void>; webkitRequestFullscreen?: () => Promise<void> }) | null;
