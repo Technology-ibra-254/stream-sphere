@@ -39,7 +39,7 @@ const Premium = () => {
   const [selected, setSelected] = useState<PlanId | null>(null);
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-white">
+    <div className="page-surface min-h-screen bg-neutral-950 text-white">
       <Navbar />
 
       <div className="pt-16 pb-32 px-4 sm:px-6 max-w-4xl mx-auto">

@@ -74,7 +74,7 @@ const Me = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
+      <div className="page-surface min-h-screen bg-black flex items-center justify-center">
         <LoadingSpinner size="lg" variant="white" />
       </div>
     );
@@ -85,7 +85,7 @@ const Me = () => {
   const avatarUrl = profile?.avatar_url || "";
 
   return (
-    <div className="min-h-screen bg-neutral-900 text-white">
+    <div className="page-surface min-h-screen bg-neutral-900 text-white">
       <Navbar />
       <div className="pt-16 pb-32 px-5 max-w-3xl mx-auto">
         {/* Profile header */}

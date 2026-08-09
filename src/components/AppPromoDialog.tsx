@@ -49,7 +49,7 @@ const AppPromoDialog = () => {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 40, opacity: 0 }}
             transition={{ type: "spring", stiffness: 240, damping: 26 }}
-            className="relative w-full max-w-sm rounded-2xl bg-neutral-950 border border-white/10 p-5 shadow-[0_20px_60px_-10px_rgba(229,9,20,0.5)]"
+            className="page-surface relative w-full max-w-sm rounded-2xl bg-neutral-950 border border-white/10 p-5 shadow-[0_20px_60px_-10px_rgba(229,9,20,0.5)]"
           >
             <button
               onClick={() => setOpen(false)}
