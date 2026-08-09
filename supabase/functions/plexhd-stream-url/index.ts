@@ -7,7 +7,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildSignedProxyUrl } from "../_shared/plexhd-sign.ts";
-import { resolveBase } from "../_shared/upstream.ts";
+import { resolveBase, upstreamBases, markPrimaryUnhealthy } from "../_shared/upstream.ts";
 
 const API_KEY = Deno.env.get("PLEXHD_API_KEY") ?? "";
 
