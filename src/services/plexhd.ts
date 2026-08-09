@@ -122,11 +122,14 @@ async function callJson<T>(action: string, params: Record<string, string | numbe
         clearTimeout(timeout),
       );
       if (res.ok) return (await res.json()) as T;
+      // 503 = upstream mirror is temporarily down; surface a friendly message.
+      const friendly =
+        res.status === 503 || res.status === 502
+          ? new Error("iBlix source currently unavailable. Try after some time.")
+          : new Error(`PlexHD ${action} failed: ${res.status}`);
       // Retry rate-limits and server errors, otherwise fail fast.
-      if (res.status !== 429 && res.status < 500) {
-        throw new Error(`PlexHD ${action} failed: ${res.status}`);
-      }
-      lastErr = new Error(`PlexHD ${action} failed: ${res.status}`);
+      if (res.status !== 429 && res.status < 500) throw friendly;
+      lastErr = friendly;
     } catch (err) {
       lastErr = err;
     }
