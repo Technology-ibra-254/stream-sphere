@@ -292,11 +292,11 @@ const Navbar = () => {
                       />
                       <motion.div
                         key="cat-panel"
-                        initial={{ opacity: 0, y: -8, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                        initial={{ opacity: 0, y: -8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -8 }}
                         transition={{ duration: 0.18, ease: "easeOut" }}
-                        className="absolute left-1/2 top-full z-[55] mt-2 w-[85vw] max-w-md -translate-x-1/2 overflow-hidden rounded-[3px] bg-[#141414] shadow-2xl ring-1 ring-white/10"
+                        className="fixed left-0 right-0 top-14 z-[55] mx-auto max-w-md overflow-hidden rounded-b-[3px] bg-[#141414] shadow-2xl ring-1 ring-white/10"
                       >
                         <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
                           <Layers className="h-4 w-4 text-primary" />
@@ -308,10 +308,10 @@ const Navbar = () => {
                               key={`${c.label}-${c.type}`}
                               to={categoryHref(c)}
                               onClick={() => setCatOpen(false)}
-                              className="flex items-center justify-between rounded-[3px] px-3 py-2.5 text-[15px] font-semibold text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+                              className="flex min-h-[52px] items-center justify-between rounded-[3px] px-4 py-3 text-[15px] font-semibold text-white/85 transition-colors hover:bg-white/10 hover:text-white"
                             >
                               <span>{c.label}</span>
-                              <span className="text-[11px] font-bold uppercase tracking-wide text-white/40">
+                              <span className="ml-4 text-[11px] font-bold uppercase tracking-wide text-white/40">
                                 {c.type === 2 ? "Series" : "Film"}
                               </span>
                             </Link>
