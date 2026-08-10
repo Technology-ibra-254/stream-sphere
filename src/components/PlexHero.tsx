@@ -66,7 +66,7 @@ const PlexHero = ({ items: allItems }: Props) => {
 
   if (!items.length || !item) return null;
 
-  const badge = slide.badge;
+  const slideBadge = slide.badge;
   const isTV = item.type === 2;
   const year = (item.releaseDate || subject?.releaseDate || "").slice(0, 4);
   const description = item.description || subject?.description || "";
@@ -77,7 +77,7 @@ const PlexHero = ({ items: allItems }: Props) => {
     .slice(0, 3);
   const rawRating = item.imdbRatingValue || subject?.imdbRatingValue;
   const rating = rawRating && Number(rawRating) > 0 ? Number(rawRating).toFixed(1) : null;
-  const badge = getNetworkBadge(item.title);
+  const networkBadge = getNetworkBadge(item.title);
 
   const watchTo = (i: PlexItem) =>
     i.type === 2
