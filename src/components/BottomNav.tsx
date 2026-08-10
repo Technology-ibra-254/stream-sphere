@@ -13,7 +13,7 @@ const NAV_ITEMS = [
   { icon: ClapperboardPlayIcon, label: "Movies", path: "/browse?type=movie", tint: true },
   { icon: SeriesStackIcon, label: "Series", path: "/browse?type=tv", tint: true },
   { icon: DownloadCloudIcon, label: "Downloads", path: "/downloads", tint: false },
-  { icon: MeIcon, label: "Me", path: "/me", tint: false },
+  { icon: MeIcon, label: "My iBlix", path: "/me", tint: false },
 ];
 
 const BottomNav = () => {

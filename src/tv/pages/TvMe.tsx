@@ -59,7 +59,7 @@ export default function TvMe({
 
   return (
     <div style={{ padding: "112px 64px 96px" }}>
-      <h1 style={{ fontSize: 44, fontWeight: 900, marginBottom: 24 }}>My Account</h1>
+      <h1 style={{ fontSize: 44, fontWeight: 900, marginBottom: 24 }}>My iBlix</h1>
 
       <div className="tv-panel">
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
