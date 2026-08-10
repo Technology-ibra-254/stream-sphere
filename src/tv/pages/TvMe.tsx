@@ -2,18 +2,60 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/use-subscription";
 import { useProfile } from "@/hooks/use-profile";
 import { useDownloads, formatBytes } from "@/hooks/use-downloads";
-import { useContinueWatching } from "@/hooks/use-watchlist";
+import { useContinueWatching, useWatchlist, type WatchProgress } from "@/hooks/use-watchlist";
+import type { PlexHDSearchItem } from "@/services/plexhd";
 import { Crown, Download, User, Tv } from "lucide-react";
 import { TvFocusable } from "../components/Focusable";
+import TvGallery, { type TvGalleryEntry } from "../components/TvGallery";
+
+const toPlexItem = (i: WatchProgress): PlexHDSearchItem =>
+  ({
+    subjectId: String(i.id),
+    type: i.type === "tv" ? 2 : 1,
+    title: i.title,
+    imageUrl: i.poster_path || undefined,
+    detailPath: i.plexDetailPath || "",
+  }) as PlexHDSearchItem;
+
+const toEntry = (
+  i: WatchProgress,
+  onPlay: ((item: PlexHDSearchItem, season?: number, episode?: number) => void) | undefined,
+  showProgress: boolean,
+): TvGalleryEntry => {
+  const pct = i.progress && i.duration ? Math.min(100, (i.progress / i.duration) * 100) : 0;
+  return {
+    key: `${i.type}-${i.plexDetailPath || i.id}-${i.season || 0}-${i.episode || 0}`,
+    title: i.title,
+    poster: i.poster_path,
+    backdrop: i.backdrop_path,
+    meta: [
+      i.type === "tv" ? "Series" : "Film",
+      i.type === "tv" && i.season ? `S${i.season}:E${i.episode || 1}` : null,
+      showProgress && pct > 0 ? `${Math.round(pct)}% watched` : null,
+    ].filter(Boolean) as string[],
+    description: i.episodeName || undefined,
+    progressPct: showProgress ? pct : 0,
+    onPlay: () => onPlay?.(toPlexItem(i), i.season, i.episode),
+  };
+};
 
 /** TV account screen — mirrors the phone "Me" page: identity, subscription,
  *  download progress and watch history, all synced from the same backend. */
-export default function TvMe({ onSync }: { onSync?: () => void } = {}) {
+export default function TvMe({
+  onSync,
+  onPlay,
+}: {
+  onSync?: () => void;
+  onPlay?: (item: PlexHDSearchItem, season?: number, episode?: number) => void;
+} = {}) {
   const { user } = useAuth();
   const { profile } = useProfile();
   const { role, plan, active, expiry, daysRemaining, loading } = useSubscription();
   const downloads = useDownloads();
   const { items: continueItems } = useContinueWatching();
+  const { items: watchlist } = useWatchlist();
+  const resumable = continueItems.filter((i) => !!i.plexDetailPath);
+
 
   return (
     <div style={{ padding: "112px 64px 96px" }}>
@@ -110,17 +152,18 @@ export default function TvMe({ onSync }: { onSync?: () => void } = {}) {
         </TvFocusable>
       </div>
 
-      <div className="tv-panel">
-        <div className="tv-panel-title">Continue Watching</div>
-        {continueItems.length === 0 ? (
-          <div className="tv-panel-text">Nothing in progress.</div>
-        ) : (
-          <div className="tv-panel-text">
-            {continueItems.length} title{continueItems.length === 1 ? "" : "s"} in progress — synced
-            with your phone.
-          </div>
-        )}
-      </div>
+      <TvGallery
+        title="My List"
+        emptyText="Nothing saved yet — add titles from your phone or the browse screens."
+        entries={watchlist.slice(0, 20).map((i) => toEntry(i, onPlay, false))}
+      />
+
+      <TvGallery
+        title="Continue Watching"
+        emptyText="Nothing in progress."
+        entries={resumable.slice(0, 20).map((i) => toEntry(i, onPlay, true))}
+      />
+
     </div>
   );
 }

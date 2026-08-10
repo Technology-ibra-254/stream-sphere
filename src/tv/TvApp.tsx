@@ -228,7 +228,7 @@ export default function TvApp() {
         {screen.name === "detail" && (
           <TvDetail item={screen.item} onBack={back} onPlay={openPlayer} />
         )}
-        {screen.name === "me" && <TvMe onSync={() => navTo("sync")} />}
+        {screen.name === "me" && <TvMe onSync={() => navTo("sync")} onPlay={openPlayer} />}
         {screen.name === "sync" && <TvSync onDone={() => navTo("me")} />}
         {screen.name === "settings" && (
           <div style={{ padding: "112px 64px", color: "#fff" }}>

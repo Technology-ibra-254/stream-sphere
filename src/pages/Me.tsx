@@ -19,6 +19,8 @@ import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import PremiumStatusCard from "@/components/PremiumStatusCard";
 import meBackdrop from "@/assets/me-backdrop.jpg";
+import NetflixGallery, { entryFromItem } from "@/components/NetflixGallery";
+
 
 
 /** Netflix-style flat row: plain icon, label, chevron, hairline divider */
@@ -193,44 +195,41 @@ const Me = () => {
           </button>
         )}
 
-        {/* ---- Continue Watching ---- */}
-        {cw.length > 0 && (
-          <div className="mt-8">
-            <div className="flex items-baseline justify-between px-5 mb-2.5">
-              <h2 className="text-[17px] font-bold">Continue Watching</h2>
-            </div>
-            <div className="flex gap-2 overflow-x-auto scrollbar-hide px-5">
-              {cw.slice(0, 12).map((h) => {
-                const enc = encodeDetail(h.plexDetailPath!);
-                const to = h.type === "tv"
+        {/* ---- My List ---- */}
+        <NetflixGallery
+          title="My List"
+          entries={watchlist.slice(0, 20).map((h) =>
+            entryFromItem(h, () => {
+              const enc = h.plexDetailPath ? encodeDetail(h.plexDetailPath) : null;
+              if (!enc) return;
+              navigate(
+                h.type === "tv"
                   ? `/p/watch/tv/${enc}?s=${h.season || 1}&e=${h.episode || 1}`
-                  : `/p/watch/movie/${enc}`;
-                const pct = h.progress && h.duration
-                  ? Math.min(100, Math.max(2, (h.progress / h.duration) * 100))
-                  : 0;
-                return (
-                  <button
-                    key={`${h.type}-${h.plexDetailPath}-${h.season || 0}-${h.episode || 0}`}
-                    onClick={() => navigate(to)}
-                    className="flex-shrink-0 w-[108px]"
-                  >
-                    <div className="relative aspect-[2/3] rounded-[3px] overflow-hidden bg-neutral-900">
-                      {h.poster_path && (
-                        <img src={h.poster_path} alt={h.title} className="h-full w-full object-cover" loading="lazy" />
-                      )}
-                      {pct > 0 && (
-                        <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-white/25">
-                          <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
-                        </div>
-                      )}
-                    </div>
-                    <p className="mt-1.5 text-[11px] text-white/60 truncate">{h.title}</p>
-                  </button>
+                  : `/p/watch/movie/${enc}`,
+              );
+            }),
+          )}
+        />
+
+        {/* ---- Watch History ---- */}
+        <NetflixGallery
+          title="Continue Watching"
+          entries={cw.slice(0, 20).map((h) =>
+            entryFromItem(
+              h,
+              () => {
+                const enc = encodeDetail(h.plexDetailPath!);
+                navigate(
+                  h.type === "tv"
+                    ? `/p/watch/tv/${enc}?s=${h.season || 1}&e=${h.episode || 1}`
+                    : `/p/watch/movie/${enc}`,
                 );
-              })}
-            </div>
-          </div>
-        )}
+              },
+              { showProgress: true },
+            ),
+          )}
+        />
+
 
         {/* ---- Menu ---- */}
         <div className="px-5">
