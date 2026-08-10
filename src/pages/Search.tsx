@@ -74,28 +74,37 @@ const Search = () => {
     if (query) setSearchParams({ q: query }, { replace: true });
   }, [query, setSearchParams]);
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, error } = useQuery({
     queryKey: ["ai-search", query],
     enabled: query.trim().length >= 2,
     staleTime: 10 * 60 * 1000,
-    queryFn: async (): Promise<{ answer: string; top: PlexHDSearchItem[]; groups: ResolvedGroup[] }> => {
+    retry: false,
+    queryFn: async (): Promise<{ answer: string; top: PlexHDSearchItem[]; groups: ResolvedGroup[]; remaining: number | null }> => {
       let ai: AiResponse | null = null;
-      try {
-        const { data: res, error } = await supabase.functions.invoke<AiResponse>("ai-search", {
-          body: { query },
-        });
-        if (!error && res?.topMatches?.length) ai = res;
-      } catch {
-        ai = null;
+      const { data: res, error: fnError } = await supabase.functions.invoke<AiResponse>("ai-search", {
+        body: { query },
+      });
+
+      if (fnError) {
+        // Read the gate reason off the raw response when available.
+        let body: { error?: string; limit?: number } = {};
+        try {
+          const ctx = (fnError as { context?: Response }).context;
+          if (ctx && typeof ctx.json === "function") body = await ctx.clone().json();
+        } catch { /* ignore */ }
+        if (body.error === "quota_exceeded") throw new GateError("quota", body.limit ?? 3);
+        if (body.error === "auth_required") throw new GateError("auth", body.limit ?? 3);
+      } else if (res?.topMatches?.length) {
+        ai = res;
       }
 
       const seen = new Set<string>();
 
       if (!ai) {
         // Fallback: plain catalogue search
-        const res = await plexhd.search(query);
-        const items = (res?.items ?? []).filter((i) => i.type === 1 || i.type === 2);
-        return { answer: "", top: dedupe(items.slice(0, 10), seen), groups: [] };
+        const plain = await plexhd.search(query);
+        const items = (plain?.items ?? []).filter((i) => i.type === 1 || i.type === 2);
+        return { answer: "", top: dedupe(items.slice(0, 10), seen), groups: [], remaining: null };
       }
 
       const top = dedupe(await Promise.all(ai.topMatches.map(resolveTitle)), seen);
@@ -104,9 +113,12 @@ const Search = () => {
         const items = dedupe(await Promise.all(g.titles.map(resolveTitle)), seen);
         if (items.length) groups.push({ name: g.name, items });
       }
-      return { answer: ai.answer, top, groups };
+      return { answer: ai.answer, top, groups, remaining: ai.premium ? null : ai.remaining ?? null };
     },
   });
+
+  const gate = error instanceof GateError ? error : null;
+
 
   const submit = (value: string) => {
     const v = value.trim();
