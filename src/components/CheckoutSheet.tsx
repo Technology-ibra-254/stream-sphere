@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Loader2, AlertTriangle, ShieldCheck, ChevronRight } from "lucide-react";
-import { getPlan, formatMoney, detectCountry, type PlanId } from "@/lib/pricing";
+import { getPlan, formatMoney, type PlanId } from "@/lib/pricing";
+import { getStoredCountry } from "@/hooks/use-country";
 import { useLocalPrice } from "@/hooks/use-local-price";
 import { getPaymentProvider, type PaymentMethod } from "@/services/payments";
 import { useAuth } from "@/contexts/AuthContext";
@@ -49,7 +50,7 @@ const ALL_METHODS: MethodDef[] = [
 export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const country = detectCountry();
+  const country = getStoredCountry();
   const isKenya = country === "KE";
   const plan = planId ? getPlan(planId) : null;
   const price = useLocalPrice(plan?.priceKes ?? 0);

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft, Check, X, Ban, Infinity as InfinityIcon,
-  MonitorPlay, DownloadCloud, Smartphone, ShieldCheck, Download,
+  MonitorPlay, DownloadCloud, Smartphone, ShieldCheck, Download, Globe,
 } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import CheckoutSheet from "@/components/CheckoutSheet";
@@ -10,7 +10,8 @@ import PremiumStatusCard from "@/components/PremiumStatusCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/use-subscription";
 import { useLocalPrice } from "@/hooks/use-local-price";
-import { PREMIUM_PLANS, formatMoney, type PlanId, type PremiumPlan } from "@/lib/pricing";
+import { useCountry } from "@/hooks/use-country";
+import { PREMIUM_PLANS, formatMoney, COUNTRIES, currencyForCountry, type PlanId, type PremiumPlan } from "@/lib/pricing";
 
 const BENEFITS = [
   { icon: Ban, label: "Ad-free" },
@@ -100,9 +101,12 @@ const Premium = () => {
 
         {/* Plans */}
         <section className="mb-8 space-y-4">
-          <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
-            Choose your plan
-          </h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
+              Choose your plan
+            </h2>
+            <CountryPicker />
+          </div>
           {PREMIUM_PLANS.map((p) => (
             <PlanCard
               key={p.id}
@@ -115,9 +119,10 @@ const Premium = () => {
             />
           ))}
           <p className="text-[11px] text-muted-foreground pt-1 text-center">
-            Prices shown in KES with USD equivalent for international users — payment is processed in KES.
+            Prices shown in your local currency — payment is securely processed in KES at the live exchange rate.
           </p>
         </section>
+
 
         {/* Comparison */}
         <section className="mb-6">
@@ -151,6 +156,27 @@ const Premium = () => {
   );
 };
 
+const CountryPicker = () => {
+  const { country, setCountry } = useCountry();
+  return (
+    <label className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground">
+      <Globe className="h-3.5 w-3.5" />
+      <select
+        aria-label="Billing country"
+        value={country}
+        onChange={(e) => setCountry(e.target.value)}
+        className="bg-secondary border border-border rounded-[3px] px-2 py-1 text-[11px] font-bold text-foreground outline-none max-w-[150px]"
+      >
+        {COUNTRIES.map((c) => (
+          <option key={c.code} value={c.code}>
+            {c.name} ({currencyForCountry(c.code)})
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+};
+
 const PlanCard = ({ plan, onSelect, current }: {
   plan: PremiumPlan;
   onSelect: () => void;
@@ -158,7 +184,7 @@ const PlanCard = ({ plan, onSelect, current }: {
 }) => {
   const price = useLocalPrice(plan.priceKes);
   const highlight = plan.bestValue;
-  const usd = price.isConverted && price.ready ? price.display : null;
+  const showLocal = price.isConverted && price.ready;
 
   return (
     <div
@@ -176,10 +202,10 @@ const PlanCard = ({ plan, onSelect, current }: {
           {plan.label}
         </p>
         <p className={`text-lg font-black ${highlight ? "text-white keep-white" : "text-foreground"}`}>
-          {formatMoney(plan.priceKes, "KES")}
-          {usd && (
+          {showLocal ? price.display : formatMoney(plan.priceKes, "KES")}
+          {showLocal && (
             <span className={`text-xs font-bold ml-1.5 ${highlight ? "text-white/90 keep-white" : "text-muted-foreground"}`}>
-              ~{usd}
+              ≈ {price.kesDisplay}
             </span>
           )}
         </p>
@@ -188,6 +214,7 @@ const PlanCard = ({ plan, onSelect, current }: {
         </p>
 
       </div>
+
       <button
         onClick={onSelect}
         disabled={current}
