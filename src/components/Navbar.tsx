@@ -82,6 +82,10 @@ const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const isHome = location.pathname === "/";
+  const isPlayer =
+    location.pathname.startsWith("/p/movie") ||
+    location.pathname.startsWith("/p/tv") ||
+    location.pathname.startsWith("/p/watch");
   const isInstalledApp = useInstalledApp();
   const { user } = useAuth();
   const { profile } = useProfile();
