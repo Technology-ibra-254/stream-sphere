@@ -20,7 +20,7 @@ interface AiResponse {
 
 /** Thrown when the caller must sign in or upgrade to keep searching. */
 class GateError extends Error {
-  constructor(public kind: "auth" | "quota", public limit = 3) {
+  constructor(public kind: "auth" | "quota", public limit = 2) {
     super(kind);
   }
 }
