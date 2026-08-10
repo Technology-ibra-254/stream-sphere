@@ -211,7 +211,7 @@ const Search = () => {
 
             {data.remaining !== null && (
               <p className="px-4 pt-3 text-[12px] text-white/45">
-                {data.remaining} of 3 free searches left this month ·{" "}
+                {data.remaining} of 2 free searches left this month ·{" "}
                 <button onClick={() => navigate("/premium")} className="font-bold text-primary">
                   Go Premium
                 </button>

@@ -13,7 +13,7 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
-const FREE_LIMIT = 3;
+const FREE_LIMIT = 2;
 const period = () => new Date().toISOString().slice(0, 7); // YYYY-MM
 
 Deno.serve(async (req: Request) => {
