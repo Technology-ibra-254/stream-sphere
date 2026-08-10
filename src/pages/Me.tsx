@@ -19,6 +19,8 @@ import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import PremiumStatusCard from "@/components/PremiumStatusCard";
 import meBackdrop from "@/assets/me-backdrop.jpg";
+import NetflixGallery, { entryFromItem } from "@/components/NetflixGallery";
+
 
 
 /** Netflix-style flat row: plain icon, label, chevron, hairline divider */
