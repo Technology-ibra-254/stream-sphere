@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowLeft, Check, X, Ban, Infinity as InfinityIcon,
-  MonitorPlay, DownloadCloud, Smartphone, ShieldCheck, Download,
+  MonitorPlay, DownloadCloud, Smartphone, ShieldCheck, Download, Globe,
 } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import CheckoutSheet from "@/components/CheckoutSheet";
@@ -10,7 +10,8 @@ import PremiumStatusCard from "@/components/PremiumStatusCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/use-subscription";
 import { useLocalPrice } from "@/hooks/use-local-price";
-import { PREMIUM_PLANS, formatMoney, type PlanId, type PremiumPlan } from "@/lib/pricing";
+import { useCountry } from "@/hooks/use-country";
+import { PREMIUM_PLANS, formatMoney, COUNTRIES, currencyForCountry, type PlanId, type PremiumPlan } from "@/lib/pricing";
 
 const BENEFITS = [
   { icon: Ban, label: "Ad-free" },
