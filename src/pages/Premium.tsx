@@ -100,9 +100,12 @@ const Premium = () => {
 
         {/* Plans */}
         <section className="mb-8 space-y-4">
-          <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
-            Choose your plan
-          </h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
+              Choose your plan
+            </h2>
+            <CountryPicker />
+          </div>
           {PREMIUM_PLANS.map((p) => (
             <PlanCard
               key={p.id}
@@ -115,9 +118,10 @@ const Premium = () => {
             />
           ))}
           <p className="text-[11px] text-muted-foreground pt-1 text-center">
-            Prices shown in KES with USD equivalent for international users — payment is processed in KES.
+            Prices shown in your local currency — payment is securely processed in KES at the live exchange rate.
           </p>
         </section>
+
 
         {/* Comparison */}
         <section className="mb-6">
