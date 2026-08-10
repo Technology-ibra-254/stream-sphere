@@ -271,7 +271,7 @@ const Search = () => {
           </div>
         )}
 
-        {isError && (
+        {isError && !gate && (
           <p className="px-4 pt-8 text-center text-sm text-white/60">
             Search is unavailable right now. Please try again.
           </p>
