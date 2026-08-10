@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Search, X, Info, Compass, Heart, ChevronRight, ChevronDown, ChevronUp, Cast, Menu, Layers, User as UserIcon } from "lucide-react";
+import { Search, X, Info, Compass, Heart, ChevronRight, ChevronDown, ChevronUp, Cast, Menu, Layers, User as UserIcon, Sparkles } from "lucide-react";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
 import HomeIcon from "@/components/icons/HomeIcon";
 import ClapperboardPlayIcon from "@/components/icons/ClapperboardPlayIcon";
@@ -357,6 +357,16 @@ const Navbar = () => {
                   )}
                 </AnimatePresence>
               </div>
+
+              {/* iBlix Beta search */}
+              <button
+                onClick={() => navigate("/search")}
+                aria-label="iBlix beta search"
+                className="flex flex-shrink-0 items-center gap-1.5 rounded-full border border-primary/60 bg-primary/10 px-5 py-1.5 text-[15px] font-semibold text-primary"
+              >
+                <Sparkles className="h-4 w-4" />
+                iBlix Beta
+              </button>
             </div>
           )}
         </div>
