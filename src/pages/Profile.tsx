@@ -170,14 +170,12 @@ const Profile = () => {
 
                 <div className="space-y-3">
                   <Button
-                    onClick={googleUnavailable}
-                    className="w-full h-12 bg-blue-600 text-white font-bold gap-3 opacity-40 cursor-not-allowed hover:bg-blue-600"
+                    onClick={handleGoogle}
+                    disabled={authLoading}
+                    className="w-full h-12 bg-white text-neutral-900 font-bold gap-3 hover:bg-white/90 disabled:opacity-60"
                   >
                     <GoogleIcon /> CONTINUE WITH GOOGLE
                   </Button>
-                  <p className="text-[11px] text-white/40 text-center -mt-1">
-                    Sign up with Google is coming soon
-                  </p>
                   <Button disabled aria-disabled className="w-full h-12 bg-white text-black font-bold gap-3 opacity-40 cursor-not-allowed">
                     <Apple className="h-5 w-5 fill-current" /> CONTINUE WITH APPLE
                   </Button>
