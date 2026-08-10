@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Play, Check, Plus, Star, TrendingUp } from "lucide-react";
+import { Play, Check, Plus, Star } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { encodeDetail, detailPathToId, usePlexDetails, type PlexItem } from "@/hooks/use-plexhd";
 import { useWatchlist } from "@/hooks/use-watchlist";
+import { getNetworkBadge } from "@/lib/network-badge";
 
 export type HeroBadge = "Latest" | "Trending" | "Popular";
 export interface HeroSlide {
