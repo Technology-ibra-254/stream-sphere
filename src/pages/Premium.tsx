@@ -155,6 +155,27 @@ const Premium = () => {
   );
 };
 
+const CountryPicker = () => {
+  const { country, setCountry } = useCountry();
+  return (
+    <label className="flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground">
+      <Globe className="h-3.5 w-3.5" />
+      <select
+        aria-label="Billing country"
+        value={country}
+        onChange={(e) => setCountry(e.target.value)}
+        className="bg-secondary border border-border rounded-[3px] px-2 py-1 text-[11px] font-bold text-foreground outline-none max-w-[150px]"
+      >
+        {COUNTRIES.map((c) => (
+          <option key={c.code} value={c.code}>
+            {c.name} ({currencyForCountry(c.code)})
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+};
+
 const PlanCard = ({ plan, onSelect, current }: {
   plan: PremiumPlan;
   onSelect: () => void;
@@ -162,7 +183,7 @@ const PlanCard = ({ plan, onSelect, current }: {
 }) => {
   const price = useLocalPrice(plan.priceKes);
   const highlight = plan.bestValue;
-  const usd = price.isConverted && price.ready ? price.display : null;
+  const showLocal = price.isConverted && price.ready;
 
   return (
     <div
@@ -180,10 +201,10 @@ const PlanCard = ({ plan, onSelect, current }: {
           {plan.label}
         </p>
         <p className={`text-lg font-black ${highlight ? "text-white keep-white" : "text-foreground"}`}>
-          {formatMoney(plan.priceKes, "KES")}
-          {usd && (
+          {showLocal ? price.display : formatMoney(plan.priceKes, "KES")}
+          {showLocal && (
             <span className={`text-xs font-bold ml-1.5 ${highlight ? "text-white/90 keep-white" : "text-muted-foreground"}`}>
-              ~{usd}
+              ≈ {price.kesDisplay}
             </span>
           )}
         </p>
@@ -192,6 +213,7 @@ const PlanCard = ({ plan, onSelect, current }: {
         </p>
 
       </div>
+
       <button
         onClick={onSelect}
         disabled={current}
