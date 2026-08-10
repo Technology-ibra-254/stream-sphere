@@ -20,7 +20,7 @@ const GoogleIcon = () => (
 type AuthView = "signin" | "signup" | "forgot-request" | "forgot-verify";
 
 const Profile = () => {
-  const { user, loading, signInWithEmail, signUpWithEmail } = useAuth();
+  const { user, loading, signInWithEmail, signUpWithEmail, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -121,10 +121,16 @@ const Profile = () => {
   }
 
   if (!user) {
-    const googleUnavailable = () => {
-      sonner("Sign up with Google is coming soon.", {
-        description: "For now, please use email and password below.",
-      });
+    const handleGoogle = async () => {
+      setError("");
+      setAuthLoading(true);
+      try {
+        await signInWithGoogle();
+      } catch (e) {
+        sonner.error("Google sign-in failed. Please try again.");
+      } finally {
+        setAuthLoading(false);
+      }
     };
 
     return (
@@ -164,14 +170,12 @@ const Profile = () => {
 
                 <div className="space-y-3">
                   <Button
-                    onClick={googleUnavailable}
-                    className="w-full h-12 bg-blue-600 text-white font-bold gap-3 opacity-40 cursor-not-allowed hover:bg-blue-600"
+                    onClick={handleGoogle}
+                    disabled={authLoading}
+                    className="w-full h-12 bg-white text-neutral-900 font-bold gap-3 hover:bg-white/90 disabled:opacity-60"
                   >
                     <GoogleIcon /> CONTINUE WITH GOOGLE
                   </Button>
-                  <p className="text-[11px] text-white/40 text-center -mt-1">
-                    Sign up with Google is coming soon
-                  </p>
                   <Button disabled aria-disabled className="w-full h-12 bg-white text-black font-bold gap-3 opacity-40 cursor-not-allowed">
                     <Apple className="h-5 w-5 fill-current" /> CONTINUE WITH APPLE
                   </Button>
