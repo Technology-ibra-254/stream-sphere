@@ -1210,7 +1210,7 @@ const VideoPlayer = ({
             <span>-{fmt(Math.max(0, (duration || 0) - currentTime))}</span>
           </div>
 
-          {/* TV-style control row — left aligned pills */}
+          {/* TV-style control row — left aligned pills (5 key controls) */}
           <div className="mt-2 flex items-center gap-2 overflow-x-auto scrollbar-hide">
             <button
               type="button"
@@ -1228,7 +1228,7 @@ const VideoPlayer = ({
               className={`${PILL} !px-2.5`}
               aria-label="Rewind 10 seconds"
             >
-              <RotateCcw className="h-4.5 w-4.5 h-[18px] w-[18px]" />
+              <RotateCcw className="h-[18px] w-[18px]" />
             </button>
             <button
               type="button"
@@ -1238,51 +1238,6 @@ const VideoPlayer = ({
             >
               <RotateCw className="h-[18px] w-[18px]" />
             </button>
-            <button
-              type="button"
-              onClick={(e) => { e.stopPropagation(); skip(INTRO_SKIP_SECONDS); }}
-              className={PILL}
-            >
-              <span className="text-xs font-bold">Skip Intro</span>
-            </button>
-            {nextEpisode && onPlayNext && (
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); onPlayNext(); }}
-                className={PILL}
-              >
-                <SkipForward className="h-4 w-4" />
-                <span className="text-xs font-bold">Next Episode</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                const next = (speedIdx + 1) % SPEEDS.length;
-                setSpeedIdx(next);
-                if (videoRef.current) videoRef.current.playbackRate = SPEEDS[next];
-                revealControls();
-              }}
-              className={PILL}
-              aria-label="Playback speed"
-            >
-              <Gauge className="h-4 w-4" />
-              <span className="text-xs font-bold">{SPEEDS[speedIdx]}x</span>
-            </button>
-            {captions.length > 0 && (
-              <button
-                type="button"
-                onClick={(e) => { e.stopPropagation(); setMenuOpen(menuOpen === "subtitle" ? null : "subtitle"); }}
-                className={PILL}
-                aria-label="Subtitles"
-              >
-                <Subtitles className="h-4 w-4" />
-                <span className="text-xs font-bold">
-                  {captionIdx >= 0 ? (captions[captionIdx]?.lanName || captions[captionIdx]?.lan) : "Subtitles Off"}
-                </span>
-              </button>
-            )}
             {streams.length > 0 && (
               <button
                 type="button"
@@ -1294,38 +1249,6 @@ const VideoPlayer = ({
                 <span className="text-xs font-bold">{currentQuality ? `${currentQuality}p` : "Auto"}</span>
               </button>
             )}
-            <button
-              type="button"
-              onClick={async (e) => {
-                e.stopPropagation();
-                if (Capacitor.isNativePlatform()) {
-                  await toggleNativePip();
-                  return;
-                }
-                const v = videoRef.current;
-                if (!v) return;
-                try {
-                  const doc = document as Document & { pictureInPictureElement?: Element; exitPictureInPicture?: () => Promise<void> };
-                  if (doc.pictureInPictureElement) await doc.exitPictureInPicture?.();
-                  else await (v as HTMLVideoElement & { requestPictureInPicture?: () => Promise<void> }).requestPictureInPicture?.();
-                } catch { /* ignore */ }
-              }}
-              aria-label="Picture in picture"
-              className={PILL}
-            >
-              <PictureInPicture2 className="h-4 w-4" />
-              <span className="text-xs font-bold">PiP</span>
-            </button>
-            <button
-              type="button"
-              onClick={(e) => { e.stopPropagation(); void toggleRotate(); }}
-              aria-label={isLandscapeLocked ? "Rotate to portrait" : "Rotate to landscape"}
-              className={PILL}
-            >
-              <Smartphone className={`h-4 w-4 ${isLandscapeLocked ? "rotate-90" : ""}`} />
-              <span className="text-xs font-bold">Rotate</span>
-            </button>
-
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); void toggleFullscreen(); }}
