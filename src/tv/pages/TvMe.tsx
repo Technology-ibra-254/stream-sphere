@@ -152,17 +152,18 @@ export default function TvMe({
         </TvFocusable>
       </div>
 
-      <div className="tv-panel">
-        <div className="tv-panel-title">Continue Watching</div>
-        {continueItems.length === 0 ? (
-          <div className="tv-panel-text">Nothing in progress.</div>
-        ) : (
-          <div className="tv-panel-text">
-            {continueItems.length} title{continueItems.length === 1 ? "" : "s"} in progress — synced
-            with your phone.
-          </div>
-        )}
-      </div>
+      <TvGallery
+        title="My List"
+        emptyText="Nothing saved yet — add titles from your phone or the browse screens."
+        entries={watchlist.slice(0, 20).map((i) => toEntry(i, onPlay, false))}
+      />
+
+      <TvGallery
+        title="Continue Watching"
+        emptyText="Nothing in progress."
+        entries={resumable.slice(0, 20).map((i) => toEntry(i, onPlay, true))}
+      />
+
     </div>
   );
 }
