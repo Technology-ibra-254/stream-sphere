@@ -20,7 +20,7 @@ interface AiResponse {
 
 /** Thrown when the caller must sign in or upgrade to keep searching. */
 class GateError extends Error {
-  constructor(public kind: "auth" | "quota", public limit = 3) {
+  constructor(public kind: "auth" | "quota", public limit = 2) {
     super(kind);
   }
 }
@@ -211,7 +211,7 @@ const Search = () => {
 
             {data.remaining !== null && (
               <p className="px-4 pt-3 text-[12px] text-white/45">
-                {data.remaining} of 3 free searches left this month ·{" "}
+                {data.remaining} of 2 free searches left this month ·{" "}
                 <button onClick={() => navigate("/premium")} className="font-bold text-primary">
                   Go Premium
                 </button>
