@@ -122,6 +122,25 @@ const PlexHero = ({ items: allItems }: Props) => {
                 {item.title}
               </h1>
 
+              {/* Year • rating • network */}
+              <div className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px] font-semibold text-white">
+                {year && <span>{year}</span>}
+                {rating && (
+                  <span className="flex items-center gap-1">
+                    <Star className="h-3.5 w-3.5 fill-primary text-primary" />
+                    {rating}
+                  </span>
+                )}
+                {networkBadge && (
+                  <span
+                    className="rounded-[3px] px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide"
+                    style={{ color: networkBadge.color, backgroundColor: networkBadge.bg }}
+                  >
+                    {networkBadge.mark}
+                  </span>
+                )}
+              </div>
+
               <p className="mt-2 text-center text-[15px] text-white font-semibold">
                 {(genres.length ? genres : [isTV ? "Series" : "Film"]).map((g, i) => (
                   <span key={g}>
