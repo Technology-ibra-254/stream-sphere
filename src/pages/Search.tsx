@@ -176,10 +176,46 @@ const Search = () => {
           </div>
         )}
 
+        {gate && (
+          <div className="px-4 pt-10">
+            <div className="mx-auto max-w-md overflow-hidden rounded-[3px] border border-white/10 bg-neutral-900">
+              <div className="h-1.5 w-full bg-primary" />
+              <div className="p-6 text-center">
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary">
+                  {gate.kind === "quota" ? <Crown className="h-7 w-7 text-white" /> : <Lock className="h-7 w-7 text-white" />}
+                </div>
+                <h2 className="mb-2 text-xl font-black text-white">
+                  {gate.kind === "quota" ? "You've used your free searches" : "Sign in to use iBlix Beta"}
+                </h2>
+                <p className="mb-5 text-[14px] leading-relaxed text-white/65">
+                  {gate.kind === "quota"
+                    ? `Free members get ${gate.limit} iBlix Beta searches each month. Go Premium for unlimited AI search, ad-free 1080p and downloads.`
+                    : "Create a free account to try iBlix Beta search, or go Premium for unlimited searches."}
+                </p>
+                <button
+                  onClick={() => navigate(gate.kind === "quota" ? "/premium" : "/profile?mode=signin")}
+                  className="h-11 w-full rounded-[3px] bg-primary text-[15px] font-bold text-white active:opacity-90"
+                >
+                  {gate.kind === "quota" ? "Upgrade to Premium" : "Sign in"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {!isLoading && hasQuery && data && (
           <div className="pt-5">
             {data.answer && (
               <p className="px-4 text-[15px] leading-relaxed text-white/85">{data.answer}</p>
+            )}
+
+            {data.remaining !== null && (
+              <p className="px-4 pt-3 text-[12px] text-white/45">
+                {data.remaining} of 3 free searches left this month ·{" "}
+                <button onClick={() => navigate("/premium")} className="font-bold text-primary">
+                  Go Premium
+                </button>
+              </p>
             )}
 
             {data.top.length > 0 && (
@@ -211,6 +247,7 @@ const Search = () => {
             )}
           </div>
         )}
+
 
         {!hasQuery && (
           <div className="px-4 pt-10">
