@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      ai_search_usage: {
+        Row: {
+          period: string
+          search_count: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          period: string
+          search_count?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          period?: string
+          search_count?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       email_send_log: {
         Row: {
           created_at: string

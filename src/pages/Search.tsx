@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Search as SearchIcon, X, Star } from "lucide-react";
+import { Search as SearchIcon, X, Star, Crown, Lock } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import { AnimatedPlexCard } from "@/components/PlexCard";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,12 +13,23 @@ interface AiResponse {
   answer: string;
   topMatches: string[];
   groups: { name: string; titles: string[] }[];
+  premium?: boolean;
+  remaining?: number | null;
+  limit?: number;
+}
+
+/** Thrown when the caller must sign in or upgrade to keep searching. */
+class GateError extends Error {
+  constructor(public kind: "auth" | "quota", public limit = 3) {
+    super(kind);
+  }
 }
 
 interface ResolvedGroup {
   name: string;
   items: PlexHDSearchItem[];
 }
+
 
 const SUGGESTIONS = [
   "based on a true story",
@@ -63,28 +74,37 @@ const Search = () => {
     if (query) setSearchParams({ q: query }, { replace: true });
   }, [query, setSearchParams]);
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, error } = useQuery({
     queryKey: ["ai-search", query],
     enabled: query.trim().length >= 2,
     staleTime: 10 * 60 * 1000,
-    queryFn: async (): Promise<{ answer: string; top: PlexHDSearchItem[]; groups: ResolvedGroup[] }> => {
+    retry: false,
+    queryFn: async (): Promise<{ answer: string; top: PlexHDSearchItem[]; groups: ResolvedGroup[]; remaining: number | null }> => {
       let ai: AiResponse | null = null;
-      try {
-        const { data: res, error } = await supabase.functions.invoke<AiResponse>("ai-search", {
-          body: { query },
-        });
-        if (!error && res?.topMatches?.length) ai = res;
-      } catch {
-        ai = null;
+      const { data: res, error: fnError } = await supabase.functions.invoke<AiResponse>("ai-search", {
+        body: { query },
+      });
+
+      if (fnError) {
+        // Read the gate reason off the raw response when available.
+        let body: { error?: string; limit?: number } = {};
+        try {
+          const ctx = (fnError as { context?: Response }).context;
+          if (ctx && typeof ctx.json === "function") body = await ctx.clone().json();
+        } catch { /* ignore */ }
+        if (body.error === "quota_exceeded") throw new GateError("quota", body.limit ?? 3);
+        if (body.error === "auth_required") throw new GateError("auth", body.limit ?? 3);
+      } else if (res?.topMatches?.length) {
+        ai = res;
       }
 
       const seen = new Set<string>();
 
       if (!ai) {
         // Fallback: plain catalogue search
-        const res = await plexhd.search(query);
-        const items = (res?.items ?? []).filter((i) => i.type === 1 || i.type === 2);
-        return { answer: "", top: dedupe(items.slice(0, 10), seen), groups: [] };
+        const plain = await plexhd.search(query);
+        const items = (plain?.items ?? []).filter((i) => i.type === 1 || i.type === 2);
+        return { answer: "", top: dedupe(items.slice(0, 10), seen), groups: [], remaining: null };
       }
 
       const top = dedupe(await Promise.all(ai.topMatches.map(resolveTitle)), seen);
@@ -93,9 +113,12 @@ const Search = () => {
         const items = dedupe(await Promise.all(g.titles.map(resolveTitle)), seen);
         if (items.length) groups.push({ name: g.name, items });
       }
-      return { answer: ai.answer, top, groups };
+      return { answer: ai.answer, top, groups, remaining: ai.premium ? null : ai.remaining ?? null };
     },
   });
+
+  const gate = error instanceof GateError ? error : null;
+
 
   const submit = (value: string) => {
     const v = value.trim();
@@ -153,10 +176,46 @@ const Search = () => {
           </div>
         )}
 
+        {gate && (
+          <div className="px-4 pt-10">
+            <div className="mx-auto max-w-md overflow-hidden rounded-[3px] border border-white/10 bg-neutral-900">
+              <div className="h-1.5 w-full bg-primary" />
+              <div className="p-6 text-center">
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary">
+                  {gate.kind === "quota" ? <Crown className="h-7 w-7 text-white" /> : <Lock className="h-7 w-7 text-white" />}
+                </div>
+                <h2 className="mb-2 text-xl font-black text-white">
+                  {gate.kind === "quota" ? "You've used your free searches" : "Sign in to use iBlix Beta"}
+                </h2>
+                <p className="mb-5 text-[14px] leading-relaxed text-white/65">
+                  {gate.kind === "quota"
+                    ? `Free members get ${gate.limit} iBlix Beta searches each month. Go Premium for unlimited AI search, ad-free 1080p and downloads.`
+                    : "Create a free account to try iBlix Beta search, or go Premium for unlimited searches."}
+                </p>
+                <button
+                  onClick={() => navigate(gate.kind === "quota" ? "/premium" : "/profile?mode=signin")}
+                  className="h-11 w-full rounded-[3px] bg-primary text-[15px] font-bold text-white active:opacity-90"
+                >
+                  {gate.kind === "quota" ? "Upgrade to Premium" : "Sign in"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {!isLoading && hasQuery && data && (
           <div className="pt-5">
             {data.answer && (
               <p className="px-4 text-[15px] leading-relaxed text-white/85">{data.answer}</p>
+            )}
+
+            {data.remaining !== null && (
+              <p className="px-4 pt-3 text-[12px] text-white/45">
+                {data.remaining} of 3 free searches left this month ·{" "}
+                <button onClick={() => navigate("/premium")} className="font-bold text-primary">
+                  Go Premium
+                </button>
+              </p>
             )}
 
             {data.top.length > 0 && (
@@ -189,6 +248,7 @@ const Search = () => {
           </div>
         )}
 
+
         {!hasQuery && (
           <div className="px-4 pt-10">
             <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-white/8">
@@ -211,7 +271,7 @@ const Search = () => {
           </div>
         )}
 
-        {isError && (
+        {isError && !gate && (
           <p className="px-4 pt-8 text-center text-sm text-white/60">
             Search is unavailable right now. Please try again.
           </p>
