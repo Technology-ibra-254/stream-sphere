@@ -184,9 +184,11 @@ const Navbar = () => {
             </button>
 
             {/* iBlix wordmark */}
-            <Link to="/" aria-label="iBlix home" className="flex-shrink-0">
-              <span className="logo-red font-black text-2xl tracking-tight leading-none">iBlix</span>
-            </Link>
+            {!isPlayer && (
+              <Link to="/" aria-label="iBlix home" className="flex-shrink-0">
+                <span className="logo-red font-black text-2xl tracking-tight leading-none">iBlix</span>
+              </Link>
+            )}
 
             <div className="flex-1" />
 
