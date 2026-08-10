@@ -121,10 +121,16 @@ const Profile = () => {
   }
 
   if (!user) {
-    const googleUnavailable = () => {
-      sonner("Sign up with Google is coming soon.", {
-        description: "For now, please use email and password below.",
-      });
+    const handleGoogle = async () => {
+      setError("");
+      setAuthLoading(true);
+      try {
+        await signInWithGoogle();
+      } catch (e) {
+        sonner.error("Google sign-in failed. Please try again.");
+      } finally {
+        setAuthLoading(false);
+      }
     };
 
     return (
