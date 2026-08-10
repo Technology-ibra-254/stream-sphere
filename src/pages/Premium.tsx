@@ -186,10 +186,16 @@ const PlanCard = ({ plan, onSelect, current }: {
   const highlight = plan.bestValue;
   const showLocal = price.isConverted && price.ready;
 
+  const isMonthly = plan.id === "premium_monthly";
+
   return (
     <div
       className={`relative p-5 rounded-3xl flex items-center justify-between gap-3 ${
-        highlight ? "keep-dark keep-white bg-primary" : "bg-secondary border border-border"
+        isMonthly
+          ? "bg-white text-neutral-900"
+          : highlight
+            ? "keep-dark keep-white bg-primary"
+            : "bg-secondary border border-border"
       }`}
     >
       {highlight && (
@@ -198,20 +204,22 @@ const PlanCard = ({ plan, onSelect, current }: {
         </span>
       )}
       <div className="min-w-0">
-        <p className={`text-[11px] font-black uppercase tracking-widest ${highlight ? "text-white/90 keep-white" : "text-muted-foreground"}`}>
+        <p className={`text-[11px] font-black uppercase tracking-widest ${isMonthly ? "text-neutral-500" : highlight ? "text-white/90 keep-white" : "text-muted-foreground"}`}>
           {plan.label}
         </p>
-        <p className={`text-lg font-black ${highlight ? "text-white keep-white" : "text-foreground"}`}>
+        <p className={`text-lg font-black ${isMonthly ? "text-neutral-900" : highlight ? "text-white keep-white" : "text-foreground"}`}>
           {showLocal ? price.display : formatMoney(plan.priceKes, "KES")}
           {showLocal && (
-            <span className={`text-xs font-bold ml-1.5 ${highlight ? "text-white/90 keep-white" : "text-muted-foreground"}`}>
+            <span className={`text-xs font-bold ml-1.5 ${isMonthly ? "text-neutral-500" : highlight ? "text-white/90 keep-white" : "text-muted-foreground"}`}>
               ≈ {price.kesDisplay}
             </span>
           )}
         </p>
-        <p className={`text-[11px] font-bold ${highlight ? "text-white/90 keep-white" : "text-muted-foreground"}`}>
+        <p className={`text-[11px] font-bold ${isMonthly ? "text-neutral-500" : highlight ? "text-white/90 keep-white" : "text-muted-foreground"}`}>
           {plan.tagline} · {plan.durationDays}d
         </p>
+
+
 
       </div>
 
@@ -219,7 +227,7 @@ const PlanCard = ({ plan, onSelect, current }: {
         onClick={onSelect}
         disabled={current}
         className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-black active:scale-95 transition-all disabled:opacity-60 ${
-          highlight ? "bg-white text-primary keep-white" : "bg-secondary text-foreground"
+          isMonthly ? "bg-primary text-white" : highlight ? "bg-white text-primary keep-white" : "bg-secondary text-foreground"
         }`}
       >
         {current ? "Active" : "Choose Plan"}
