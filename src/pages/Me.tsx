@@ -110,13 +110,13 @@ const Me = () => {
             <div className="absolute -top-16 left-1/2 -translate-x-1/2 h-48 w-72 rounded-full bg-primary/10 blur-3xl" />
           </div>
 
-          <div className="relative flex flex-col items-center text-center">
+          <div className="relative flex flex-row items-center text-left gap-4">
 
 
           <div className="relative">
             <button
               onClick={() => user && fileInputRef.current?.click()}
-              className="w-[88px] h-[88px] rounded-[6px] overflow-hidden flex items-center justify-center bg-neutral-800"
+              className="w-[92px] h-[92px] rounded-[6px] overflow-hidden flex items-center justify-center bg-neutral-800"
               aria-label="Change avatar"
             >
               {avatarUrl ? (
@@ -138,19 +138,21 @@ const Me = () => {
             <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarPick} />
           </div>
 
-          <h1 className="mt-3 text-[20px] font-bold tracking-tight truncate max-w-full">{displayName}</h1>
-          {isPremiumActive && (
-            <span className="mt-1.5 inline-flex items-center gap-1 rounded-[3px] bg-primary px-2 py-0.5 text-[10px] font-black uppercase tracking-widest">
-              <Crown className="h-3 w-3" /> Premium
-            </span>
-          )}
+          <div className="flex flex-col justify-center items-start min-w-0">
+            <h1 className="text-[20px] font-bold tracking-tight truncate max-w-full">{displayName}</h1>
+            {isPremiumActive && (
+              <span className="mt-1.5 inline-flex items-center gap-1 rounded-[3px] bg-primary px-2 py-0.5 text-[10px] font-black uppercase tracking-widest">
+                <Crown className="h-3 w-3" /> Premium
+              </span>
+            )}
 
-          <button
-            onClick={() => navigate("/settings")}
-            className="mt-4 rounded-[3px] border border-white/25 px-4 py-1.5 text-[13px] font-medium text-white/85 active:bg-white/10"
-          >
-            Manage Profile
-          </button>
+            <button
+              onClick={() => navigate("/settings")}
+              className="mt-3 rounded-[3px] border border-white/25 px-4 py-1.5 text-[13px] font-medium text-white/85 active:bg-white/10"
+            >
+              Manage Profile
+            </button>
+          </div>
           </div>
         </div>
 
