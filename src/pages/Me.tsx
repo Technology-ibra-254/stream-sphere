@@ -116,7 +116,7 @@ const Me = () => {
           <div className="relative">
             <button
               onClick={() => user && fileInputRef.current?.click()}
-              className="w-[92px] h-[92px] rounded-[6px] overflow-hidden flex items-center justify-center bg-neutral-800"
+              className="w-[92px] h-[92px] rounded-full overflow-hidden flex items-center justify-center bg-neutral-800"
               aria-label="Change avatar"
             >
               {avatarUrl ? (
