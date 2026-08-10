@@ -1251,6 +1251,37 @@ const VideoPlayer = ({
             )}
             <button
               type="button"
+              onClick={async (e) => {
+                e.stopPropagation();
+                if (Capacitor.isNativePlatform()) {
+                  await toggleNativePip();
+                  return;
+                }
+                const v = videoRef.current;
+                if (!v) return;
+                try {
+                  const doc = document as Document & { pictureInPictureElement?: Element; exitPictureInPicture?: () => Promise<void> };
+                  if (doc.pictureInPictureElement) await doc.exitPictureInPicture?.();
+                  else await (v as HTMLVideoElement & { requestPictureInPicture?: () => Promise<void> }).requestPictureInPicture?.();
+                } catch { /* ignore */ }
+              }}
+              aria-label="Picture in picture"
+              className={PILL}
+            >
+              <PictureInPicture2 className="h-4 w-4" />
+              <span className="text-xs font-bold">PiP</span>
+            </button>
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); void toggleRotate(); }}
+              aria-label={isLandscapeLocked ? "Rotate to portrait" : "Rotate to landscape"}
+              className={PILL}
+            >
+              <Smartphone className={`h-4 w-4 ${isLandscapeLocked ? "rotate-90" : ""}`} />
+              <span className="text-xs font-bold">Rotate</span>
+            </button>
+            <button
+              type="button"
               onClick={(e) => { e.stopPropagation(); void toggleFullscreen(); }}
               aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
               className={PILL}
