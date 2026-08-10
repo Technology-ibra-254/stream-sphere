@@ -77,6 +77,7 @@ const PlexHero = ({ items: allItems }: Props) => {
     .slice(0, 3);
   const rawRating = item.imdbRatingValue || subject?.imdbRatingValue;
   const rating = rawRating && Number(rawRating) > 0 ? Number(rawRating).toFixed(1) : null;
+  const badge = getNetworkBadge(item.title);
 
   const watchTo = (i: PlexItem) =>
     i.type === 2
