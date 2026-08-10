@@ -65,10 +65,50 @@ export const planLabel = (id: string): string => {
 /** Country → default currency + likely payment methods. Kenya-first. */
 export const COUNTRY_CURRENCY: Record<string, string> = {
   KE: "KES", UG: "UGX", TZ: "TZS", RW: "RWF", NG: "NGN", GH: "GHS",
-  ZA: "ZAR", US: "USD", GB: "GBP", CA: "CAD", AU: "AUD",
+  ZA: "ZAR", ET: "ETB", ZM: "ZMW", MW: "MWK", BW: "BWP", MU: "MUR",
+  EG: "EGP", MA: "MAD", CM: "XAF", CI: "XOF", SN: "XOF",
+  US: "USD", GB: "GBP", CA: "CAD", AU: "AUD", NZ: "NZD",
   DE: "EUR", FR: "EUR", ES: "EUR", IT: "EUR", NL: "EUR", IE: "EUR",
-  IN: "INR", AE: "AED", SA: "SAR",
+  PT: "EUR", BE: "EUR", AT: "EUR", FI: "EUR", GR: "EUR",
+  CH: "CHF", SE: "SEK", NO: "NOK", DK: "DKK", PL: "PLN",
+  IN: "INR", PK: "PKR", BD: "BDT", AE: "AED", SA: "SAR", QA: "QAR",
+  TR: "TRY", CN: "CNY", JP: "JPY", KR: "KRW", SG: "SGD", MY: "MYR",
+  ID: "IDR", PH: "PHP", TH: "THB", VN: "VND",
+  BR: "BRL", MX: "MXN", AR: "ARS", CL: "CLP", CO: "COP",
 };
+
+/** Human-readable country list used by the billing-country picker. */
+export const COUNTRIES: { code: string; name: string }[] = [
+  { code: "KE", name: "Kenya" }, { code: "UG", name: "Uganda" }, { code: "TZ", name: "Tanzania" },
+  { code: "RW", name: "Rwanda" }, { code: "NG", name: "Nigeria" }, { code: "GH", name: "Ghana" },
+  { code: "ZA", name: "South Africa" }, { code: "ET", name: "Ethiopia" }, { code: "ZM", name: "Zambia" },
+  { code: "MW", name: "Malawi" }, { code: "BW", name: "Botswana" }, { code: "MU", name: "Mauritius" },
+  { code: "EG", name: "Egypt" }, { code: "MA", name: "Morocco" }, { code: "CM", name: "Cameroon" },
+  { code: "CI", name: "Côte d'Ivoire" }, { code: "SN", name: "Senegal" },
+  { code: "US", name: "United States" }, { code: "CA", name: "Canada" }, { code: "GB", name: "United Kingdom" },
+  { code: "IE", name: "Ireland" }, { code: "DE", name: "Germany" }, { code: "FR", name: "France" },
+  { code: "ES", name: "Spain" }, { code: "IT", name: "Italy" }, { code: "NL", name: "Netherlands" },
+  { code: "PT", name: "Portugal" }, { code: "BE", name: "Belgium" }, { code: "AT", name: "Austria" },
+  { code: "FI", name: "Finland" }, { code: "GR", name: "Greece" }, { code: "CH", name: "Switzerland" },
+  { code: "SE", name: "Sweden" }, { code: "NO", name: "Norway" }, { code: "DK", name: "Denmark" },
+  { code: "PL", name: "Poland" }, { code: "TR", name: "Türkiye" },
+  { code: "AE", name: "United Arab Emirates" }, { code: "SA", name: "Saudi Arabia" }, { code: "QA", name: "Qatar" },
+  { code: "IN", name: "India" }, { code: "PK", name: "Pakistan" }, { code: "BD", name: "Bangladesh" },
+  { code: "CN", name: "China" }, { code: "JP", name: "Japan" }, { code: "KR", name: "South Korea" },
+  { code: "SG", name: "Singapore" }, { code: "MY", name: "Malaysia" }, { code: "ID", name: "Indonesia" },
+  { code: "PH", name: "Philippines" }, { code: "TH", name: "Thailand" }, { code: "VN", name: "Vietnam" },
+  { code: "AU", name: "Australia" }, { code: "NZ", name: "New Zealand" },
+  { code: "BR", name: "Brazil" }, { code: "MX", name: "Mexico" }, { code: "AR", name: "Argentina" },
+  { code: "CL", name: "Chile" }, { code: "CO", name: "Colombia" },
+];
+
+export const countryName = (code: string): string =>
+  COUNTRIES.find((c) => c.code === code.toUpperCase())?.name ?? code.toUpperCase();
+
+/** Currency for a country code, defaulting to USD for unlisted countries. */
+export const currencyForCountry = (code: string): string =>
+  COUNTRY_CURRENCY[(code || "").toUpperCase()] ?? "USD";
+
 
 /** Detect country code from timezone / navigator without any external call. */
 export const detectCountry = (): string => {
