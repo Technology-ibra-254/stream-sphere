@@ -531,13 +531,6 @@ const PlexWatch = ({ mediaType }: Props) => {
         {/* Details tab — full info shown on this page instead of navigating away */}
         {tab === "details" && (
           <section className="mb-10 space-y-8">
-            {description && (
-              <div className="max-w-3xl">
-                <h3 className="text-[11px] font-black uppercase tracking-widest text-primary mb-2">Overview</h3>
-                <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">{description}</p>
-              </div>
-            )}
-
             {genres.length > 0 && (
               <div>
                 <h3 className="text-[11px] font-black uppercase tracking-widest text-primary mb-2">Genres</h3>
