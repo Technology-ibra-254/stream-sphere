@@ -4,7 +4,7 @@ import { nativePipSupported, enterNativePip, exitNativePip, watchNativePip } fro
 import { getOfflineMovie, resolveOfflineSrc } from "@/services/offline";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
-import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, Play, Pause, RotateCcw, RotateCw, Download as DownloadIcon, Maximize, Minimize, ChevronDown, ListVideo, Loader2 } from "lucide-react";
+import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, ListVideo, Loader2 } from "lucide-react";
 
 const SPEEDS = [0.5, 1, 1.25, 1.5, 2];
 const INTRO_SKIP_SECONDS = 85;
@@ -1249,6 +1249,37 @@ const VideoPlayer = ({
                 <span className="text-xs font-bold">{currentQuality ? `${currentQuality}p` : "Auto"}</span>
               </button>
             )}
+            <button
+              type="button"
+              onClick={async (e) => {
+                e.stopPropagation();
+                if (Capacitor.isNativePlatform()) {
+                  await toggleNativePip();
+                  return;
+                }
+                const v = videoRef.current;
+                if (!v) return;
+                try {
+                  const doc = document as Document & { pictureInPictureElement?: Element; exitPictureInPicture?: () => Promise<void> };
+                  if (doc.pictureInPictureElement) await doc.exitPictureInPicture?.();
+                  else await (v as HTMLVideoElement & { requestPictureInPicture?: () => Promise<void> }).requestPictureInPicture?.();
+                } catch { /* ignore */ }
+              }}
+              aria-label="Picture in picture"
+              className={PILL}
+            >
+              <PictureInPicture2 className="h-4 w-4" />
+              <span className="text-xs font-bold">PiP</span>
+            </button>
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); void toggleRotate(); }}
+              aria-label={isLandscapeLocked ? "Rotate to portrait" : "Rotate to landscape"}
+              className={PILL}
+            >
+              <Smartphone className={`h-4 w-4 ${isLandscapeLocked ? "rotate-90" : ""}`} />
+              <span className="text-xs font-bold">Rotate</span>
+            </button>
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); void toggleFullscreen(); }}
