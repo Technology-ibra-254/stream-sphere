@@ -82,6 +82,10 @@ const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const isHome = location.pathname === "/";
+  const isPlayer =
+    location.pathname.startsWith("/p/movie") ||
+    location.pathname.startsWith("/p/tv") ||
+    location.pathname.startsWith("/p/watch");
   const isInstalledApp = useInstalledApp();
   const { user } = useAuth();
   const { profile } = useProfile();
@@ -162,7 +166,8 @@ const Navbar = () => {
   };
 
   // Header is homepage-only — every other page relies on the bottom nav.
-  if (!isHome) return null;
+  // On player pages we still show the profile + hamburger.
+  if (!isHome && !isPlayer) return null;
 
   return (
     <>
