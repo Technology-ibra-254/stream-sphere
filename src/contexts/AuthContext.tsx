@@ -51,6 +51,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const signInWithGoogle = async () => {
+    // The Lovable OAuth broker (/~oauth/*) is only served on Lovable-hosted
+    // origins. On any other host (custom deploy, Capacitor WebView) those paths
+    // 404, so we go straight to Supabase's Google redirect flow instead.
+    const host = window.location.hostname;
+    const isLovableHost = host.endsWith(".lovable.app") || host === "localhost" || host === "127.0.0.1";
+
+    if (!isLovableHost) {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin,
+          queryParams: { prompt: "select_account" },
+        },
+      });
+      if (error) throw error;
+      return;
+    }
+
     const result = await lovable.auth.signInWithOAuth("google", {
       redirect_uri: window.location.origin,
       extraParams: { prompt: "select_account" },
