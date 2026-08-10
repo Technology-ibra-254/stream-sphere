@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Play, Check, Plus, Star, TrendingUp } from "lucide-react";
+import { Play, Check, Plus, Star } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { encodeDetail, detailPathToId, usePlexDetails, type PlexItem } from "@/hooks/use-plexhd";
 import { useWatchlist } from "@/hooks/use-watchlist";
+import { getNetworkBadge } from "@/lib/network-badge";
 
 export type HeroBadge = "Latest" | "Trending" | "Popular";
 export interface HeroSlide {
@@ -65,7 +66,7 @@ const PlexHero = ({ items: allItems }: Props) => {
 
   if (!items.length || !item) return null;
 
-  const badge = slide.badge;
+  const slideBadge = slide.badge;
   const isTV = item.type === 2;
   const year = (item.releaseDate || subject?.releaseDate || "").slice(0, 4);
   const description = item.description || subject?.description || "";
@@ -76,6 +77,7 @@ const PlexHero = ({ items: allItems }: Props) => {
     .slice(0, 3);
   const rawRating = item.imdbRatingValue || subject?.imdbRatingValue;
   const rating = rawRating && Number(rawRating) > 0 ? Number(rawRating).toFixed(1) : null;
+  const networkBadge = getNetworkBadge(item.title);
 
   const watchTo = (i: PlexItem) =>
     i.type === 2
@@ -119,6 +121,25 @@ const PlexHero = ({ items: allItems }: Props) => {
               <h1 className="text-center text-2xl sm:text-3xl font-black text-white leading-tight">
                 {item.title}
               </h1>
+
+              {/* Year • rating • network */}
+              <div className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px] font-semibold text-white">
+                {year && <span>{year}</span>}
+                {rating && (
+                  <span className="flex items-center gap-1">
+                    <Star className="h-3.5 w-3.5 fill-primary text-primary" />
+                    {rating}
+                  </span>
+                )}
+                {networkBadge && (
+                  <span
+                    className="rounded-[3px] px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide"
+                    style={{ color: networkBadge.color, backgroundColor: networkBadge.bg }}
+                  >
+                    {networkBadge.mark}
+                  </span>
+                )}
+              </div>
 
               <p className="mt-2 text-center text-[15px] text-white font-semibold">
                 {(genres.length ? genres : [isTV ? "Series" : "Film"]).map((g, i) => (
