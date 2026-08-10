@@ -166,7 +166,8 @@ const Navbar = () => {
   };
 
   // Header is homepage-only — every other page relies on the bottom nav.
-  if (!isHome) return null;
+  // On player pages we still show the profile + hamburger.
+  if (!isHome && !isPlayer) return null;
 
   return (
     <>
