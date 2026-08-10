@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Deep navy-blue app surface (matches --background: 215 38% 9%) -->
+    <!-- Deep navy-blue app surface -->
     <color name="iblixNavy">#171717</color>
     <color name="transparentBar">#00000000</color>
 </resources>
