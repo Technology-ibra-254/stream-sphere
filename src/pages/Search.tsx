@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Search as SearchIcon, X, Star } from "lucide-react";
+import { Search as SearchIcon, X, Star, Crown, Lock } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import { AnimatedPlexCard } from "@/components/PlexCard";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,12 +13,23 @@ interface AiResponse {
   answer: string;
   topMatches: string[];
   groups: { name: string; titles: string[] }[];
+  premium?: boolean;
+  remaining?: number | null;
+  limit?: number;
+}
+
+/** Thrown when the caller must sign in or upgrade to keep searching. */
+class GateError extends Error {
+  constructor(public kind: "auth" | "quota", public limit = 3) {
+    super(kind);
+  }
 }
 
 interface ResolvedGroup {
   name: string;
   items: PlexHDSearchItem[];
 }
+
 
 const SUGGESTIONS = [
   "based on a true story",
