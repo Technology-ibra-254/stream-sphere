@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Search as SearchIcon, X, Sparkles, Star } from "lucide-react";
+import { Search as SearchIcon, X, Compass, Star } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import { AnimatedPlexCard } from "@/components/PlexCard";
 import { Skeleton } from "@/components/ui/skeleton";
