@@ -257,8 +257,15 @@ const TopMatchCard = ({ item }: { item: PlexHDSearchItem }) => {
   const year = (item.releaseDate || "").slice(0, 4);
   const rating = item.imdbRatingValue && Number(item.imdbRatingValue) > 0 ? Number(item.imdbRatingValue).toFixed(1) : null;
   const to = isTV ? `/p/tv/${encodeDetail(item.detailPath)}` : `/p/movie/${encodeDetail(item.detailPath)}`;
-  const mins = typeof item.duration === "number" ? item.duration : Number(item.duration);
-  const runtime = !isNaN(mins) && mins > 0 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : null;
+  const raw = Number(item.duration);
+  // API returns minutes for some titles and seconds for others.
+  const mins = !isNaN(raw) && raw > 600 ? Math.round(raw / 60) : raw;
+  const runtime =
+    !isNaN(mins) && mins > 0
+      ? mins >= 60
+        ? `${Math.floor(mins / 60)}h ${mins % 60}m`
+        : `${mins}m`
+      : null;
 
   return (
     <button
