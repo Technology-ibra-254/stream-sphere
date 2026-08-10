@@ -300,6 +300,11 @@ const PlexWatch = ({ mediaType }: Props) => {
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
 
+        {/* Brand wordmark */}
+        <div className="text-[15px] font-black uppercase tracking-[0.22em] text-primary mb-1.5">
+          iBlix
+        </div>
+
         <h1 className="text-[27px] sm:text-4xl font-black text-foreground mb-2 leading-tight">{title}</h1>
 
         {/* Netflix-style meta row */}
