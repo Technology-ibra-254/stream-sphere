@@ -12,7 +12,7 @@ const ITEMS = [
   { Icon: ClapperboardPlayIcon, label: "Movies", path: "/browse?type=movie" },
   { Icon: SeriesStackIcon, label: "Series", path: "/browse?type=tv" },
   { Icon: DownloadCloudIcon, label: "Downloads", path: "/downloads" },
-  { Icon: MeIcon, label: "Me", path: "/me" },
+  { Icon: MeIcon, label: "My iBlix", path: "/me" },
 ];
 
 /**
