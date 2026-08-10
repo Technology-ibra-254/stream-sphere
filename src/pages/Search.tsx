@@ -192,7 +192,7 @@ const Search = () => {
         {!hasQuery && (
           <div className="px-4 pt-10">
             <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-white/8">
-              <Sparkles className="h-7 w-7 text-primary" />
+              <Compass className="h-7 w-7 text-primary" />
             </div>
             <p className="mb-6 text-center text-[15px] text-white/70">
               Describe what you're in the mood for &mdash; a vibe, a theme, or a story.
