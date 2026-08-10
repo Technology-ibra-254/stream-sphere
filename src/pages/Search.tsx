@@ -219,7 +219,7 @@ const Search = () => {
       </div>
 
       {/* Bottom prompt bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black via-black/95 to-transparent px-4 pb-[calc(env(safe-area-inset-bottom)+104px)] pt-6">
+      <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black via-black/95 to-transparent px-4 pb-[calc(var(--safe-bottom)+110px)] pt-6">
         <form
           onSubmit={(e) => {
             e.preventDefault();
