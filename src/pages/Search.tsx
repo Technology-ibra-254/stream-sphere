@@ -1,74 +1,303 @@
-import { useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Search as SearchIcon } from "lucide-react";
-import Navbar from "@/components/Navbar";
+import { Search as SearchIcon, X, Sparkles, Star } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import { AnimatedPlexCard } from "@/components/PlexCard";
 import { Skeleton } from "@/components/ui/skeleton";
-import { plexhd } from "@/services/plexhd";
+import { plexhd, type PlexHDSearchItem } from "@/services/plexhd";
+import { encodeDetail } from "@/hooks/use-plexhd";
+import { supabase } from "@/integrations/supabase/client";
+
+interface AiResponse {
+  answer: string;
+  topMatches: string[];
+  groups: { name: string; titles: string[] }[];
+}
+
+interface ResolvedGroup {
+  name: string;
+  items: PlexHDSearchItem[];
+}
+
+const SUGGESTIONS = [
+  "based on a true story",
+  "mind-bending sci-fi",
+  "feel-good comedies",
+  "edge-of-your-seat thrillers",
+  "true crime documentaries",
+];
+
+/** Resolve an AI-suggested title to a real catalogue item. */
+const resolveTitle = async (title: string): Promise<PlexHDSearchItem | null> => {
+  try {
+    const res = await plexhd.search(title);
+    const items = (res?.items ?? []).filter((i) => i.type === 1 || i.type === 2);
+    if (!items.length) return null;
+    const lower = title.toLowerCase();
+    return items.find((i) => i.title?.toLowerCase() === lower) ?? items[0];
+  } catch {
+    return null;
+  }
+};
+
+const dedupe = (items: (PlexHDSearchItem | null)[], seen: Set<string>) => {
+  const out: PlexHDSearchItem[] = [];
+  for (const it of items) {
+    if (!it || seen.has(it.detailPath)) continue;
+    seen.add(it.detailPath);
+    out.push(it);
+  }
+  return out;
+};
 
 const Search = () => {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get("q") || "";
+  const [input, setInput] = useState("");
   const [query, setQuery] = useState(initialQuery);
-  const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedQuery(query);
-      if (query) setSearchParams({ q: query });
-    }, 400);
-    return () => clearTimeout(timer);
+    if (query) setSearchParams({ q: query }, { replace: true });
   }, [query, setSearchParams]);
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["plex-search", debouncedQuery],
-    queryFn: () => plexhd.search(debouncedQuery),
-    enabled: debouncedQuery.trim().length >= 2,
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["ai-search", query],
+    enabled: query.trim().length >= 2,
+    staleTime: 10 * 60 * 1000,
+    queryFn: async (): Promise<{ answer: string; top: PlexHDSearchItem[]; groups: ResolvedGroup[] }> => {
+      let ai: AiResponse | null = null;
+      try {
+        const { data: res, error } = await supabase.functions.invoke<AiResponse>("ai-search", {
+          body: { query },
+        });
+        if (!error && res?.topMatches?.length) ai = res;
+      } catch {
+        ai = null;
+      }
+
+      const seen = new Set<string>();
+
+      if (!ai) {
+        // Fallback: plain catalogue search
+        const res = await plexhd.search(query);
+        const items = (res?.items ?? []).filter((i) => i.type === 1 || i.type === 2);
+        return { answer: "", top: dedupe(items.slice(0, 10), seen), groups: [] };
+      }
+
+      const top = dedupe(await Promise.all(ai.topMatches.map(resolveTitle)), seen);
+      const groups: ResolvedGroup[] = [];
+      for (const g of ai.groups) {
+        const items = dedupe(await Promise.all(g.titles.map(resolveTitle)), seen);
+        if (items.length) groups.push({ name: g.name, items });
+      }
+      return { answer: ai.answer, top, groups };
+    },
   });
 
-  const results = (data?.items ?? []).filter((r) => r.type === 1 || r.type === 2);
+  const submit = (value: string) => {
+    const v = value.trim();
+    if (v.length < 2) return;
+    setQuery(v);
+    setInput("");
+    scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const hasQuery = query.trim().length >= 2;
 
   return (
-    <div className="min-h-screen bg-background">
-      <Navbar />
-      <div className="pt-20 pb-24 px-4 sm:px-6 max-w-7xl mx-auto">
-        <div className="relative mb-8">
-          <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-          <input
-            autoFocus
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search movies and TV shows..."
-            className="w-full h-12 rounded-xl border border-border bg-card pl-12 pr-4 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-          />
+    <div className="keep-dark min-h-screen bg-black text-white">
+      {/* Ambient glow */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 h-[45vh] bg-[radial-gradient(120%_70%_at_50%_0%,hsl(var(--primary)/0.28),transparent_70%)]" />
+
+      {/* Header */}
+      <header className="relative z-10 flex items-center justify-center px-4 pt-[calc(env(safe-area-inset-top)+14px)] pb-3">
+        <div className="flex flex-col items-center gap-1">
+          <span className="rounded-[3px] border border-white/25 px-1.5 py-[1px] text-[9px] font-extrabold uppercase tracking-[0.14em] text-white/70">
+            Beta
+          </span>
+          <h1 className="text-[22px] font-bold leading-none">Search</h1>
         </div>
+        <button
+          onClick={() => navigate(-1)}
+          aria-label="Close search"
+          className="absolute right-4 top-[calc(env(safe-area-inset-top)+16px)] rounded-full p-1.5 text-white/85 hover:bg-white/10"
+        >
+          <X className="h-6 w-6" />
+        </button>
+      </header>
 
-        {debouncedQuery.length >= 2 && (
-          <>
-            <p className="text-sm text-muted-foreground mb-4">
-              {isLoading ? "Searching..." : `${results.length} results for "${debouncedQuery}"`}
-            </p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
-              {isLoading
-                ? Array.from({ length: 12 }).map((_, i) => <Skeleton key={i} className="aspect-[2/3] rounded-lg" />)
-                : results.map((item, i) => (
-                    <AnimatedPlexCard key={item.detailPath} item={item} index={i} />
-                  ))}
+      <div ref={scrollRef} className="relative z-10 pb-40">
+        {hasQuery && (
+          <div className="flex justify-end px-4 pt-2">
+            <div className="max-w-[80%] rounded-[18px] bg-white/12 px-4 py-2.5 text-[15px] text-white">
+              {query}
             </div>
-          </>
-        )}
-
-        {!debouncedQuery && (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <SearchIcon className="h-16 w-16 text-muted-foreground/30 mb-4" />
-            <p className="text-lg text-muted-foreground">Search for movies and TV shows</p>
           </div>
         )}
+
+        {isLoading && (
+          <div className="px-4 pt-6">
+            <div className="mb-6 space-y-2">
+              <Skeleton className="h-4 w-full bg-white/10" />
+              <Skeleton className="h-4 w-2/3 bg-white/10" />
+            </div>
+            <Skeleton className="mb-3 h-5 w-32 bg-white/10" />
+            <div className="flex gap-3 overflow-hidden">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <Skeleton key={i} className="h-[260px] w-[75vw] max-w-[290px] flex-shrink-0 rounded-[3px] bg-white/10" />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {!isLoading && hasQuery && data && (
+          <div className="pt-5">
+            {data.answer && (
+              <p className="px-4 text-[15px] leading-relaxed text-white/85">{data.answer}</p>
+            )}
+
+            {data.top.length > 0 && (
+              <section className="mt-6">
+                <h2 className="mb-3 px-4 text-[17px] font-bold">Top matches</h2>
+                <div className="flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {data.top.map((item) => (
+                    <TopMatchCard key={item.detailPath} item={item} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {data.groups.map((g) => (
+              <section key={g.name} className="mt-7">
+                <h2 className="mb-3 px-4 text-[17px] font-bold">{g.name}</h2>
+                <div className="flex gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {g.items.map((item, i) => (
+                    <AnimatedPlexCard key={item.detailPath} item={item} index={i} />
+                  ))}
+                </div>
+              </section>
+            ))}
+
+            {data.top.length === 0 && data.groups.length === 0 && (
+              <p className="px-4 pt-10 text-center text-white/60">
+                Nothing matched that search. Try describing it differently.
+              </p>
+            )}
+          </div>
+        )}
+
+        {!hasQuery && (
+          <div className="px-4 pt-10">
+            <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-white/8">
+              <Sparkles className="h-7 w-7 text-primary" />
+            </div>
+            <p className="mb-6 text-center text-[15px] text-white/70">
+              Describe what you're in the mood for &mdash; a vibe, a theme, or a story.
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {SUGGESTIONS.map((s) => (
+                <button
+                  key={s}
+                  onClick={() => submit(s)}
+                  className="rounded-[3px] border border-white/15 bg-white/8 px-3.5 py-2 text-[13px] text-white/85 hover:bg-white/15"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {isError && (
+          <p className="px-4 pt-8 text-center text-sm text-white/60">
+            Search is unavailable right now. Please try again.
+          </p>
+        )}
       </div>
+
+      {/* Bottom prompt bar */}
+      <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black via-black/95 to-transparent px-4 pb-[calc(env(safe-area-inset-bottom)+70px)] pt-6">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit(input);
+          }}
+          className="relative"
+        >
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder={hasQuery ? "Add to your search or start over" : "Search movies, shows or a vibe"}
+            className="h-[52px] w-full rounded-full border border-primary/70 bg-black/80 pl-5 pr-14 text-[15px] text-white placeholder:text-white/45 focus:outline-none focus:ring-1 focus:ring-primary"
+          />
+          <button
+            type="submit"
+            aria-label="Search"
+            className="absolute right-1.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-white"
+          >
+            <SearchIcon className="h-[18px] w-[18px]" />
+          </button>
+        </form>
+        <p className="pt-2 text-center text-[10px] text-white/40">
+          This feature is still in Beta and may make mistakes.
+        </p>
+      </div>
+
       <BottomNav />
     </div>
+  );
+};
+
+const TopMatchCard = ({ item }: { item: PlexHDSearchItem }) => {
+  const navigate = useNavigate();
+  const isTV = item.type === 2;
+  const year = (item.releaseDate || "").slice(0, 4);
+  const rating = item.imdbRatingValue && Number(item.imdbRatingValue) > 0 ? Number(item.imdbRatingValue).toFixed(1) : null;
+  const to = isTV ? `/p/tv/${encodeDetail(item.detailPath)}` : `/p/movie/${encodeDetail(item.detailPath)}`;
+  const raw = Number(item.duration);
+  // API returns minutes for some titles and seconds for others.
+  const mins = !isNaN(raw) && raw > 600 ? Math.round(raw / 60) : raw;
+  const runtime =
+    !isNaN(mins) && mins > 0
+      ? mins >= 60
+        ? `${Math.floor(mins / 60)}h ${mins % 60}m`
+        : `${mins}m`
+      : null;
+
+  return (
+    <button
+      onClick={() => navigate(to, { state: { item } })}
+      className="w-[76vw] max-w-[290px] flex-shrink-0 overflow-hidden rounded-[10px] bg-neutral-900 text-left"
+    >
+      <div className="relative aspect-[16/10] w-full bg-neutral-800">
+        {item.imageUrl && (
+          <img src={item.imageUrl} alt={item.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/25 to-transparent" />
+        <h3 className="absolute inset-x-3 bottom-2 text-[20px] font-extrabold uppercase leading-[1.05] text-white drop-shadow">
+          {item.title}
+        </h3>
+      </div>
+      <div className="space-y-1.5 p-3">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-white/65">
+          {year && <span>{year}</span>}
+          {rating && (
+            <span className="flex items-center gap-1">
+              <Star className="h-3 w-3 fill-primary text-primary" />
+              {rating}
+            </span>
+          )}
+          <span className="rounded-[3px] border border-white/25 px-1 text-[10px] uppercase">{isTV ? "Series" : "Film"}</span>
+          {runtime && <span>{runtime}</span>}
+        </div>
+        {item.description && (
+          <p className="line-clamp-3 text-[13px] leading-snug text-white/80">{item.description}</p>
+        )}
+      </div>
+    </button>
   );
 };
 
