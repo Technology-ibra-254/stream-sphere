@@ -364,7 +364,7 @@ const Navbar = () => {
                 aria-label="iBlix beta search"
                 className="flex flex-shrink-0 items-center gap-1.5 rounded-full border border-primary/60 bg-primary/10 px-5 py-1.5 text-[15px] font-semibold text-primary"
               >
-                <Sparkles className="h-4 w-4" />
+                <Compass className="h-4 w-4" />
                 iBlix Beta
               </button>
             </div>
