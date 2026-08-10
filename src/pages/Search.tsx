@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Search as SearchIcon, X, Compass, Star } from "lucide-react";
+import { Search as SearchIcon, X, Star } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import { AnimatedPlexCard } from "@/components/PlexCard";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -192,7 +192,7 @@ const Search = () => {
         {!hasQuery && (
           <div className="px-4 pt-10">
             <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-white/8">
-              <Compass className="h-7 w-7 text-primary" />
+              <SearchIcon className="h-7 w-7 text-white" />
             </div>
             <p className="mb-6 text-center text-[15px] text-white/70">
               Describe what you're in the mood for &mdash; a vibe, a theme, or a story.
