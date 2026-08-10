@@ -38,7 +38,7 @@ export default function TvGallery({
         <div className="tv-panel-text">{emptyText}</div>
       ) : (
         <>
-          <TvRow className="tv-row-scroll" style={{ display: "flex", gap: 14, alignItems: "flex-end", padding: "8px 0" }}>
+          <TvRow>
             {entries.map((e, i) => {
               const isActive = i === selected;
               const img = isActive ? e.backdrop || e.poster : e.poster;
