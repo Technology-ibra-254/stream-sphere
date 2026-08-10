@@ -226,7 +226,7 @@ const PlanCard = ({ plan, onSelect, current }: {
         onClick={onSelect}
         disabled={current}
         className={`shrink-0 px-4 py-2.5 rounded-xl text-xs font-black active:scale-95 transition-all disabled:opacity-60 ${
-          highlight ? "bg-white text-primary keep-white" : "bg-secondary text-foreground"
+          isMonthly ? "bg-primary text-white" : highlight ? "bg-white text-primary keep-white" : "bg-secondary text-foreground"
         }`}
       >
         {current ? "Active" : "Choose Plan"}
