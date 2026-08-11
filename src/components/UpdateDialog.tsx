@@ -11,6 +11,7 @@ import {
   type UpdateManifest,
 } from "@/services/app-updater";
 import { toast } from "sonner";
+import { userErrorMessage } from "@/lib/user-error";
 
 interface Props {
   /** When true, always show the dialog (used by the "Check for updates" button). */
@@ -73,9 +74,9 @@ const UpdateDialog = ({ forceOpen, initialManifest, onClose }: Props) => {
       await installApk(path);
     } catch (err) {
       console.error("[UpdateDialog] update failed", err);
-      setError(err instanceof Error ? err.message : "Update failed");
+      setError(userErrorMessage(err));
       setPhase("error");
-      toast.error("Update failed. Please try again.");
+      toast.error(userErrorMessage(err));
     }
   };
 

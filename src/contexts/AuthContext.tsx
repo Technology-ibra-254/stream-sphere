@@ -74,14 +74,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const listener = await App.addListener("appUrlOpen", async ({ url }) => {
         if (!url.startsWith(callbackUrl)) return;
         await Browser.close().catch(() => undefined);
-        listener.remove();
+        void listener.remove();
 
         const parsed = new URL(url);
+        const code = parsed.searchParams.get("code");
+        if (code) {
+          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+          if (exchangeError) throw exchangeError;
+          return;
+        }
         const hash = new URLSearchParams(parsed.hash.replace(/^#/, ""));
         const accessToken = hash.get("access_token");
         const refreshToken = hash.get("refresh_token");
         if (!accessToken || !refreshToken) return;
-        await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+        const { error: sessionError } = await supabase.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+        });
+        if (sessionError) throw sessionError;
       });
 
       await Browser.open({ url: data.url });

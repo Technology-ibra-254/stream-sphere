@@ -948,7 +948,7 @@ const VideoPlayer = ({
       {status === "error" && (
         <div className="absolute inset-0 z-[45] flex flex-col items-center justify-center gap-3 bg-black/80 px-6 text-center">
           <AlertTriangle className="h-10 w-10 text-primary" />
-          <p className="text-sm text-white/90">{errorMsg || "Playback failed"}</p>
+          <p className="text-sm text-white/90">{errorMsg || GENERIC_ERROR_MESSAGE}</p>
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); void loadSources({ forceRefresh: true }); }}
