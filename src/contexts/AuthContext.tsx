@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { authClient } from "@/integrations/supabase/auth-client";
 import { lovable } from "@/integrations/lovable";
 import type { User, Session } from "@supabase/supabase-js";
 
@@ -58,7 +59,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const isLovableHost = host.endsWith(".lovable.app") || host === "localhost" || host === "127.0.0.1";
 
     if (!isLovableHost) {
-      const { error } = await supabase.auth.signInWithOAuth({
+      // On iblix.app this issues the flow through our own /auth/v1 proxy, so
+      // Google's consent screen shows "iblix.app" instead of the backend host.
+      const { error } = await authClient().auth.signInWithOAuth({
         provider: "google",
         options: {
           redirectTo: window.location.origin,
@@ -68,6 +71,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (error) throw error;
       return;
     }
+
 
     const result = await lovable.auth.signInWithOAuth("google", {
       redirect_uri: window.location.origin,
