@@ -43,6 +43,14 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
             </intent-filter>
 
+            <!-- Return Google sign-in from the system browser to the app. -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="com.iblix.app" android:host="auth" android:path="/callback"/>
+            </intent-filter>
+
         </activity>
 
         <provider

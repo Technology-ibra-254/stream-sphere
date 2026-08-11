@@ -9,6 +9,7 @@ import { useDownloadPermission } from "@/hooks/use-download-permission";
 import PremiumLockedDialog from "@/components/PremiumLockedDialog";
 import AppRequiredDialog from "@/components/AppRequiredDialog";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { GENERIC_ERROR_MESSAGE, userErrorMessage } from "@/lib/user-error";
 
 interface Props {
   tmdbId: number;
@@ -50,7 +51,7 @@ export const InlineDownloadPicker = ({
         if (!dp) {
           const mediaType = typeof season === "number" && season > 0 ? "tv" : "movie";
           const resolved = await plexhd.resolveDetailPath(title, year, mediaType, { originalTitle, runtimeMinutes });
-          if (!resolved) throw new Error("iBlix source currently unavailable. Try after some time.");
+          if (!resolved) throw new Error(GENERIC_ERROR_MESSAGE);
           dp = resolved.detailPath;
         }
         const src = await plexhd.vidSource(
@@ -61,9 +62,9 @@ export const InlineDownloadPicker = ({
         if (cancelled) return;
         const sorted = [...(src.stream ?? [])].sort((a, b) => b.quality - a.quality);
         setStreams(sorted);
-        if (!sorted.length) setError("iBlix source currently unavailable. Try after some time.");
+        if (!sorted.length) setError(GENERIC_ERROR_MESSAGE);
       } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : "iBlix source currently unavailable. Try after some time.");
+        if (!cancelled) setError(userErrorMessage(e));
       } finally {
         if (!cancelled) setLoading(false);
       }

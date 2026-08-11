@@ -20,6 +20,7 @@ import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import PremiumStatusCard from "@/components/PremiumStatusCard";
 import meBackdrop from "@/assets/me-backdrop.jpg";
 import NetflixGallery, { entryFromItem } from "@/components/NetflixGallery";
+import { userErrorMessage } from "@/lib/user-error";
 
 
 
@@ -70,7 +71,7 @@ const Me = () => {
       await uploadAvatar(file);
       toast({ title: "Avatar updated" });
     } catch (err) {
-      toast({ title: "Upload failed", description: (err as Error).message, variant: "destructive" });
+      toast({ title: "Unable to update avatar", description: userErrorMessage(err), variant: "destructive" });
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";

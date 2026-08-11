@@ -17,6 +17,7 @@ import {
   saveProgressToStore,
   useContinueWatching,
 } from "@/hooks/use-watchlist";
+import { GENERIC_ERROR_MESSAGE, userErrorMessage } from "@/lib/user-error";
 
 const SEEK_STEP = 10;
 const CONTROLS_HIDE_MS = 4000;
@@ -88,7 +89,7 @@ export default function TvPlayer({
         setCaptions(src.caption || []);
       } catch (err) {
         if (!cancelled) {
-          setToastMsg(err instanceof Error ? err.message : "Could not load this title");
+          setToastMsg(userErrorMessage(err));
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -284,7 +285,7 @@ export default function TvPlayer({
               setQualityIdx((i) => i + 1);
               setToastMsg("Switching to a more stable quality…");
             } else {
-              setToastMsg("Playback failed. Press Back and try again.");
+              setToastMsg(GENERIC_ERROR_MESSAGE);
             }
           }}
           style={{ width: "100%", height: "100%", background: "#000" }}

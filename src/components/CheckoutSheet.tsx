@@ -11,6 +11,7 @@ import {
   MastercardLogo, MpesaLogo, VisaLogo, VerveLogo, AirtelLogo, PaystackLogo,
   BankLogo, EftLogo, UssdLogo, QrLogo, ApplePayLogo,
 } from "@/components/PaymentLogos";
+import { userErrorMessage } from "@/lib/user-error";
 
 interface Props {
   open: boolean;
@@ -90,7 +91,7 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
         ? "Your login session expired. Please sign in again, then retry payment."
         : /non-2xx|Edge Function/i.test(raw)
           ? "Payment could not be started right now. Please try again in a moment."
-          : raw;
+          : userErrorMessage(e);
       setError(msg);
       setSubmitting(null);
     }

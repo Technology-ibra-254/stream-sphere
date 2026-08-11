@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
 import { getSavedProgress, saveProgressToStore } from "@/hooks/use-watchlist";
 import { fetchRemoteProgress } from "@/services/progress-sync";
+import { GENERIC_ERROR_MESSAGE, userErrorMessage } from "@/lib/user-error";
 
 
 interface NextEpisodeInfo {
@@ -104,7 +105,7 @@ const VideoPlayer = ({
   // Failures also surface as a toast; the on-screen overlay owns retry.
   useEffect(() => {
     if (status !== "error") return;
-    toast.error(errorMsg || "Playback failed", {
+    toast.error(errorMsg || GENERIC_ERROR_MESSAGE, {
       description: "Tap Retry on the player to try again.",
       duration: 4000,
     });
@@ -378,7 +379,7 @@ const VideoPlayer = ({
         if (isStale()) return;
         if (!resolved) {
           setStatus("error");
-          setErrorMsg("iBlix source currently unavailable. Try after some time.");
+          setErrorMsg(GENERIC_ERROR_MESSAGE);
           return;
         }
         dp = resolved.detailPath;
@@ -390,7 +391,7 @@ const VideoPlayer = ({
       if (isStale()) return;
       if (!src.stream?.length) {
         setStatus("error");
-        setErrorMsg("iBlix source currently unavailable. Try after some time.");
+        setErrorMsg(GENERIC_ERROR_MESSAGE);
         return;
       }
       // Sort highest quality first so users on fast connections get the best
@@ -405,7 +406,7 @@ const VideoPlayer = ({
     } catch (e) {
       if (isStale()) return;
       setStatus("error");
-      setErrorMsg(e instanceof Error ? e.message : "Failed to load stream");
+      setErrorMsg(userErrorMessage(e));
     }
   }, [title, year, type, season, episode, originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved]);
 
@@ -553,7 +554,7 @@ const VideoPlayer = ({
       }
 
       setStatus("error");
-      setErrorMsg("Playback source is busy. Try again in a moment or pick another title.");
+      setErrorMsg(GENERIC_ERROR_MESSAGE);
     };
 
     video.addEventListener("canplay", handleCanPlay);
@@ -947,7 +948,7 @@ const VideoPlayer = ({
       {status === "error" && (
         <div className="absolute inset-0 z-[45] flex flex-col items-center justify-center gap-3 bg-black/80 px-6 text-center">
           <AlertTriangle className="h-10 w-10 text-primary" />
-          <p className="text-sm text-white/90">{errorMsg || "Playback failed"}</p>
+          <p className="text-sm text-white/90">{errorMsg || GENERIC_ERROR_MESSAGE}</p>
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); void loadSources({ forceRefresh: true }); }}
