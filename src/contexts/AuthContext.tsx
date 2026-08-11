@@ -2,6 +2,9 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { supabase } from "@/integrations/supabase/client";
 import { authClient } from "@/integrations/supabase/auth-client";
 import { lovable } from "@/integrations/lovable";
+import { Capacitor } from "@capacitor/core";
+import { App } from "@capacitor/app";
+import { Browser } from "@capacitor/browser";
 import type { User, Session } from "@supabase/supabase-js";
 
 interface AuthContextType {
@@ -55,6 +58,36 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // The Lovable OAuth broker (/~oauth/*) is only served on Lovable-hosted
     // origins. On any other host (custom deploy, Capacitor WebView) those paths
     // 404, so we go straight to Supabase's Google redirect flow instead.
+    if (Capacitor.isNativePlatform()) {
+      const callbackUrl = "com.iblix.app://auth/callback";
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: callbackUrl,
+          skipBrowserRedirect: true,
+          queryParams: { prompt: "select_account" },
+        },
+      });
+      if (error) throw error;
+      if (!data.url) throw new Error("Unable to start sign-in");
+
+      const listener = await App.addListener("appUrlOpen", async ({ url }) => {
+        if (!url.startsWith(callbackUrl)) return;
+        await Browser.close().catch(() => undefined);
+        listener.remove();
+
+        const parsed = new URL(url);
+        const hash = new URLSearchParams(parsed.hash.replace(/^#/, ""));
+        const accessToken = hash.get("access_token");
+        const refreshToken = hash.get("refresh_token");
+        if (!accessToken || !refreshToken) return;
+        await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+      });
+
+      await Browser.open({ url: data.url });
+      return;
+    }
+
     const host = window.location.hostname;
     const isLovableHost = host.endsWith(".lovable.app") || host === "localhost" || host === "127.0.0.1";
 

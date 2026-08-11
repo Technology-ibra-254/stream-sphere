@@ -1,6 +1,7 @@
 // PlexHD client service. All requests go through the Supabase edge function
 // `plexhd-proxy` so PLEXHD_API_KEY and PLEXHD_TOKEN never touch the browser.
 import { supabase } from "@/integrations/supabase/client";
+import { GENERIC_ERROR_MESSAGE, NETWORK_ERROR_MESSAGE } from "@/lib/user-error";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 const FN_URL = `${SUPABASE_URL}/functions/v1/plexhd-proxy`;
@@ -122,22 +123,20 @@ async function callJson<T>(action: string, params: Record<string, string | numbe
         clearTimeout(timeout),
       );
       if (res.ok) return (await res.json()) as T;
-      // 503 = upstream mirror is temporarily down; surface a friendly message.
-      const friendly =
-        res.status === 503 || res.status === 502
-          ? new Error("iBlix source currently unavailable. Try after some time.")
-          : new Error(`PlexHD ${action} failed: ${res.status}`);
+      const friendly = new Error(res.status >= 500 ? GENERIC_ERROR_MESSAGE : GENERIC_ERROR_MESSAGE);
       // Retry rate-limits and server errors, otherwise fail fast.
       if (res.status !== 429 && res.status < 500) throw friendly;
       lastErr = friendly;
     } catch (err) {
-      lastErr = err;
+      lastErr = err instanceof TypeError || (err instanceof DOMException && err.name === "AbortError")
+        ? new Error(NETWORK_ERROR_MESSAGE)
+        : err;
     }
     if (attempt < maxAttempts) {
       await new Promise((r) => setTimeout(r, 600 * attempt));
     }
   }
-  throw lastErr instanceof Error ? lastErr : new Error(`PlexHD ${action} failed`);
+  throw lastErr instanceof Error ? lastErr : new Error(GENERIC_ERROR_MESSAGE);
 }
 
 // In-memory + persistent localStorage caches (24h TTL) so revisiting a title

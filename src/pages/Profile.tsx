@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { userErrorMessage } from "@/lib/user-error";
 
 const GoogleIcon = () => (
   <svg viewBox="0 0 48 48" className="h-5 w-5">
@@ -127,7 +128,7 @@ const Profile = () => {
       try {
         await signInWithGoogle();
       } catch (e) {
-        sonner.error("Google sign-in failed. Please try again.");
+        sonner.error(userErrorMessage(e));
       } finally {
         setAuthLoading(false);
       }
