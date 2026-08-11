@@ -1,0 +1,40 @@
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "./types";
+import { supabase } from "./client";
+
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
+const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
+const PROJECT_ID = import.meta.env.VITE_SUPABASE_PROJECT_ID as string;
+
+/**
+ * The Google consent screen shows the host of the OAuth `redirect_uri`, which is
+ * normally `<project>.supabase.co`. On iblix.app we proxy `/auth/v1/*` to the
+ * backend (see vercel.json), so sign-in flows can be issued against our own
+ * origin and Google displays "iblix.app" instead.
+ *
+ * This client shares the SAME storage key as the generated client, so the
+ * session and the PKCE code verifier are visible to both.
+ */
+const AUTH_PROXY_HOSTS = ["iblix.app", "www.iblix.app"];
+
+export const isAuthProxyHost = () =>
+  typeof window !== "undefined" && AUTH_PROXY_HOSTS.includes(window.location.hostname);
+
+const storageKey = `sb-${PROJECT_ID}-auth-token`;
+
+const proxyClient = createClient<Database>(
+  typeof window !== "undefined" ? window.location.origin : SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY,
+  {
+    auth: {
+      storage: typeof window !== "undefined" ? window.localStorage : undefined,
+      storageKey,
+      persistSession: true,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  },
+);
+
+/** Client to use for issuing sign-in flows (redirect_uri host = current origin). */
+export const authClient = () => (isAuthProxyHost() ? proxyClient : supabase);
