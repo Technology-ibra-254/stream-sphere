@@ -47,8 +47,6 @@ export interface UpdateStatus {
 const MANIFEST_URL =
   "https://fxmzwtpwileapdwksutx.supabase.co/storage/v1/object/public/app-updates/version.json";
 
-const LAST_SKIPPED_KEY = "iblix_update_skipped_version";
-
 /** Returns `true` only when running inside the Capacitor Android shell. */
 export const canCheckForNativeUpdates = (): boolean => {
   return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
@@ -75,24 +73,6 @@ export const checkForUpdate = async (): Promise<UpdateStatus> => {
     currentVersionCode: current.versionCode,
     currentVersionName: current.versionName,
   };
-};
-
-/** Whether the user previously tapped "Skip this version". */
-export const isVersionSkipped = (versionCode: number): boolean => {
-  try {
-    const raw = localStorage.getItem(LAST_SKIPPED_KEY);
-    return raw ? Number(raw) === versionCode : false;
-  } catch {
-    return false;
-  }
-};
-
-export const skipVersion = (versionCode: number) => {
-  try {
-    localStorage.setItem(LAST_SKIPPED_KEY, String(versionCode));
-  } catch {
-    /* quota / private mode — accept skip loss */
-  }
 };
 
 /**
