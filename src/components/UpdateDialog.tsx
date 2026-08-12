@@ -21,7 +21,7 @@ interface Props {
 
 type Phase = "prompt" | "downloading" | "ready" | "error";
 
-const UpdateDialog = ({ forceOpen, initialManifest, onClose }: Props) => {
+const UpdateDialog = ({ forceOpen, initialManifest }: Props) => {
   const [manifest, setManifest] = useState<UpdateManifest | undefined>(initialManifest);
   const [open, setOpen] = useState(!!(forceOpen && initialManifest));
   const [phase, setPhase] = useState<Phase>("prompt");
