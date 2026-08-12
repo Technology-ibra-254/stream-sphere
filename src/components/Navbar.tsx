@@ -150,7 +150,7 @@ const Navbar = () => {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      navigate(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+      navigate(`/catalog-search?q=${encodeURIComponent(searchQuery.trim())}`);
       setSearchQuery("");
       inputRef.current?.blur();
     }

@@ -10,7 +10,7 @@ import {
   usePlexByGenreInfinite,
   usePlexRanking,
   usePlexTrending,
-  usePlexProvider,
+  usePlexProviderInfinite,
 } from "@/hooks/use-plexhd";
 import { getProvider } from "@/lib/providers";
 
@@ -47,7 +47,7 @@ const Browse = () => {
 
   const ranked = usePlexRanking(type === 2 ? "tv" : "movie");
   const trending = usePlexTrending();
-  const providerQ = usePlexProvider(provider?.titles, provider?.id ?? "none");
+  const providerQ = usePlexProviderInfinite(provider?.titles, provider?.id ?? "none");
   // Endless scroll feed — genre filter, or the whole type when no genre is set.
   const feed = usePlexByGenreInfinite(type, selectedGenre || "__all__");
 
@@ -65,8 +65,16 @@ const Browse = () => {
   }, [feed.data]);
 
   const rankedItems = ranked.data ?? [];
+  const providerItems = useMemo(() => {
+    const seen = new Set<string>();
+    return (providerQ.data?.pages ?? []).flatMap((page) => page.items ?? []).filter((item) => {
+      if (!item.detailPath || seen.has(item.detailPath)) return false;
+      seen.add(item.detailPath);
+      return true;
+    });
+  }, [providerQ.data]);
   const items = provider
-    ? providerQ.data
+    ? providerItems
     : isTrending
       ? trending.data
       : !showGenre && rankedItems.length > 0
@@ -80,21 +88,22 @@ const Browse = () => {
 
   // Infinite scroll sentinel — only active for the paged feed.
   const sentinelRef = useRef<HTMLDivElement>(null);
-  const canPage = !provider && !isTrending;
+  const canPage = !isTrending;
   useEffect(() => {
     const el = sentinelRef.current;
     if (!el || !canPage) return;
     const io = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting && feed.hasNextPage && !feed.isFetchingNextPage) {
-          void feed.fetchNextPage();
+        const pagedQuery = provider ? providerQ : feed;
+        if (entries[0]?.isIntersecting && pagedQuery.hasNextPage && !pagedQuery.isFetchingNextPage) {
+          void pagedQuery.fetchNextPage();
         }
       },
       { rootMargin: "600px" },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [canPage, feed.hasNextPage, feed.isFetchingNextPage, feed.fetchNextPage, feed]);
+  }, [canPage, provider, providerQ.hasNextPage, providerQ.isFetchingNextPage, providerQ.fetchNextPage, feed.hasNextPage, feed.isFetchingNextPage, feed.fetchNextPage]);
 
 
   const heading = provider
@@ -152,12 +161,12 @@ const Browse = () => {
         {canPage && (
           <>
             <div ref={sentinelRef} className="h-4 w-full" />
-            {feed.isFetchingNextPage && (
+            {(provider ? providerQ.isFetchingNextPage : feed.isFetchingNextPage) && (
               <div className="flex justify-center py-8">
                 <Loader2 className="h-6 w-6 animate-spin text-primary" />
               </div>
             )}
-            {!feed.hasNextPage && !isLoading && (items?.length ?? 0) > 0 && (
+            {!(provider ? providerQ.hasNextPage : feed.hasNextPage) && !isLoading && (items?.length ?? 0) > 0 && (
               <p className="py-8 text-center text-sm font-semibold text-muted-foreground">
                 You've reached the end
               </p>

@@ -60,21 +60,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // 404, so we go straight to Supabase's Google redirect flow instead.
     if (Capacitor.isNativePlatform()) {
       const callbackUrl = "com.iblix.app://auth/callback";
-      const { data, error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: callbackUrl,
-          skipBrowserRedirect: true,
-          queryParams: { prompt: "select_account" },
-        },
-      });
-      if (error) throw error;
-      if (!data.url) throw new Error("Unable to start sign-in");
-
-      const listener = await App.addListener("appUrlOpen", async ({ url }) => {
+      const webCallbackUrl = "https://www.iblix.app/auth/callback?native=1";
+      let listenerRemoved = false;
+      let listener: Awaited<ReturnType<typeof App.addListener>> | undefined;
+      listener = await App.addListener("appUrlOpen", async ({ url }) => {
         if (!url.startsWith(callbackUrl)) return;
         await Browser.close().catch(() => undefined);
-        void listener.remove();
+        if (!listenerRemoved) {
+          listenerRemoved = true;
+          void listener?.remove();
+        }
 
         const parsed = new URL(url);
         const code = parsed.searchParams.get("code");
@@ -86,13 +81,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const hash = new URLSearchParams(parsed.hash.replace(/^#/, ""));
         const accessToken = hash.get("access_token");
         const refreshToken = hash.get("refresh_token");
-        if (!accessToken || !refreshToken) return;
+        if (!accessToken || !refreshToken) throw new Error("Unable to complete sign-in");
         const { error: sessionError } = await supabase.auth.setSession({
           access_token: accessToken,
           refresh_token: refreshToken,
         });
         if (sessionError) throw sessionError;
       });
+
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: webCallbackUrl,
+          skipBrowserRedirect: true,
+          queryParams: { prompt: "select_account" },
+        },
+      });
+      if (error || !data.url) {
+        void listener.remove();
+        throw error ?? new Error("Unable to start sign-in");
+      }
 
       await Browser.open({ url: data.url });
       return;
