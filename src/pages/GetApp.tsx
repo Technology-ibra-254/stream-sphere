@@ -1,9 +1,6 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import {
-  ArrowLeft, Download, WifiOff, Zap, ShieldCheck, Smartphone, CheckCircle2,
-} from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { APK_SIZE_BYTES, downloadApk } from "@/lib/apk";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 const logoAsset = { url: "/iblix-app-logo.jpg" };
@@ -32,18 +29,16 @@ const GetApp = () => {
       </header>
 
       <main className="mx-auto max-w-lg px-5 pb-28 pt-8 text-center">
-        <motion.img
-          initial={{ scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
+        <img
           src={logoAsset.url}
           alt="iBlix Android app icon"
           onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
-          className="mx-auto h-24 w-24 rounded-2xl object-cover bg-black ring-1 ring-white/10 shadow-2xl shadow-primary/20"
+          className="mx-auto h-24 w-24 rounded-[3px] bg-black object-cover ring-1 ring-white/10"
         />
 
-        <p className="mt-5 text-[10px] font-black uppercase tracking-[0.35em] text-primary">iBlix Mobile</p>
-        <h2 className="mt-2 text-2xl font-black leading-tight">
-          Stream free. Download offline.
+        <p className="mt-5 text-xs font-black uppercase text-primary">iBlix for Android</p>
+        <h2 className="mt-2 text-3xl font-black leading-tight">
+          Your entertainment, ready to go.
         </h2>
         <p className="mt-3 text-sm font-semibold text-muted-foreground leading-relaxed">
           Movie and series downloads are available only in the Android app.
@@ -51,25 +46,22 @@ const GetApp = () => {
           streaming stays free in your browser.
         </p>
 
-        <div className="mt-6 grid grid-cols-2 gap-3 text-left">
-          <Feature icon={<WifiOff className="h-4 w-4" />} title="Offline downloads" desc="Watch with no data" />
-          <Feature icon={<Zap className="h-4 w-4" />} title="Faster playback" desc="Native video engine" />
-          <Feature icon={<ShieldCheck className="h-4 w-4" />} title="Safe install" desc="Official iBK Store" />
-          <Feature icon={<Smartphone className="h-4 w-4" />} title="Android 7+" desc={`${sizeMb} MB app`} />
+        <div className="mt-8 divide-y divide-border border-y border-border text-left">
+          <Feature title="Download and watch offline" desc="Save films and episodes for journeys and low-data moments." />
+          <Feature title="Built for Android" desc="Smooth full-screen playback on phones, tablets and TV." />
+          <Feature title="Official iBlix release" desc={`Securely available from the iBK Store · ${sizeMb} MB.`} />
         </div>
 
         <button
           onClick={start}
-          className="mt-7 w-full py-4 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-black text-sm inline-flex items-center justify-center gap-2 shadow-lg shadow-primary/30"
+          className="mt-8 w-full rounded-[3px] bg-primary py-4 text-sm font-black text-primary-foreground"
         >
-          <Download className="h-4 w-4" /> Get iBlix on the iBK Store
+          Get iBlix on the iBK Store
         </button>
 
         {started && (
-          <div className="mt-4 rounded-xl border border-border bg-card p-4 text-left">
-            <p className="inline-flex items-center gap-2 text-sm font-black text-foreground">
-              <CheckCircle2 className="h-4 w-4 text-primary" /> Store page opened
-            </p>
+          <div className="mt-4 border border-border bg-card p-4 text-left">
+            <p className="text-sm font-black text-foreground">Store page opened</p>
             <ol className="mt-2 space-y-1 text-xs font-semibold text-muted-foreground list-decimal list-inside">
               <li>Tap Download on the iBK Store page.</li>
               <li>Allow "Install unknown apps" if Android asks.</li>
@@ -93,11 +85,10 @@ const GetApp = () => {
   );
 };
 
-const Feature = ({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) => (
-  <div className="rounded-xl border border-border bg-card p-3">
-    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15 text-primary">{icon}</span>
-    <p className="mt-2 text-xs font-black text-foreground">{title}</p>
-    <p className="text-[11px] font-semibold text-muted-foreground">{desc}</p>
+const Feature = ({ title, desc }: { title: string; desc: string }) => (
+  <div className="py-4">
+    <p className="text-sm font-black text-foreground">{title}</p>
+    <p className="mt-1 text-xs font-semibold leading-relaxed text-muted-foreground">{desc}</p>
   </div>
 );
 

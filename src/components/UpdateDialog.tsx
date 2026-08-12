@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Download, X, RefreshCw, CheckCircle2 } from "lucide-react";
+import { RefreshCw, CheckCircle2 } from "lucide-react";
 import {
   canCheckForNativeUpdates,
   checkForUpdate,
   downloadApk,
   installApk,
-  isVersionSkipped,
-  skipVersion,
   type UpdateManifest,
 } from "@/services/app-updater";
 import { toast } from "sonner";
@@ -23,7 +21,7 @@ interface Props {
 
 type Phase = "prompt" | "downloading" | "ready" | "error";
 
-const UpdateDialog = ({ forceOpen, initialManifest, onClose }: Props) => {
+const UpdateDialog = ({ forceOpen, initialManifest }: Props) => {
   const [manifest, setManifest] = useState<UpdateManifest | undefined>(initialManifest);
   const [open, setOpen] = useState(!!(forceOpen && initialManifest));
   const [phase, setPhase] = useState<Phase>("prompt");
@@ -44,7 +42,6 @@ const UpdateDialog = ({ forceOpen, initialManifest, onClose }: Props) => {
       try {
         const status = await checkForUpdate();
         if (cancelled || !status.hasUpdate || !status.manifest) return;
-        if (!forceOpen && isVersionSkipped(status.manifest.versionCode)) return;
         setManifest(status.manifest);
         setOpen(true);
       } catch (err) {
@@ -56,11 +53,6 @@ const UpdateDialog = ({ forceOpen, initialManifest, onClose }: Props) => {
       cancelled = true;
     };
   }, [forceOpen, initialManifest]);
-
-  const close = () => {
-    setOpen(false);
-    onClose?.();
-  };
 
   const handleUpdate = async () => {
     if (!manifest) return;
@@ -80,16 +72,9 @@ const UpdateDialog = ({ forceOpen, initialManifest, onClose }: Props) => {
     }
   };
 
-  const handleSkip = () => {
-    if (manifest && !manifest.mandatory) skipVersion(manifest.versionCode);
-    close();
-  };
-
   if (!open || !manifest) return null;
 
   const percent = Math.round(progress * 100);
-  const mandatory = !!manifest.mandatory;
-
   return (
     <AnimatePresence>
       <motion.div
@@ -97,35 +82,23 @@ const UpdateDialog = ({ forceOpen, initialManifest, onClose }: Props) => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[100] bg-black/70 flex items-end sm:items-center justify-center p-4"
-        onClick={mandatory ? undefined : close}
+        className="fixed inset-0 z-[100] flex items-end justify-center bg-black/90 p-0 sm:items-center sm:p-4"
       >
         <motion.div
           initial={{ y: 60, opacity: 0, scale: 0.98 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}
           exit={{ y: 60, opacity: 0 }}
           transition={{ type: "spring", damping: 26, stiffness: 300 }}
-          className="page-surface w-full max-w-md bg-neutral-900/95 border border-white/10 rounded-[3px] shadow-2xl overflow-hidden"
+          className="page-surface w-full max-w-md overflow-hidden rounded-t-[3px] border border-white/10 bg-neutral-950 shadow-2xl sm:rounded-[3px]"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
           <div className="relative px-6 pt-6 pb-4">
-            {!mandatory && phase !== "downloading" && (
-              <button
-                onClick={close}
-                className="absolute top-4 right-4 h-8 w-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70"
-                aria-label="Close"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
             <div className="flex items-center gap-3">
-              <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shadow-lg shadow-primary/30">
-                <Download className="h-6 w-6 text-white" strokeWidth={2.4} />
-              </div>
+              <img src="/iblix-app-logo.jpg" alt="iBlix app" className="h-14 w-14 shrink-0 rounded-[3px] object-cover ring-1 ring-white/15" />
               <div>
                 <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-primary/80">
-                  Update Available
+                  Required Update
                 </p>
                 <h2 className="text-lg font-extrabold text-white tracking-tight">
                   iBlix v{manifest.versionName}
@@ -139,7 +112,7 @@ const UpdateDialog = ({ forceOpen, initialManifest, onClose }: Props) => {
             {phase === "prompt" && (
               <>
                 {manifest.notes && manifest.notes.length > 0 && (
-                  <div className="rounded-2xl bg-white/[0.03] border border-white/5 p-4 mb-4">
+                  <div className="mb-4 border-y border-white/10 py-4">
                     <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/40 mb-2">
                       What's new
                     </p>
@@ -153,8 +126,7 @@ const UpdateDialog = ({ forceOpen, initialManifest, onClose }: Props) => {
                   </div>
                 )}
                 <p className="text-xs text-white/50 mb-4">
-                  Downloads directly from iBlix. You may need to allow "Install unknown apps"
-                  the first time.
+                  Update iBlix to keep streaming. Keep this screen open until the download completes.
                 </p>
               </>
             )}
@@ -169,9 +141,9 @@ const UpdateDialog = ({ forceOpen, initialManifest, onClose }: Props) => {
                     {percent}%
                   </span>
                 </div>
-                <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
+                <div className="h-1.5 w-full overflow-hidden bg-white/10">
                   <div
-                    className="h-full bg-gradient-to-r from-primary to-primary/70 transition-all duration-200"
+                    className="h-full bg-primary transition-all duration-200"
                     style={{ width: `${percent}%` }}
                   />
                 </div>
@@ -205,24 +177,16 @@ const UpdateDialog = ({ forceOpen, initialManifest, onClose }: Props) => {
               <>
                 <button
                   onClick={handleUpdate}
-                  className="w-full py-3.5 rounded-2xl bg-primary text-white font-bold text-[15px] shadow-lg shadow-primary/25 active:scale-[0.98] transition"
+                  className="w-full rounded-[3px] bg-primary py-3.5 text-[15px] font-bold text-white"
                 >
                   Update now
                 </button>
-                {!mandatory && (
-                  <button
-                    onClick={handleSkip}
-                    className="w-full py-3 rounded-2xl bg-white/[0.04] text-white/70 font-semibold text-sm hover:bg-white/10"
-                  >
-                    Skip this version
-                  </button>
-                )}
               </>
             )}
             {phase === "ready" && (
               <button
                 onClick={() => apkPath && installApk(apkPath)}
-                className="w-full py-3.5 rounded-2xl bg-primary text-white font-bold text-[15px] shadow-lg shadow-primary/25 active:scale-[0.98] transition"
+                className="w-full rounded-[3px] bg-primary py-3.5 text-[15px] font-bold text-white"
               >
                 Install now
               </button>
@@ -230,7 +194,7 @@ const UpdateDialog = ({ forceOpen, initialManifest, onClose }: Props) => {
             {phase === "error" && (
               <button
                 onClick={handleUpdate}
-                className="w-full py-3.5 rounded-2xl bg-primary text-white font-bold text-[15px] flex items-center justify-center gap-2"
+                className="flex w-full items-center justify-center gap-2 rounded-[3px] bg-primary py-3.5 text-[15px] font-bold text-white"
               >
                 <RefreshCw className="h-4 w-4" /> Try again
               </button>

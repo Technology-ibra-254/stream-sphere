@@ -147,3 +147,23 @@ export const usePlexProvider = (titles: string[] | undefined, key: string) =>
     staleTime: stale,
     enabled: !!titles?.length,
   });
+
+/** Endless provider feed assembled from paged searches for its signature catalogue. */
+export const usePlexProviderInfinite = (titles: string[] | undefined, key: string) =>
+  useInfiniteQuery({
+    queryKey: ["plex-provider-inf", key],
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
+      const responses = await Promise.all(
+        (titles ?? []).map((title) => plexhd.search(title, pageParam).catch(() => ({ items: [], pager: undefined }))),
+      );
+      return {
+        items: responses.flatMap((response) => response.items ?? []),
+        hasMore: responses.some((response) => response.pager?.hasMore),
+        nextPage: Number(pageParam) + 1,
+      };
+    },
+    getNextPageParam: (last) => last.hasMore ? last.nextPage : undefined,
+    staleTime: stale,
+    enabled: !!titles?.length,
+  });
