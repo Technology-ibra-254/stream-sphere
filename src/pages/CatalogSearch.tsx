@@ -5,7 +5,12 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import BottomNav from "@/components/BottomNav";
 import PlexCard from "@/components/PlexCard";
 import { Skeleton } from "@/components/ui/skeleton";
-import { plexhd, type PlexHDSearchItem } from "@/services/plexhd";
+import { plexhd, type PlexHDPager, type PlexHDSearchItem } from "@/services/plexhd";
+
+interface SearchPage {
+  items: PlexHDSearchItem[];
+  pager?: PlexHDPager;
+}
 
 const CatalogSearch = () => {
   const navigate = useNavigate();
@@ -14,12 +19,12 @@ const CatalogSearch = () => {
   const [input, setInput] = useState(query);
   const sentinelRef = useRef<HTMLDivElement>(null);
 
-  const results = useInfiniteQuery({
+  const results = useInfiniteQuery<SearchPage, Error, { pages: SearchPage[]; pageParams: number[] }, string[], number>({
     queryKey: ["catalog-search", query],
     enabled: query.length >= 2,
     initialPageParam: 1,
     queryFn: ({ pageParam }) => plexhd.search(query, pageParam),
-    getNextPageParam: (last) => last.pager?.hasMore ? last.pager.nextPage ?? undefined : undefined,
+    getNextPageParam: (last) => last.pager?.hasMore ? Number(last.pager.nextPage) || undefined : undefined,
     staleTime: 10 * 60 * 1000,
   });
 
