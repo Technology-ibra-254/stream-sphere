@@ -1,5 +1,12 @@
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import { plexhd, type PlexHDSearchItem, type PlexHDPager } from "@/services/plexhd";
+import {
+  dedupePages,
+  itemKey,
+  CATALOG_STALE_MS,
+  CATALOG_GC_MS,
+  type ProviderCursor,
+} from "@/lib/plex-paging";
 
 /**
  * PlexHD-native listing hooks. Every item returned by these endpoints has a
@@ -8,7 +15,8 @@ import { plexhd, type PlexHDSearchItem, type PlexHDPager } from "@/services/plex
 
 export type PlexItem = PlexHDSearchItem;
 
-const stale = 10 * 60 * 1000;
+const stale = CATALOG_STALE_MS;
+
 
 export const usePlexDetails = (subjectId: string | undefined) =>
   useQuery({
