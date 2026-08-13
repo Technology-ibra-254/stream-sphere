@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams, useSearchParams } from "react-rout
 import { ArrowLeft, Plus, Check, Star, ChevronDown, Play, Subtitles, Download as DownloadIcon, Info, ListVideo, Loader2, ThumbsUp, Volume2 } from "lucide-react";
 import TitleSocial from "@/components/TitleSocial";
 import Navbar from "@/components/Navbar";
+import SeasonEpisodes from "@/components/SeasonEpisodes";
 import BottomNav from "@/components/BottomNav";
 import VideoPlayer from "@/components/VideoPlayer";
 import PlexCard from "@/components/PlexCard";
@@ -287,10 +288,23 @@ const PlexWatch = ({ mediaType }: Props) => {
           trailerUrl={trailerUrl}
           playToken={playToken}
           onPlaybackState={setPlayback}
-          seasons={mediaType === "tv" ? seasons.map((s) => s.se) : undefined}
-          onSelectSeason={(s) => openEpisode(s, 1)}
         />
       </div>
+
+      {mediaType === "tv" && seasons.length > 0 && (
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-5">
+          <SeasonEpisodes
+            detailPath={detailPath}
+            tmdbId={tmdbLikeId}
+            title={title}
+            posterUrl={item?.imageUrl}
+            seasons={seasons}
+            currentSeason={season}
+            currentEpisode={episode}
+            onSelectEpisode={openEpisode}
+          />
+        </div>
+      )}
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 pb-24">
         <button
@@ -411,9 +425,6 @@ const PlexWatch = ({ mediaType }: Props) => {
 
         {/* Tabs — Netflix-style row: Episodes (TV only) · Subtitles · Details */}
         <div ref={tabsRef} className="flex items-center gap-1 sm:gap-2 border-b border-border/60 mb-6 overflow-x-auto">
-          {mediaType === "tv" && (
-            <TabButton active={tab === "episodes"} onClick={() => setTab("episodes")} icon={<ListVideo className="h-4 w-4" />} label="Episodes" />
-          )}
           <TabButton active={tab === "subtitles"} onClick={() => setTab("subtitles")} icon={<Subtitles className="h-4 w-4" />} label={`Subtitles${captions.length ? ` (${captions.length})` : ""}`} />
           <TabButton active={tab === "downloads"} onClick={() => setTab("downloads")} icon={<DownloadIcon className="h-4 w-4" />} label="Download" accent />
           <TabButton active={tab === "details"} onClick={() => setTab("details")} icon={<Info className="h-4 w-4" />} label="Details" />
@@ -478,52 +489,6 @@ const PlexWatch = ({ mediaType }: Props) => {
                   No subtitles available for this title yet.
                 </p>
               )}
-            </div>
-          </section>
-        )}
-
-        {/* TV: next episodes — gated to the Episodes tab */}
-        {tab === "episodes" && mediaType === "tv" && epCount > 0 && (
-          <section className="mb-10">
-            <h3 className="text-lg sm:text-xl font-black text-foreground mb-4 tracking-tight">
-              Season {activeSeason?.se ?? season} · Episodes
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {Array.from({ length: epCount }).map((_, i) => {
-                const e = i + 1;
-                const isCurrent = e === episode;
-                return (
-                  <button
-                    key={e}
-                    onClick={() => openEpisode(activeSeason?.se ?? season, e)}
-                    className={`group flex items-center gap-4 rounded-lg text-left p-3 transition border ${
-                      isCurrent
-                        ? "bg-primary/15 border-primary/50"
-                        : "bg-secondary/60 hover:bg-secondary border-transparent hover:border-primary/40"
-                    }`}
-                  >
-                    <div className="relative flex-shrink-0 w-28 aspect-video rounded-lg overflow-hidden bg-background/50 flex items-center justify-center">
-                      {item?.imageUrl && (
-                        <img src={item.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                      <Play className="relative h-6 w-6 text-foreground fill-foreground" />
-                      <span className="absolute bottom-1 left-1 text-[10px] font-black text-foreground bg-black/60 rounded px-1.5">
-                        S{activeSeason?.se ?? season}·E{e}
-                      </span>
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-extrabold text-foreground truncate">
-                        Episode {e} {isCurrent && <span className="text-primary text-[10px] ml-1">NOW PLAYING</span>}
-                      </p>
-                      <p className="text-xs text-muted-foreground truncate">
-                        {title} · Season {activeSeason?.se ?? season}
-                      </p>
-                    </div>
-                    {!isCurrent && <ChevronDown className="h-4 w-4 -rotate-90 text-muted-foreground group-hover:text-foreground" />}
-                  </button>
-                );
-              })}
             </div>
           </section>
         )}
