@@ -219,26 +219,27 @@ html.perf-mode *::after {
 
 /* Loading indicators must always animate, even in perf mode — a frozen
    spinner reads as a hung app. */
-html.perf-mode .animate-spin,
-html.perf-mode .animate-spin *,
-html.perf-mode [class*="animate-spin"],
-html.perf-mode .animate-pulse,
-html.perf-mode .shimmer::after,
-html.perf-mode .allow-anim,
-html.perf-mode .allow-anim * {
-  animation-duration: revert !important;
-  animation-name: revert !important;
-  animation-iteration-count: infinite !important;
-  animation-timing-function: revert !important;
-}
-
-html.perf-mode svg.animate-spin {
-  animation: spin 0.9s linear infinite !important;
-}
-
-@keyframes spin {
+@keyframes iblix-spin {
   to { transform: rotate(360deg); }
 }
+@keyframes iblix-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+html.perf-mode .animate-spin,
+html.perf-mode [class*="animate-spin"] {
+  animation: iblix-spin 0.9s linear infinite !important;
+}
+
+html.perf-mode .animate-pulse {
+  animation: iblix-pulse 1.6s ease-in-out infinite !important;
+}
+
+html.perf-mode .shimmer::after {
+  animation: shimmer-sweep 1.5s infinite !important;
+}
+
 
 
 /* Heavy compositing effects are the main source of TV/WebView jank */
