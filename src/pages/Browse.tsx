@@ -52,28 +52,12 @@ const Browse = () => {
   // Endless scroll feed — genre filter, or the whole type when no genre is set.
   const feed = usePlexByGenreInfinite(type, selectedGenre || "__all__");
 
-  const feedItems = useMemo(() => {
-    const seen = new Set<string>();
-    const out: NonNullable<typeof trending.data> = [];
-    for (const page of feed.data?.pages ?? []) {
-      for (const it of page.items ?? []) {
-        if (!it?.detailPath || seen.has(it.detailPath)) continue;
-        seen.add(it.detailPath);
-        out.push(it);
-      }
-    }
-    return out;
-  }, [feed.data]);
+  // Both feeds are already flattened + deduped inside the query cache.
+  const feedItems = feed.data?.items ?? dedupePages(feed.data?.pages);
 
   const rankedItems = ranked.data ?? [];
-  const providerItems = useMemo(() => {
-    const seen = new Set<string>();
-    return (providerQ.data?.pages ?? []).flatMap((page) => page.items ?? []).filter((item) => {
-      if (!item.detailPath || seen.has(item.detailPath)) return false;
-      seen.add(item.detailPath);
-      return true;
-    });
-  }, [providerQ.data]);
+  const providerItems = providerQ.data?.items ?? dedupePages(providerQ.data?.pages);
+
   const items = provider
     ? providerItems
     : isTrending
