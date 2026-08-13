@@ -209,11 +209,37 @@ html.perf-mode *::after {
   animation: none !important;
   animation-duration: 0s !important;
   animation-delay: 0s !important;
-  transition: none !important;
-  transition-duration: 0s !important;
+  /* Keep short, cheap transitions so the app still feels alive on Android
+     without the long durations that caused jank. */
+  transition-duration: 140ms !important;
   transition-delay: 0s !important;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
   will-change: auto !important;
 }
+
+/* Loading indicators must always animate, even in perf mode — a frozen
+   spinner reads as a hung app. */
+html.perf-mode .animate-spin,
+html.perf-mode .animate-spin *,
+html.perf-mode [class*="animate-spin"],
+html.perf-mode .animate-pulse,
+html.perf-mode .shimmer::after,
+html.perf-mode .allow-anim,
+html.perf-mode .allow-anim * {
+  animation-duration: revert !important;
+  animation-name: revert !important;
+  animation-iteration-count: infinite !important;
+  animation-timing-function: revert !important;
+}
+
+html.perf-mode svg.animate-spin {
+  animation: spin 0.9s linear infinite !important;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 
 /* Heavy compositing effects are the main source of TV/WebView jank */
 html.perf-mode .backdrop-blur-sm,
