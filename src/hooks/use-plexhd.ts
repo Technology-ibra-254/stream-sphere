@@ -81,7 +81,24 @@ export const usePlexByCountry = (
     enabled: !!country,
   });
 
+/**
+ * Next-page cursor for the `filter` endpoint. Guards against upstream pagers
+ * that echo the current page (which would replay the same items) or claim more
+ * pages while returning nothing (which would stall the feed).
+ */
+const nextFilterPage = (
+  last: { items?: PlexHDSearchItem[]; pager?: PlexHDPager },
+  lastParam: number | string,
+): number | string | undefined => {
+  if (!last?.pager?.hasMore) return undefined;
+  if (!last.items?.length) return undefined;
+  const next = last.pager.nextPage ?? Number(lastParam) + 1;
+  if (String(next) === String(lastParam)) return undefined;
+  return next;
+};
+
 /** Infinite (endless-scroll) version of the genre filter. "__all__" = no genre. */
+
 export const usePlexByGenreInfinite = (type: 1 | 2, genre: string) =>
   useInfiniteQuery({
     queryKey: ["plex-genre-inf", type, genre],
