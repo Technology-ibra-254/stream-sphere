@@ -1,3 +1,4 @@
+import { dedupePages } from "@/lib/plex-paging";
 import { useState, useEffect, useRef, useMemo, type ReactNode } from "react";
 import {
   Flame, Crown, MonitorPlay, Globe2, Layers, Shuffle, Star,
@@ -67,9 +68,12 @@ const Index = () => {
   const fromKorea = usePlexByCountryInfinite(2, "Korea");
   const fromNigeria = usePlexByCountryInfinite(1, "Nigeria");
 
-  // Flatten `useInfiniteQuery` pages into a single array of items.
-  const flat = (q: { data?: { pages?: { items?: PlexItem[] }[] } }): PlexItem[] =>
-    q.data?.pages?.flatMap((p) => p.items ?? []) ?? [];
+  // Deduped, order-stable list produced by the query's `select`. Falls back to
+  // a local flatten+dedupe for any query that doesn't provide it.
+  const flat = (q: {
+    data?: { items?: PlexItem[]; pages?: { items?: PlexItem[] }[] };
+  }): PlexItem[] => q.data?.items ?? dedupePages(q.data?.pages);
+
 
   // Build a diversified "Mixed Picks" pool by interleaving across genres so no
   // single genre (e.g. Romance) dominates the visible cards.
