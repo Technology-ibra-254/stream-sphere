@@ -186,22 +186,53 @@ export const usePlexProvider = (titles: string[] | undefined, key: string) =>
     enabled: !!titles?.length,
   });
 
-/** Endless provider feed assembled from paged searches for its signature catalogue. */
+/**
+ * Endless network/brand feed assembled from paged searches over the network's
+ * signature catalogue.
+ *
+ * The cursor carries the page number *and* the subset of source titles that
+ * still have results upstream. Exhausted titles are dropped from later pages,
+ * so we never re-request their first page (repeats) and never stop the whole
+ * feed just because one title ran out (skips).
+ */
 export const usePlexProviderInfinite = (titles: string[] | undefined, key: string) =>
   useInfiniteQuery({
     queryKey: ["plex-provider-inf", key],
-    initialPageParam: 1,
+    initialPageParam: { page: 1, titles: titles ?? [] } as ProviderCursor,
     queryFn: async ({ pageParam }) => {
+      const sources = pageParam.titles.length ? pageParam.titles : (titles ?? []);
       const responses = await Promise.all(
-        (titles ?? []).map((title) => plexhd.search(title, pageParam).catch(() => ({ items: [], pager: undefined }))),
+        sources.map((title) =>
+          plexhd
+            .search(title, pageParam.page)
+            .then((r) => ({ title, items: r.items ?? [], hasMore: !!r.pager?.hasMore }))
+            .catch(() => ({ title, items: [] as PlexHDSearchItem[], hasMore: false })),
+        ),
       );
+
+      // Interleave sources round-robin so the grid stays varied instead of
+      // showing one title's whole catalogue before the next.
+      const items: PlexHDSearchItem[] = [];
+      const depth = Math.max(0, ...responses.map((r) => r.items.length));
+      for (let i = 0; i < depth; i++) {
+        for (const r of responses) {
+          const it = r.items[i];
+          if (it && itemKey(it)) items.push(it);
+        }
+      }
+
       return {
-        items: responses.flatMap((response) => response.items ?? []),
-        hasMore: responses.some((response) => response.pager?.hasMore),
-        nextPage: Number(pageParam) + 1,
+        items,
+        page: pageParam.page,
+        // Keep paging only the titles that actually returned a full-looking page.
+        nextTitles: responses.filter((r) => r.hasMore && r.items.length > 0).map((r) => r.title),
       };
     },
-    getNextPageParam: (last) => last.hasMore ? last.nextPage : undefined,
+    getNextPageParam: (last): ProviderCursor | undefined =>
+      last.nextTitles.length ? { page: last.page + 1, titles: last.nextTitles } : undefined,
+    select: (data) => ({ ...data, items: dedupePages(data.pages) }),
     staleTime: stale,
+    gcTime: CATALOG_GC_MS,
     enabled: !!titles?.length,
   });
+
