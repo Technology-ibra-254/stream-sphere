@@ -4,8 +4,8 @@ import { plexhd } from "@/services/plexhd";
 import type { PlexHDSeason } from "@/services/plexhd";
 import { downloadsManager } from "@/hooks/use-downloads";
 import { useDownloadPermission } from "@/hooks/use-download-permission";
-import PremiumLockedDialog from "@/components/PremiumLockedDialog";
-import AppRequiredDialog from "@/components/AppRequiredDialog";
+import { PremiumLockedDialog } from "@/components/PremiumLockedDialog";
+import { AppRequiredDialog } from "@/components/AppRequiredDialog";
 import { userErrorMessage } from "@/lib/user-error";
 import { toast } from "sonner";
 
