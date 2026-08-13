@@ -52,9 +52,6 @@ interface VideoPlayerProps {
   playToken?: number;
   /** Reports live playback state so the page can show Play / Resume and progress. */
   onPlaybackState?: (s: { playing: boolean; currentTime: number; duration: number }) => void;
-  /** Available season numbers for the current show (TV only). Enables the in-player season picker. */
-
-  /** Called when the user picks a season from the in-player picker. */
 }
 
 
