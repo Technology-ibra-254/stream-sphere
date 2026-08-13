@@ -1016,26 +1016,8 @@ const VideoPlayer = ({
         />
       )}
 
-      {/* Top controls — Season picker (left, TV only) and Lock (right) */}
-      {type === "tv" && seasons && seasons.length > 0 && onSelectSeason && (
-        <div
-          data-player-chrome
-          className={`absolute left-2 top-2 z-50 flex gap-2 transition-opacity duration-300 ${
-            controlsVisible && !locked ? "opacity-100" : "opacity-0 pointer-events-none"
-          }`}
-        >
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); setMenuOpen((m) => (m === "season" ? null : "season")); revealControls(); }}
-            className={PILL}
-            aria-label="Select season"
-          >
-            <ListVideo className="h-4 w-4" />
-            <span className="text-xs font-bold">Season {season || seasons[0]}</span>
-            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${menuOpen === "season" ? "rotate-180" : ""}`} />
-          </button>
-        </div>
-      )}
+      {/* Top controls — Lock (right). Seasons live below the player. */}
+
 
       <div
         data-player-chrome
