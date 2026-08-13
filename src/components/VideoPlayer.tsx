@@ -4,7 +4,7 @@ import { nativePipSupported, enterNativePip, exitNativePip, watchNativePip } fro
 import { getOfflineMovie, resolveOfflineSrc } from "@/services/offline";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
-import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, ListVideo, Loader2 } from "lucide-react";
+import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, Loader2 } from "lucide-react";
 
 const SPEEDS = [0.5, 1, 1.25, 1.5, 2];
 const INTRO_SKIP_SECONDS = 85;
@@ -53,10 +53,8 @@ interface VideoPlayerProps {
   /** Reports live playback state so the page can show Play / Resume and progress. */
   onPlaybackState?: (s: { playing: boolean; currentTime: number; duration: number }) => void;
   /** Available season numbers for the current show (TV only). Enables the in-player season picker. */
-  seasons?: number[];
 
   /** Called when the user picks a season from the in-player picker. */
-  onSelectSeason?: (season: number) => void;
 }
 
 
@@ -74,7 +72,6 @@ const VideoPlayer = ({
   selectedCaptionUrl,
   nextEpisode, onPlayNext,
   trailerUrl, playToken = 0, onPlaybackState,
-  seasons, onSelectSeason,
 
 }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -113,7 +110,7 @@ const VideoPlayer = ({
 
 
   const [locked, setLocked] = useState(false);
-  const [menuOpen, setMenuOpen] = useState<null | "quality" | "subtitle" | "season">(null);
+  const [menuOpen, setMenuOpen] = useState<null | "quality" | "subtitle">(null);
   const [autoRotated, setAutoRotated] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   const hideTimerRef = useRef<number | null>(null);
