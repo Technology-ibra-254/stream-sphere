@@ -213,22 +213,36 @@ export const plexhd = {
 
     // Signed-in users get temporary signed URLs minted by the authenticated
     // endpoint (API key injected server-side). Fall back to the proxy action.
+    // The call is time-boxed and retried once so a cold edge function can't
+    // leave the player spinning indefinitely.
     const { data: { session } } = await supabase.auth.getSession();
     if (session?.access_token) {
-      try {
-        const res = await fetch(`${SUPABASE_URL}/functions/v1/plexhd-stream-url`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-              import.meta.env.VITE_SUPABASE_ANON_KEY) as string,
-            Authorization: `Bearer ${session.access_token}`,
-          },
-          body: JSON.stringify({ detailPath, sea, eps }),
-        });
-        if (res.ok) return normalizeVidSource(await res.json());
-      } catch { /* fall through to proxy */ }
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12_000);
+        try {
+          const res = await fetch(`${SUPABASE_URL}/functions/v1/plexhd-stream-url`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+                import.meta.env.VITE_SUPABASE_ANON_KEY) as string,
+              Authorization: `Bearer ${session.access_token}`,
+            },
+            body: JSON.stringify({ detailPath, sea, eps }),
+            signal: controller.signal,
+          });
+          if (res.ok) {
+            const json = normalizeVidSource(await res.json());
+            if (json.stream?.length) return json;
+            break; // empty payload — let the proxy try instead
+          }
+          if (res.status < 500 && res.status !== 429) break;
+        } catch { /* timeout / network — retry then fall through */ }
+        finally { clearTimeout(timer); }
+      }
     }
+
 
     const res = normalizeVidSource(await callJson<PlexHDVidSource>("vid-source", {
       detailPath,

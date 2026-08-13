@@ -4,7 +4,7 @@ import { nativePipSupported, enterNativePip, exitNativePip, watchNativePip } fro
 import { getOfflineMovie, resolveOfflineSrc } from "@/services/offline";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
-import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, ListVideo, Loader2 } from "lucide-react";
+import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, Loader2 } from "lucide-react";
 
 const SPEEDS = [0.5, 1, 1.25, 1.5, 2];
 const INTRO_SKIP_SECONDS = 85;
@@ -52,11 +52,6 @@ interface VideoPlayerProps {
   playToken?: number;
   /** Reports live playback state so the page can show Play / Resume and progress. */
   onPlaybackState?: (s: { playing: boolean; currentTime: number; duration: number }) => void;
-  /** Available season numbers for the current show (TV only). Enables the in-player season picker. */
-  seasons?: number[];
-
-  /** Called when the user picks a season from the in-player picker. */
-  onSelectSeason?: (season: number) => void;
 }
 
 
@@ -74,7 +69,6 @@ const VideoPlayer = ({
   selectedCaptionUrl,
   nextEpisode, onPlayNext,
   trailerUrl, playToken = 0, onPlaybackState,
-  seasons, onSelectSeason,
 
 }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -113,7 +107,7 @@ const VideoPlayer = ({
 
 
   const [locked, setLocked] = useState(false);
-  const [menuOpen, setMenuOpen] = useState<null | "quality" | "subtitle" | "season">(null);
+  const [menuOpen, setMenuOpen] = useState<null | "quality" | "subtitle">(null);
   const [autoRotated, setAutoRotated] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   const hideTimerRef = useRef<number | null>(null);
@@ -411,6 +405,53 @@ const VideoPlayer = ({
   }, [title, year, type, season, episode, originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved]);
 
   useEffect(() => { void loadSources(); }, [loadSources]);
+
+  // ---- Stability watchdogs --------------------------------------------------
+  // Signed stream URLs occasionally resolve but never start (expired mirror,
+  // cold edge function). Instead of spinning forever, re-sign and retry, then
+  // fall back to the next quality before finally surfacing an error.
+  const loadWatchdogAttemptsRef = useRef(0);
+  useEffect(() => {
+    loadWatchdogAttemptsRef.current = 0;
+  }, [plexDetailPath, tmdbId, season, episode]);
+
+  useEffect(() => {
+    if (status !== "loading" || isOfflineMovie) return;
+    const t = window.setTimeout(() => {
+      if (loadWatchdogAttemptsRef.current >= 2) {
+        setStatus("error");
+        setErrorMsg(GENERIC_ERROR_MESSAGE);
+        return;
+      }
+      loadWatchdogAttemptsRef.current += 1;
+      const active = activeOnlineSourceRef.current;
+      if (active) plexhd.clearVidSource(active.detailPath, active.season, active.episode);
+      void loadSources({ forceRefresh: true });
+    }, 20000);
+    return () => window.clearTimeout(t);
+  }, [status, isOfflineMovie, loadSources, streams]);
+
+  // Long mid-playback stalls: try the next quality (different mirror), then re-sign.
+  useEffect(() => {
+    if (!buffering || isOfflineMovie) return;
+    const t = window.setTimeout(() => {
+      const v = videoRef.current;
+      if (!v || !v.paused) {
+        if (qualityIdx < streams.length - 1) {
+          setQualityIdx((i) => i + 1);
+          return;
+        }
+        const active = activeOnlineSourceRef.current;
+        if (active && loadWatchdogAttemptsRef.current < 2) {
+          loadWatchdogAttemptsRef.current += 1;
+          plexhd.clearVidSource(active.detailPath, active.season, active.episode);
+          void loadSources({ forceRefresh: true });
+        }
+      }
+    }, 25000);
+    return () => window.clearTimeout(t);
+  }, [buffering, isOfflineMovie, qualityIdx, streams.length, loadSources]);
+
 
   // Release any active blob URL on unmount.
   useEffect(() => {
@@ -969,26 +1010,8 @@ const VideoPlayer = ({
         />
       )}
 
-      {/* Top controls — Season picker (left, TV only) and Lock (right) */}
-      {type === "tv" && seasons && seasons.length > 0 && onSelectSeason && (
-        <div
-          data-player-chrome
-          className={`absolute left-2 top-2 z-50 flex gap-2 transition-opacity duration-300 ${
-            controlsVisible && !locked ? "opacity-100" : "opacity-0 pointer-events-none"
-          }`}
-        >
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); setMenuOpen((m) => (m === "season" ? null : "season")); revealControls(); }}
-            className={PILL}
-            aria-label="Select season"
-          >
-            <ListVideo className="h-4 w-4" />
-            <span className="text-xs font-bold">Season {season || seasons[0]}</span>
-            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${menuOpen === "season" ? "rotate-180" : ""}`} />
-          </button>
-        </div>
-      )}
+      {/* Top controls — Lock (right). Seasons live below the player. */}
+
 
       <div
         data-player-chrome
@@ -1008,31 +1031,8 @@ const VideoPlayer = ({
 
       </div>
 
-      {/* Season picker dropdown */}
-      <AnimatePresence>
-        {menuOpen === "season" && !locked && seasons && onSelectSeason && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
-            className="absolute top-12 left-2 z-50 bg-card border border-border rounded-lg shadow-xl overflow-hidden min-w-[160px] max-h-[60%] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="p-1">
-              <p className="text-[10px] text-muted-foreground px-2 py-1 uppercase tracking-wider font-bold">Seasons</p>
-              {seasons.map((s) => (
-                <button
-                  key={s}
-                  onClick={() => { onSelectSeason(s); setMenuOpen(null); }}
-                  className={`w-full text-left text-sm px-3 py-2 rounded-lg transition-colors ${
-                    s === season ? "bg-primary/20 text-primary font-bold" : "text-foreground hover:bg-accent"
-                  }`}
-                >
-                  Season {s}
-                </button>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+
+
 
       <AnimatePresence>
         {menuOpen && !locked && (

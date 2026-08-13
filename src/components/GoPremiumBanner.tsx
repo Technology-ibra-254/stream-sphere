@@ -1,45 +1,120 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Crown, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useSubscription } from "@/hooks/use-subscription";
+import slide1 from "@/assets/premium-slide-1.jpg";
+import slide2 from "@/assets/premium-slide-2.jpg";
+import slide3 from "@/assets/premium-slide-3.jpg";
+import slide4 from "@/assets/premium-slide-4.jpg";
+
+const SLIDES = [
+  {
+    img: slide1,
+    kicker: "Go Premium",
+    title: "Download to your device gallery",
+    sub: "Save titles and watch offline anytime, anywhere.",
+  },
+  {
+    img: slide2,
+    kicker: "Best quality",
+    title: "Stream in crisp Full HD & 4K",
+    sub: "Pick any available quality, no throttling.",
+  },
+  {
+    img: slide3,
+    kicker: "No interruptions",
+    title: "Ad-free from start to credits",
+    sub: "Pure cinema — nothing between you and the story.",
+  },
+  {
+    img: slide4,
+    kicker: "Everywhere",
+    title: "Phone, tablet and TV — one plan",
+    sub: "Continue watching across all your devices.",
+  },
+];
+
+const INTERVAL = 4500;
 
 /**
- * Home banner promoting Premium. Hidden for users who are already active.
- * Matches the reference design: dark card, glowing crown, red CTA.
+ * Home banner promoting Premium: an auto-advancing carousel of benefit slides
+ * that slides right-to-left. Hidden for users who are already active.
  */
 const GoPremiumBanner = () => {
   const { active, loading } = useSubscription();
+  const [index, setIndex] = useState(0);
+  const timer = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (active || loading) return;
+    timer.current = window.setInterval(
+      () => setIndex((i) => (i + 1) % SLIDES.length),
+      INTERVAL,
+    );
+    return () => {
+      if (timer.current) window.clearInterval(timer.current);
+    };
+  }, [active, loading]);
+
   if (loading || active) return null;
 
   return (
     <div className="px-4 sm:px-6 max-w-7xl mx-auto pt-4">
       <Link
         to="/premium"
-        className="keep-dark relative flex items-center gap-3 sm:gap-4 rounded-2xl p-3 sm:p-4 bg-gradient-to-br from-black/80 via-black/70 to-black/60 ring-1 ring-primary/40 overflow-hidden group"
+        className="keep-dark group relative block overflow-hidden rounded-[3px] ring-1 ring-primary/40 bg-black"
+        aria-label="Go Premium"
       >
-
-        {/* Crown badge */}
-        <span className="relative flex-shrink-0 h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-primary flex items-center justify-center">
-          <Crown className="h-6 w-6 sm:h-7 sm:w-7 text-white fill-white/90" strokeWidth={2} />
-        </span>
-
-        {/* Copy */}
-        <div className="relative flex-1 min-w-0">
-          <p className="text-[11px] sm:text-xs font-black uppercase tracking-[0.14em] text-gradient-primary">
-            Go Premium
-          </p>
-          <p className="mt-0.5 text-sm sm:text-base font-extrabold text-white leading-tight line-clamp-1">
-            Download everything to your device gallery
-          </p>
-          <p className="text-[11px] sm:text-xs font-bold text-white/60 leading-snug line-clamp-1">
-            Watch offline anytime, anywhere.
-          </p>
+        <div
+          className="flex w-full"
+          style={{
+            transform: `translateX(-${index * 100}%)`,
+            transition: "transform 600ms cubic-bezier(0.4,0,0.2,1)",
+          }}
+        >
+          {SLIDES.map((s) => (
+            <div key={s.title} className="relative w-full shrink-0">
+              <img
+                src={s.img}
+                alt=""
+                loading="lazy"
+                width={1024}
+                height={512}
+                className="h-[112px] sm:h-[150px] w-full object-cover opacity-70"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-black/20" />
+              <div className="absolute inset-0 flex items-center gap-3 px-4 sm:px-6">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] sm:text-xs font-black uppercase tracking-[0.18em] text-primary">
+                    {s.kicker}
+                  </p>
+                  <p className="mt-1 line-clamp-1 text-sm sm:text-lg font-extrabold leading-tight text-white">
+                    {s.title}
+                  </p>
+                  <p className="line-clamp-1 text-[11px] sm:text-sm font-semibold text-white/60">
+                    {s.sub}
+                  </p>
+                </div>
+                <span className="hidden xs:flex sm:flex shrink-0 items-center gap-1 rounded-[3px] bg-primary px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-extrabold text-primary-foreground">
+                  Go Premium
+                  <ChevronRight className="h-4 w-4" strokeWidth={3} />
+                </span>
+              </div>
+            </div>
+          ))}
         </div>
 
-        {/* CTA */}
-        <span className="relative flex-shrink-0 hidden xs:flex sm:flex items-center gap-1 bg-primary text-primary-foreground font-extrabold text-xs sm:text-sm px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg group-hover:opacity-90 transition-opacity">
-          Go Premium
-          <ChevronRight className="h-4 w-4" strokeWidth={3} />
-        </span>
+        {/* Dots */}
+        <div className="absolute bottom-2 left-4 sm:left-6 flex gap-1.5">
+          {SLIDES.map((s, i) => (
+            <span
+              key={s.title}
+              className={`h-1 rounded-full transition-all ${
+                i === index ? "w-5 bg-primary" : "w-1.5 bg-white/40"
+              }`}
+            />
+          ))}
+        </div>
       </Link>
     </div>
   );
