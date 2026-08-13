@@ -1055,31 +1055,8 @@ const VideoPlayer = ({
 
       </div>
 
-      {/* Season picker dropdown */}
-      <AnimatePresence>
-        {menuOpen === "season" && !locked && seasons && onSelectSeason && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
-            className="absolute top-12 left-2 z-50 bg-card border border-border rounded-lg shadow-xl overflow-hidden min-w-[160px] max-h-[60%] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="p-1">
-              <p className="text-[10px] text-muted-foreground px-2 py-1 uppercase tracking-wider font-bold">Seasons</p>
-              {seasons.map((s) => (
-                <button
-                  key={s}
-                  onClick={() => { onSelectSeason(s); setMenuOpen(null); }}
-                  className={`w-full text-left text-sm px-3 py-2 rounded-lg transition-colors ${
-                    s === season ? "bg-primary/20 text-primary font-bold" : "text-foreground hover:bg-accent"
-                  }`}
-                >
-                  Season {s}
-                </button>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+
+
 
       <AnimatePresence>
         {menuOpen && !locked && (
