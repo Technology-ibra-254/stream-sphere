@@ -13,6 +13,7 @@ import {
   usePlexProviderInfinite,
 } from "@/hooks/use-plexhd";
 import { getProvider } from "@/lib/providers";
+import { dedupePages } from "@/lib/plex-paging";
 
 
 const GENRES: { label: string; value: string }[] = [
