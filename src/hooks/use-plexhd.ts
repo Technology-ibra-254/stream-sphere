@@ -92,9 +92,16 @@ export const usePlexByGenreInfinite = (type: 1 | 2, genre: string) =>
         ...(genre && genre !== "__all__" ? { genre } : {}),
         page: pageParam ?? 1,
       }),
-    getNextPageParam: (last: { items: PlexHDSearchItem[]; pager?: PlexHDPager }) =>
-      last.pager?.hasMore ? last.pager?.nextPage ?? undefined : undefined,
+    getNextPageParam: (
+      last: { items: PlexHDSearchItem[]; pager?: PlexHDPager },
+      _all,
+      lastParam,
+    ) => nextFilterPage(last, lastParam),
+    // Flatten + dedupe once, inside the cache, so every consumer sees the same
+    // stable, repeat-free list.
+    select: (data) => ({ ...data, items: dedupePages(data.pages) }),
     staleTime: stale,
+    gcTime: CATALOG_GC_MS,
     enabled: !!genre,
   });
 
@@ -106,11 +113,17 @@ export const usePlexByCountryInfinite = (type: 1 | 2, country: string) =>
     initialPageParam: 1 as number | string,
     queryFn: async ({ pageParam }) =>
       plexhd.filter({ type, country, page: pageParam ?? 1 }),
-    getNextPageParam: (last: { items: PlexHDSearchItem[]; pager?: PlexHDPager }) =>
-      last.pager?.hasMore ? last.pager?.nextPage ?? undefined : undefined,
+    getNextPageParam: (
+      last: { items: PlexHDSearchItem[]; pager?: PlexHDPager },
+      _all,
+      lastParam,
+    ) => nextFilterPage(last, lastParam),
+    select: (data) => ({ ...data, items: dedupePages(data.pages) }),
     staleTime: stale,
+    gcTime: CATALOG_GC_MS,
     enabled: !!country,
   });
+
 
 /** Encode PlexHD detailPath so it survives URL routing safely. */
 export const encodeDetail = (s: string) => encodeURIComponent(s);
