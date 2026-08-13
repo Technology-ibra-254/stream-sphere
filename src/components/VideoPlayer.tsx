@@ -412,6 +412,53 @@ const VideoPlayer = ({
 
   useEffect(() => { void loadSources(); }, [loadSources]);
 
+  // ---- Stability watchdogs --------------------------------------------------
+  // Signed stream URLs occasionally resolve but never start (expired mirror,
+  // cold edge function). Instead of spinning forever, re-sign and retry, then
+  // fall back to the next quality before finally surfacing an error.
+  const loadWatchdogAttemptsRef = useRef(0);
+  useEffect(() => {
+    loadWatchdogAttemptsRef.current = 0;
+  }, [plexDetailPath, tmdbId, season, episode]);
+
+  useEffect(() => {
+    if (status !== "loading" || isOfflineMovie) return;
+    const t = window.setTimeout(() => {
+      if (loadWatchdogAttemptsRef.current >= 2) {
+        setStatus("error");
+        setErrorMsg(GENERIC_ERROR_MESSAGE);
+        return;
+      }
+      loadWatchdogAttemptsRef.current += 1;
+      const active = activeOnlineSourceRef.current;
+      if (active) plexhd.clearVidSource(active.detailPath, active.season, active.episode);
+      void loadSources({ forceRefresh: true });
+    }, 20000);
+    return () => window.clearTimeout(t);
+  }, [status, isOfflineMovie, loadSources, streams]);
+
+  // Long mid-playback stalls: try the next quality (different mirror), then re-sign.
+  useEffect(() => {
+    if (!buffering || isOfflineMovie) return;
+    const t = window.setTimeout(() => {
+      const v = videoRef.current;
+      if (!v || !v.paused) {
+        if (qualityIdx < streams.length - 1) {
+          setQualityIdx((i) => i + 1);
+          return;
+        }
+        const active = activeOnlineSourceRef.current;
+        if (active && loadWatchdogAttemptsRef.current < 2) {
+          loadWatchdogAttemptsRef.current += 1;
+          plexhd.clearVidSource(active.detailPath, active.season, active.episode);
+          void loadSources({ forceRefresh: true });
+        }
+      }
+    }, 25000);
+    return () => window.clearTimeout(t);
+  }, [buffering, isOfflineMovie, qualityIdx, streams.length, loadSources]);
+
+
   // Release any active blob URL on unmount.
   useEffect(() => {
     return () => {
