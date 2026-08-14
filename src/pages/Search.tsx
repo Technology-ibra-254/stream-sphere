@@ -234,7 +234,7 @@ const Search = () => {
                 <h2 className="mb-3 px-4 text-[17px] font-bold">{g.name}</h2>
                 <div className="flex gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {g.items.map((item, i) => (
-                    <AnimatedPlexCard key={item.detailPath} item={item} index={i} />
+                    <AnimatedPlexCard key={item.detailPath} item={item} index={i} showMeta />
                   ))}
                 </div>
               </section>
