@@ -6,22 +6,28 @@ import { encodeDetail, detailPathToId, type PlexItem } from "@/hooks/use-plexhd"
 import { DownloadSheet } from "@/components/DownloadSheet";
 import { useNetworkLogo } from "@/hooks/use-network-logo";
 import { useTmdbPoster } from "@/hooks/use-tmdb-poster";
+import { useTmdbMeta } from "@/hooks/use-tmdb-meta";
 
 
 interface Props {
   item: PlexItem;
+  /** Show enriched TMDB metadata (rating, year, runtime, genres) under the card. */
+  showMeta?: boolean;
 }
 
-const PlexCard = ({ item }: Props) => {
+const PlexCard = ({ item, showMeta = false }: Props) => {
   const navigate = useNavigate();
   const [imgLoaded, setImgLoaded] = useState(false);
   const [downloadOpen, setDownloadOpen] = useState(false);
   const isTV = item.type === 2;
   const year = (item.releaseDate || "").slice(0, 4);
   const to = isTV ? `/p/tv/${encodeDetail(item.detailPath)}` : `/p/movie/${encodeDetail(item.detailPath)}`;
-  const rating = item.imdbRatingValue && Number(item.imdbRatingValue) > 0 ? Number(item.imdbRatingValue).toFixed(1) : null;
+  const plexRating = item.imdbRatingValue && Number(item.imdbRatingValue) > 0 ? Number(item.imdbRatingValue).toFixed(1) : null;
   const { logoUrl, fallback: network } = useNetworkLogo(item.title, isTV);
   const poster = useTmdbPoster(item.title, isTV, year, item.imageUrl);
+  const meta = useTmdbMeta(showMeta ? item.title : undefined, isTV, year);
+  const rating = meta?.rating ?? plexRating;
+  const displayYear = meta?.year || year;
 
 
 
@@ -87,13 +93,28 @@ const PlexCard = ({ item }: Props) => {
             <p className="text-sm font-extrabold text-white line-clamp-1">
               {item.title}
             </p>
-            {year && (
+            {displayYear && (
               <p className="text-[11px] font-bold text-white/70">
-                {year}{isTV ? " • Series" : ""}
+                {displayYear}{isTV ? " • Series" : ""}
               </p>
             )}
           </div>
         </div>
+
+        {showMeta && (
+          <div className="mt-1.5 space-y-1">
+            <p className="text-[11px] font-bold text-muted-foreground">
+              {[displayYear, meta?.runtime, meta?.seasons ? `${meta.seasons} Season${meta.seasons > 1 ? "s" : ""}` : null]
+                .filter(Boolean)
+                .join(" • ")}
+            </p>
+            {meta?.genres.length ? (
+              <p className="line-clamp-1 text-[10px] font-semibold text-muted-foreground/80">
+                {meta.genres.join(" · ")}
+              </p>
+            ) : null}
+          </div>
+        )}
 
         {/* Download label under the poster */}
         <button
@@ -121,13 +142,13 @@ const PlexCard = ({ item }: Props) => {
 
 export default PlexCard;
 
-export const AnimatedPlexCard = ({ item, index = 0 }: { item: PlexItem; index?: number }) => (
+export const AnimatedPlexCard = ({ item, index = 0, showMeta = false }: { item: PlexItem; index?: number; showMeta?: boolean }) => (
   <motion.div
     initial={{ opacity: 0, y: 12 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.25, delay: (index % 12) * 0.02 }}
     className="w-full"
   >
-    <PlexCard item={item} />
+    <PlexCard item={item} showMeta={showMeta} />
   </motion.div>
 );

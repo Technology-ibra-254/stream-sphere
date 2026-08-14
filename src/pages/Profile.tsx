@@ -122,7 +122,19 @@ const Profile = () => {
   }
 
   if (!user) {
-    // Google/Apple sign-in are currently disabled — email/password only.
+    // Google sign-in runs through our own Supabase Auth project (own Google
+    // Cloud client). Apple remains disabled.
+    const handleGoogle = async () => {
+      setError(""); setInfo(""); setAuthLoading(true);
+      try {
+        await signInWithGoogle();
+      } catch (err) {
+        setError(userErrorMessage(err));
+      } finally {
+        setAuthLoading(false);
+      }
+    };
+
 
 
 
@@ -162,9 +174,14 @@ const Profile = () => {
                 </p>
 
                 <div className="space-y-3">
-                  <Button disabled aria-disabled className="w-full h-12 bg-white text-neutral-900 font-bold gap-3 opacity-40 cursor-not-allowed">
+                  <Button
+                    onClick={handleGoogle}
+                    disabled={authLoading}
+                    className="w-full h-12 bg-white text-neutral-900 font-bold gap-3 hover:bg-white/90 disabled:opacity-60"
+                  >
                     <GoogleIcon /> CONTINUE WITH GOOGLE
                   </Button>
+
                   <Button disabled aria-disabled className="w-full h-12 bg-white text-black font-bold gap-3 opacity-40 cursor-not-allowed">
                     <Apple className="h-5 w-5 fill-current" /> CONTINUE WITH APPLE
                   </Button>
