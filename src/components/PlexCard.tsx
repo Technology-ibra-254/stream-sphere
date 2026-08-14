@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { encodeDetail, detailPathToId, type PlexItem } from "@/hooks/use-plexhd";
 import { DownloadSheet } from "@/components/DownloadSheet";
 import { useNetworkLogo } from "@/hooks/use-network-logo";
+import { useTmdbPoster } from "@/hooks/use-tmdb-poster";
 
 
 interface Props {
@@ -20,6 +21,8 @@ const PlexCard = ({ item }: Props) => {
   const to = isTV ? `/p/tv/${encodeDetail(item.detailPath)}` : `/p/movie/${encodeDetail(item.detailPath)}`;
   const rating = item.imdbRatingValue && Number(item.imdbRatingValue) > 0 ? Number(item.imdbRatingValue).toFixed(1) : null;
   const { logoUrl, fallback: network } = useNetworkLogo(item.title, isTV);
+  const poster = useTmdbPoster(item.title, isTV, year, item.imageUrl);
+
 
 
   return (
