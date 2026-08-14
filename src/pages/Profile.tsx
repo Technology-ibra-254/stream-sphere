@@ -122,7 +122,19 @@ const Profile = () => {
   }
 
   if (!user) {
-    // Google/Apple sign-in are currently disabled — email/password only.
+    // Google sign-in runs through our own Supabase Auth project (own Google
+    // Cloud client). Apple remains disabled.
+    const handleGoogle = async () => {
+      setError(""); setInfo(""); setAuthLoading(true);
+      try {
+        await signInWithGoogle();
+      } catch (err) {
+        setError(userErrorMessage(err));
+      } finally {
+        setAuthLoading(false);
+      }
+    };
+
 
 
 
