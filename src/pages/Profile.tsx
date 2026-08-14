@@ -122,17 +122,9 @@ const Profile = () => {
   }
 
   if (!user) {
-    const handleGoogle = async () => {
-      setError("");
-      setAuthLoading(true);
-      try {
-        await signInWithGoogle();
-      } catch (e) {
-        sonner.error(userErrorMessage(e));
-      } finally {
-        setAuthLoading(false);
-      }
-    };
+    // Google/Apple sign-in are currently disabled — email/password only.
+
+
 
     return (
       <div className="relative page-surface min-h-screen bg-black text-foreground overflow-hidden">
