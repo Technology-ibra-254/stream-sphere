@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { encodeDetail, detailPathToId, type PlexItem } from "@/hooks/use-plexhd";
 import { DownloadSheet } from "@/components/DownloadSheet";
 import { useNetworkLogo } from "@/hooks/use-network-logo";
+import { useTmdbPoster } from "@/hooks/use-tmdb-poster";
 
 
 interface Props {
@@ -20,6 +21,8 @@ const PlexCard = ({ item }: Props) => {
   const to = isTV ? `/p/tv/${encodeDetail(item.detailPath)}` : `/p/movie/${encodeDetail(item.detailPath)}`;
   const rating = item.imdbRatingValue && Number(item.imdbRatingValue) > 0 ? Number(item.imdbRatingValue).toFixed(1) : null;
   const { logoUrl, fallback: network } = useNetworkLogo(item.title, isTV);
+  const poster = useTmdbPoster(item.title, isTV, year, item.imageUrl);
+
 
 
   return (
@@ -31,19 +34,23 @@ const PlexCard = ({ item }: Props) => {
         <div className="relative overflow-hidden rounded-xl aspect-[2/3] bg-secondary shadow-lg ring-1 ring-border/50 transition-[box-shadow] duration-200 ease-out group-hover:ring-primary/60 group-hover:shadow-xl">
 
           {/* Shimmer skeleton shown until poster paints */}
-          {(!item.imageUrl || !imgLoaded) && (
+          {(!poster || !imgLoaded) && (
             <div className="shimmer absolute inset-0 z-0" />
           )}
-          {item.imageUrl ? (
+          {poster ? (
             <img
-              src={item.imageUrl}
+              src={poster}
               alt={item.title}
               loading="lazy"
               onLoad={() => setImgLoaded(true)}
-              onError={() => setImgLoaded(true)}
+              onError={(e) => {
+                setImgLoaded(true);
+                if (item.imageUrl && e.currentTarget.src !== item.imageUrl) e.currentTarget.src = item.imageUrl;
+              }}
               className={`absolute inset-0 z-0 h-full w-full object-cover transition-all duration-500 group-hover:scale-105 ${imgLoaded ? "opacity-100" : "opacity-0"}`}
             />
           ) : (
+
             <div className="absolute inset-0 z-[1] flex items-center justify-center text-xs font-bold text-muted-foreground px-2 text-center">
               {item.title}
             </div>
