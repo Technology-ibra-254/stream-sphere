@@ -62,7 +62,7 @@ const GoPremiumBanner = () => {
     <div className="px-4 sm:px-6 max-w-7xl mx-auto pt-4">
       <Link
         to="/premium"
-        className="keep-dark group relative block overflow-hidden rounded-[3px] ring-1 ring-primary/40 bg-black"
+        className="group relative block overflow-hidden rounded-[3px] ring-1 ring-black/10 bg-white"
         aria-label="Go Premium"
       >
         <div
@@ -73,32 +73,35 @@ const GoPremiumBanner = () => {
           }}
         >
           {SLIDES.map((s) => (
-            <div key={s.title} className="relative w-full shrink-0">
-              <img
-                src={s.img}
-                alt=""
-                loading="lazy"
-                width={1024}
-                height={512}
-                className="h-[112px] sm:h-[150px] w-full object-cover opacity-70"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-black/20" />
-              <div className="absolute inset-0 flex items-center gap-3 px-4 sm:px-6">
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10px] sm:text-xs font-black uppercase tracking-[0.18em] text-primary">
-                    {s.kicker}
-                  </p>
-                  <p className="mt-1 line-clamp-1 text-sm sm:text-lg font-extrabold leading-tight text-white">
-                    {s.title}
-                  </p>
-                  <p className="line-clamp-1 text-[11px] sm:text-sm font-semibold text-white/60">
-                    {s.sub}
-                  </p>
-                </div>
-                <span className="hidden xs:flex sm:flex shrink-0 items-center gap-1 rounded-[3px] bg-primary px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-extrabold text-primary-foreground">
+            <div key={s.title} className="relative flex w-full shrink-0 items-stretch bg-white">
+              {/* Text — left */}
+              <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 py-3 pl-4 pr-3 sm:py-5 sm:pl-6">
+                <p className="text-[10px] sm:text-xs font-black uppercase tracking-[0.18em] text-primary">
+                  {s.kicker}
+                </p>
+                <p className="line-clamp-2 text-sm sm:text-lg font-extrabold leading-tight text-neutral-900">
+                  {s.title}
+                </p>
+                <p className="line-clamp-1 text-[11px] sm:text-sm font-semibold text-neutral-500">
+                  {s.sub}
+                </p>
+                <span className="mt-1 inline-flex w-fit items-center gap-1 rounded-[3px] bg-primary px-3 py-1.5 text-[11px] sm:text-sm font-extrabold text-primary-foreground">
                   Go Premium
                   <ChevronRight className="h-4 w-4" strokeWidth={3} />
                 </span>
+              </div>
+
+              {/* Image — right */}
+              <div className="relative w-[38%] sm:w-[42%] shrink-0">
+                <img
+                  src={s.img}
+                  alt=""
+                  loading="lazy"
+                  width={1024}
+                  height={512}
+                  className="h-[130px] sm:h-[170px] w-full object-cover"
+                />
+                <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-white to-transparent" />
               </div>
             </div>
           ))}
@@ -110,7 +113,7 @@ const GoPremiumBanner = () => {
             <span
               key={s.title}
               className={`h-1 rounded-full transition-all ${
-                i === index ? "w-5 bg-primary" : "w-1.5 bg-white/40"
+                i === index ? "w-5 bg-primary" : "w-1.5 bg-neutral-300"
               }`}
             />
           ))}
@@ -118,6 +121,7 @@ const GoPremiumBanner = () => {
       </Link>
     </div>
   );
+
 };
 
 export default GoPremiumBanner;
