@@ -89,7 +89,7 @@ const AppPromoDialog = () => {
             <div className="mt-3 grid grid-cols-3 gap-2">
               <Perk icon={<Zap className="h-3.5 w-3.5" />} label="Faster" />
               <Perk icon={<WifiOff className="h-3.5 w-3.5" />} label="Offline" />
-              <Perk icon={<Sparkles className="h-3.5 w-3.5" />} label="Ad-Free" />
+              <Perk icon={<Crown className="h-3.5 w-3.5" />} label="Ad-Free" />
             </div>
 
             <div className="mt-4 space-y-2">

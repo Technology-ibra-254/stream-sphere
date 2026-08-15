@@ -194,7 +194,7 @@ const PaymentSuccess = () => {
 const FlowerBurst = () => {
   const petals = useMemo(() => {
     const items: { emoji: string; x: number; y: number; r: number; d: number }[] = [];
-    const set = ["🌸", "🌺", "🌼", "🌷", "💮", "✨"];
+    const set = ["🌸", "🌺", "🌼", "🌷", "💮", "👑"];
     for (let i = 0; i < 22; i++) {
       items.push({
         emoji: set[i % set.length],
