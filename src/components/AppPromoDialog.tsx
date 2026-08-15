@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Download, X, Sparkles, Zap, WifiOff } from "lucide-react";
+import { Download, X, Crown, Zap, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import { downloadApk } from "@/lib/apk";
