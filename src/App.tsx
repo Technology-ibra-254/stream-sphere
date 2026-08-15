@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import GetAppBar from "@/components/GetAppBar";
 import DownloadProgressBar from "@/components/DownloadProgressBar";
 import BackButtonHandler from "@/components/BackButtonHandler";
+import PageTransition from "@/components/PageTransition";
 
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
@@ -109,6 +110,7 @@ const App = () => {
             <BrowserRouter>
               <BackButtonHandler />
               <Suspense fallback={<Loading />}>
+                <PageTransition>
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/browse" element={<Browse />} />
@@ -135,6 +137,7 @@ const App = () => {
                   <Route path="/link" element={<LinkTv />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
+                </PageTransition>
               </Suspense>
               <GetAppBar />
               <DownloadProgressBar />

@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Crown, Sparkles, Calendar, BadgeCheck, ShieldOff, ChevronRight } from "lucide-react";
+import { Crown, Calendar, BadgeCheck, ShieldOff, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSubscription } from "@/hooks/use-subscription";
 import { planLabel, getPlan, formatMoney, type PlanId } from "@/lib/pricing";
@@ -74,7 +74,7 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
         <div className={`h-9 w-9 rounded-[3px] flex items-center justify-center ${isPremium ? "bg-primary" : "bg-white/10"}`}>
           {isPremium
             ? <Crown className="h-[18px] w-[18px] text-white" strokeWidth={2} />
-            : <Sparkles className="h-[18px] w-[18px] text-white/60" strokeWidth={2} />}
+            : <Crown className="h-[18px] w-[18px] text-white/60" strokeWidth={2} />}
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-[10px] uppercase tracking-[0.18em] text-white/40 font-bold">Your plan</p>
