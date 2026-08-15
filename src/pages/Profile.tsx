@@ -7,7 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
-import { userErrorMessage } from "@/lib/user-error";
+import { authErrorMessage, userErrorMessage } from "@/lib/user-error";
 
 const GoogleIcon = () => (
   <svg viewBox="0 0 48 48" className="h-5 w-5">
@@ -78,7 +78,7 @@ const Profile = () => {
     }
     const fn = isSignUp ? signUpWithEmail : signInWithEmail;
     const { error } = await fn(email, password);
-    if (error) setError(error.message);
+    if (error) setError(authErrorMessage(error));
     setAuthLoading(false);
   };
 
@@ -90,7 +90,7 @@ const Profile = () => {
     // contains a link; users only need to copy the numeric code shown.
     const { error } = await supabase.auth.resetPasswordForEmail(email);
     setAuthLoading(false);
-    if (error) { setError(error.message); return; }
+    if (error) { setError(authErrorMessage(error)); return; }
     setInfo("We sent a 6-digit code to your email. Paste it below to continue.");
     setView("forgot-verify");
   };
