@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { oauthClient, isAuthProxyHost } from "@/integrations/supabase/auth-client";
-import { runAuthPreflight, PROXY_AUTH_ORIGIN } from "@/lib/auth-preflight";
+import { oauthClient, isAuthProxyReachable } from "@/integrations/supabase/auth-client";
 import { Capacitor } from "@capacitor/core";
 import { App } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
@@ -54,37 +53,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => subscription.unsubscribe();
   }, []);
 
-  /**
-   * Validate the iblix.app proxy + callback wiring before handing off to
-   * Google. Returns the client to issue the authorize request with, or throws
-   * a user-friendly error when nothing is usable.
-   */
-  const resolveGoogleClient = async () => {
-    const authOrigin = isAuthProxyHost() ? window.location.origin : PROXY_AUTH_ORIGIN;
-    const preflight = await runAuthPreflight(authOrigin);
-    if (preflight.ok) return oauthClient();
-
-    // Proxy or callback misconfigured — fall back to the backend auth server
-    // only if it is itself healthy, so the user still gets a working sign-in.
-    if (!preflight.proxyOk || !preflight.callbackOk) {
-      const direct = await runAuthPreflight(
-        import.meta.env.VITE_SUPABASE_URL as string,
-        window.location.origin,
-      );
-      if (direct.proxyOk && direct.googleEnabled) return supabase;
-    }
-
-    throw new Error(preflight.reason ?? "Something went wrong. Please try again.");
-  };
-
   const signInWithGoogle = async () => {
     // The Lovable OAuth broker (/~oauth/*) is only served on Lovable-hosted
     // origins. On any other host (custom deploy, Capacitor WebView) those paths
     // 404, so we go straight to Supabase's Google redirect flow instead.
     if (Capacitor.isNativePlatform()) {
-      // Validate proxy + callback wiring before attaching listeners / opening
-      // the browser, so misconfiguration surfaces as a clean message.
-      const nativeClient = await resolveGoogleClient();
       const callbackUrl = "com.iblix.app://auth/callback";
       const webCallbackUrl = "https://www.iblix.app/auth/callback?native=1";
       let listenerRemoved = false;
@@ -122,7 +95,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // Issue the Google OAuth authorize request through the iblix.app proxy so
       // Google shows "iblix.app" on the consent screen instead of the Supabase
       // project URL. The flow still ends back at the native app via AuthCallback.
-      const client = nativeClient;
+      const client = (await isAuthProxyReachable()) ? oauthClient() : supabase;
       const { data, error } = await client.auth.signInWithOAuth({
         provider: "google",
         options: {
@@ -144,7 +117,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // /auth/v1 proxy (same-origin on iblix.app, otherwise www.iblix.app) so the
     // consent screen shows our domain. Fall back to the backend only if the
     // proxy is unreachable (e.g. local dev).
-    const webClient = await resolveGoogleClient();
+    const webClient = (await isAuthProxyReachable()) ? oauthClient() : supabase;
     const { error } = await webClient.auth.signInWithOAuth({
       provider: "google",
       options: {
