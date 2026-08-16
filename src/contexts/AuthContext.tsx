@@ -53,6 +53,29 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => subscription.unsubscribe();
   }, []);
 
+  /**
+   * Validate the iblix.app proxy + callback wiring before handing off to
+   * Google. Returns the client to issue the authorize request with, or throws
+   * a user-friendly error when nothing is usable.
+   */
+  const resolveGoogleClient = async () => {
+    const authOrigin = isAuthProxyHost() ? window.location.origin : PROXY_AUTH_ORIGIN;
+    const preflight = await runAuthPreflight(authOrigin);
+    if (preflight.ok) return oauthClient();
+
+    // Proxy or callback misconfigured — fall back to the backend auth server
+    // only if it is itself healthy, so the user still gets a working sign-in.
+    if (!preflight.proxyOk || !preflight.callbackOk) {
+      const direct = await runAuthPreflight(
+        import.meta.env.VITE_SUPABASE_URL as string,
+        window.location.origin,
+      );
+      if (direct.proxyOk && direct.googleEnabled) return supabase;
+    }
+
+    throw new Error(preflight.reason ?? "Something went wrong. Please try again.");
+  };
+
   const signInWithGoogle = async () => {
     // The Lovable OAuth broker (/~oauth/*) is only served on Lovable-hosted
     // origins. On any other host (custom deploy, Capacitor WebView) those paths
