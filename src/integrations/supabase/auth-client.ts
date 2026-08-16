@@ -60,3 +60,28 @@ export const iblixAuthClient = createClient<Database>(
 /** Client to use for issuing sign-in flows (redirect_uri host = current origin). */
 export const authClient = () => (isAuthProxyHost() ? proxyClient : supabase);
 
+/**
+ * Runtime-selected client for OAuth (Google) sign-in.
+ *
+ * - On iblix.app hosts: same-origin proxy client (`/auth/v1/*` -> backend).
+ * - Everywhere else (Capacitor WebView, previews, custom hosts): the
+ *   `https://www.iblix.app` proxy origin.
+ *
+ * In both cases the OAuth authorize request is issued from an iblix.app URL,
+ * so the Supabase project URL is never shown to the user.
+ */
+export const oauthClient = () => (isAuthProxyHost() ? proxyClient : iblixAuthClient);
+
+/** Is the iblix.app auth proxy reachable from this runtime? */
+export const isAuthProxyReachable = async () => {
+  try {
+    const res = await fetch("https://www.iblix.app/auth/v1/health", {
+      method: "GET",
+      mode: "cors",
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+};
+
