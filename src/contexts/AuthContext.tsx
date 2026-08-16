@@ -82,6 +82,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // origins. On any other host (custom deploy, Capacitor WebView) those paths
     // 404, so we go straight to Supabase's Google redirect flow instead.
     if (Capacitor.isNativePlatform()) {
+      // Validate proxy + callback wiring before attaching listeners / opening
+      // the browser, so misconfiguration surfaces as a clean message.
+      const nativeClient = await resolveGoogleClient();
       const callbackUrl = "com.iblix.app://auth/callback";
       const webCallbackUrl = "https://www.iblix.app/auth/callback?native=1";
       let listenerRemoved = false;
