@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { authClient } from "@/integrations/supabase/auth-client";
+import { authClient, iblixAuthClient } from "@/integrations/supabase/auth-client";
 import { Capacitor } from "@capacitor/core";
 import { App } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
@@ -92,7 +92,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
       });
 
-      const { data, error } = await supabase.auth.signInWithOAuth({
+      // Issue the Google OAuth authorize request through the iblix.app proxy so
+      // Google shows "iblix.app" on the consent screen instead of the Supabase
+      // project URL. The flow still ends back at the native app via AuthCallback.
+      const { data, error } = await iblixAuthClient.auth.signInWithOAuth({
         provider: "google",
         options: {
           redirectTo: webCallbackUrl,

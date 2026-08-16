@@ -36,5 +36,27 @@ const proxyClient = createClient<Database>(
   },
 );
 
+/**
+ * Always issue auth flows through the production `https://www.iblix.app` origin,
+ * even when the app is running inside the Capacitor Android WebView (whose origin
+ * is not iblix.app). This makes Google show "iblix.app" on the consent screen
+ * instead of the Supabase project URL. The web app uses `authClient()` which already
+ * proxies on iblix.app hosts.
+ */
+export const iblixAuthClient = createClient<Database>(
+  "https://www.iblix.app",
+  SUPABASE_PUBLISHABLE_KEY,
+  {
+    auth: {
+      storage: typeof window !== "undefined" ? window.localStorage : undefined,
+      storageKey,
+      persistSession: true,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  },
+);
+
 /** Client to use for issuing sign-in flows (redirect_uri host = current origin). */
 export const authClient = () => (isAuthProxyHost() ? proxyClient : supabase);
+
