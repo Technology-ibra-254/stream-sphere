@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { authClient, iblixAuthClient } from "@/integrations/supabase/auth-client";
+import { oauthClient, isAuthProxyReachable } from "@/integrations/supabase/auth-client";
 import { Capacitor } from "@capacitor/core";
 import { App } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
