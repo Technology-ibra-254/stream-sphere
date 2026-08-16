@@ -119,7 +119,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // Issue the Google OAuth authorize request through the iblix.app proxy so
       // Google shows "iblix.app" on the consent screen instead of the Supabase
       // project URL. The flow still ends back at the native app via AuthCallback.
-      const client = (await isAuthProxyReachable()) ? oauthClient() : supabase;
+      const client = await resolveGoogleClient();
       const { data, error } = await client.auth.signInWithOAuth({
         provider: "google",
         options: {
@@ -141,7 +141,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // /auth/v1 proxy (same-origin on iblix.app, otherwise www.iblix.app) so the
     // consent screen shows our domain. Fall back to the backend only if the
     // proxy is unreachable (e.g. local dev).
-    const webClient = (await isAuthProxyReachable()) ? oauthClient() : supabase;
+    const webClient = await resolveGoogleClient();
     const { error } = await webClient.auth.signInWithOAuth({
       provider: "google",
       options: {
