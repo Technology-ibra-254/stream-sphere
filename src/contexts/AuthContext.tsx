@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { authClient, iblixAuthClient } from "@/integrations/supabase/auth-client";
+import { oauthClient, isAuthProxyReachable } from "@/integrations/supabase/auth-client";
 import { Capacitor } from "@capacitor/core";
 import { App } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
@@ -95,7 +95,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // Issue the Google OAuth authorize request through the iblix.app proxy so
       // Google shows "iblix.app" on the consent screen instead of the Supabase
       // project URL. The flow still ends back at the native app via AuthCallback.
-      const { data, error } = await iblixAuthClient.auth.signInWithOAuth({
+      const client = (await isAuthProxyReachable()) ? oauthClient() : supabase;
+      const { data, error } = await client.auth.signInWithOAuth({
         provider: "google",
         options: {
           redirectTo: webCallbackUrl,
@@ -112,10 +113,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
 
-    // Web: direct Google OAuth through our own Supabase Auth project.
-    // On iblix.app the request is issued via the /auth/v1 proxy so the consent
-    // screen shows our domain; elsewhere it goes straight to Supabase.
-    const { error } = await authClient().auth.signInWithOAuth({
+    // Web: runtime check — issue the authorize request through the iblix.app
+    // /auth/v1 proxy (same-origin on iblix.app, otherwise www.iblix.app) so the
+    // consent screen shows our domain. Fall back to the backend only if the
+    // proxy is unreachable (e.g. local dev).
+    const webClient = (await isAuthProxyReachable()) ? oauthClient() : supabase;
+    const { error } = await webClient.auth.signInWithOAuth({
       provider: "google",
       options: {
         redirectTo: window.location.origin,
