@@ -82,6 +82,10 @@ const VideoPlayer = ({
   const loadTokenRef = useRef(0);
   const activeOnlineSourceRef = useRef<{ detailPath: string; season: number; episode: number } | null>(null);
   const streamRefreshAttemptsRef = useRef(0);
+  // Backoff state for "source busy" (429/503) retries on the same stream.
+  const busyRetriesRef = useRef(0);
+  const retryTimerRef = useRef<number | null>(null);
+  const cancelledRef = useRef(false);
   // Track the currently-active offline blob URL so we can revoke it even if
   // the offline useEffect cleanup misses it (e.g. offline→online switch).
   const activeBlobUrlRef = useRef<string | null>(null);
