@@ -86,10 +86,17 @@ Deno.serve(async (req) => {
 
     // Mirrors intermittently fail with "Mirror Fetch Error" — retry across bases.
     let data: Record<string, unknown> | null = null;
+    let sawRateLimit = false;
     outer: for (let i = 0; i < 3 && !data; i++) {
       for (const b of bases) {
         const r = await fetchSource(b).catch(() => null);
-        if (r && "rateLimited" in r) return json({ error: "rate_limited" }, 429);
+        // A rate limit belongs to this backend's egress IP, not necessarily to
+        // every backend. Continue through all configured bases before failing.
+        if (r && "rateLimited" in r) {
+          sawRateLimit = true;
+          if (b === primary) markPrimaryUnhealthy();
+          continue;
+        }
         if (r && "data" in r) { data = r.data; break outer; }
         if (b === primary) markPrimaryUnhealthy();
       }
@@ -97,7 +104,9 @@ Deno.serve(async (req) => {
     }
     if (!data) {
       return json(
-        { error: "source_unavailable", message: "iBlix source currently unavailable. Try again shortly." },
+        sawRateLimit
+          ? { error: "source_busy", message: "This source is busy. Please try again shortly." }
+          : { error: "source_unavailable", message: "iBlix source currently unavailable. Try again shortly." },
         503,
       );
     }

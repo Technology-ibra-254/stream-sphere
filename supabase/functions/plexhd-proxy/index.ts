@@ -245,6 +245,7 @@ Deno.serve(async (req) => {
       // Retry a few times on transient 429/5xx from the mirror.
       let resp: Response | null = null;
       let usingPrimary = base === primary;
+      let triedFallback = base === fallback;
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
           resp = await binFetch(target);
@@ -260,10 +261,20 @@ Deno.serve(async (req) => {
           await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
           continue;
         }
-        // The primary is answering with server errors — fail over silently.
-        if (usingPrimary && resp.status >= 500) {
+        // A busy/erroring primary must not be retried repeatedly from the same
+        // server IP. Move to the fallback, which has a separate egress path.
+        if (usingPrimary && (resp.status === 429 || resp.status >= 500)) {
           markPrimaryUnhealthy();
           usingPrimary = false;
+          triedFallback = true;
+          target = targetFor(fallback);
+          continue;
+        }
+        // resolveBase may already have selected the fallback. If that endpoint
+        // is throttled and a distinct primary exists, give the primary one try.
+        if (resp.status === 429 && !triedFallback && fallback) {
+          usingPrimary = false;
+          triedFallback = true;
           target = targetFor(fallback);
           continue;
         }
@@ -271,10 +282,11 @@ Deno.serve(async (req) => {
         await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
       }
 
-      // Backend proxy still failing — try the mirror directly before giving up.
-      if (!resp || resp.status >= 500) {
+      // Backend proxy still failing or throttled — try the mirror directly
+      // before giving up. Previously 429 skipped this fallback entirely.
+      if (!resp || resp.status === 429 || resp.status >= 500) {
         const direct = await directFetch().catch(() => null);
-        if (direct && direct.status < 500) resp = direct;
+        if (direct && direct.status !== 429 && direct.status < 500) resp = direct;
       }
 
       if (!resp) {
