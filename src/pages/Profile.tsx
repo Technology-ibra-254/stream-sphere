@@ -8,6 +8,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { authErrorMessage, userErrorMessage } from "@/lib/user-error";
+import { useInstalledApp, detectInstalledApp } from "@/hooks/use-installed-app";
+import { OnboardingScreen, shouldShowOnboarding } from "@/components/OnboardingScreen";
 
 const GoogleIcon = () => (
   <svg viewBox="0 0 48 48" className="h-5 w-5">
