@@ -84,6 +84,7 @@ const VideoPlayer = ({
   const streamRefreshAttemptsRef = useRef(0);
   // Backoff state for "source busy" (429/503) retries on the same stream.
   const busyRetriesRef = useRef(0);
+  const srcIdxRef = useRef(0);
   const retryTimerRef = useRef<number | null>(null);
   const cancelledRef = useRef(false);
   // Track the currently-active offline blob URL so we can revoke it even if
@@ -566,7 +567,12 @@ const VideoPlayer = ({
 
     cancelledRef.current = false;
     busyRetriesRef.current = 0;
+    srcIdxRef.current = 0;
     if (retryTimerRef.current) { window.clearTimeout(retryTimerRef.current); retryTimerRef.current = null; }
+
+    // Prefer the raw upstream URL (viewer's own IP dodges the per-IP throttle
+    // that hits our shared proxy), and fall back to the signed proxy URL.
+    const candidates = [current.directUrl, current.url].filter(Boolean) as string[];
 
     // Clean up any previous hls instance.
     if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
@@ -600,6 +606,19 @@ const VideoPlayer = ({
 
     const handleError = () => {
       void (async () => {
+        // Direct upstream URL failed (blocked / CORS / expired) — retry the
+        // same quality through our proxy before touching anything else.
+        if (srcIdxRef.current < candidates.length - 1) {
+          srcIdxRef.current += 1;
+          const v = videoRef.current;
+          if (v) {
+            setStatus("loading");
+            v.src = withResume(candidates[srcIdxRef.current]);
+            try { v.load(); } catch { /* ignore */ }
+          }
+          return;
+        }
+
         const code = await probeSource();
         if (cancelledRef.current) return;
 
@@ -613,7 +632,10 @@ const VideoPlayer = ({
           retryTimerRef.current = window.setTimeout(() => {
             const v = videoRef.current;
             if (!v) return;
-            v.src = withResume(current.url);
+            // Retry from the direct source again — the throttle is per-IP and
+            // the viewer's own connection is usually not the one limited.
+            srcIdxRef.current = 0;
+            v.src = withResume(candidates[0]);
             try { v.load(); } catch { /* ignore */ }
           }, delay);
           return;
@@ -623,6 +645,7 @@ const VideoPlayer = ({
           setErrorMsg("This title's source is busy right now. Please try again in a moment.");
           return;
         }
+
 
         // First: try the next available quality (usually a different mirror URL).
         if (qualityIdx < streams.length - 1) {
@@ -671,6 +694,8 @@ const VideoPlayer = ({
     const withResume = (u: string) => (resumeTime && !isHls ? `${u}#t=${resumeTime}` : u);
 
     if (isHls) {
+      // hls.js needs CORS headers, so HLS always goes through the proxy.
+      srcIdxRef.current = candidates.length - 1;
       if (video.canPlayType("application/vnd.apple.mpegurl")) {
         video.src = resumeTime ? `${current.url}#t=${resumeTime}` : current.url;
       } else if (Hls.isSupported()) {
@@ -690,8 +715,9 @@ const VideoPlayer = ({
         video.src = current.url;
       }
     } else {
-      video.src = withResume(current.url);
+      video.src = withResume(candidates[0]);
     }
+
 
     return () => {
       cancelledRef.current = true;

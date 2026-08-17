@@ -35,6 +35,7 @@ export interface PlexHDStream {
   sizeMB?: number;
   sizeGB?: string;
   url: string;           // proxied stream URL (already routed through edge fn)
+  directUrl?: string;    // raw upstream URL — played first (viewer's own IP avoids proxy-IP throttling)
   downloadUrl: string;   // proxied download URL with filename attachment
 }
 

@@ -110,6 +110,9 @@ Deno.serve(async (req) => {
       ? await Promise.all(
           data.stream.map(async (s: { url: string; quality: number }) => ({
             ...s,
+            // Raw upstream URL: the player tries this first so playback uses the
+            // viewer's own IP (upstream throttles our shared edge IPs with 429).
+            directUrl: s.url,
             url: await buildSignedProxyUrl(proxyBase, "stream", s.url, STREAM_TTL),
             downloadUrl: await buildSignedProxyUrl(
               proxyBase,
@@ -121,6 +124,7 @@ Deno.serve(async (req) => {
           })),
         )
       : [];
+
 
     const caption = Array.isArray(data.caption)
       ? await Promise.all(
