@@ -84,6 +84,7 @@ const VideoPlayer = ({
   const streamRefreshAttemptsRef = useRef(0);
   // Backoff state for "source busy" (429/503) retries on the same stream.
   const busyRetriesRef = useRef(0);
+  const srcIdxRef = useRef(0);
   const retryTimerRef = useRef<number | null>(null);
   const cancelledRef = useRef(false);
   // Track the currently-active offline blob URL so we can revoke it even if
