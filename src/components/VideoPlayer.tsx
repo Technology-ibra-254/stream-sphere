@@ -564,6 +564,10 @@ const VideoPlayer = ({
     const current = streams[qualityIdx];
     if (!current) return;
 
+    cancelledRef.current = false;
+    busyRetriesRef.current = 0;
+    if (retryTimerRef.current) { window.clearTimeout(retryTimerRef.current); retryTimerRef.current = null; }
+
     // Clean up any previous hls instance.
     if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
 
