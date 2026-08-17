@@ -694,6 +694,8 @@ const VideoPlayer = ({
     const withResume = (u: string) => (resumeTime && !isHls ? `${u}#t=${resumeTime}` : u);
 
     if (isHls) {
+      // hls.js needs CORS headers, so HLS always goes through the proxy.
+      srcIdxRef.current = candidates.length - 1;
       if (video.canPlayType("application/vnd.apple.mpegurl")) {
         video.src = resumeTime ? `${current.url}#t=${resumeTime}` : current.url;
       } else if (Hls.isSupported()) {
@@ -713,8 +715,9 @@ const VideoPlayer = ({
         video.src = current.url;
       }
     } else {
-      video.src = withResume(current.url);
+      video.src = withResume(candidates[0]);
     }
+
 
     return () => {
       cancelledRef.current = true;
