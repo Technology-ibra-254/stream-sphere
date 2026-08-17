@@ -121,6 +121,7 @@ Deno.serve(async (req) => {
             json.stream = await Promise.all(
               json.stream.map(async (s: { url: string; quality: number }) => ({
                 ...s,
+                directUrl: s.url,
                 url: await buildSignedProxyUrl(selfBase, "stream", s.url, STREAM_TTL),
                 downloadUrl: await buildSignedProxyUrl(
                   selfBase,
@@ -132,6 +133,7 @@ Deno.serve(async (req) => {
               })),
             );
           }
+
           if (Array.isArray(json.caption)) {
             json.caption = await Promise.all(
               json.caption.map(async (c: { url: string }) => ({
