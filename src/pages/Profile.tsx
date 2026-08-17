@@ -24,6 +24,13 @@ const Profile = () => {
   const { user, loading, signInWithEmail, signUpWithEmail, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
 
+  // Website mode shows the onboarding slides here — right before sign-up —
+  // instead of on the home page (installed apps keep it at launch).
+  const isInstalledApp = useInstalledApp();
+  const [showOnboarding, setShowOnboarding] = useState(
+    () => !detectInstalledApp() && shouldShowOnboarding(),
+  );
+
   useEffect(() => {
     if (user) {
       navigate("/me", { replace: true });
