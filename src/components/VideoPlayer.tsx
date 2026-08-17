@@ -600,6 +600,19 @@ const VideoPlayer = ({
 
     const handleError = () => {
       void (async () => {
+        // Direct upstream URL failed (blocked / CORS / expired) — retry the
+        // same quality through our proxy before touching anything else.
+        if (srcIdxRef.current < candidates.length - 1) {
+          srcIdxRef.current += 1;
+          const v = videoRef.current;
+          if (v) {
+            setStatus("loading");
+            v.src = withResume(candidates[srcIdxRef.current]);
+            try { v.load(); } catch { /* ignore */ }
+          }
+          return;
+        }
+
         const code = await probeSource();
         if (cancelledRef.current) return;
 
@@ -613,7 +626,10 @@ const VideoPlayer = ({
           retryTimerRef.current = window.setTimeout(() => {
             const v = videoRef.current;
             if (!v) return;
-            v.src = withResume(current.url);
+            // Retry from the direct source again — the throttle is per-IP and
+            // the viewer's own connection is usually not the one limited.
+            srcIdxRef.current = 0;
+            v.src = withResume(candidates[0]);
             try { v.load(); } catch { /* ignore */ }
           }, delay);
           return;
@@ -623,6 +639,7 @@ const VideoPlayer = ({
           setErrorMsg("This title's source is busy right now. Please try again in a moment.");
           return;
         }
+
 
         // First: try the next available quality (usually a different mirror URL).
         if (qualityIdx < streams.length - 1) {
