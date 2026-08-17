@@ -82,6 +82,10 @@ const VideoPlayer = ({
   const loadTokenRef = useRef(0);
   const activeOnlineSourceRef = useRef<{ detailPath: string; season: number; episode: number } | null>(null);
   const streamRefreshAttemptsRef = useRef(0);
+  // Backoff state for "source busy" (429/503) retries on the same stream.
+  const busyRetriesRef = useRef(0);
+  const retryTimerRef = useRef<number | null>(null);
+  const cancelledRef = useRef(false);
   // Track the currently-active offline blob URL so we can revoke it even if
   // the offline useEffect cleanup misses it (e.g. offline→online switch).
   const activeBlobUrlRef = useRef<string | null>(null);
@@ -560,6 +564,10 @@ const VideoPlayer = ({
     const current = streams[qualityIdx];
     if (!current) return;
 
+    cancelledRef.current = false;
+    busyRetriesRef.current = 0;
+    if (retryTimerRef.current) { window.clearTimeout(retryTimerRef.current); retryTimerRef.current = null; }
+
     // Clean up any previous hls instance.
     if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
 
@@ -579,24 +587,62 @@ const VideoPlayer = ({
       }
     };
 
-    const handleError = () => {
-      // First: try the next available quality (usually a different mirror URL).
-      if (qualityIdx < streams.length - 1) {
-        setQualityIdx((i) => i + 1);
-        return;
+    // Distinguishes "source busy / temporarily unavailable" (retry the SAME
+    // stream after a short backoff) from a genuinely broken URL (step quality).
+    const probeSource = async (): Promise<number | null> => {
+      try {
+        const res = await fetch(current.url, { headers: { Range: "bytes=0-1" } });
+        return res.status;
+      } catch {
+        return null;
       }
-      // All qualities exhausted — refresh the vid-source once in case URLs went stale.
-      const active = activeOnlineSourceRef.current;
-      if (active && streamRefreshAttemptsRef.current < 1) {
-        streamRefreshAttemptsRef.current += 1;
-        plexhd.clearVidSource(active.detailPath, active.season, active.episode);
-        void loadSources({ forceRefresh: true });
-        return;
-      }
-
-      setStatus("error");
-      setErrorMsg(GENERIC_ERROR_MESSAGE);
     };
+
+    const handleError = () => {
+      void (async () => {
+        const code = await probeSource();
+        if (cancelledRef.current) return;
+
+        // Upstream is throttling or temporarily down — waiting works, switching
+        // quality does not (every mirror shares the same limit).
+        if ((code === 429 || code === 503) && busyRetriesRef.current < 3) {
+          busyRetriesRef.current += 1;
+          setStatus("loading");
+          setErrorMsg("");
+          const delay = 2000 * busyRetriesRef.current;
+          retryTimerRef.current = window.setTimeout(() => {
+            const v = videoRef.current;
+            if (!v) return;
+            v.src = withResume(current.url);
+            try { v.load(); } catch { /* ignore */ }
+          }, delay);
+          return;
+        }
+        if (code === 429 || code === 503) {
+          setStatus("error");
+          setErrorMsg("This title's source is busy right now. Please try again in a moment.");
+          return;
+        }
+
+        // First: try the next available quality (usually a different mirror URL).
+        if (qualityIdx < streams.length - 1) {
+          setQualityIdx((i) => i + 1);
+          return;
+        }
+        // All qualities exhausted — refresh the vid-source once in case URLs went stale.
+        const active = activeOnlineSourceRef.current;
+        if (active && streamRefreshAttemptsRef.current < 1) {
+          streamRefreshAttemptsRef.current += 1;
+          plexhd.clearVidSource(active.detailPath, active.season, active.episode);
+          void loadSources({ forceRefresh: true });
+          return;
+        }
+
+        setStatus("error");
+        setErrorMsg(GENERIC_ERROR_MESSAGE);
+      })();
+    };
+
 
     video.addEventListener("canplay", handleCanPlay);
     video.addEventListener("error", handleError);
@@ -648,6 +694,8 @@ const VideoPlayer = ({
     }
 
     return () => {
+      cancelledRef.current = true;
+      if (retryTimerRef.current) { window.clearTimeout(retryTimerRef.current); retryTimerRef.current = null; }
       persist();
       video.removeEventListener("canplay", handleCanPlay);
       video.removeEventListener("error", handleError);
