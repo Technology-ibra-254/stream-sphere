@@ -566,7 +566,12 @@ const VideoPlayer = ({
 
     cancelledRef.current = false;
     busyRetriesRef.current = 0;
+    srcIdxRef.current = 0;
     if (retryTimerRef.current) { window.clearTimeout(retryTimerRef.current); retryTimerRef.current = null; }
+
+    // Prefer the raw upstream URL (viewer's own IP dodges the per-IP throttle
+    // that hits our shared proxy), and fall back to the signed proxy URL.
+    const candidates = [current.directUrl, current.url].filter(Boolean) as string[];
 
     // Clean up any previous hls instance.
     if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
