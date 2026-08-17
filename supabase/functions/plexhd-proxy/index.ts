@@ -207,13 +207,38 @@ Deno.serve(async (req) => {
         }
       }
 
-      const binFetch = (t: string) =>
+      const binFetch = (t: string, extraHeaders: Record<string, string> = {}) =>
         fetch(t, {
           headers: {
             ...forwardHeaders,
-            ...(action === "stream" ? { "User-Agent": "Mozilla/5.0", "Accept": "video/mp4,video/*;q=0.9,*/*;q=0.8" } : {}),
+            ...(action === "stream" || action === "download"
+              ? {
+                  "User-Agent":
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
+                  "Accept": "video/mp4,video/*;q=0.9,*/*;q=0.8",
+                }
+              : {}),
+            ...extraHeaders,
           },
         });
+
+      // Last-resort: hit the mirror directly with browser-like headers when the
+      // backend proxy route itself is failing (it commonly answers 502 when the
+      // mirror rate-limits it).
+      const directFetch = () =>
+        binFetch(streamUrl, {
+          "Referer": "https://www.aoneroom.com/",
+          "Origin": "https://www.aoneroom.com",
+        });
+
+      const isRateLimited = async (r: Response) => {
+        if (r.status === 429) return true;
+        if (r.status < 500) return false;
+        const ct = r.headers.get("content-type") ?? "";
+        if (!ct.includes("json") && !ct.includes("text")) return false;
+        const text = await r.clone().text().catch(() => "");
+        return /too many requests/i.test(text);
+      };
 
       // Retry a few times on transient 429/5xx from the mirror.
       let resp: Response | null = null;
@@ -228,7 +253,10 @@ Deno.serve(async (req) => {
             target = targetFor(fallback);
             continue;
           }
-          throw e;
+          resp = null;
+          if (attempt === 2) break;
+          await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+          continue;
         }
         // The primary is answering with server errors — fail over silently.
         if (usingPrimary && resp.status >= 500) {
@@ -238,28 +266,45 @@ Deno.serve(async (req) => {
           continue;
         }
         if (resp.status !== 429 && resp.status < 500) break;
-        // Peek body to detect "Too Many Requests" wrapped as 500.
-        if (resp.status >= 500) {
-          const ct = resp.headers.get("content-type") ?? "";
-          if (ct.includes("application/json")) {
-            const text = await resp.clone().text();
-            if (!/too many requests/i.test(text)) break;
-          } else {
-            break;
-          }
-        }
         await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
       }
-      if (!resp) throw new Error("No upstream response");
 
+      // Backend proxy still failing — try the mirror directly before giving up.
+      if (!resp || resp.status >= 500) {
+        const direct = await directFetch().catch(() => null);
+        if (direct && direct.status < 500) resp = direct;
+      }
+
+      if (!resp) {
+        return new Response(
+          JSON.stringify({
+            error: "source_unavailable",
+            message: "Something went wrong loading this video. Please try again in a moment.",
+          }),
+          { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
 
       // Normalize upstream rate-limit to a real 429 so the client can react.
-      if (resp.status === 429 || (resp.status >= 500 && /too many requests/i.test(await resp.clone().text().catch(() => "")))) {
+      if (await isRateLimited(resp)) {
         return new Response(
           JSON.stringify({ error: "rate_limited", message: "Source is busy. Please try again in a moment." }),
           { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "30" } },
         );
       }
+
+      // Never leak raw upstream 5xx (502/500) to the player — it can't recover
+      // from those. Present a clean, retryable error instead.
+      if (resp.status >= 500) {
+        return new Response(
+          JSON.stringify({
+            error: "source_unavailable",
+            message: "Something went wrong loading this video. Please try again in a moment.",
+          }),
+          { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+
 
       const respHeaders = new Headers(resp.headers);
       respHeaders.delete("content-encoding");
