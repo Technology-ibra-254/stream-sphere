@@ -8,6 +8,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { authErrorMessage, userErrorMessage } from "@/lib/user-error";
+import { useInstalledApp, detectInstalledApp } from "@/hooks/use-installed-app";
+import { OnboardingScreen, shouldShowOnboarding } from "@/components/OnboardingScreen";
 
 const GoogleIcon = () => (
   <svg viewBox="0 0 48 48" className="h-5 w-5">
@@ -23,6 +25,13 @@ type AuthView = "signin" | "signup" | "forgot-request" | "forgot-verify";
 const Profile = () => {
   const { user, loading, signInWithEmail, signUpWithEmail, signInWithGoogle } = useAuth();
   const navigate = useNavigate();
+
+  // Website mode shows the onboarding slides here — right before sign-up —
+  // instead of on the home page (installed apps keep it at launch).
+  const isInstalledApp = useInstalledApp();
+  const [showOnboarding, setShowOnboarding] = useState(
+    () => !detectInstalledApp() && shouldShowOnboarding(),
+  );
 
   useEffect(() => {
     if (user) {
@@ -119,6 +128,10 @@ const Profile = () => {
         <LoadingSpinner size="lg" variant="primary" />
       </div>
     );
+  }
+
+  if (!user && !isInstalledApp && showOnboarding) {
+    return <OnboardingScreen onComplete={() => setShowOnboarding(false)} />;
   }
 
   if (!user) {

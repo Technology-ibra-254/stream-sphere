@@ -75,69 +75,77 @@ const UpdateDialog = ({ forceOpen, initialManifest }: Props) => {
   if (!open || !manifest) return null;
 
   const percent = Math.round(progress * 100);
+
   return (
     <AnimatePresence>
       <motion.div
-        key="backdrop"
+        key="update-fullscreen"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[100] flex items-end justify-center bg-black/90 p-0 sm:items-center sm:p-4"
+        className="page-surface fixed inset-0 z-[300] flex flex-col bg-black text-white overflow-y-auto"
       >
-        <motion.div
-          initial={{ y: 60, opacity: 0, scale: 0.98 }}
-          animate={{ y: 0, opacity: 1, scale: 1 }}
-          exit={{ y: 60, opacity: 0 }}
-          transition={{ type: "spring", damping: 26, stiffness: 300 }}
-          className="page-surface w-full max-w-md overflow-hidden rounded-t-[3px] border border-white/10 bg-neutral-950 shadow-2xl sm:rounded-[3px]"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* Header */}
-          <div className="relative px-6 pt-6 pb-4">
-            <div className="flex items-center gap-3">
-              <img src="/iblix-app-logo.jpg" alt="iBlix app" className="h-14 w-14 shrink-0 rounded-[3px] object-cover ring-1 ring-white/15" />
-              <div>
-                <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-primary/80">
-                  Required Update
-                </p>
-                <h2 className="text-lg font-extrabold text-white tracking-tight">
-                  iBlix v{manifest.versionName}
-                </h2>
-              </div>
-            </div>
+        {/* Cinematic red wash */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(90% 65% at 10% 105%, hsl(357 74% 48% / 0.75) 0%, hsl(357 74% 34% / 0.4) 28%, transparent 70%)",
+          }}
+        />
+
+        <div className="relative flex-1 flex flex-col px-6 pt-14 pb-10 safe-bottom max-w-md w-full mx-auto">
+          <img
+            src="/iblix-app-logo.jpg"
+            alt="iBlix"
+            className="h-20 w-20 rounded-[6px] object-cover ring-1 ring-white/15 shadow-2xl"
+          />
+
+          <p className="mt-7 text-[11px] font-black uppercase tracking-[0.42em] text-primary">
+            Required Update
+          </p>
+          <h1 className="mt-2 text-[30px] leading-[1.08] font-black tracking-tight">
+            iBlix {manifest.versionName} is here
+          </h1>
+          <p className="mt-3 text-[15px] leading-relaxed font-medium text-white/60">
+            This update is required to keep streaming on iBlix. Install it now to
+            continue watching without interruption.
+          </p>
+
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            <Fact label="Version" value={manifest.versionName} />
+            <Fact label="Build" value={`#${manifest.versionCode}`} />
+            {manifest.releaseDate && (
+              <Fact label="Released" value={manifest.releaseDate} />
+            )}
+            <Fact label="Status" value="Mandatory" />
           </div>
 
-          {/* Body */}
-          <div className="px-6 pb-2">
-            {phase === "prompt" && (
-              <>
-                {manifest.notes && manifest.notes.length > 0 && (
-                  <div className="mb-4 border-y border-white/10 py-4">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/40 mb-2">
-                      What's new
-                    </p>
-                    <ul className="space-y-1.5">
-                      {manifest.notes.map((n, i) => (
-                        <li key={i} className="text-sm text-white/85 leading-snug">
-                          • {n}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                <p className="text-xs text-white/50 mb-4">
-                  Update iBlix to keep streaming. Keep this screen open until the download completes.
-                </p>
-              </>
-            )}
+          {manifest.notes && manifest.notes.length > 0 && (
+            <div className="mt-6 border-y border-white/10 py-5">
+              <p className="text-[11px] font-black uppercase tracking-[0.3em] text-white/40 mb-3">
+                What's new
+              </p>
+              <ul className="space-y-2">
+                {manifest.notes.map((n, i) => (
+                  <li key={i} className="text-[14.5px] leading-snug text-white/85">
+                    {n}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
+          <div className="flex-1" />
+
+          <div className="mt-8 space-y-4">
             {phase === "downloading" && (
-              <div className="py-6 space-y-3">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-white/80 font-semibold">
+                  <span className="text-sm font-semibold text-white/80">
                     Downloading update…
                   </span>
-                  <span className="text-sm text-primary font-bold tabular-nums">
+                  <span className="text-sm font-bold tabular-nums text-primary">
                     {percent}%
                   </span>
                 </div>
@@ -147,46 +155,40 @@ const UpdateDialog = ({ forceOpen, initialManifest }: Props) => {
                     style={{ width: `${percent}%` }}
                   />
                 </div>
-                <p className="text-xs text-white/40">Keep the app open until this finishes.</p>
+                <p className="text-xs text-white/40">
+                  Keep this screen open until the download finishes.
+                </p>
               </div>
             )}
 
             {phase === "ready" && (
-              <div className="py-6 text-center space-y-2">
-                <CheckCircle2 className="h-10 w-10 text-primary mx-auto" />
+              <div className="space-y-2 text-center">
+                <CheckCircle2 className="mx-auto h-10 w-10 text-primary" />
                 <p className="text-sm font-semibold text-white">
-                  Downloaded. Follow the system prompt to install.
-                </p>
-                <p className="text-xs text-white/50">
-                  If the installer didn't open, tap "Install now" below.
+                  Download complete. Follow the system prompt to install.
                 </p>
               </div>
             )}
 
             {phase === "error" && (
-              <div className="py-4">
-                <p className="text-sm text-red-400 font-semibold mb-1">Update failed</p>
+              <div>
+                <p className="text-sm font-bold text-primary">Update failed</p>
                 <p className="text-xs text-white/50">{error}</p>
               </div>
             )}
-          </div>
 
-          {/* Actions */}
-          <div className="px-6 pb-6 pt-2 flex flex-col gap-2">
             {phase === "prompt" && (
-              <>
-                <button
-                  onClick={handleUpdate}
-                  className="w-full rounded-[3px] bg-primary py-3.5 text-[15px] font-bold text-white"
-                >
-                  Update now
-                </button>
-              </>
+              <button
+                onClick={handleUpdate}
+                className="w-full rounded-[3px] bg-primary py-4 text-[15px] font-black tracking-tight text-white"
+              >
+                Update now
+              </button>
             )}
             {phase === "ready" && (
               <button
                 onClick={() => apkPath && installApk(apkPath)}
-                className="w-full rounded-[3px] bg-primary py-3.5 text-[15px] font-bold text-white"
+                className="w-full rounded-[3px] bg-primary py-4 text-[15px] font-black tracking-tight text-white"
               >
                 Install now
               </button>
@@ -194,16 +196,29 @@ const UpdateDialog = ({ forceOpen, initialManifest }: Props) => {
             {phase === "error" && (
               <button
                 onClick={handleUpdate}
-                className="flex w-full items-center justify-center gap-2 rounded-[3px] bg-primary py-3.5 text-[15px] font-bold text-white"
+                className="flex w-full items-center justify-center gap-2 rounded-[3px] bg-primary py-4 text-[15px] font-black tracking-tight text-white"
               >
                 <RefreshCw className="h-4 w-4" /> Try again
               </button>
             )}
+
+            <p className="text-center text-[11px] font-semibold uppercase tracking-[0.24em] text-white/30">
+              Update required to continue
+            </p>
           </div>
-        </motion.div>
+        </div>
       </motion.div>
     </AnimatePresence>
   );
 };
+
+const Fact = ({ label, value }: { label: string; value: string }) => (
+  <div className="border border-white/10 bg-white/[0.03] rounded-[3px] px-3 py-2.5">
+    <p className="text-[10px] font-black uppercase tracking-[0.22em] text-white/35">
+      {label}
+    </p>
+    <p className="mt-0.5 text-[13.5px] font-bold text-white truncate">{value}</p>
+  </div>
+);
 
 export default UpdateDialog;

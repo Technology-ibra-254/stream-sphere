@@ -21,13 +21,16 @@ const BottomNav = () => {
   const navigate = useNavigate();
   const downloads = useDownloads();
   const downloadCount = downloads.filter((d) => d.status === "done").length;
-  useInstalledApp();
+  const isInstalledApp = useInstalledApp();
 
   const isActive = (path: string) => {
     if (path === "/") return location.pathname === "/";
     const base = path.split("?")[0];
     return location.pathname === base || location.pathname.startsWith(base + "/");
   };
+
+  // Website (browser) mode: no mobile bottom navigation — installed apps only.
+  if (!isInstalledApp) return <DesktopSidebar />;
 
   return (
     <>

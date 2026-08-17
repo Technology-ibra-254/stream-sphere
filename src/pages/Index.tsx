@@ -13,6 +13,7 @@ import ContinueWatchingRow from "@/components/ContinueWatchingRow";
 import GoPremiumBanner from "@/components/GoPremiumBanner";
 import ProvidersRow from "@/components/ProvidersRow";
 import BottomNav from "@/components/BottomNav";
+import { useInstalledApp, detectInstalledApp } from "@/hooks/use-installed-app";
 
 import { SplashScreen } from "@/components/SplashScreen";
 
@@ -31,13 +32,18 @@ import { getCachedThumb, setCachedThumb } from "@/lib/category-thumb-cache";
 const SPLASH_SHOWN_KEY = "iblix_splash_shown";
 
 const Index = () => {
-  const [showSplash, setShowSplash] = useState(() => !sessionStorage.getItem(SPLASH_SHOWN_KEY));
+  // Splash + onboarding are installed-app only. In website mode the user
+  // lands straight on the home page (onboarding moves to the sign-up flow).
+  const isInstalledApp = useInstalledApp();
+  const [showSplash, setShowSplash] = useState(
+    () => detectInstalledApp() && !sessionStorage.getItem(SPLASH_SHOWN_KEY),
+  );
   const [showOnboarding, setShowOnboarding] = useState(false);
 
   const handleSplashComplete = () => {
     setShowSplash(false);
     sessionStorage.setItem(SPLASH_SHOWN_KEY, "true");
-    if (shouldShowOnboarding()) setShowOnboarding(true);
+    if (isInstalledApp && shouldShowOnboarding()) setShowOnboarding(true);
   };
 
 
