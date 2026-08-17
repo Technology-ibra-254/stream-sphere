@@ -130,6 +130,10 @@ const Profile = () => {
     );
   }
 
+  if (!user && !isInstalledApp && showOnboarding) {
+    return <OnboardingScreen onComplete={() => setShowOnboarding(false)} />;
+  }
+
   if (!user) {
     // Google sign-in runs through our own Supabase Auth project (own Google
     // Cloud client). Apple remains disabled.
