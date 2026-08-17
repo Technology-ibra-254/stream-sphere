@@ -694,6 +694,8 @@ const VideoPlayer = ({
     }
 
     return () => {
+      cancelledRef.current = true;
+      if (retryTimerRef.current) { window.clearTimeout(retryTimerRef.current); retryTimerRef.current = null; }
       persist();
       video.removeEventListener("canplay", handleCanPlay);
       video.removeEventListener("error", handleError);
