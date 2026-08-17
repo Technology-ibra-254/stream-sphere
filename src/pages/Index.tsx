@@ -13,6 +13,7 @@ import ContinueWatchingRow from "@/components/ContinueWatchingRow";
 import GoPremiumBanner from "@/components/GoPremiumBanner";
 import ProvidersRow from "@/components/ProvidersRow";
 import BottomNav from "@/components/BottomNav";
+import { useInstalledApp, detectInstalledApp } from "@/hooks/use-installed-app";
 
 import { SplashScreen } from "@/components/SplashScreen";
 
