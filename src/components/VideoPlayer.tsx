@@ -1017,16 +1017,27 @@ const VideoPlayer = ({
           <video
             ref={trailerVideoRef}
             src={trailerUrl || undefined}
-            className="absolute inset-0 h-full w-full object-contain bg-black"
+            className={`absolute inset-0 h-full w-full object-contain bg-black transition-opacity duration-200 ${
+              trailerStarted ? "opacity-100" : "opacity-0"
+            }`}
             autoPlay
             playsInline
             controls={false}
+            poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+            onPlaying={() => setTrailerStarted(true)}
             onEnded={() => setTrailerDone(true)}
             onError={() => setTrailerDone(true)}
           />
-          <span className="absolute left-3 top-3 text-[10px] font-black uppercase tracking-[0.2em] text-white/90">
-            Trailer
-          </span>
+          {!trailerStarted && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black">
+              <span className="block h-16 w-16 rounded-full border-[5px] border-white/15 border-t-primary animate-spin" />
+            </div>
+          )}
+          {trailerStarted && (
+            <span className="absolute left-3 top-3 text-[10px] font-black uppercase tracking-[0.2em] text-white/90">
+              Trailer
+            </span>
+          )}
         </div>
       )}
 
@@ -1043,11 +1054,16 @@ const VideoPlayer = ({
       />
 
 
-      {/* Poster stays until the movie actually starts rendering frames. */}
-      {status !== "error" && !started && !trailerActive && posterUrl && (
+      {/* Solid cover until the movie actually starts rendering frames — hides
+          the WebView's default play placeholder. */}
+      {status !== "error" && !started && !trailerActive && (
         <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden bg-black">
-          <img src={posterUrl} alt="" className="h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-black/40" />
+          {posterUrl && (
+            <>
+              <img src={posterUrl} alt="" className="h-full w-full object-cover" />
+              <div className="absolute inset-0 bg-black/40" />
+            </>
+          )}
         </div>
       )}
 
@@ -1055,9 +1071,10 @@ const VideoPlayer = ({
           still coming in, and on any mid-playback buffering stall. */}
       {status !== "error" && !trailerActive && (status === "loading" || !started || buffering) && (
         <div className="pointer-events-none absolute inset-0 z-[35] flex items-center justify-center">
-          <Loader2 className="h-11 w-11 animate-spin text-primary" strokeWidth={2.6} />
+          <span className="block h-16 w-16 rounded-full border-[5px] border-white/15 border-t-primary animate-spin" />
         </div>
       )}
+
 
       {/* Playback failure — persistent, dismissable retry surface. */}
       {status === "error" && (
