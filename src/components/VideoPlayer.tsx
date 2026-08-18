@@ -1018,14 +1018,17 @@ const VideoPlayer = ({
           <video
             ref={trailerVideoRef}
             src={trailerUrl || undefined}
-            className={`absolute inset-0 h-full w-full object-contain bg-black transition-opacity duration-200 ${
+            className={`absolute inset-0 h-full w-full object-contain bg-black ${
               trailerStarted ? "opacity-100" : "opacity-0"
             }`}
             autoPlay
             playsInline
             controls={false}
             poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+            onPlay={() => setTrailerStarted(true)}
             onPlaying={() => setTrailerStarted(true)}
+            onLoadedData={(e) => { if (!e.currentTarget.paused) setTrailerStarted(true); }}
+            onTimeUpdate={(e) => { if (e.currentTarget.currentTime > 0) setTrailerStarted(true); }}
             onEnded={() => setTrailerDone(true)}
             onError={() => setTrailerDone(true)}
           />
