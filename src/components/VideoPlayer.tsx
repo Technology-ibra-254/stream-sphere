@@ -147,6 +147,7 @@ const VideoPlayer = ({
   // been buffering underneath the whole time.
   const trailerVideoRef = useRef<HTMLVideoElement>(null);
   const [trailerDone, setTrailerDone] = useState(false);
+  const [trailerStarted, setTrailerStarted] = useState(false);
   useEffect(() => { setTrailerDone(false); }, [plexDetailPath, tmdbId, season, episode, trailerUrl]);
   const trailerActive = !!trailerUrl && !trailerDone;
   useEffect(() => {
