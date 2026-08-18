@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, Play, Download as DownloadIcon, Loader2, CheckCircle2, Crown } from "lucide-react";
 import { plexhd } from "@/services/plexhd";
 import type { PlexHDSeason } from "@/services/plexhd";
@@ -6,6 +7,7 @@ import { downloadsManager } from "@/hooks/use-downloads";
 import { useDownloadPermission } from "@/hooks/use-download-permission";
 import { PremiumLockedDialog } from "@/components/PremiumLockedDialog";
 import { AppRequiredDialog } from "@/components/AppRequiredDialog";
+import { getSeasonEpisodes, IMG_BASE, type Episode } from "@/lib/tmdb";
 import { userErrorMessage } from "@/lib/user-error";
 import { toast } from "sonner";
 
@@ -24,26 +26,73 @@ const safeName = (title: string) =>
   title.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_") || "video";
 
 /**
- * Season / episode browser rendered below the player. Each season expands to
- * show its episodes, and Premium users can queue an entire season at once.
+ * Season / episode browser rendered below the player. Seasons stay collapsed
+ * until the user taps the drop-down. Every episode shows its synopsis and can
+ * be downloaded on its own; Premium users can also queue a whole season.
  */
 const SeasonEpisodes = ({
   detailPath, tmdbId, title, posterUrl, seasons,
   currentSeason, currentEpisode, onSelectEpisode,
 }: Props) => {
-  const [open, setOpen] = useState<number | null>(currentSeason || seasons[0]?.se || null);
+  // Collapsed by default — nothing opens until the user taps the drop-down.
+  const [open, setOpen] = useState<number | null>(null);
   const [bulkSeason, setBulkSeason] = useState<number | null>(null);
   const [bulkProgress, setBulkProgress] = useState({ done: 0, total: 0 });
   const [doneSeasons, setDoneSeasons] = useState<number[]>([]);
+  const [epBusy, setEpBusy] = useState<string | null>(null);
+  const [epDone, setEpDone] = useState<string[]>([]);
   const { requestDownload, dialogOpen, closeDialog, appDialogOpen, closeAppDialog, role } =
     useDownloadPermission();
-
-  useEffect(() => { setOpen(currentSeason || seasons[0]?.se || null); }, [currentSeason, seasons]);
 
   const sorted = useMemo(
     () => [...seasons].filter((s) => s && s.maxEp > 0).sort((a, b) => a.se - b.se),
     [seasons],
   );
+
+  // Episode synopses come from TMDB for the season the user opened.
+  const { data: tmdbEpisodes } = useQuery({
+    queryKey: ["tmdb-season", tmdbId, open],
+    enabled: !!tmdbId && open !== null,
+    staleTime: 24 * 60 * 60 * 1000,
+    retry: 0,
+    queryFn: async () => {
+      const res = await getSeasonEpisodes(String(tmdbId), String(open));
+      const map: Record<number, Episode> = {};
+      (res.episodes || []).forEach((e) => { map[e.episode_number] = e; });
+      return map;
+    },
+  });
+
+  const queueEpisode = async (se: number, ep: number) => {
+    const key = `${se}-${ep}`;
+    setEpBusy(key);
+    try {
+      const src = await plexhd.vidSource(detailPath, se, ep);
+      const best = [...(src.stream ?? [])].sort((a, b) => b.quality - a.quality)[0];
+      if (!best) throw new Error("no-source");
+      const base = safeName(title);
+      downloadsManager.enqueue({
+        id: `${base}_S${se}E${ep}_${best.quality}`,
+        tmdbId,
+        title: `${title} S${se}E${ep}`,
+        posterUrl,
+        type: "tv",
+        season: se,
+        episode: ep,
+        quality: best.quality,
+        filename: `${base}_S${se}E${ep}_${best.quality}p.mp4`,
+        url: best.downloadUrl,
+        sizeMB: best.sizeMB,
+        plexDetailPath: detailPath,
+      });
+      setEpDone((p) => (p.includes(key) ? p : [...p, key]));
+      toast.success(`S${se}E${ep} added to downloads.`);
+    } catch (e) {
+      toast.error(userErrorMessage(e));
+    } finally {
+      setEpBusy(null);
+    }
+  };
 
   const downloadSeason = (se: number, maxEp: number) => {
     requestDownload(async () => {
@@ -105,6 +154,7 @@ const SeasonEpisodes = ({
                 <button
                   onClick={() => setOpen(expanded ? null : s.se)}
                   className="flex flex-1 items-center gap-3 px-4 py-3.5 text-left"
+                  aria-expanded={expanded}
                 >
                   <ChevronDown
                     className={`h-4 w-4 text-muted-foreground transition-transform ${expanded ? "rotate-180" : ""}`}
@@ -145,36 +195,63 @@ const SeasonEpisodes = ({
               </div>
 
               {expanded && (
-                <div className="grid grid-cols-1 gap-2 border-t border-border/60 p-3 sm:grid-cols-2">
+                <div className="space-y-2 border-t border-border/60 p-3">
                   {Array.from({ length: s.maxEp }).map((_, i) => {
                     const ep = i + 1;
+                    const key = `${s.se}-${ep}`;
                     const isCurrent = s.se === currentSeason && ep === currentEpisode;
+                    const meta = tmdbEpisodes?.[ep];
+                    const still = meta?.still_path ? `${IMG_BASE}/w300${meta.still_path}` : posterUrl;
                     return (
-                      <button
+                      <div
                         key={ep}
-                        onClick={() => onSelectEpisode(s.se, ep)}
-                        className={`group flex items-center gap-3 rounded-[3px] border p-2.5 text-left transition ${
+                        className={`flex items-start gap-3 rounded-[3px] border p-2.5 transition ${
                           isCurrent
                             ? "border-primary/50 bg-primary/15"
-                            : "border-transparent bg-background/60 hover:border-primary/40 hover:bg-secondary"
+                            : "border-transparent bg-background/60 hover:border-primary/40"
                         }`}
                       >
-                        <span className="relative flex aspect-video w-24 shrink-0 items-center justify-center overflow-hidden rounded-[3px] bg-background">
-                          {posterUrl && (
-                            <img src={posterUrl} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-60" />
+                        <button
+                          onClick={() => onSelectEpisode(s.se, ep)}
+                          className="relative flex aspect-video w-28 shrink-0 items-center justify-center overflow-hidden rounded-[3px] bg-background"
+                          aria-label={`Play episode ${ep}`}
+                        >
+                          {still && (
+                            <img src={still} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-70" />
                           )}
                           <Play className="relative h-5 w-5 fill-foreground text-foreground" />
-                        </span>
-                        <span className="min-w-0 flex-1">
+                        </button>
+
+                        <button
+                          onClick={() => onSelectEpisode(s.se, ep)}
+                          className="min-w-0 flex-1 text-left"
+                        >
                           <span className="block truncate text-sm font-extrabold text-foreground">
-                            Episode {ep}
+                            {ep}. {meta?.name || `Episode ${ep}`}
                             {isCurrent && <span className="ml-1 text-[10px] text-primary">NOW PLAYING</span>}
                           </span>
-                          <span className="block truncate text-xs text-muted-foreground">
-                            {title} · Season {s.se}
+                          <span className="mt-1 block text-xs leading-relaxed text-muted-foreground line-clamp-3">
+                            {meta?.overview?.trim() || `${title} · Season ${s.se}, Episode ${ep}`}
                           </span>
-                        </span>
-                      </button>
+                        </button>
+
+                        <button
+                          onClick={() => requestDownload(() => { void queueEpisode(s.se, ep); })}
+                          disabled={epBusy === key}
+                          aria-label={`Download season ${s.se} episode ${ep}`}
+                          className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border text-foreground disabled:opacity-60"
+                        >
+                          {epBusy === key ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : epDone.includes(key) ? (
+                            <CheckCircle2 className="h-4 w-4 text-primary" />
+                          ) : role === "premium" ? (
+                            <DownloadIcon className="h-4 w-4" />
+                          ) : (
+                            <Crown className="h-4 w-4" />
+                          )}
+                        </button>
+                      </div>
                     );
                   })}
                 </div>
@@ -186,7 +263,7 @@ const SeasonEpisodes = ({
 
       {role !== "premium" && (
         <p className="mt-3 text-xs font-semibold text-muted-foreground">
-          Bulk season downloads are a Premium feature.
+          Episode and season downloads are a Premium feature.
         </p>
       )}
 
