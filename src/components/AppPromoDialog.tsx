@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Download, X, Crown, Zap, WifiOff } from "lucide-react";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import { downloadApk } from "@/lib/apk";
@@ -9,8 +9,8 @@ const logoAsset = { url: "/iblix-app-logo.jpg" };
 const SHOWN_KEY = "iblix_app_promo_shown_v1";
 
 /**
- * Lightweight in-session prompt shown once per visit when the user starts
- * playing a video on the website. Suppressed inside the installed app.
+ * In-session prompt shown once per visit when the user starts playing a video
+ * on the website. Suppressed inside the installed app.
  */
 const AppPromoDialog = () => {
   const isInstalled = useInstalledApp();
@@ -31,7 +31,6 @@ const AppPromoDialog = () => {
     setOpen(false);
   };
 
-
   if (isInstalled) return null;
 
   return (
@@ -49,17 +48,17 @@ const AppPromoDialog = () => {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 40, opacity: 0 }}
             transition={{ type: "spring", stiffness: 240, damping: 26 }}
-            className="page-surface relative w-full max-w-sm rounded-[3px] bg-neutral-950 border border-white/10 p-5 shadow-[0_20px_60px_-10px_rgba(229,9,20,0.5)]"
+            className="relative w-full max-w-sm rounded-[3px] bg-neutral-950 p-6 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.9)]"
           >
             <button
               onClick={() => setOpen(false)}
               aria-label="Close"
-              className="absolute top-3 right-3 h-8 w-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/70"
+              className="absolute top-4 right-4 h-8 w-8 flex items-center justify-center text-white/50 hover:text-white transition-colors"
             >
-              <X className="h-4 w-4" />
+              <X className="h-5 w-5" />
             </button>
 
-            <div className="flex items-center gap-3">
+            <div className="flex flex-col items-center text-center">
               <img
                 src={logoAsset.url}
                 alt="iBlix"
@@ -68,43 +67,33 @@ const AppPromoDialog = () => {
                   el.style.display = "none";
                   el.insertAdjacentHTML(
                     "afterend",
-                    '<div class="w-14 h-14 rounded-xl bg-black ring-1 ring-white/10 flex items-center justify-center text-primary font-black text-xl">iB</div>'
+                    '<div class="w-16 h-16 rounded-[3px] bg-black ring-1 ring-white/10 flex items-center justify-center text-primary font-black text-2xl">iB</div>'
                   );
                 }}
-                className="w-14 h-14 rounded-xl object-cover ring-1 ring-white/10"
+                className="w-16 h-16 rounded-[3px] object-cover ring-1 ring-white/10 mb-5"
               />
-              <div className="flex-1">
-                <p className="text-[10px] font-black tracking-[0.3em] text-primary uppercase">iBlix Mobile</p>
-                <h2 className="text-lg font-black text-white leading-tight">
-                  iBlix is better on the app
-                </h2>
-              </div>
+
+              <h2 className="text-xl font-black text-white leading-tight tracking-tight">
+                iBlix is better on the app
+              </h2>
+              <p className="mt-2 text-sm text-white/60 font-medium leading-relaxed max-w-[260px]">
+                Smoother playback, offline downloads, and your full watchlist on the go.
+              </p>
             </div>
 
-            <p className="mt-3 text-sm text-white/70 leading-relaxed font-semibold">
-              Smoother playback, background downloads, and offline movies — enjoy
-              the full cinematic experience on your phone.
-            </p>
-
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              <Perk icon={<Zap className="h-3.5 w-3.5" />} label="Faster" />
-              <Perk icon={<WifiOff className="h-3.5 w-3.5" />} label="Offline" />
-              <Perk icon={<Crown className="h-3.5 w-3.5" />} label="Ad-Free" />
-            </div>
-
-            <div className="mt-4 space-y-2">
+            <div className="mt-5 space-y-2.5">
               <Button
                 onClick={download}
-                className="w-full h-11 rounded-md bg-primary hover:bg-primary/90 text-white font-black text-sm gap-2"
+                className="w-full h-11 rounded-[3px] bg-primary hover:bg-primary/90 text-white font-black text-sm"
               >
-                <Download className="h-4 w-4" /> Get the App
+                Get the App
               </Button>
 
               <button
                 onClick={() => setOpen(false)}
-                className="w-full h-9 text-white/70 hover:text-white text-xs font-bold"
+                className="w-full h-10 text-white/50 hover:text-white text-sm font-bold transition-colors"
               >
-                Not now, keep watching
+                Not Now
               </button>
             </div>
           </motion.div>
@@ -113,12 +102,5 @@ const AppPromoDialog = () => {
     </AnimatePresence>
   );
 };
-
-const Perk = ({ icon, label }: { icon: React.ReactNode; label: string }) => (
-  <div className="rounded-lg bg-white/5 border border-white/10 py-1.5 flex items-center justify-center gap-1 text-white/80">
-    {icon}
-    <span className="text-[11px] font-bold">{label}</span>
-  </div>
-);
 
 export default AppPromoDialog;
