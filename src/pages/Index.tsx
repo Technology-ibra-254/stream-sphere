@@ -14,6 +14,8 @@ import GoPremiumBanner from "@/components/GoPremiumBanner";
 import ProvidersRow from "@/components/ProvidersRow";
 import BottomNav from "@/components/BottomNav";
 import { useInstalledApp, detectInstalledApp } from "@/hooks/use-installed-app";
+import { useAuth } from "@/contexts/AuthContext";
+import Landing from "@/pages/Landing";
 
 import { SplashScreen } from "@/components/SplashScreen";
 
@@ -30,14 +32,23 @@ import {
 import { getCachedThumb, setCachedThumb } from "@/lib/category-thumb-cache";
 
 const SPLASH_SHOWN_KEY = "iblix_splash_shown";
+const LANDING_SEEN_KEY = "iblix_landing_seen";
 
 const Index = () => {
   // Splash + onboarding are installed-app only. In website mode the user
   // lands straight on the home page (onboarding moves to the sign-up flow).
   const isInstalledApp = useInstalledApp();
+  const { user, loading: authLoading } = useAuth();
   const [showSplash, setShowSplash] = useState(
     () => detectInstalledApp() && !sessionStorage.getItem(SPLASH_SHOWN_KEY),
   );
+  const [showLanding, setShowLanding] = useState(
+    () => !detectInstalledApp() && !sessionStorage.getItem(LANDING_SEEN_KEY),
+  );
+  const dismissLanding = () => {
+    sessionStorage.setItem(LANDING_SEEN_KEY, "true");
+    setShowLanding(false);
+  };
   const [showOnboarding, setShowOnboarding] = useState(false);
 
   const handleSplashComplete = () => {
@@ -260,6 +271,11 @@ const Index = () => {
   const contentReady =
     !home.isLoading && !trending.isLoading &&
     ((home.data?.length ?? 0) > 0 || (trending.data?.length ?? 0) > 0);
+
+  // Website mode: signed-out visitors see the Netflix-style landing page first.
+  if (!isInstalledApp && showLanding && !authLoading && !user) {
+    return <Landing onEnter={dismissLanding} />;
+  }
 
   return (
     <>
