@@ -14,6 +14,8 @@ import GoPremiumBanner from "@/components/GoPremiumBanner";
 import ProvidersRow from "@/components/ProvidersRow";
 import BottomNav from "@/components/BottomNav";
 import { useInstalledApp, detectInstalledApp } from "@/hooks/use-installed-app";
+import { useAuth } from "@/contexts/AuthContext";
+import Landing from "@/pages/Landing";
 
 import { SplashScreen } from "@/components/SplashScreen";
 
