@@ -272,6 +272,11 @@ const Index = () => {
     !home.isLoading && !trending.isLoading &&
     ((home.data?.length ?? 0) > 0 || (trending.data?.length ?? 0) > 0);
 
+  // Website mode: signed-out visitors see the Netflix-style landing page first.
+  if (!isInstalledApp && showLanding && !authLoading && !user) {
+    return <Landing onEnter={dismissLanding} />;
+  }
+
   return (
     <>
       {showSplash && <SplashScreen ready={contentReady} onComplete={handleSplashComplete} />}
