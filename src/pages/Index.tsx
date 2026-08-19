@@ -30,14 +30,23 @@ import {
 import { getCachedThumb, setCachedThumb } from "@/lib/category-thumb-cache";
 
 const SPLASH_SHOWN_KEY = "iblix_splash_shown";
+const LANDING_SEEN_KEY = "iblix_landing_seen";
 
 const Index = () => {
   // Splash + onboarding are installed-app only. In website mode the user
   // lands straight on the home page (onboarding moves to the sign-up flow).
   const isInstalledApp = useInstalledApp();
+  const { user, loading: authLoading } = useAuth();
   const [showSplash, setShowSplash] = useState(
     () => detectInstalledApp() && !sessionStorage.getItem(SPLASH_SHOWN_KEY),
   );
+  const [showLanding, setShowLanding] = useState(
+    () => !detectInstalledApp() && !sessionStorage.getItem(LANDING_SEEN_KEY),
+  );
+  const dismissLanding = () => {
+    sessionStorage.setItem(LANDING_SEEN_KEY, "true");
+    setShowLanding(false);
+  };
   const [showOnboarding, setShowOnboarding] = useState(false);
 
   const handleSplashComplete = () => {
