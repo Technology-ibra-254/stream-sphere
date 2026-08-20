@@ -112,6 +112,7 @@ const VideoPlayer = ({
 
 
   const [locked, setLocked] = useState(false);
+  const [fitIdx, setFitIdx] = useState(0);
   const [menuOpen, setMenuOpen] = useState<null | "quality" | "subtitle">(null);
   const [autoRotated, setAutoRotated] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
