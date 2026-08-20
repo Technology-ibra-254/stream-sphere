@@ -54,6 +54,13 @@ interface VideoPlayerProps {
   onPlaybackState?: (s: { playing: boolean; currentTime: number; duration: number }) => void;
 }
 
+/** Aspect-ratio / zoom modes cycled from the control bar. */
+const FIT_MODES = [
+  { label: "Fit", cls: "object-contain" },
+  { label: "Fill", cls: "object-cover" },
+  { label: "Stretch", cls: "object-fill" },
+] as const;
+
 
 /**
  * Native HLS/MP4 player backed by PlexHD via the plexhd-proxy edge function.
