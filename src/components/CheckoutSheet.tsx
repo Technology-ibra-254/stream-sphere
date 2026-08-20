@@ -24,11 +24,16 @@ interface MethodDef {
   label: string;
   sub: string;
   logo: React.ReactNode;
-  region?: "KE" | "any";
+  /** Countries this method is offered in. Omitted = available everywhere. */
+  countries?: string[];
 }
 
 const ALL_METHODS: MethodDef[] = [
-  { id: "mpesa", label: "M-PESA", sub: "Safaricom, Airtel Money & more", logo: <MpesaLogo className="h-7 w-16" />, region: "KE" },
+  { id: "mpesa", label: "M-PESA", sub: "Safaricom, Airtel Money & more", logo: <MpesaLogo className="h-7 w-16" />, countries: ["KE"] },
+  {
+    id: "mobile_money", label: "Mobile Money", sub: "OPay, Airtel Money, MTN MoMo & more",
+    logo: <AirtelLogo className="h-7 w-16" />, countries: ["NG", "GH", "UG", "TZ", "RW", "ZM", "CI", "SN"],
+  },
   {
     id: "card", label: "Credit / Debit Card", sub: "Visa, Mastercard, Verve",
     logo: (
@@ -45,6 +50,7 @@ const ALL_METHODS: MethodDef[] = [
   { id: "bank_transfer", label: "Bank Transfer", sub: "One-time transfer", logo: <EftLogo className="h-10 w-20" /> },
   { id: "ussd", label: "USSD", sub: "Dial from your phone", logo: <UssdLogo className="h-11 w-14" /> },
   { id: "qr", label: "QR Code", sub: "Scan with your bank app", logo: <QrLogo className="h-10 w-10" /> },
+  { id: "eft", label: "Instant EFT", sub: "Pay from your bank instantly", logo: <EftLogo className="h-10 w-20" />, countries: ["ZA"] },
   { id: "apple_pay", label: "Apple Pay", sub: "Fast, secure checkout", logo: <ApplePayLogo className="h-6 w-16" /> },
 ];
 
@@ -56,7 +62,7 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
   const plan = planId ? getPlan(planId) : null;
   const price = useLocalPrice(plan?.priceKes ?? 0);
 
-  const methods = ALL_METHODS.filter((m) => m.region !== "KE" || isKenya);
+  const methods = ALL_METHODS.filter((m) => !m.countries || m.countries.includes(country));
   const [method, setMethod] = useState<PaymentMethod>(isKenya ? "mpesa" : "card");
   const [submitting, setSubmitting] = useState<PaymentMethod | null>(null);
   const [error, setError] = useState("");
