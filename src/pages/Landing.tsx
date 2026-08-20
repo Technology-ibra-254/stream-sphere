@@ -121,6 +121,39 @@ const TrendingPoster = ({
   );
 };
 
+/** A single tilted poster tile inside the hero background collage. */
+const CollageTile = ({ title, isTV, fallback }: { title: string; isTV: boolean; fallback?: string }) => {
+  const poster = useTmdbPoster(title, isTV, undefined, fallback);
+  return (
+    <div className="aspect-[2/3] rounded-md overflow-hidden bg-neutral-900/60">
+      {poster && <img src={poster} alt="" aria-hidden loading="lazy" className="h-full w-full object-cover" />}
+    </div>
+  );
+};
+
+/** Netflix-style tilted wall of posters behind the hero copy. */
+const HeroCollage = ({ items }: { items: any[] }) => {
+  if (items.length === 0) return null;
+  return (
+    <div
+      aria-hidden
+      className="absolute inset-0 opacity-60"
+      style={{ maskImage: "radial-gradient(120% 90% at 50% 25%, #000 20%, transparent 75%)", WebkitMaskImage: "radial-gradient(120% 90% at 50% 25%, #000 20%, transparent 75%)" }}
+    >
+      <div className="absolute -inset-[18%] grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-2 sm:gap-3 rotate-[-8deg] scale-125">
+        {items.map((item: any, i: number) => (
+          <CollageTile
+            key={`${item.subjectId ?? item.title}-collage-${i}`}
+            title={item.title}
+            isTV={item.type === 2}
+            fallback={item.imageUrl}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};
+
 const Landing = ({ onEnter }: { onEnter: () => void }) => {
   const navigate = useNavigate();
   const [open, setOpen] = useState<number | null>(null);
@@ -131,7 +164,10 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
     navigate("/profile?view=signup");
   };
 
-  const top = (trending ?? []).slice(0, 10);
+  const all = trending ?? [];
+  const top = all.slice(0, 10);
+  const collage = all.slice(0, 32);
+
 
   return (
     <div className="min-h-screen bg-black text-white overflow-x-hidden">
