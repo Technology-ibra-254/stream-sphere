@@ -121,6 +121,39 @@ const TrendingPoster = ({
   );
 };
 
+/** A single tilted poster tile inside the hero background collage. */
+const CollageTile = ({ title, isTV, fallback }: { title: string; isTV: boolean; fallback?: string }) => {
+  const poster = useTmdbPoster(title, isTV, undefined, fallback);
+  return (
+    <div className="aspect-[2/3] rounded-md overflow-hidden bg-neutral-900/60">
+      {poster && <img src={poster} alt="" aria-hidden loading="lazy" className="h-full w-full object-cover" />}
+    </div>
+  );
+};
+
+/** Netflix-style tilted wall of posters behind the hero copy. */
+const HeroCollage = ({ items }: { items: any[] }) => {
+  if (items.length === 0) return null;
+  return (
+    <div
+      aria-hidden
+      className="absolute inset-0 opacity-80"
+      style={{ maskImage: "radial-gradient(140% 110% at 50% 30%, #000 45%, transparent 92%)", WebkitMaskImage: "radial-gradient(140% 110% at 50% 30%, #000 45%, transparent 92%)" }}
+    >
+      <div className="absolute -inset-[18%] grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-10 gap-2 sm:gap-3 rotate-[-8deg] scale-125">
+        {items.map((item: any, i: number) => (
+          <CollageTile
+            key={`${item.subjectId ?? item.title}-collage-${i}`}
+            title={item.title}
+            isTV={item.type === 2}
+            fallback={item.imageUrl}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};
+
 const Landing = ({ onEnter }: { onEnter: () => void }) => {
   const navigate = useNavigate();
   const [open, setOpen] = useState<number | null>(null);
@@ -131,15 +164,19 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
     navigate("/profile?view=signup");
   };
 
-  const top = (trending ?? []).slice(0, 10);
+  const all = trending ?? [];
+  const top = all.slice(0, 10);
+  const collage = all.slice(0, 32);
+
 
   return (
     <div className="min-h-screen bg-black text-white overflow-x-hidden">
       {/* HERO */}
       <section className="relative">
-        <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_0%,hsl(357_74%_30%/0.55)_0%,rgba(0,0,0,0.9)_55%,#000_100%)]" />
-          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.5),rgba(0,0,0,0.9))]" />
+        <div className="absolute inset-0 overflow-hidden">
+          <HeroCollage items={collage} />
+          <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_0%,hsl(357_74%_30%/0.45)_0%,rgba(0,0,0,0.88)_55%,#000_100%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.35),rgba(0,0,0,0.65)_50%,#000_100%)]" />
         </div>
 
         <header className="relative flex items-center justify-between px-5 sm:px-10 py-5">

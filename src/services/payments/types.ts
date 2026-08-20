@@ -7,6 +7,8 @@ export type PaymentMethod =
   | "ussd"
   | "qr"
   | "bank_transfer"
+  | "mobile_money"
+  | "eft"
   | "apple_pay";
 
 export interface CheckoutRequest {

@@ -4,7 +4,7 @@ import { nativePipSupported, enterNativePip, exitNativePip, watchNativePip } fro
 import { getOfflineMovie, resolveOfflineSrc } from "@/services/offline";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
-import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, Loader2 } from "lucide-react";
+import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, Loader2, Ratio } from "lucide-react";
 
 const SPEEDS = [0.5, 1, 1.25, 1.5, 2];
 const INTRO_SKIP_SECONDS = 85;
@@ -53,6 +53,13 @@ interface VideoPlayerProps {
   /** Reports live playback state so the page can show Play / Resume and progress. */
   onPlaybackState?: (s: { playing: boolean; currentTime: number; duration: number }) => void;
 }
+
+/** Aspect-ratio / zoom modes cycled from the control bar. */
+const FIT_MODES = [
+  { label: "Fit", cls: "object-contain" },
+  { label: "Fill", cls: "object-cover" },
+  { label: "Stretch", cls: "object-fill" },
+] as const;
 
 
 /**
@@ -112,6 +119,7 @@ const VideoPlayer = ({
 
 
   const [locked, setLocked] = useState(false);
+  const [fitIdx, setFitIdx] = useState(0);
   const [menuOpen, setMenuOpen] = useState<null | "quality" | "subtitle">(null);
   const [autoRotated, setAutoRotated] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
@@ -988,6 +996,7 @@ const VideoPlayer = ({
   const currentQuality = streams[qualityIdx]?.quality;
   const progressPct = duration > 0 ? (currentTime / duration) * 100 : 0;
   const bufferedPct = duration > 0 ? Math.min(100, (buffered / duration) * 100) : 0;
+  const fit = FIT_MODES[fitIdx];
 
   return (
     <div
@@ -997,7 +1006,7 @@ const VideoPlayer = ({
     >
       <video
         ref={videoRef}
-        className="absolute inset-0 h-full w-full bg-black"
+        className={`absolute inset-0 h-full w-full bg-black ${fit.cls}`}
         style={{ accentColor: "hsl(var(--primary))", colorScheme: "dark" }}
         playsInline
         preload="metadata"
@@ -1345,6 +1354,15 @@ const VideoPlayer = ({
                 <span className="text-xs font-bold">{currentQuality ? `${currentQuality}p` : "Auto"}</span>
               </button>
             )}
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); setFitIdx((i) => (i + 1) % FIT_MODES.length); }}
+              className={PILL}
+              aria-label={`Aspect ratio: ${fit.label}`}
+            >
+              <Ratio className="h-4 w-4" />
+              <span className="text-xs font-bold">{fit.label}</span>
+            </button>
             <button
               type="button"
               onClick={async (e) => {

@@ -3,8 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ChevronLeft, Info, Mail,
-  MessageCircle, Globe, ChevronRight, Eye, Download, Loader2,
+  MessageCircle, Globe, ChevronRight, Eye, Download, Loader2, Languages, Check,
 } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { NotificationIcon } from "@/components/icons/NotificationIcon";
 import { PrivacyShieldIcon } from "@/components/icons/PrivacyShieldIcon";
 import { TermsClipboardIcon } from "@/components/icons/TermsClipboardIcon";
@@ -55,6 +56,8 @@ const SETTINGS_SECTIONS = [
 const Settings = () => {
   const navigate = useNavigate();
   const isInstalledApp = useInstalledApp();
+  const { language, setLanguage, languages } = useLanguage();
+  const [languageOpen, setLanguageOpen] = useState(false);
 
 
   const [toggles, setToggles] = useState<Record<string, boolean>>({
@@ -108,6 +111,49 @@ const Settings = () => {
       <div className="max-w-2xl mx-auto px-4 pt-5 pb-28">
         <div className="space-y-6">
 
+
+          {/* App language */}
+          <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+            <p className="px-3 mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/40">
+              Language
+            </p>
+            <div className="bg-white/[0.04] rounded-2xl border border-white/5 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setLanguageOpen((o) => !o)}
+                className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-white/[0.04] active:bg-white/10 transition-colors text-left"
+              >
+                <span className="flex items-center justify-center w-9 h-9 rounded-lg bg-white/5 text-white/80 flex-shrink-0">
+                  <Languages className="h-[18px] w-[18px]" strokeWidth={2} />
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[15px] font-semibold tracking-tight text-white">App Language</p>
+                  <p className="text-[12.5px] text-white/50 truncate">{language.native} · {language.label}</p>
+                </div>
+                <ChevronRight
+                  className={`h-4 w-4 text-white/30 flex-shrink-0 transition-transform ${languageOpen ? "rotate-90" : ""}`}
+                />
+              </button>
+              {languageOpen && (
+                <div className="border-t border-white/5">
+                  {languages.map((l) => (
+                    <button
+                      key={l.code}
+                      type="button"
+                      onClick={() => { setLanguage(l.code); setLanguageOpen(false); }}
+                      className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/[0.05] active:bg-white/10 transition-colors text-left"
+                    >
+                      <span className="flex-1 min-w-0">
+                        <span className="block text-[14px] font-semibold text-white">{l.native}</span>
+                        <span className="block text-[12px] text-white/45">{l.label}</span>
+                      </span>
+                      {l.code === language.code && <Check className="h-4 w-4 text-primary flex-shrink-0" />}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </motion.section>
 
           {visibleSections.map((section, si) => (
             <motion.section
