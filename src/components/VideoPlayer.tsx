@@ -988,6 +988,7 @@ const VideoPlayer = ({
   const currentQuality = streams[qualityIdx]?.quality;
   const progressPct = duration > 0 ? (currentTime / duration) * 100 : 0;
   const bufferedPct = duration > 0 ? Math.min(100, (buffered / duration) * 100) : 0;
+  const fit = FIT_MODES[fitIdx];
 
   return (
     <div
@@ -997,7 +998,7 @@ const VideoPlayer = ({
     >
       <video
         ref={videoRef}
-        className="absolute inset-0 h-full w-full bg-black"
+        className={`absolute inset-0 h-full w-full bg-black ${fit.cls}`}
         style={{ accentColor: "hsl(var(--primary))", colorScheme: "dark" }}
         playsInline
         preload="metadata"
