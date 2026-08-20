@@ -1356,6 +1356,15 @@ const VideoPlayer = ({
             )}
             <button
               type="button"
+              onClick={(e) => { e.stopPropagation(); setFitIdx((i) => (i + 1) % FIT_MODES.length); }}
+              className={PILL}
+              aria-label={`Aspect ratio: ${fit.label}`}
+            >
+              <Ratio className="h-4 w-4" />
+              <span className="text-xs font-bold">{fit.label}</span>
+            </button>
+            <button
+              type="button"
               onClick={async (e) => {
                 e.stopPropagation();
                 if (Capacitor.isNativePlatform()) {
