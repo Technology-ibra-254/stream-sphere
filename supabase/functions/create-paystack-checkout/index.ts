@@ -8,7 +8,7 @@ const PLANS: Record<string, { priceKes: number; durationDays: number; label: str
   premium_yearly: { priceKes: 499, durationDays: 150, label: 'iBlix Premium 5 Months' },
 };
 
-type PaystackMethod = 'mpesa' | 'card' | 'bank' | 'ussd' | 'qr' | 'bank_transfer' | 'apple_pay';
+type PaystackMethod = 'mpesa' | 'card' | 'bank' | 'ussd' | 'qr' | 'bank_transfer' | 'mobile_money' | 'eft' | 'apple_pay';
 interface CheckoutBody {
   planId: string;
   method: PaystackMethod;
@@ -23,6 +23,8 @@ const METHOD_CHANNELS: Record<PaystackMethod, string[]> = {
   ussd: ['ussd'],
   qr: ['qr'],
   bank_transfer: ['bank_transfer'],
+  mobile_money: ['mobile_money'],
+  eft: ['eft'],
   apple_pay: ['apple_pay'],
 };
 
