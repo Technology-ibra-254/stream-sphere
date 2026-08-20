@@ -140,7 +140,7 @@ const HeroCollage = ({ items }: { items: any[] }) => {
       className="absolute inset-0 opacity-60"
       style={{ maskImage: "radial-gradient(120% 90% at 50% 25%, #000 20%, transparent 75%)", WebkitMaskImage: "radial-gradient(120% 90% at 50% 25%, #000 20%, transparent 75%)" }}
     >
-      <div className="absolute -inset-[18%] grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-2 sm:gap-3 rotate-[-8deg] scale-125">
+      <div className="absolute -inset-[18%] grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-10 gap-2 sm:gap-3 rotate-[-8deg] scale-125">
         {items.map((item: any, i: number) => (
           <CollageTile
             key={`${item.subjectId ?? item.title}-collage-${i}`}
