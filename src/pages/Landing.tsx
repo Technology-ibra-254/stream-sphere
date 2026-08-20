@@ -137,9 +137,10 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
     <div className="min-h-screen bg-black text-white overflow-x-hidden">
       {/* HERO */}
       <section className="relative">
-        <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_0%,hsl(357_74%_30%/0.55)_0%,rgba(0,0,0,0.9)_55%,#000_100%)]" />
-          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.5),rgba(0,0,0,0.9))]" />
+        <div className="absolute inset-0 overflow-hidden">
+          <HeroCollage items={collage} />
+          <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_0%,hsl(357_74%_30%/0.45)_0%,rgba(0,0,0,0.88)_55%,#000_100%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.55),rgba(0,0,0,0.75)_45%,#000_100%)]" />
         </div>
 
         <header className="relative flex items-center justify-between px-5 sm:px-10 py-5">
