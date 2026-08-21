@@ -178,7 +178,7 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
   return (
     <div className="min-h-screen bg-black text-white overflow-x-hidden">
       {/* HERO */}
-      <section className="relative min-h-[92vh] flex flex-col">
+      <section className="relative min-h-[80vh] flex flex-col">
         <div className="absolute inset-0 overflow-hidden">
           <HeroCollage items={collage} />
           <div className="absolute inset-0 bg-[radial-gradient(110%_80%_at_50%_45%,rgba(0,0,0,0.86)_0%,rgba(0,0,0,0.6)_55%,rgba(0,0,0,0.35)_100%)]" />
