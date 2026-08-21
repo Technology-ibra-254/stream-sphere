@@ -178,7 +178,7 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
   return (
     <div className="min-h-screen bg-black text-white overflow-x-hidden">
       {/* HERO */}
-      <section className="relative min-h-[80vh] flex flex-col">
+      <section className="relative min-h-[auto] sm:min-h-[80vh] flex flex-col">
         <div className="absolute inset-0 overflow-hidden">
           <HeroCollage items={collage} />
           <div className="absolute inset-0 bg-[radial-gradient(110%_80%_at_50%_45%,rgba(0,0,0,0.86)_0%,rgba(0,0,0,0.6)_55%,rgba(0,0,0,0.35)_100%)]" />
@@ -196,7 +196,7 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
           </Button>
         </header>
 
-        <div className="relative flex-1 flex flex-col justify-center px-6 pt-10 pb-20 text-center max-w-2xl mx-auto">
+        <div className="relative flex-1 sm:flex-1 flex flex-col justify-start sm:justify-center px-6 pt-4 pb-6 sm:pt-10 sm:pb-20 text-center max-w-2xl mx-auto">
           <h1 className="text-4xl sm:text-6xl font-black leading-[1.05] tracking-tight">
             Unlimited movies, TV shows, and more
           </h1>
