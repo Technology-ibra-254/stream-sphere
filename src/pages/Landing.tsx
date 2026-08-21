@@ -4,7 +4,6 @@ import {
   MonitorSmartphone, Sparkles, MessageCircle,
 } from "lucide-react";
 import { useState } from "react";
-import logo from "@/assets/logo.png";
 import { Button } from "@/components/ui/button";
 import ExternalAnchor from "@/components/ExternalAnchor";
 import { usePlexTrending } from "@/hooks/use-plexhd";
