@@ -134,14 +134,19 @@ const CollageTile = ({ title, isTV, fallback }: { title: string; isTV: boolean; 
 /** Netflix-style tilted wall of posters behind the hero copy. */
 const HeroCollage = ({ items }: { items: any[] }) => {
   if (items.length === 0) return null;
+  // repeat the pool so the wall always fills, regardless of catalog size
+  const tiles = Array.from({ length: 60 }, (_, i) => items[i % items.length]);
   return (
     <div
       aria-hidden
-      className="absolute inset-0 opacity-80"
-      style={{ maskImage: "radial-gradient(140% 110% at 50% 30%, #000 45%, transparent 92%)", WebkitMaskImage: "radial-gradient(140% 110% at 50% 30%, #000 45%, transparent 92%)" }}
+      className="absolute inset-0 overflow-hidden"
+      style={{
+        maskImage: "radial-gradient(120% 100% at 50% 35%, #000 40%, transparent 88%)",
+        WebkitMaskImage: "radial-gradient(120% 100% at 50% 35%, #000 40%, transparent 88%)",
+      }}
     >
-      <div className="absolute -inset-[18%] grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-10 gap-2 sm:gap-3 rotate-[-8deg] scale-125">
-        {items.map((item: any, i: number) => (
+      <div className="absolute -inset-[35%] grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-10 gap-1.5 sm:gap-2 rotate-[-10deg] scale-110">
+        {tiles.map((item: any, i: number) => (
           <CollageTile
             key={`${item.subjectId ?? item.title}-collage-${i}`}
             title={item.title}
@@ -153,6 +158,7 @@ const HeroCollage = ({ items }: { items: any[] }) => {
     </div>
   );
 };
+
 
 const Landing = ({ onEnter }: { onEnter: () => void }) => {
   const navigate = useNavigate();
@@ -166,18 +172,19 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
 
   const all = trending ?? [];
   const top = all.slice(0, 10);
-  const collage = all.slice(0, 32);
+  const collage = all.slice(0, 40);
 
 
   return (
     <div className="min-h-screen bg-black text-white overflow-x-hidden">
       {/* HERO */}
-      <section className="relative">
+      <section className="relative min-h-[92vh] flex flex-col">
         <div className="absolute inset-0 overflow-hidden">
           <HeroCollage items={collage} />
-          <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_0%,hsl(357_74%_30%/0.45)_0%,rgba(0,0,0,0.88)_55%,#000_100%)]" />
-          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.35),rgba(0,0,0,0.65)_50%,#000_100%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(110%_80%_at_50%_45%,rgba(0,0,0,0.86)_0%,rgba(0,0,0,0.6)_55%,rgba(0,0,0,0.35)_100%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.75),rgba(0,0,0,0.35)_40%,rgba(0,0,0,0.85)_85%,#000_100%)]" />
         </div>
+
 
         <header className="relative flex items-center justify-between px-5 sm:px-10 py-5">
           <img src={logo} alt="iBlix" className="h-8 w-auto" />
@@ -189,7 +196,7 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
           </Button>
         </header>
 
-        <div className="relative px-6 pt-14 pb-20 text-center max-w-2xl mx-auto">
+        <div className="relative flex-1 flex flex-col justify-center px-6 pt-10 pb-20 text-center max-w-2xl mx-auto">
           <h1 className="text-4xl sm:text-6xl font-black leading-[1.05] tracking-tight">
             Unlimited movies, TV shows, and more
           </h1>
