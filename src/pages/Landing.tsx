@@ -203,7 +203,7 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
             Starts at Ksh 60. Cancel anytime.
           </p>
           <p className="mt-5 text-sm sm:text-lg text-white/80">
-            Ready to watch? Create your free account to start streaming.
+            Ready to watch? Create your free iBlix account to start streaming.
           </p>
           <Button
             onClick={start}
