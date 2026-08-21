@@ -134,14 +134,19 @@ const CollageTile = ({ title, isTV, fallback }: { title: string; isTV: boolean; 
 /** Netflix-style tilted wall of posters behind the hero copy. */
 const HeroCollage = ({ items }: { items: any[] }) => {
   if (items.length === 0) return null;
+  // repeat the pool so the wall always fills, regardless of catalog size
+  const tiles = Array.from({ length: 60 }, (_, i) => items[i % items.length]);
   return (
     <div
       aria-hidden
-      className="absolute inset-0 opacity-80"
-      style={{ maskImage: "radial-gradient(140% 110% at 50% 30%, #000 45%, transparent 92%)", WebkitMaskImage: "radial-gradient(140% 110% at 50% 30%, #000 45%, transparent 92%)" }}
+      className="absolute inset-0 overflow-hidden"
+      style={{
+        maskImage: "radial-gradient(120% 100% at 50% 35%, #000 40%, transparent 88%)",
+        WebkitMaskImage: "radial-gradient(120% 100% at 50% 35%, #000 40%, transparent 88%)",
+      }}
     >
-      <div className="absolute -inset-[18%] grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-10 gap-2 sm:gap-3 rotate-[-8deg] scale-125">
-        {items.map((item: any, i: number) => (
+      <div className="absolute -inset-[35%] grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-10 gap-1.5 sm:gap-2 rotate-[-10deg] scale-110">
+        {tiles.map((item: any, i: number) => (
           <CollageTile
             key={`${item.subjectId ?? item.title}-collage-${i}`}
             title={item.title}
@@ -153,6 +158,7 @@ const HeroCollage = ({ items }: { items: any[] }) => {
     </div>
   );
 };
+
 
 const Landing = ({ onEnter }: { onEnter: () => void }) => {
   const navigate = useNavigate();
