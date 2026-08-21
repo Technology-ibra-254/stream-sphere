@@ -172,18 +172,19 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
 
   const all = trending ?? [];
   const top = all.slice(0, 10);
-  const collage = all.slice(0, 32);
+  const collage = all.slice(0, 40);
 
 
   return (
     <div className="min-h-screen bg-black text-white overflow-x-hidden">
       {/* HERO */}
-      <section className="relative">
+      <section className="relative min-h-[92vh] flex flex-col">
         <div className="absolute inset-0 overflow-hidden">
           <HeroCollage items={collage} />
-          <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_0%,hsl(357_74%_30%/0.45)_0%,rgba(0,0,0,0.88)_55%,#000_100%)]" />
-          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.35),rgba(0,0,0,0.65)_50%,#000_100%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(110%_80%_at_50%_45%,rgba(0,0,0,0.86)_0%,rgba(0,0,0,0.6)_55%,rgba(0,0,0,0.35)_100%)]" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.75),rgba(0,0,0,0.35)_40%,rgba(0,0,0,0.85)_85%,#000_100%)]" />
         </div>
+
 
         <header className="relative flex items-center justify-between px-5 sm:px-10 py-5">
           <img src={logo} alt="iBlix" className="h-8 w-auto" />
