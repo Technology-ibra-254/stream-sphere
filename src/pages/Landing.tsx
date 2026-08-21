@@ -196,7 +196,7 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
           </Button>
         </header>
 
-        <div className="relative px-6 pt-14 pb-20 text-center max-w-2xl mx-auto">
+        <div className="relative flex-1 flex flex-col justify-center px-6 pt-10 pb-20 text-center max-w-2xl mx-auto">
           <h1 className="text-4xl sm:text-6xl font-black leading-[1.05] tracking-tight">
             Unlimited movies, TV shows, and more
           </h1>
