@@ -10,6 +10,8 @@ import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { authErrorMessage, userErrorMessage } from "@/lib/user-error";
 import { useInstalledApp, detectInstalledApp } from "@/hooks/use-installed-app";
 import { OnboardingScreen, shouldShowOnboarding } from "@/components/OnboardingScreen";
+import authBackdrop from "@/assets/me-backdrop.jpg";
+
 
 const GoogleIcon = () => (
   <svg viewBox="0 0 48 48" className="h-5 w-5">
@@ -366,6 +368,7 @@ const Profile = () => {
               </motion.div>
             )}
           </AnimatePresence>
+          </div>
         </div>
       </div>
     );
