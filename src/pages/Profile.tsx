@@ -137,12 +137,13 @@ const Profile = () => {
   }
 
   if (!user) {
-    // Google sign-in runs through our own Supabase Auth project (own Google
-    // Cloud client). Apple remains disabled.
-    const handleGoogle = async () => {
+    // Google / Apple sign-in run through our own auth project, proxied via
+    // iblix.app so the consent screen shows our domain.
+    const handleOAuth = async (provider: "google" | "apple") => {
       setError(""); setInfo(""); setAuthLoading(true);
       try {
-        await signInWithGoogle();
+        if (provider === "google") await signInWithGoogle();
+        else await signInWithApple();
       } catch (err) {
         setError(userErrorMessage(err));
       } finally {
