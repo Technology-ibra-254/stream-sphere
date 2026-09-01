@@ -189,6 +189,33 @@ const Profile = () => {
 
                 <div className="space-y-3">
 
+                  {/* Social sign-in */}
+                  <div className="space-y-2.5">
+                    <button
+                      type="button"
+                      onClick={() => handleOAuth("google")}
+                      disabled={authLoading}
+                      className="flex w-full h-12 items-center justify-center gap-3 rounded-lg bg-white text-sm font-semibold text-black hover:bg-white/90 disabled:opacity-60"
+                    >
+                      <GoogleIcon />
+                      Continue with Google
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleOAuth("apple")}
+                      disabled={authLoading}
+                      className="flex w-full h-12 items-center justify-center gap-3 rounded-lg bg-neutral-900 border border-neutral-700 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-60"
+                    >
+                      <Apple className="h-5 w-5 fill-current" />
+                      Continue with Apple
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-3 py-1">
+                    <div className="h-px flex-1 bg-white/15" />
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-white/40">or</span>
+                    <div className="h-px flex-1 bg-white/15" />
+                  </div>
 
                   <form onSubmit={handleEmailAuth} className="space-y-3">
                     <input type="email" placeholder="Email" required value={email} onChange={(e) => setEmail(e.target.value)}
