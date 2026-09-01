@@ -156,6 +156,67 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (error) throw error;
   };
 
+  /**
+   * Apple sign-in — mirrors the Google flow: proxy-preflighted authorize
+   * request so the consent screen shows iblix.app, native deep-link back via
+   * AuthCallback on Capacitor.
+   */
+  const signInWithApple = async () => {
+    if (Capacitor.isNativePlatform()) {
+      const client = await resolveGoogleClient();
+      const callbackUrl = "com.iblix.app://auth/callback";
+      const webCallbackUrl = "https://www.iblix.app/auth/callback?native=1";
+      let listenerRemoved = false;
+      let listener: Awaited<ReturnType<typeof App.addListener>> | undefined;
+      listener = await App.addListener("appUrlOpen", async ({ url }) => {
+        if (!url.startsWith(callbackUrl)) return;
+        await Browser.close().catch(() => undefined);
+        if (!listenerRemoved) {
+          listenerRemoved = true;
+          void listener?.remove();
+        }
+        const parsed = new URL(url);
+        const code = parsed.searchParams.get("code");
+        try {
+          if (code) {
+            const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+            if (exchangeError) throw exchangeError;
+            return;
+          }
+          const hash = new URLSearchParams(parsed.hash.replace(/^#/, ""));
+          const accessToken = hash.get("access_token");
+          const refreshToken = hash.get("refresh_token");
+          if (!accessToken || !refreshToken) throw new Error("Unable to complete sign-in");
+          const { error: sessionError } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          if (sessionError) throw sessionError;
+        } catch (callbackError) {
+          console.error("[Auth] Unable to complete Apple sign-in", callbackError);
+        }
+      });
+
+      const { data, error } = await client.auth.signInWithOAuth({
+        provider: "apple",
+        options: { redirectTo: webCallbackUrl, skipBrowserRedirect: true },
+      });
+      if (error || !data.url) {
+        void listener.remove();
+        throw error ?? new Error("Unable to start sign-in");
+      }
+      await Browser.open({ url: data.url });
+      return;
+    }
+
+    const webClient = await resolveGoogleClient();
+    const { error } = await webClient.auth.signInWithOAuth({
+      provider: "apple",
+      options: { redirectTo: window.location.origin },
+    });
+    if (error) throw error;
+  };
+
   const signInWithEmail = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     return { error: error as Error | null };
