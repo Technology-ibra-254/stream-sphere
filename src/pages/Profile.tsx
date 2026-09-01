@@ -25,7 +25,7 @@ const GoogleIcon = () => (
 type AuthView = "signin" | "signup" | "forgot-request" | "forgot-verify";
 
 const Profile = () => {
-  const { user, loading, signInWithEmail, signUpWithEmail, signInWithGoogle } = useAuth();
+  const { user, loading, signInWithEmail, signUpWithEmail, signInWithGoogle, signInWithApple } = useAuth();
   const navigate = useNavigate();
 
   // Website mode shows the onboarding slides here — right before sign-up —
