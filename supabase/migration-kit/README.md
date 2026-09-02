@@ -124,8 +124,9 @@ Only possible once the old project is reachable again. With both connection stri
 # schema-less data dump of the app tables from the old project
 pg_dump "<old-connection-string>" \
   --data-only --no-owner \
-  -t public.profiles -t public.watch_progress -t public.my_list \
-  -t public.subscriptions -t public.payments -t public.ai_search_usage \
+  -t public.profiles -t public.watch_progress -t public.user_downloads \
+  -t public.user_roles -t public.subscription_payments -t public.ai_search_usage \
+  -t public.title_likes -t public.title_comments -t public.tv_link_codes \
   > iblix-data.sql
 
 psql "<new-connection-string>" -f iblix-data.sql
