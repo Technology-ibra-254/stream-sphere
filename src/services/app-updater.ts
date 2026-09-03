@@ -45,7 +45,7 @@ export interface UpdateStatus {
 }
 
 const MANIFEST_URL =
-  "https://fxmzwtpwileapdwksutx.supabase.co/storage/v1/object/public/app-updates/version.json";
+  "https://dikydyixxivxlfiuznfm.supabase.co/storage/v1/object/public/app-updates/version.json";
 
 /** Returns `true` only when running inside the Capacitor Android shell. */
 export const canCheckForNativeUpdates = (): boolean => {

@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/auth/v1/:path*",
-      "destination": "https://fxmzwtpwileapdwksutx.supabase.co/auth/v1/:path*"
+      "destination": "https://dikydyixxivxlfiuznfm.supabase.co/auth/v1/:path*"
     },
     { "source": "/((?!.*\\.).*)", "destination": "/index.html" }
   ]
