@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { translate, type TranslationKey } from "@/lib/i18n";
 
 export interface AppLanguage {
   code: string;
