@@ -6,6 +6,9 @@ export const NETWORK_ERROR_MESSAGE =
 
 export const GENERIC_ERROR_MESSAGE = "Something went wrong. Please try again.";
 
+export const SOURCE_UNAVAILABLE_MESSAGE =
+  "This title is temporarily unavailable. Please try again in a few minutes.";
+
 export function userErrorMessage(error: unknown): string {
   if (typeof navigator !== "undefined" && !navigator.onLine) {
     return NETWORK_ERROR_MESSAGE;
