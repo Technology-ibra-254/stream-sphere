@@ -5,7 +5,7 @@
 -- ============================================================
 -- Source: 20260706001734_ca1ca71a-48b8-4c1f-a87e-d53c12e02b9b.sql
 -- ============================================================
-CREATE TABLE public.watch_progress (
+CREATE TABLE IF NOT EXISTS public.watch_progress (
   id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   media_type TEXT NOT NULL CHECK (media_type IN ('movie','tv')),
@@ -23,15 +23,16 @@ CREATE TABLE public.watch_progress (
   UNIQUE (user_id, media_type, tmdb_id, season, episode)
 );
 
-CREATE INDEX watch_progress_user_updated_idx ON public.watch_progress (user_id, updated_at DESC);
+CREATE INDEX IF NOT EXISTS watch_progress_user_updated_idx ON public.watch_progress (user_id, updated_at DESC);
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.watch_progress TO authenticated;
 GRANT ALL ON public.watch_progress TO service_role;
 
 ALTER TABLE public.watch_progress ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users manage their own watch progress" ON public.watch_progress;
 CREATE POLICY "Users manage their own watch progress"
-  ON public.watch_progress FOR ALL
+ON public.watch_progress FOR ALL
   USING (auth.uid() = user_id)
   WITH CHECK (auth.uid() = user_id);
 
@@ -43,8 +44,9 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public;
 
+DROP TRIGGER IF EXISTS update_watch_progress_updated_at ON public.watch_progress;
 CREATE TRIGGER update_watch_progress_updated_at
-BEFORE UPDATE ON public.watch_progress
+  BEFORE UPDATE ON public.watch_progress
 FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 -- ============================================================
@@ -65,9 +67,15 @@ GRANT ALL ON public.profiles TO service_role;
 
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Profiles are viewable by everyone" ON public.profiles FOR SELECT USING (true);
-CREATE POLICY "Users can insert own profile" ON public.profiles FOR INSERT WITH CHECK (auth.uid() = id);
-CREATE POLICY "Users can update own profile" ON public.profiles FOR UPDATE USING (auth.uid() = id);
+DROP POLICY IF EXISTS "Profiles are viewable by everyone" ON public.profiles;
+CREATE POLICY "Profiles are viewable by everyone"
+ON public.profiles FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Users can insert own profile" ON public.profiles;
+CREATE POLICY "Users can insert own profile"
+ON public.profiles FOR INSERT WITH CHECK (auth.uid() = id);
+DROP POLICY IF EXISTS "Users can update own profile" ON public.profiles;
+CREATE POLICY "Users can update own profile"
+ON public.profiles FOR UPDATE USING (auth.uid() = id);
 
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER AS $$
@@ -89,20 +97,24 @@ CREATE TRIGGER update_profiles_updated_at
   BEFORE UPDATE ON public.profiles
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
+DROP POLICY IF EXISTS "Avatars readable by authenticated" ON storage.objects;
 CREATE POLICY "Avatars readable by authenticated"
-  ON storage.objects FOR SELECT TO authenticated
+ON storage.objects FOR SELECT TO authenticated
   USING (bucket_id = 'avatars');
 
+DROP POLICY IF EXISTS "Users can upload their own avatar" ON storage.objects;
 CREATE POLICY "Users can upload their own avatar"
-  ON storage.objects FOR INSERT TO authenticated
+ON storage.objects FOR INSERT TO authenticated
   WITH CHECK (bucket_id = 'avatars' AND auth.uid()::text = (storage.foldername(name))[1]);
 
+DROP POLICY IF EXISTS "Users can update their own avatar" ON storage.objects;
 CREATE POLICY "Users can update their own avatar"
-  ON storage.objects FOR UPDATE TO authenticated
+ON storage.objects FOR UPDATE TO authenticated
   USING (bucket_id = 'avatars' AND auth.uid()::text = (storage.foldername(name))[1]);
 
+DROP POLICY IF EXISTS "Users can delete their own avatar" ON storage.objects;
 CREATE POLICY "Users can delete their own avatar"
-  ON storage.objects FOR DELETE TO authenticated
+ON storage.objects FOR DELETE TO authenticated
   USING (bucket_id = 'avatars' AND auth.uid()::text = (storage.foldername(name))[1]);
 
 
@@ -161,22 +173,25 @@ GRANT ALL ON public.email_send_log TO service_role;
 ALTER TABLE public.email_send_log ENABLE ROW LEVEL SECURITY;
 
 DO $$ BEGIN
-  CREATE POLICY "Service role can read send log"
-    ON public.email_send_log FOR SELECT
+  DROP POLICY IF EXISTS "Service role can read send log" ON public.email_send_log;
+CREATE POLICY "Service role can read send log"
+ON public.email_send_log FOR SELECT
     USING (auth.role() = 'service_role');
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
 DO $$ BEGIN
-  CREATE POLICY "Service role can insert send log"
-    ON public.email_send_log FOR INSERT
+  DROP POLICY IF EXISTS "Service role can insert send log" ON public.email_send_log;
+CREATE POLICY "Service role can insert send log"
+ON public.email_send_log FOR INSERT
     WITH CHECK (auth.role() = 'service_role');
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
 DO $$ BEGIN
-  CREATE POLICY "Service role can update send log"
-    ON public.email_send_log FOR UPDATE
+  DROP POLICY IF EXISTS "Service role can update send log" ON public.email_send_log;
+CREATE POLICY "Service role can update send log"
+ON public.email_send_log FOR UPDATE
     USING (auth.role() = 'service_role')
     WITH CHECK (auth.role() = 'service_role');
 EXCEPTION WHEN duplicate_object THEN NULL;
@@ -242,8 +257,9 @@ GRANT ALL ON public.email_send_state TO service_role;
 ALTER TABLE public.email_send_state ENABLE ROW LEVEL SECURITY;
 
 DO $$ BEGIN
-  CREATE POLICY "Service role can manage send state"
-    ON public.email_send_state FOR ALL
+  DROP POLICY IF EXISTS "Service role can manage send state" ON public.email_send_state;
+CREATE POLICY "Service role can manage send state"
+ON public.email_send_state FOR ALL
     USING (auth.role() = 'service_role')
     WITH CHECK (auth.role() = 'service_role');
 EXCEPTION WHEN duplicate_object THEN NULL;
@@ -345,15 +361,17 @@ GRANT ALL ON public.suppressed_emails TO service_role;
 ALTER TABLE public.suppressed_emails ENABLE ROW LEVEL SECURITY;
 
 DO $$ BEGIN
-  CREATE POLICY "Service role can read suppressed emails"
-    ON public.suppressed_emails FOR SELECT
+  DROP POLICY IF EXISTS "Service role can read suppressed emails" ON public.suppressed_emails;
+CREATE POLICY "Service role can read suppressed emails"
+ON public.suppressed_emails FOR SELECT
     USING (auth.role() = 'service_role');
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
 DO $$ BEGIN
-  CREATE POLICY "Service role can insert suppressed emails"
-    ON public.suppressed_emails FOR INSERT
+  DROP POLICY IF EXISTS "Service role can insert suppressed emails" ON public.suppressed_emails;
+CREATE POLICY "Service role can insert suppressed emails"
+ON public.suppressed_emails FOR INSERT
     WITH CHECK (auth.role() = 'service_role');
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
@@ -375,22 +393,25 @@ GRANT ALL ON public.email_unsubscribe_tokens TO service_role;
 ALTER TABLE public.email_unsubscribe_tokens ENABLE ROW LEVEL SECURITY;
 
 DO $$ BEGIN
-  CREATE POLICY "Service role can read tokens"
-    ON public.email_unsubscribe_tokens FOR SELECT
+  DROP POLICY IF EXISTS "Service role can read tokens" ON public.email_unsubscribe_tokens;
+CREATE POLICY "Service role can read tokens"
+ON public.email_unsubscribe_tokens FOR SELECT
     USING (auth.role() = 'service_role');
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
 DO $$ BEGIN
-  CREATE POLICY "Service role can insert tokens"
-    ON public.email_unsubscribe_tokens FOR INSERT
+  DROP POLICY IF EXISTS "Service role can insert tokens" ON public.email_unsubscribe_tokens;
+CREATE POLICY "Service role can insert tokens"
+ON public.email_unsubscribe_tokens FOR INSERT
     WITH CHECK (auth.role() = 'service_role');
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
 DO $$ BEGIN
-  CREATE POLICY "Service role can mark tokens as used"
-    ON public.email_unsubscribe_tokens FOR UPDATE
+  DROP POLICY IF EXISTS "Service role can mark tokens as used" ON public.email_unsubscribe_tokens;
+CREATE POLICY "Service role can mark tokens as used"
+ON public.email_unsubscribe_tokens FOR UPDATE
     USING (auth.role() = 'service_role')
     WITH CHECK (auth.role() = 'service_role');
 EXCEPTION WHEN duplicate_object THEN NULL;
@@ -453,8 +474,9 @@ GRANT ALL ON public.user_downloads TO service_role;
 
 ALTER TABLE public.user_downloads ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users manage their own downloads" ON public.user_downloads;
 CREATE POLICY "Users manage their own downloads"
-  ON public.user_downloads
+ON public.user_downloads
   FOR ALL
   USING (auth.uid() = user_id)
   WITH CHECK (auth.uid() = user_id);
@@ -462,6 +484,7 @@ CREATE POLICY "Users manage their own downloads"
 CREATE INDEX IF NOT EXISTS user_downloads_user_updated_idx
   ON public.user_downloads(user_id, updated_at DESC);
 
+DROP TRIGGER IF EXISTS update_user_downloads_updated_at ON public.user_downloads;
 CREATE TRIGGER update_user_downloads_updated_at
   BEFORE UPDATE ON public.user_downloads
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
@@ -472,6 +495,7 @@ CREATE TRIGGER update_user_downloads_updated_at
 -- ============================================================
 -- Public read for the app-updates bucket so installed APKs can fetch
 -- version.json + the latest APK without authentication.
+DROP POLICY IF EXISTS "Public can read app updates" ON storage.objects;
 CREATE POLICY "Public can read app updates"
 ON storage.objects
 FOR SELECT
@@ -483,20 +507,28 @@ USING (bucket_id = 'app-updates');
 -- ============================================================
 
 -- 1) Subscription plan enum
-CREATE TYPE public.subscription_plan AS ENUM ('free', 'premium_2weeks', 'premium_monthly', 'premium_yearly');
+DO $do$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace WHERE t.typname='subscription_plan' AND n.nspname='public') THEN
+    CREATE TYPE public.subscription_plan AS ENUM ('free', 'premium_2weeks', 'premium_monthly', 'premium_yearly');
+  END IF;
+END $do$;
 
 -- 2) Extend profiles with subscription fields
 ALTER TABLE public.profiles
-  ADD COLUMN subscription_type public.subscription_plan NOT NULL DEFAULT 'free',
-  ADD COLUMN subscription_active boolean NOT NULL DEFAULT false,
-  ADD COLUMN subscription_started_at timestamptz,
-  ADD COLUMN subscription_expiry timestamptz,
-  ADD COLUMN country_code text;
+  ADD COLUMN IF NOT EXISTS subscription_type public.subscription_plan NOT NULL DEFAULT 'free',
+  ADD COLUMN IF NOT EXISTS subscription_active boolean NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS subscription_started_at timestamptz,
+  ADD COLUMN IF NOT EXISTS subscription_expiry timestamptz,
+  ADD COLUMN IF NOT EXISTS country_code text;
 
 -- 3) User roles (separate table — never on profiles)
-CREATE TYPE public.app_role AS ENUM ('admin', 'user');
+DO $do$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type t JOIN pg_namespace n ON n.oid=t.typnamespace WHERE t.typname='app_role' AND n.nspname='public') THEN
+    CREATE TYPE public.app_role AS ENUM ('admin', 'user');
+  END IF;
+END $do$;
 
-CREATE TABLE public.user_roles (
+CREATE TABLE IF NOT EXISTS public.user_roles (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   role public.app_role NOT NULL,
@@ -523,14 +555,18 @@ AS $$
   )
 $$;
 
-CREATE POLICY "Users read own roles" ON public.user_roles
+DROP POLICY IF EXISTS "Users read own roles" ON public.user_roles;
+CREATE POLICY "Users read own roles"
+ON public.user_roles
   FOR SELECT TO authenticated USING (auth.uid() = user_id);
 
-CREATE POLICY "Admins read all roles" ON public.user_roles
+DROP POLICY IF EXISTS "Admins read all roles" ON public.user_roles;
+CREATE POLICY "Admins read all roles"
+ON public.user_roles
   FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
 -- 5) Subscription payments audit table
-CREATE TABLE public.subscription_payments (
+CREATE TABLE IF NOT EXISTS public.subscription_payments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   plan_id public.subscription_plan NOT NULL,
@@ -551,22 +587,29 @@ GRANT ALL ON public.subscription_payments TO service_role;
 
 ALTER TABLE public.subscription_payments ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Users read own payments" ON public.subscription_payments
+DROP POLICY IF EXISTS "Users read own payments" ON public.subscription_payments;
+CREATE POLICY "Users read own payments"
+ON public.subscription_payments
   FOR SELECT TO authenticated USING (auth.uid() = user_id);
 
-CREATE POLICY "Users insert own pending payments" ON public.subscription_payments
+DROP POLICY IF EXISTS "Users insert own pending payments" ON public.subscription_payments;
+CREATE POLICY "Users insert own pending payments"
+ON public.subscription_payments
   FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
 
-CREATE POLICY "Admins read all payments" ON public.subscription_payments
+DROP POLICY IF EXISTS "Admins read all payments" ON public.subscription_payments;
+CREATE POLICY "Admins read all payments"
+ON public.subscription_payments
   FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
+DROP TRIGGER IF EXISTS update_subscription_payments_updated_at ON public.subscription_payments;
 CREATE TRIGGER update_subscription_payments_updated_at
   BEFORE UPDATE ON public.subscription_payments
   FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
-CREATE INDEX subscription_payments_user_created_idx
+CREATE INDEX IF NOT EXISTS subscription_payments_user_created_idx
   ON public.subscription_payments (user_id, created_at DESC);
-CREATE INDEX subscription_payments_provider_ref_idx
+CREATE INDEX IF NOT EXISTS subscription_payments_provider_ref_idx
   ON public.subscription_payments (provider_ref);
 
 -- 6) Subscription validity function (auto-expires on read)
@@ -609,17 +652,21 @@ GRANT EXECUTE ON FUNCTION public.expire_subscriptions() TO authenticated, servic
 GRANT EXECUTE ON FUNCTION public.is_subscription_active(uuid) TO authenticated, service_role;
 
 -- 8) Admin RLS on profiles (view/manage all)
-CREATE POLICY "Admins read all profiles" ON public.profiles
+DROP POLICY IF EXISTS "Admins read all profiles" ON public.profiles;
+CREATE POLICY "Admins read all profiles"
+ON public.profiles
   FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
-CREATE POLICY "Admins update all profiles" ON public.profiles
+DROP POLICY IF EXISTS "Admins update all profiles" ON public.profiles;
+CREATE POLICY "Admins update all profiles"
+ON public.profiles
   FOR UPDATE TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
 
 -- ============================================================
 -- Source: 20260804070031_746bec9f-4a04-43bf-a6c8-8f638b9499fa.sql
 -- ============================================================
-CREATE TABLE public.tv_link_codes (
+CREATE TABLE IF NOT EXISTS public.tv_link_codes (
   id uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
   code text NOT NULL UNIQUE,
   user_id uuid REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -629,7 +676,7 @@ CREATE TABLE public.tv_link_codes (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX tv_link_codes_code_idx ON public.tv_link_codes (code);
+CREATE INDEX IF NOT EXISTS tv_link_codes_code_idx ON public.tv_link_codes (code);
 
 GRANT ALL ON public.tv_link_codes TO service_role;
 
@@ -639,7 +686,7 @@ ALTER TABLE public.tv_link_codes ENABLE ROW LEVEL SECURITY;
 -- Source: 20260806111126_d9c3b43a-cb9e-4d4f-9c2e-e6fa1e8295ed.sql
 -- ============================================================
 -- Likes on titles (keyed by PlexHD detail path)
-CREATE TABLE public.title_likes (
+CREATE TABLE IF NOT EXISTS public.title_likes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   detail_path text NOT NULL,
@@ -655,14 +702,20 @@ GRANT ALL ON public.title_likes TO service_role;
 
 ALTER TABLE public.title_likes ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Anyone can read likes" ON public.title_likes FOR SELECT USING (true);
-CREATE POLICY "Users insert own likes" ON public.title_likes FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Users delete own likes" ON public.title_likes FOR DELETE TO authenticated USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Anyone can read likes" ON public.title_likes;
+CREATE POLICY "Anyone can read likes"
+ON public.title_likes FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Users insert own likes" ON public.title_likes;
+CREATE POLICY "Users insert own likes"
+ON public.title_likes FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users delete own likes" ON public.title_likes;
+CREATE POLICY "Users delete own likes"
+ON public.title_likes FOR DELETE TO authenticated USING (auth.uid() = user_id);
 
-CREATE INDEX title_likes_detail_path_idx ON public.title_likes (detail_path);
+CREATE INDEX IF NOT EXISTS title_likes_detail_path_idx ON public.title_likes (detail_path);
 
 -- Comments (with threaded replies via parent_id)
-CREATE TABLE public.title_comments (
+CREATE TABLE IF NOT EXISTS public.title_comments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   detail_path text NOT NULL,
@@ -679,15 +732,27 @@ GRANT ALL ON public.title_comments TO service_role;
 
 ALTER TABLE public.title_comments ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Anyone can read comments" ON public.title_comments FOR SELECT USING (true);
-CREATE POLICY "Users insert own comments" ON public.title_comments FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Users update own comments" ON public.title_comments FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Users delete own comments" ON public.title_comments FOR DELETE TO authenticated USING (auth.uid() = user_id);
-CREATE POLICY "Admins delete any comment" ON public.title_comments FOR DELETE TO authenticated USING (public.has_role(auth.uid(), 'admin'));
+DROP POLICY IF EXISTS "Anyone can read comments" ON public.title_comments;
+CREATE POLICY "Anyone can read comments"
+ON public.title_comments FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Users insert own comments" ON public.title_comments;
+CREATE POLICY "Users insert own comments"
+ON public.title_comments FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users update own comments" ON public.title_comments;
+CREATE POLICY "Users update own comments"
+ON public.title_comments FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users delete own comments" ON public.title_comments;
+CREATE POLICY "Users delete own comments"
+ON public.title_comments FOR DELETE TO authenticated USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Admins delete any comment" ON public.title_comments;
+CREATE POLICY "Admins delete any comment"
+ON public.title_comments FOR DELETE TO authenticated USING (public.has_role(auth.uid(), 'admin'));
 
-CREATE INDEX title_comments_detail_path_idx ON public.title_comments (detail_path, created_at DESC);
+CREATE INDEX IF NOT EXISTS title_comments_detail_path_idx ON public.title_comments (detail_path, created_at DESC);
 
-CREATE TRIGGER update_title_comments_updated_at BEFORE UPDATE ON public.title_comments
+DROP TRIGGER IF EXISTS update_title_comments_updated_at ON public.title_comments;
+CREATE TRIGGER update_title_comments_updated_at
+  BEFORE UPDATE ON public.title_comments
 FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 -- Realtime for live comment/like updates
@@ -699,7 +764,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.title_likes;
 -- ============================================================
 -- Source: 20260810055842_770c9056-f165-4ee0-8d4b-72df5918088a.sql
 -- ============================================================
-CREATE TABLE public.ai_search_usage (
+CREATE TABLE IF NOT EXISTS public.ai_search_usage (
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   period TEXT NOT NULL,
   search_count INTEGER NOT NULL DEFAULT 0,
@@ -712,6 +777,7 @@ GRANT ALL ON public.ai_search_usage TO service_role;
 
 ALTER TABLE public.ai_search_usage ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Users read own search usage" ON public.ai_search_usage;
 CREATE POLICY "Users read own search usage"
 ON public.ai_search_usage FOR SELECT TO authenticated
 USING (auth.uid() = user_id);
