@@ -476,6 +476,7 @@ const DownloadRow = ({
   onOpenDetails: (item: DownloadItem) => void;
 }) => {
   const [busy, setBusy] = useState<null | "pause" | "resume" | "retry">(null);
+  const { t } = useLanguage();
 
   // Clear the transient busy state when the underlying status actually changes.
   useEffect(() => {
@@ -624,7 +625,7 @@ const DownloadRow = ({
                   onClick={(e) => { e.stopPropagation(); onToggleMenu(); onPlay(item); }}
                   className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-white hover:bg-neutral-700"
                 >
-                  <Play className="h-3.5 w-3.5" /> Play
+                  <Play className="h-3.5 w-3.5" /> {t("common.play")}
                 </button>
               )}
               {(item.status === "downloading" || item.status === "queued") && (
