@@ -188,6 +188,12 @@ const sw: Dict = {
   "me.premiumPerks": "Bila matangazo · 1080p · Vipakuliwa",
   "me.myList": "Orodha Yangu",
   "me.continueWatching": "Endelea Kutazama",
+  "me.signIn": "Ingia",
+  "me.guestDesc": "Ingia ili kusawazisha orodha, historia na vipakuliwa vyako kwenye vifaa vyote.",
+  "me.watchHistory": "Historia ya Kutazama",
+  "me.syncTv": "Sawazisha na TV",
+  "me.library": "Maktaba",
+  "me.account": "Akaunti",
 };
 
 const fr: Dict = {
@@ -269,6 +275,12 @@ const fr: Dict = {
   "me.premiumPerks": "Sans pub · 1080p · Téléchargements",
   "me.myList": "Ma liste",
   "me.continueWatching": "Continuer à regarder",
+  "me.signIn": "Se connecter",
+  "me.guestDesc": "Connectez-vous pour synchroniser votre liste, historique et téléchargements sur tous vos appareils.",
+  "me.watchHistory": "Historique",
+  "me.syncTv": "Synchroniser avec la TV",
+  "me.library": "Bibliothèque",
+  "me.account": "Compte",
 };
 
 const es: Dict = {
@@ -350,6 +362,12 @@ const es: Dict = {
   "me.premiumPerks": "Sin anuncios · 1080p · Descargas",
   "me.myList": "Mi lista",
   "me.continueWatching": "Seguir viendo",
+  "me.signIn": "Iniciar sesión",
+  "me.guestDesc": "Inicia sesión para sincronizar tu lista, historial y descargas en todos tus dispositivos.",
+  "me.watchHistory": "Historial",
+  "me.syncTv": "Sincronizar con TV",
+  "me.library": "Biblioteca",
+  "me.account": "Cuenta",
 };
 
 const pt: Dict = {
@@ -431,6 +449,12 @@ const pt: Dict = {
   "me.premiumPerks": "Sem anúncios · 1080p · Downloads",
   "me.myList": "Minha lista",
   "me.continueWatching": "Continuar assistindo",
+  "me.signIn": "Entrar",
+  "me.guestDesc": "Inicie sessão para sincronizar a sua lista, histórico e downloads em todos os dispositivos.",
+  "me.watchHistory": "Histórico",
+  "me.syncTv": "Sincronizar com a TV",
+  "me.library": "Biblioteca",
+  "me.account": "Conta",
 };
 
 const de: Dict = {
@@ -512,6 +536,12 @@ const de: Dict = {
   "me.premiumPerks": "Werbefrei · 1080p · Downloads",
   "me.myList": "Meine Liste",
   "me.continueWatching": "Weiter ansehen",
+  "me.signIn": "Anmelden",
+  "me.guestDesc": "Melde dich an, um Liste, Verlauf und Downloads auf allen Geräten zu synchronisieren.",
+  "me.watchHistory": "Verlauf",
+  "me.syncTv": "Mit TV synchronisieren",
+  "me.library": "Bibliothek",
+  "me.account": "Konto",
 };
 
 const hi: Dict = {
@@ -593,6 +623,12 @@ const hi: Dict = {
   "me.premiumPerks": "बिना विज्ञापन · 1080p · डाउनलोड",
   "me.myList": "मेरी सूची",
   "me.continueWatching": "देखना जारी रखें",
+  "me.signIn": "साइन इन",
+  "me.guestDesc": "अपनी सूची, इतिहास और डाउनलोड सभी डिवाइस पर सिंक करने के लिए साइन इन करें।",
+  "me.watchHistory": "देखने का इतिहास",
+  "me.syncTv": "TV से सिंक करें",
+  "me.library": "लाइब्रेरी",
+  "me.account": "खाता",
 };
 
 const ar: Dict = {
@@ -674,6 +710,12 @@ const ar: Dict = {
   "me.premiumPerks": "بدون إعلانات · 1080p · تنزيلات",
   "me.myList": "قائمتي",
   "me.continueWatching": "متابعة المشاهدة",
+  "me.signIn": "تسجيل الدخول",
+  "me.guestDesc": "سجّل الدخول لمزامنة قائمتك وسجلك وتنزيلاتك على جميع الأجهزة.",
+  "me.watchHistory": "سجل المشاهدة",
+  "me.syncTv": "المزامنة مع التلفاز",
+  "me.library": "المكتبة",
+  "me.account": "الحساب",
 };
 
 export const TRANSLATIONS: Record<string, Dict> = { en, sw, fr, es, pt, de, hi, ar };
