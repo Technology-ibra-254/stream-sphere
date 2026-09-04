@@ -187,7 +187,7 @@ const Navbar = () => {
             {/* iBlix wordmark */}
             {!isPlayer && (
               <Link to="/" aria-label="iBlix home" className="flex-shrink-0">
-                <img src={iblixLogo} alt="iBlix" className="h-10 w-auto" />
+                <img src={iblixLogo} alt="iBlix" className="h-8 w-auto" />
               </Link>
             )}
 
@@ -396,7 +396,7 @@ const Navbar = () => {
               className="fixed top-0 left-0 bottom-0 z-[70] w-[82%] max-w-xs md:hidden bg-background shadow-2xl flex flex-col"
             >
               <div className="flex items-center justify-between h-14 px-4 border-b border-foreground/10">
-                <img src={iblixLogo} alt="iBlix" className="h-10 w-auto" />
+                <img src={iblixLogo} alt="iBlix" className="h-8 w-auto" />
                 <button
                   onClick={() => setMenuOpen(false)}
                   aria-label="Close menu"
