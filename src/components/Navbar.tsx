@@ -40,8 +40,8 @@ const PILL_LINKS = [
 ];
 
 interface MenuSection {
-  title?: string;
-  items: Array<{ label: string; to: string; icon: React.ComponentType<any> }>;
+  title?: TranslationKey;
+  items: Array<{ label: TranslationKey; to: string; icon: React.ComponentType<any> }>;
 }
 
 const MENU_SECTIONS: MenuSection[] = [
