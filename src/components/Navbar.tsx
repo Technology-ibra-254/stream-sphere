@@ -45,28 +45,28 @@ interface MenuSection {
 
 const MENU_SECTIONS: MenuSection[] = [
   {
-    title: "Browse",
+    title: "menu.browse",
     items: [
-      { label: "Home", to: "/", icon: HomeIcon },
-      { label: "Movies", to: "/browse?type=movie", icon: ClapperboardPlayIcon },
-      { label: "TV Series", to: "/browse?type=tv", icon: SeriesStackIcon },
-      { label: "Browse All", to: "/browse", icon: Compass },
+      { label: "nav.home", to: "/", icon: HomeIcon },
+      { label: "nav.movies", to: "/browse?type=movie", icon: ClapperboardPlayIcon },
+      { label: "nav.series", to: "/browse?type=tv", icon: SeriesStackIcon },
+      { label: "menu.browseAll", to: "/browse", icon: Compass },
     ],
   },
   {
-    title: "Library",
+    title: "menu.library",
     items: [
-      { label: "My List", to: "/me", icon: Heart },
-      { label: "Downloads", to: "/downloads", icon: DownloadCloudIcon },
-      { label: "Settings", to: "/settings", icon: Settings },
+      { label: "menu.myList", to: "/me", icon: Heart },
+      { label: "nav.downloads", to: "/downloads", icon: DownloadCloudIcon },
+      { label: "settings.title", to: "/settings", icon: Settings },
     ],
   },
   {
-    title: "Help",
+    title: "menu.help",
     items: [
-      { label: "Privacy Policy", to: "/privacy", icon: PrivacyShieldIcon },
-      { label: "Terms of Service", to: "/terms", icon: TermsClipboardIcon },
-      { label: "About", to: "/about", icon: Info },
+      { label: "settings.privacy", to: "/privacy", icon: PrivacyShieldIcon },
+      { label: "settings.terms", to: "/terms", icon: TermsClipboardIcon },
+      { label: "settings.section.about", to: "/about", icon: Info },
     ],
   },
 ];
@@ -90,6 +90,7 @@ const Navbar = () => {
   const isInstalledApp = useInstalledApp();
   const { user } = useAuth();
   const { profile } = useProfile();
+  const { t } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const displayName = profile?.display_name || (user ? (user.email?.split("@")[0] || "User") : "Guest");
