@@ -12,7 +12,6 @@ import PlexCard from "@/components/PlexCard";
 import ContinueWatchingRow from "@/components/ContinueWatchingRow";
 import GoPremiumBanner from "@/components/GoPremiumBanner";
 import ProvidersRow from "@/components/ProvidersRow";
-import SwahiliDjBanner from "@/components/SwahiliDjBanner";
 import BottomNav from "@/components/BottomNav";
 import { useInstalledApp, detectInstalledApp } from "@/hooks/use-installed-app";
 import { useAuth } from "@/contexts/AuthContext";
@@ -298,7 +297,6 @@ const Index = () => {
 
         <div className="relative z-10 mt-4 space-y-2 pb-24">
           <ProvidersRow />
-          <SwahiliDjBanner />
           <GoPremiumBanner />
           <ContinueWatchingRow />
 
