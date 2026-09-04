@@ -124,7 +124,9 @@ async function callJson<T>(action: string, params: Record<string, string | numbe
         clearTimeout(timeout),
       );
       if (res.ok) return (await res.json()) as T;
-      const friendly = new Error(GENERIC_ERROR_MESSAGE);
+      const friendly = new Error(
+        res.status === 503 ? SOURCE_UNAVAILABLE_MESSAGE : GENERIC_ERROR_MESSAGE,
+      );
       // Retry rate-limits and server errors, otherwise fail fast.
       if (res.status !== 429 && res.status < 500) throw friendly;
       lastErr = friendly;
