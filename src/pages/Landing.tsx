@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import {
-  ChevronRight, ChevronDown, Mail, Phone, Tv, ArrowDownCircle,
-  MonitorSmartphone, Sparkles, MessageCircle,
+  ChevronRight, ChevronDown, Mail, Tv, ArrowDownCircle,
+  MonitorSmartphone, Sparkles,
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";

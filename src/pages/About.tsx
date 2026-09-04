@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowLeft, Mail, MessageCircle, Globe, ExternalLink } from "lucide-react";
+import { ArrowLeft, Mail, Globe, ExternalLink } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
