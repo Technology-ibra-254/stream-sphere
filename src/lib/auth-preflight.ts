@@ -22,11 +22,17 @@ export interface AuthPreflightResult {
   reason?: string;
 }
 
-const timeoutFetch = async (url: string, ms = 6000) => {
+const ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
+
+const timeoutFetch = async (url: string, ms = 6000, withKey = false) => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
   try {
-    return await fetch(url, { signal: controller.signal, mode: "cors" });
+    return await fetch(url, {
+      signal: controller.signal,
+      mode: "cors",
+      headers: withKey && ANON_KEY ? { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` } : undefined,
+    });
   } finally {
     clearTimeout(timer);
   }
@@ -50,7 +56,7 @@ export const runAuthPreflight = async (
 
   // 1. Is the /auth/v1 proxy alive and returning the auth server settings?
   try {
-    const res = await timeoutFetch(`${authOrigin}/auth/v1/settings`);
+    const res = await timeoutFetch(`${authOrigin}/auth/v1/settings`, 6000, true);
     result.proxyOk = res.ok;
     if (res.ok) {
       const settings = (await res.json()) as {
