@@ -25,6 +25,7 @@ interface LanguageValue {
   language: AppLanguage;
   setLanguage: (code: string) => void;
   languages: AppLanguage[];
+  t: (key: TranslationKey) => string;
 }
 
 const LanguageContext = createContext<LanguageValue | undefined>(undefined);
