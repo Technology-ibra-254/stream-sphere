@@ -44,8 +44,15 @@ export interface UpdateStatus {
   currentVersionName: string;
 }
 
-const MANIFEST_URL =
-  "https://dikydyixxivxlfiuznfm.supabase.co/storage/v1/object/public/app-updates/version.json";
+/**
+ * Manifest sources, tried in order. The first entry is served from our own
+ * domain so a future backend migration can never break the update channel
+ * again; the storage bucket stays as a fallback.
+ */
+const MANIFEST_URLS = [
+  "https://www.iblix.app/version.json",
+  "https://dikydyixxivxlfiuznfm.supabase.co/storage/v1/object/public/app-updates/version.json",
+];
 
 /** Returns `true` only when running inside the Capacitor Android shell. */
 export const canCheckForNativeUpdates = (): boolean => {
@@ -63,9 +70,19 @@ const getCurrentVersion = async () => {
 /** Fetches the manifest and diffs against the installed app. */
 export const checkForUpdate = async (): Promise<UpdateStatus> => {
   const current = await getCurrentVersion();
-  const res = await fetch(`${MANIFEST_URL}?t=${Date.now()}`, { cache: "no-store" });
-  if (!res.ok) throw new Error(`Manifest fetch failed: ${res.status}`);
-  const manifest = (await res.json()) as UpdateManifest;
+  let manifest: UpdateManifest | undefined;
+  let lastError: unknown;
+  for (const url of MANIFEST_URLS) {
+    try {
+      const res = await fetch(`${url}?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`Manifest fetch failed: ${res.status}`);
+      manifest = (await res.json()) as UpdateManifest;
+      break;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  if (!manifest) throw lastError ?? new Error("Manifest unavailable");
   const hasUpdate = manifest.versionCode > current.versionCode;
   return {
     hasUpdate,

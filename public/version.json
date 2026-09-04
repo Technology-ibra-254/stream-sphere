@@ -1,0 +1,12 @@
+{
+  "versionCode": 20,
+  "versionName": "4.4.0",
+  "apkUrl": "https://dikydyixxivxlfiuznfm.supabase.co/storage/v1/object/public/app-updates/iblix-latest.apk",
+  "mandatory": true,
+  "minSupportedVersionCode": 20,
+  "releaseDate": "2026-09-04",
+  "notes": [
+    "Moved to a faster, more reliable service.",
+    "Smoother streaming, downloads and sign-in."
+  ]
+}
