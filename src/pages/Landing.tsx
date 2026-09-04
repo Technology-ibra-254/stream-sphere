@@ -187,7 +187,7 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
 
 
         <header className="relative flex items-center justify-between px-5 sm:px-10 py-5">
-          <img src={iblixLogo} alt="iBlix" className="h-8 sm:h-10 w-auto" />
+          <img src={iblixLogo} alt="iBlix" className="h-8 sm:h-9 w-auto" />
           <Button
             onClick={start}
             className="h-9 px-4 rounded-[3px] bg-primary hover:bg-primary/90 text-white font-semibold"
