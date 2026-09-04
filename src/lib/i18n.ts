@@ -99,6 +99,12 @@ const en = {
   "me.premiumPerks": "Ad-free · 1080p · Downloads",
   "me.myList": "My List",
   "me.continueWatching": "Continue Watching",
+  "me.signIn": "Sign In",
+  "me.guestDesc": "Sign in to sync your list, history and downloads across devices.",
+  "me.watchHistory": "Watch History",
+  "me.syncTv": "Sync to TV",
+  "me.library": "Library",
+  "me.account": "Account",
 } as const;
 
 type Dict = Partial<Record<TranslationKey, string>>;
