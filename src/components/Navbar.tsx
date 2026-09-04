@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Search, X, Info, Compass, Heart, ChevronRight, ChevronDown, ChevronUp, Cast, Menu, Layers, User as UserIcon } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
 import HomeIcon from "@/components/icons/HomeIcon";
 import ClapperboardPlayIcon from "@/components/icons/ClapperboardPlayIcon";
@@ -412,7 +413,7 @@ const Navbar = () => {
                   <div key={section.title} className="mb-4">
                     {section.title && (
                       <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/70">
-                        {section.title}
+                        {t(section.title)}
                       </p>
                     )}
                     {section.items.map((item) => {
@@ -430,7 +431,7 @@ const Navbar = () => {
                           }`}
                         >
                           <Icon className={`h-5 w-5 ${active ? "text-primary" : "text-foreground/70"}`} />
-                          {item.label}
+                          {t(item.label)}
                           {active && <span className="ml-auto h-2 w-2 rounded-full bg-primary" />}
                         </Link>
                       );
@@ -441,7 +442,7 @@ const Navbar = () => {
                 {/* Categories */}
                 <div className="mb-4">
                   <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/70">
-                    Discover
+                    {t("menu.discover")}
                   </p>
                   <Link
                     to="/categories"
@@ -453,7 +454,7 @@ const Navbar = () => {
                     }`}
                   >
                     <Layers className={`h-5 w-5 ${location.pathname === "/categories" ? "text-primary" : "text-foreground/70"}`} />
-                    Categories
+                    {t("menu.categories")}
                     {location.pathname === "/categories" && <span className="ml-auto h-2 w-2 rounded-full bg-primary" />}
                   </Link>
                   <button
@@ -461,7 +462,7 @@ const Navbar = () => {
                     className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold text-foreground/90 hover:bg-foreground/5"
                   >
                     <Cast className="h-5 w-5 text-foreground/70" />
-                    Sync to TV
+                    {t("me.syncTv")}
                   </button>
                 </div>
               </div>
