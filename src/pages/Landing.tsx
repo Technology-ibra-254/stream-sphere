@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import ExternalAnchor from "@/components/ExternalAnchor";
 import { usePlexTrending } from "@/hooks/use-plexhd";
 import { useTmdbPoster } from "@/hooks/use-tmdb-poster";
+import iblixLogo from "@/assets/iblix-logo-new.png";
 
 const PHONE = "+254757033657";
 const PHONE_TEL = "+254757033657";
@@ -186,7 +187,7 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
 
 
         <header className="relative flex items-center justify-between px-5 sm:px-10 py-5">
-          <span className="text-2xl sm:text-3xl font-black text-primary tracking-tight">iBlix</span>
+          <img src={iblixLogo} alt="iBlix" className="h-10 sm:h-12 w-auto" />
           <Button
             onClick={start}
             className="h-9 px-4 rounded-[3px] bg-primary hover:bg-primary/90 text-white font-semibold"
