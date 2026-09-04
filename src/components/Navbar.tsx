@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Search, X, Info, Compass, Heart, ChevronRight, ChevronDown, ChevronUp, Cast, Menu, Layers, User as UserIcon } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
+import type { TranslationKey } from "@/lib/i18n";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
 import HomeIcon from "@/components/icons/HomeIcon";
 import ClapperboardPlayIcon from "@/components/icons/ClapperboardPlayIcon";
@@ -39,34 +41,34 @@ const PILL_LINKS = [
 ];
 
 interface MenuSection {
-  title?: string;
-  items: Array<{ label: string; to: string; icon: React.ComponentType<any> }>;
+  title?: TranslationKey;
+  items: Array<{ label: TranslationKey; to: string; icon: React.ComponentType<any> }>;
 }
 
 const MENU_SECTIONS: MenuSection[] = [
   {
-    title: "Browse",
+    title: "menu.browse",
     items: [
-      { label: "Home", to: "/", icon: HomeIcon },
-      { label: "Movies", to: "/browse?type=movie", icon: ClapperboardPlayIcon },
-      { label: "TV Series", to: "/browse?type=tv", icon: SeriesStackIcon },
-      { label: "Browse All", to: "/browse", icon: Compass },
+      { label: "nav.home", to: "/", icon: HomeIcon },
+      { label: "nav.movies", to: "/browse?type=movie", icon: ClapperboardPlayIcon },
+      { label: "nav.series", to: "/browse?type=tv", icon: SeriesStackIcon },
+      { label: "menu.browseAll", to: "/browse", icon: Compass },
     ],
   },
   {
-    title: "Library",
+    title: "menu.library",
     items: [
-      { label: "My List", to: "/me", icon: Heart },
-      { label: "Downloads", to: "/downloads", icon: DownloadCloudIcon },
-      { label: "Settings", to: "/settings", icon: Settings },
+      { label: "menu.myList", to: "/me", icon: Heart },
+      { label: "nav.downloads", to: "/downloads", icon: DownloadCloudIcon },
+      { label: "settings.title", to: "/settings", icon: Settings },
     ],
   },
   {
-    title: "Help",
+    title: "menu.help",
     items: [
-      { label: "Privacy Policy", to: "/privacy", icon: PrivacyShieldIcon },
-      { label: "Terms of Service", to: "/terms", icon: TermsClipboardIcon },
-      { label: "About", to: "/about", icon: Info },
+      { label: "settings.privacy", to: "/privacy", icon: PrivacyShieldIcon },
+      { label: "settings.terms", to: "/terms", icon: TermsClipboardIcon },
+      { label: "settings.section.about", to: "/about", icon: Info },
     ],
   },
 ];
@@ -90,6 +92,7 @@ const Navbar = () => {
   const isInstalledApp = useInstalledApp();
   const { user } = useAuth();
   const { profile } = useProfile();
+  const { t } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const displayName = profile?.display_name || (user ? (user.email?.split("@")[0] || "User") : "Guest");
@@ -411,7 +414,7 @@ const Navbar = () => {
                   <div key={section.title} className="mb-4">
                     {section.title && (
                       <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/70">
-                        {section.title}
+                        {t(section.title)}
                       </p>
                     )}
                     {section.items.map((item) => {
@@ -429,7 +432,7 @@ const Navbar = () => {
                           }`}
                         >
                           <Icon className={`h-5 w-5 ${active ? "text-primary" : "text-foreground/70"}`} />
-                          {item.label}
+                          {t(item.label)}
                           {active && <span className="ml-auto h-2 w-2 rounded-full bg-primary" />}
                         </Link>
                       );
@@ -440,7 +443,7 @@ const Navbar = () => {
                 {/* Categories */}
                 <div className="mb-4">
                   <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/70">
-                    Discover
+                    {t("menu.discover")}
                   </p>
                   <Link
                     to="/categories"
@@ -452,7 +455,7 @@ const Navbar = () => {
                     }`}
                   >
                     <Layers className={`h-5 w-5 ${location.pathname === "/categories" ? "text-primary" : "text-foreground/70"}`} />
-                    Categories
+                    {t("menu.categories")}
                     {location.pathname === "/categories" && <span className="ml-auto h-2 w-2 rounded-full bg-primary" />}
                   </Link>
                   <button
@@ -460,7 +463,7 @@ const Navbar = () => {
                     className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold text-foreground/90 hover:bg-foreground/5"
                   >
                     <Cast className="h-5 w-5 text-foreground/70" />
-                    Sync to TV
+                    {t("me.syncTv")}
                   </button>
                 </div>
               </div>
