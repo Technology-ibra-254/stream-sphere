@@ -1,7 +1,7 @@
 // PlexHD client service. All requests go through the Supabase edge function
 // `plexhd-proxy` so PLEXHD_API_KEY and PLEXHD_TOKEN never touch the browser.
 import { supabase } from "@/integrations/supabase/client";
-import { GENERIC_ERROR_MESSAGE, NETWORK_ERROR_MESSAGE } from "@/lib/user-error";
+import { GENERIC_ERROR_MESSAGE, NETWORK_ERROR_MESSAGE, SOURCE_UNAVAILABLE_MESSAGE } from "@/lib/user-error";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 const FN_URL = `${SUPABASE_URL}/functions/v1/plexhd-proxy`;
