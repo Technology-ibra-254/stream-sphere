@@ -515,11 +515,11 @@ END $do$;
 
 -- 2) Extend profiles with subscription fields
 ALTER TABLE public.profiles
-  ADD COLUMN subscription_type public.subscription_plan NOT NULL DEFAULT 'free',
-  ADD COLUMN subscription_active boolean NOT NULL DEFAULT false,
-  ADD COLUMN subscription_started_at timestamptz,
-  ADD COLUMN subscription_expiry timestamptz,
-  ADD COLUMN country_code text;
+  ADD COLUMN IF NOT EXISTS subscription_type public.subscription_plan NOT NULL DEFAULT 'free',
+  ADD COLUMN IF NOT EXISTS subscription_active boolean NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS subscription_started_at timestamptz,
+  ADD COLUMN IF NOT EXISTS subscription_expiry timestamptz,
+  ADD COLUMN IF NOT EXISTS country_code text;
 
 -- 3) User roles (separate table — never on profiles)
 DO $do$ BEGIN
