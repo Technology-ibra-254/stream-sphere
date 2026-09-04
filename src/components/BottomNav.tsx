@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import { useDownloads } from "@/hooks/use-downloads";
 import DesktopSidebar from "@/components/DesktopSidebar";
@@ -9,11 +10,11 @@ import MeIcon from "@/components/icons/MeIcon";
 import DownloadCloudIcon from "@/components/icons/DownloadCloudIcon";
 
 const NAV_ITEMS = [
-  { icon: HomeIcon, label: "Home", path: "/", tint: true },
-  { icon: ClapperboardPlayIcon, label: "Movies", path: "/browse?type=movie", tint: true },
-  { icon: SeriesStackIcon, label: "Series", path: "/browse?type=tv", tint: true },
-  { icon: DownloadCloudIcon, label: "Downloads", path: "/downloads", tint: false },
-  { icon: MeIcon, label: "My iBlix", path: "/me", tint: false },
+  { icon: HomeIcon, label: "Home", labelKey: "nav.home" as const, path: "/", tint: true },
+  { icon: ClapperboardPlayIcon, label: "Movies", labelKey: "nav.movies" as const, path: "/browse?type=movie", tint: true },
+  { icon: SeriesStackIcon, label: "Series", labelKey: "nav.series" as const, path: "/browse?type=tv", tint: true },
+  { icon: DownloadCloudIcon, label: "Downloads", labelKey: "nav.downloads" as const, path: "/downloads", tint: false },
+  { icon: MeIcon, label: "My iBlix", labelKey: "nav.me" as const, path: "/me", tint: false },
 ];
 
 const BottomNav = () => {
@@ -22,6 +23,7 @@ const BottomNav = () => {
   const downloads = useDownloads();
   const downloadCount = downloads.filter((d) => d.status === "done").length;
   const isInstalledApp = useInstalledApp();
+  const { t } = useLanguage();
 
   const isActive = (path: string) => {
     if (path === "/") return location.pathname === "/";
@@ -64,7 +66,7 @@ const BottomNav = () => {
                     active ? "text-foreground font-black" : "text-muted-foreground font-extrabold"
                   }`}
                 >
-                  {item.label}
+                  {t(item.labelKey)}
                 </span>
 
               </button>
