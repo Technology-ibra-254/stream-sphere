@@ -22,11 +22,17 @@ export interface AuthPreflightResult {
   reason?: string;
 }
 
-const timeoutFetch = async (url: string, ms = 6000) => {
+const ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
+
+const timeoutFetch = async (url: string, ms = 6000, withKey = false) => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
   try {
-    return await fetch(url, { signal: controller.signal, mode: "cors" });
+    return await fetch(url, {
+      signal: controller.signal,
+      mode: "cors",
+      headers: withKey && ANON_KEY ? { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` } : undefined,
+    });
   } finally {
     clearTimeout(timer);
   }
