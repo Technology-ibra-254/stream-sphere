@@ -44,8 +44,15 @@ export interface UpdateStatus {
   currentVersionName: string;
 }
 
-const MANIFEST_URL =
-  "https://dikydyixxivxlfiuznfm.supabase.co/storage/v1/object/public/app-updates/version.json";
+/**
+ * Manifest sources, tried in order. The first entry is served from our own
+ * domain so a future backend migration can never break the update channel
+ * again; the storage bucket stays as a fallback.
+ */
+const MANIFEST_URLS = [
+  "https://www.iblix.app/version.json",
+  "https://dikydyixxivxlfiuznfm.supabase.co/storage/v1/object/public/app-updates/version.json",
+];
 
 /** Returns `true` only when running inside the Capacitor Android shell. */
 export const canCheckForNativeUpdates = (): boolean => {
