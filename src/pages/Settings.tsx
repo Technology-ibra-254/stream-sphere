@@ -43,8 +43,8 @@ const SETTINGS_SECTIONS = [
     title: "Support",
     titleKey: "settings.section.support" as const,
     items: [
+      { icon: HelpCircle, key: "HelpCenter", labelKey: "settings.helpCenter" as const, descKey: "settings.helpCenter.desc" as const, to: "/help" },
       { icon: Mail, key: "Email", labelKey: "settings.email" as const, description: "iblix.app@gmail.com", href: "mailto:iblix.app@gmail.com" },
-      { icon: MessageCircle, key: "WhatsApp", labelKey: "settings.whatsapp" as const, description: "+254757033657", href: "https://wa.me/254757033657" },
       { icon: Globe, key: "Website", labelKey: "settings.website" as const, description: "www.ibkdigitaltech.com", href: "https://www.ibkdigitaltech.com" },
     ],
   },
