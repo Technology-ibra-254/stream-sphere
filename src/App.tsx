@@ -42,6 +42,7 @@ const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 const GetApp = lazy(() => import("./pages/GetApp"));
 const LinkTv = lazy(() => import("./pages/LinkTv"));
 const Categories = lazy(() => import("./pages/Categories"));
+const SwahiliDj = lazy(() => import("./pages/SwahiliDj"));
 
 
 const queryClient = new QueryClient({
@@ -119,6 +120,7 @@ const App = () => {
                   <Route path="/" element={<Index />} />
                   <Route path="/browse" element={<Browse />} />
                   <Route path="/categories" element={<Categories />} />
+                  <Route path="/swahili" element={<SwahiliDj />} />
                   {/* Legacy TMDB routes removed — content now flows exclusively through PlexHD */}
                   <Route path="/p/movie/:detailPath" element={<PlexWatch mediaType="movie" />} />
                   <Route path="/p/tv/:detailPath" element={<PlexWatch mediaType="tv" />} />
