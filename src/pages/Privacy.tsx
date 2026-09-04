@@ -39,7 +39,7 @@ const Privacy = () => {
             <p>You have the right to access, modify, or delete your personal data at any time. You can do this through your profile settings or by contacting us.</p>
 
             <h2 className="text-lg font-semibold text-foreground">7. Contact</h2>
-            <p>For privacy-related inquiries, contact us at <a href="mailto:ibkdigitaltech@gmail.com" className="text-primary hover:underline">ibkdigitaltech@gmail.com</a> or via WhatsApp at <a href="https://wa.me/254757033657" className="text-primary hover:underline">+254 757 033 657</a>.</p>
+            <p>For privacy-related inquiries, contact us at <a href="mailto:iblix.app@gmail.com" className="text-primary hover:underline">iblix.app@gmail.com</a> or via WhatsApp at <a href="https://wa.me/254757033657" className="text-primary hover:underline">+254 757 033 657</a>.</p>
           </div>
         </motion.div>
       </div>
