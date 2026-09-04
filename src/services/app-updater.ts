@@ -70,9 +70,19 @@ const getCurrentVersion = async () => {
 /** Fetches the manifest and diffs against the installed app. */
 export const checkForUpdate = async (): Promise<UpdateStatus> => {
   const current = await getCurrentVersion();
-  const res = await fetch(`${MANIFEST_URL}?t=${Date.now()}`, { cache: "no-store" });
-  if (!res.ok) throw new Error(`Manifest fetch failed: ${res.status}`);
-  const manifest = (await res.json()) as UpdateManifest;
+  let manifest: UpdateManifest | undefined;
+  let lastError: unknown;
+  for (const url of MANIFEST_URLS) {
+    try {
+      const res = await fetch(`${url}?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`Manifest fetch failed: ${res.status}`);
+      manifest = (await res.json()) as UpdateManifest;
+      break;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  if (!manifest) throw lastError ?? new Error("Manifest unavailable");
   const hasUpdate = manifest.versionCode > current.versionCode;
   return {
     hasUpdate,
