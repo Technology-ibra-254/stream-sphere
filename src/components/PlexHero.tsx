@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { encodeDetail, detailPathToId, usePlexDetails, type PlexItem } from "@/hooks/use-plexhd";
 import { useWatchlist } from "@/hooks/use-watchlist";
 import { getNetworkBadge } from "@/lib/network-badge";
+import { getDominantColor } from "@/lib/dominant-color";
 
 export type HeroBadge = "Latest" | "Trending" | "Popular";
 export interface HeroSlide {
@@ -44,6 +45,20 @@ const PlexHero = ({ items: allItems }: Props) => {
   const needsDetails = !!item && (!item.description || !item.genre);
   const detailsQ = usePlexDetails(needsDetails ? item?.subjectId : undefined);
   const subject = detailsQ.data?.subject;
+
+  // Publish the active poster's dominant colour so the page background can
+  // glow to match it. Falls back to the previous colour when an image is
+  // CORS-tainted and can't be sampled.
+  useEffect(() => {
+    if (!item?.imageUrl) return;
+    let cancelled = false;
+    getDominantColor(item.imageUrl).then((rgb) => {
+      if (!cancelled && rgb) {
+        document.documentElement.style.setProperty("--hero-ambient", rgb);
+      }
+    });
+    return () => { cancelled = true; };
+  }, [item?.imageUrl]);
 
   // Preload the next slide's artwork so the crossfade never shows a gap.
   useEffect(() => {
