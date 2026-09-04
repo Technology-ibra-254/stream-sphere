@@ -758,8 +758,14 @@ FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 -- Realtime for live comment/like updates
 ALTER TABLE public.title_comments REPLICA IDENTITY FULL;
 ALTER TABLE public.title_likes REPLICA IDENTITY FULL;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.title_comments;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.title_likes;
+DO $do$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname='supabase_realtime' AND schemaname='public' AND tablename='title_comments') THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.title_comments;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname='supabase_realtime' AND schemaname='public' AND tablename='title_likes') THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.title_likes;
+  END IF;
+END $do$;
 
 -- ============================================================
 -- Source: 20260810055842_770c9056-f165-4ee0-8d4b-72df5918088a.sql
