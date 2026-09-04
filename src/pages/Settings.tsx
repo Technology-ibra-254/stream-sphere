@@ -25,30 +25,34 @@ import { toast } from "sonner";
 const SETTINGS_SECTIONS = [
   {
     title: "General",
+    titleKey: "settings.section.general" as const,
     items: [
-      { icon: NotificationIcon, label: "Notifications", description: "Manage push notifications", action: "toggle" as const },
-      { icon: Eye, label: "Autoplay", description: "Auto-play next episode", action: "toggle" as const },
+      { icon: NotificationIcon, key: "Notifications", labelKey: "settings.notifications" as const, descKey: "settings.notifications.desc" as const, action: "toggle" as const },
+      { icon: Eye, key: "Autoplay", labelKey: "settings.autoplay" as const, descKey: "settings.autoplay.desc" as const, action: "toggle" as const },
     ],
   },
   {
     title: "Legal",
+    titleKey: "settings.section.legal" as const,
     items: [
-      { icon: PrivacyShieldIcon, label: "Privacy Policy", description: "How we handle your data", to: "/privacy" },
-      { icon: TermsClipboardIcon, label: "Terms of Service", description: "Usage terms and conditions", to: "/terms" },
+      { icon: PrivacyShieldIcon, key: "Privacy", labelKey: "settings.privacy" as const, descKey: "settings.privacy.desc" as const, to: "/privacy" },
+      { icon: TermsClipboardIcon, key: "Terms", labelKey: "settings.terms" as const, descKey: "settings.terms.desc" as const, to: "/terms" },
     ],
   },
   {
     title: "Support",
+    titleKey: "settings.section.support" as const,
     items: [
-      { icon: Mail, label: "Email Support", description: "ibkdigitaltech@gmail.com", href: "mailto:ibkdigitaltech@gmail.com" },
-      { icon: MessageCircle, label: "WhatsApp Support", description: "+254757033657", href: "https://wa.me/254757033657" },
-      { icon: Globe, label: "Website", description: "www.ibkdigitaltech.com", href: "https://www.ibkdigitaltech.com" },
+      { icon: Mail, key: "Email", labelKey: "settings.email" as const, description: "ibkdigitaltech@gmail.com", href: "mailto:ibkdigitaltech@gmail.com" },
+      { icon: MessageCircle, key: "WhatsApp", labelKey: "settings.whatsapp" as const, description: "+254757033657", href: "https://wa.me/254757033657" },
+      { icon: Globe, key: "Website", labelKey: "settings.website" as const, description: "www.ibkdigitaltech.com", href: "https://www.ibkdigitaltech.com" },
     ],
   },
   {
     title: "About",
+    titleKey: "settings.section.about" as const,
     items: [
-      { icon: Info, label: "Developer Credits", description: "About the developer", to: "/about" },
+      { icon: Info, key: "Credits", labelKey: "settings.credits" as const, descKey: "settings.credits.desc" as const, to: "/about" },
     ],
   },
 ];
