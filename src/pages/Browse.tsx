@@ -129,14 +129,7 @@ const Browse = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
 
-      {/* Cinematic billboard */}
-      {laneView && heroSlides.length > 0 && (
-        <div className="px-2 pt-2 sm:px-4">
-          <PlexHero items={heroSlides} />
-        </div>
-      )}
-
-      <div className={`${laneView ? "pt-6" : "pt-8"} pb-24 max-w-[1600px] mx-auto`}>
+      <div className="pt-8 pb-24 max-w-[1600px] mx-auto">
         {/* Title + genre picker, in the familiar streaming header style */}
         <div className="mb-6 flex flex-wrap items-center gap-3 px-4 sm:px-6">
           <motion.h1
