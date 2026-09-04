@@ -12,7 +12,7 @@ const ProvidersRow = () => {
   return (
     <section className="px-4 sm:px-6 max-w-7xl mx-auto pt-2">
       <div className="flex items-center gap-2 mb-3">
-        <MonitorPlay className="h-5 w-5 text-primary" />
+        <MonitorPlay className="h-5 w-5 text-white" />
         <h2 className="text-lg sm:text-xl font-extrabold text-foreground tracking-tight">
           Browse by Network
         </h2>
