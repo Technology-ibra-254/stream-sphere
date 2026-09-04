@@ -45,7 +45,7 @@ const Terms = () => {
             <p>We reserve the right to update these terms. Continued use of the service constitutes acceptance of any changes.</p>
 
             <h2 className="text-lg font-semibold text-foreground">9. Contact</h2>
-            <p>For questions about these terms, contact us at <a href="mailto:ibkdigitaltech@gmail.com" className="text-primary hover:underline">ibkdigitaltech@gmail.com</a>.</p>
+            <p>For questions about these terms, contact us at <a href="mailto:iblix.app@gmail.com" className="text-primary hover:underline">iblix.app@gmail.com</a>.</p>
           </div>
         </motion.div>
       </div>

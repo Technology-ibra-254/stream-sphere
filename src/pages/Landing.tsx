@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import {
-  ChevronRight, ChevronDown, Mail, Phone, Tv, ArrowDownCircle,
-  MonitorSmartphone, Sparkles, MessageCircle,
+  ChevronRight, ChevronDown, Mail, Tv, ArrowDownCircle,
+  MonitorSmartphone, Sparkles,
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -9,9 +9,6 @@ import ExternalAnchor from "@/components/ExternalAnchor";
 import { usePlexTrending } from "@/hooks/use-plexhd";
 import { useTmdbPoster } from "@/hooks/use-tmdb-poster";
 import iblixLogo from "@/assets/iblix-logo-new.png";
-
-const PHONE = "+254757033657";
-const PHONE_TEL = "+254757033657";
 
 const SOCIALS = [
   {
@@ -41,11 +38,6 @@ const SOCIALS = [
     icon: (
       <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" /></svg>
     ),
-  },
-  {
-    label: "WhatsApp",
-    url: "https://wa.me/254757033657",
-    icon: <MessageCircle className="h-5 w-5" />,
   },
 ];
 
@@ -302,6 +294,7 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
         <p className="mb-6">Questions? Contact us.</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
           <button onClick={start} className="text-left hover:underline">Sign In</button>
+          <a href="/help" className="hover:underline">Help Center</a>
           <a href="/privacy" className="hover:underline">Privacy Policy</a>
           <a href="/terms" className="hover:underline">Terms of Use</a>
           <a href="/about" className="hover:underline">About / Credits</a>
@@ -314,15 +307,9 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
         </div>
 
         <div className="mt-8 space-y-2 text-sm">
-          <a href="mailto:ibkdigitaltech@gmail.com" className="flex items-center gap-2 hover:underline">
-            <Mail className="h-4 w-4" /> ibkdigitaltech@gmail.com
+          <a href="mailto:iblix.app@gmail.com" className="flex items-center gap-2 hover:underline">
+            <Mail className="h-4 w-4" /> iblix.app@gmail.com
           </a>
-          <a href={`tel:${PHONE_TEL}`} className="flex items-center gap-2 hover:underline">
-            <Phone className="h-4 w-4" /> {PHONE}
-          </a>
-          <ExternalAnchor href="https://wa.me/254757033657" className="flex items-center gap-2 hover:underline">
-            <MessageCircle className="h-4 w-4" /> WhatsApp {PHONE}
-          </ExternalAnchor>
         </div>
 
         <div className="mt-8 flex gap-3">
