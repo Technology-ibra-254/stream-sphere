@@ -42,6 +42,7 @@ const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 const GetApp = lazy(() => import("./pages/GetApp"));
 const LinkTv = lazy(() => import("./pages/LinkTv"));
 const Categories = lazy(() => import("./pages/Categories"));
+const HelpCenter = lazy(() => import("./pages/HelpCenter"));
 
 
 const queryClient = new QueryClient({
@@ -139,6 +140,7 @@ const App = () => {
                   <Route path="/payment/success" element={<PaymentSuccess />} />
                   <Route path="/get-app" element={<GetApp />} />
                   <Route path="/link" element={<LinkTv />} />
+                  <Route path="/help" element={<HelpCenter />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
                 </PageTransition>
