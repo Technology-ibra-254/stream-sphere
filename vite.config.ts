@@ -25,9 +25,16 @@ function loadLocalEnv(): Record<string, string> {
 }
 
 const localEnv = loadLocalEnv();
+// Fallbacks: the external Supabase project (publishable key is safe to ship).
+const fallbackEnv: Record<string, string> = {
+  VITE_SUPABASE_URL: "https://dikydyixxivxlfiuznfm.supabase.co",
+  VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_zpXMEYomqtU5uq_8meTEhQ_ptk5A04v",
+  VITE_SUPABASE_PROJECT_ID: "dikydyixxivxlfiuznfm",
+};
 const envOverrides: Record<string, string> = {};
 for (const key of ["VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY", "VITE_SUPABASE_PROJECT_ID"]) {
-  if (localEnv[key]) envOverrides[`import.meta.env.${key}`] = JSON.stringify(localEnv[key]);
+  const value = localEnv[key] ?? fallbackEnv[key];
+  if (value) envOverrides[`import.meta.env.${key}`] = JSON.stringify(value);
 }
 
 // https://vitejs.dev/config/
