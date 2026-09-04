@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Loader2 } from "lucide-react";
@@ -6,7 +6,6 @@ import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import PlexCard from "@/components/PlexCard";
 import PlexRow from "@/components/PlexRow";
-import PlexHero, { type HeroSlide } from "@/components/PlexHero";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   usePlexByGenre,
@@ -88,12 +87,6 @@ const Browse = () => {
       ? trending.isLoading
       : feed.isLoading && rankedItems.length === 0;
 
-  // Billboard at the top of the page — mirrors the home hero treatment.
-  const heroSlides: HeroSlide[] = useMemo(() => {
-    const pool = (rankedItems.length ? rankedItems : (items ?? [])).slice(0, 6);
-    return pool.map((item, i) => ({ item, badge: i === 0 ? "Trending" : i % 2 ? "Popular" : "Latest" }));
-  }, [rankedItems, items]);
-
   // Infinite scroll sentinel — only active for the paged feed.
   const sentinelRef = useRef<HTMLDivElement>(null);
   const canPage = !isTrending;
@@ -129,14 +122,7 @@ const Browse = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
 
-      {/* Cinematic billboard */}
-      {laneView && heroSlides.length > 0 && (
-        <div className="px-2 pt-2 sm:px-4">
-          <PlexHero items={heroSlides} />
-        </div>
-      )}
-
-      <div className={`${laneView ? "pt-6" : "pt-8"} pb-24 max-w-[1600px] mx-auto`}>
+      <div className="pt-8 pb-24 max-w-[1600px] mx-auto">
         {/* Title + genre picker, in the familiar streaming header style */}
         <div className="mb-6 flex flex-wrap items-center gap-3 px-4 sm:px-6">
           <motion.h1
