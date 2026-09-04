@@ -14,6 +14,9 @@ import { useInstalledApp } from "@/hooks/use-installed-app";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfile } from "@/hooks/use-profile";
 import { CATEGORIES, categoryHref } from "@/lib/categories";
+import iblixLogoAsset from "@/assets/iblix-logo-new.png.asset.json";
+
+const iblixLogo = iblixLogoAsset.url;
 
 const SEARCH_PLACEHOLDERS = [
   "Search movies...",
@@ -186,7 +189,7 @@ const Navbar = () => {
             {/* iBlix wordmark */}
             {!isPlayer && (
               <Link to="/" aria-label="iBlix home" className="flex-shrink-0">
-                <span className="logo-red font-black text-2xl tracking-tight leading-none">iBlix</span>
+                <img src={iblixLogo} alt="iBlix" className="h-10 w-auto" />
               </Link>
             )}
 
@@ -395,7 +398,7 @@ const Navbar = () => {
               className="fixed top-0 left-0 bottom-0 z-[70] w-[82%] max-w-xs md:hidden bg-background shadow-2xl flex flex-col"
             >
               <div className="flex items-center justify-between h-14 px-4 border-b border-foreground/10">
-                <span className="logo-red font-black text-2xl tracking-tight leading-none">iBlix</span>
+                <img src={iblixLogo} alt="iBlix" className="h-10 w-auto" />
                 <button
                   onClick={() => setMenuOpen(false)}
                   aria-label="Close menu"
