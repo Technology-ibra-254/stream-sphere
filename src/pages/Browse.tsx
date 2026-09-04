@@ -87,12 +87,6 @@ const Browse = () => {
       ? trending.isLoading
       : feed.isLoading && rankedItems.length === 0;
 
-  // Billboard at the top of the page — mirrors the home hero treatment.
-  const heroSlides: HeroSlide[] = useMemo(() => {
-    const pool = (rankedItems.length ? rankedItems : (items ?? [])).slice(0, 6);
-    return pool.map((item, i) => ({ item, badge: i === 0 ? "Trending" : i % 2 ? "Popular" : "Latest" }));
-  }, [rankedItems, items]);
-
   // Infinite scroll sentinel — only active for the paged feed.
   const sentinelRef = useRef<HTMLDivElement>(null);
   const canPage = !isTrending;
