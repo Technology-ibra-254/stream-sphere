@@ -4,6 +4,8 @@ import { Play, Check, Plus, Star } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { encodeDetail, detailPathToId, usePlexDetails, type PlexItem } from "@/hooks/use-plexhd";
 import { useWatchlist } from "@/hooks/use-watchlist";
+import { useLanguage } from "@/contexts/LanguageContext";
+import type { TranslationKey } from "@/lib/i18n";
 import { getNetworkBadge } from "@/lib/network-badge";
 import { getDominantColor } from "@/lib/dominant-color";
 
@@ -17,16 +19,17 @@ interface Props {
   items: HeroSlide[];
 }
 
-const BADGE_LABEL: Record<HeroBadge, string> = {
-  Latest: "New Release",
-  Trending: "Trending Now",
-  Popular: "Popular Now",
+const BADGE_KEY: Record<HeroBadge, TranslationKey> = {
+  Latest: "hero.newRelease",
+  Trending: "hero.trendingNow",
+  Popular: "hero.popularNow",
 };
 
 const PlexHero = ({ items: allItems }: Props) => {
   const [current, setCurrent] = useState(0);
   const navigate = useNavigate();
   const { toggle, isInWatchlist } = useWatchlist();
+  const { t } = useLanguage();
 
   const items = allItems.slice(0, 10);
 
