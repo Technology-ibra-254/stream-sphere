@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Search, X, Info, Compass, Heart, ChevronRight, ChevronDown, ChevronUp, Cast, Menu, Layers, User as UserIcon } from "lucide-react";
+import { Search, X, Info, Compass, Heart, HelpCircle, ChevronRight, ChevronDown, ChevronUp, Cast, Menu, Layers, User as UserIcon } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { TranslationKey } from "@/lib/i18n";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
@@ -66,6 +66,7 @@ const MENU_SECTIONS: MenuSection[] = [
   {
     title: "menu.help",
     items: [
+      { label: "settings.helpCenter", to: "/help", icon: HelpCircle },
       { label: "settings.privacy", to: "/privacy", icon: PrivacyShieldIcon },
       { label: "settings.terms", to: "/terms", icon: TermsClipboardIcon },
       { label: "settings.section.about", to: "/about", icon: Info },
