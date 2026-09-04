@@ -309,12 +309,6 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
           <a href="mailto:iblix.app@gmail.com" className="flex items-center gap-2 hover:underline">
             <Mail className="h-4 w-4" /> iblix.app@gmail.com
           </a>
-          <a href={`tel:${PHONE_TEL}`} className="flex items-center gap-2 hover:underline">
-            <Phone className="h-4 w-4" /> {PHONE}
-          </a>
-          <ExternalAnchor href="https://wa.me/254757033657" className="flex items-center gap-2 hover:underline">
-            <MessageCircle className="h-4 w-4" /> WhatsApp {PHONE}
-          </ExternalAnchor>
         </div>
 
         <div className="mt-8 flex gap-3">
