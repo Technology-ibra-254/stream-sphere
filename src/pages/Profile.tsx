@@ -202,12 +202,16 @@ const Profile = () => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleOAuth("apple")}
-                      disabled={authLoading}
-                      className="flex w-full h-12 items-center justify-center gap-3 rounded-lg bg-neutral-900 border border-neutral-700 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-60"
+                      disabled
+                      aria-disabled="true"
+                      title="Coming soon"
+                      className="relative flex w-full h-12 items-center justify-center gap-3 rounded-lg bg-neutral-900 border border-neutral-700 text-sm font-semibold text-white opacity-40 cursor-not-allowed select-none"
                     >
                       <Apple className="h-5 w-5 fill-current" />
                       Continue with Apple
+                      <span className="absolute right-3 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white/70">
+                        Coming soon
+                      </span>
                     </button>
                   </div>
 
