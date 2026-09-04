@@ -294,6 +294,7 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
         <p className="mb-6">Questions? Contact us.</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
           <button onClick={start} className="text-left hover:underline">Sign In</button>
+          <a href="/help" className="hover:underline">Help Center</a>
           <a href="/privacy" className="hover:underline">Privacy Policy</a>
           <a href="/terms" className="hover:underline">Terms of Use</a>
           <a href="/about" className="hover:underline">About / Credits</a>
