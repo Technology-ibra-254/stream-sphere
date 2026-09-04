@@ -57,9 +57,14 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
     document.documentElement.dir = language.rtl ? "rtl" : "ltr";
   }, [language]);
 
+  const t = useCallback(
+    (key: TranslationKey) => translate(language.code, key),
+    [language.code],
+  );
+
   const value = useMemo<LanguageValue>(
-    () => ({ language, setLanguage: setCode, languages: APP_LANGUAGES }),
-    [language],
+    () => ({ language, setLanguage: setCode, languages: APP_LANGUAGES, t }),
+    [language, t],
   );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
