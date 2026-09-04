@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Loader2 } from "lucide-react";
@@ -6,7 +6,6 @@ import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
 import PlexCard from "@/components/PlexCard";
 import PlexRow from "@/components/PlexRow";
-import PlexHero, { type HeroSlide } from "@/components/PlexHero";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   usePlexByGenre,
