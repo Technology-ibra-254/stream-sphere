@@ -56,7 +56,7 @@ export const runAuthPreflight = async (
 
   // 1. Is the /auth/v1 proxy alive and returning the auth server settings?
   try {
-    const res = await timeoutFetch(`${authOrigin}/auth/v1/settings`);
+    const res = await timeoutFetch(`${authOrigin}/auth/v1/settings`, 6000, true);
     result.proxyOk = res.ok;
     if (res.ok) {
       const settings = (await res.json()) as {
