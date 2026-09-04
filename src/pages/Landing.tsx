@@ -8,9 +8,7 @@ import { Button } from "@/components/ui/button";
 import ExternalAnchor from "@/components/ExternalAnchor";
 import { usePlexTrending } from "@/hooks/use-plexhd";
 import { useTmdbPoster } from "@/hooks/use-tmdb-poster";
-import iblixLogoAsset from "@/assets/iblix-logo-new.png.asset.json";
-
-const iblixLogo = iblixLogoAsset.url;
+import iblixLogo from "@/assets/iblix-logo-new.png";
 
 const PHONE = "+254757033657";
 const PHONE_TEL = "+254757033657";

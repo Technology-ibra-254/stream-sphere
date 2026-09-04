@@ -14,9 +14,7 @@ import { useInstalledApp } from "@/hooks/use-installed-app";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfile } from "@/hooks/use-profile";
 import { CATEGORIES, categoryHref } from "@/lib/categories";
-import iblixLogoAsset from "@/assets/iblix-logo-new.png.asset.json";
-
-const iblixLogo = iblixLogoAsset.url;
+import iblixLogo from "@/assets/iblix-logo-new.png";
 
 const SEARCH_PLACEHOLDERS = [
   "Search movies...",
