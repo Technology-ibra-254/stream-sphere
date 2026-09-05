@@ -636,6 +636,19 @@ const VideoPlayer = ({
           return;
         }
 
+        // Signed source links are short-lived (a few minutes). Before falling
+        // back to the shared proxy — which the source throttles and which then
+        // answers 503 — mint a fresh link once and retry the direct path.
+        const activeSrc = activeOnlineSourceRef.current;
+        if (srcIdxRef.current === 0 && activeSrc && streamRefreshAttemptsRef.current < 1) {
+          streamRefreshAttemptsRef.current += 1;
+          setStatus("loading");
+          setErrorMsg("");
+          plexhd.clearVidSource(activeSrc.detailPath, activeSrc.season, activeSrc.episode);
+          void loadSources({ forceRefresh: true });
+          return;
+        }
+
         // Direct upstream URL still failing (blocked / CORS / expired) — retry
         // the same quality through our proxy before touching anything else.
         if (srcIdxRef.current < candidates.length - 1) {
@@ -648,6 +661,7 @@ const VideoPlayer = ({
           }
           return;
         }
+
 
 
         const code = await probeSource();
