@@ -616,9 +616,8 @@ const VideoPlayer = ({
         }
       }
       return null;
-
-      }
     };
+
 
     const handleError = () => {
       void (async () => {
