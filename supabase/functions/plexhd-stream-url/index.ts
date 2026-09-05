@@ -8,6 +8,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildSignedProxyUrl } from "../_shared/plexhd-sign.ts";
 import { resolveBase, upstreamBases, markPrimaryUnhealthy } from "../_shared/upstream.ts";
+import { hasFreshStream, isFreshSourceUrl } from "../_shared/source-url.ts";
 
 const API_KEY = Deno.env.get("PLEXHD_API_KEY") ?? "";
 
@@ -97,7 +98,7 @@ Deno.serve(async (req) => {
           if (b === primary) markPrimaryUnhealthy();
           continue;
         }
-        if (r && "data" in r) { data = r.data; break outer; }
+       if (r && "data" in r && hasFreshStream(r.data)) { data = r.data; break outer; }
         if (b === primary) markPrimaryUnhealthy();
       }
       await new Promise((res) => setTimeout(res, 400 * (i + 1)));
@@ -117,7 +118,9 @@ Deno.serve(async (req) => {
 
     const stream = Array.isArray(data.stream)
       ? await Promise.all(
-          data.stream.map(async (s: { url: string; quality: number }) => ({
+          data.stream.filter((s: { url?: unknown }) =>
+            typeof s?.url === "string" && isFreshSourceUrl(s.url)
+          ).map(async (s: { url: string; quality: number }) => ({
             ...s,
             // Raw upstream URL: the player tries this first so playback uses the
             // viewer's own IP (upstream throttles our shared edge IPs with 429).

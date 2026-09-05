@@ -17,7 +17,7 @@ import { toast } from "sonner";
 import { plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
 import { getSavedProgress, saveProgressToStore } from "@/hooks/use-watchlist";
 import { fetchRemoteProgress } from "@/services/progress-sync";
-import { GENERIC_ERROR_MESSAGE, userErrorMessage } from "@/lib/user-error";
+import { GENERIC_ERROR_MESSAGE, SOURCE_UNAVAILABLE_MESSAGE, userErrorMessage } from "@/lib/user-error";
 
 
 interface NextEpisodeInfo {
@@ -387,7 +387,7 @@ const VideoPlayer = ({
         if (isStale()) return;
         if (!resolved) {
           setStatus("error");
-          setErrorMsg(GENERIC_ERROR_MESSAGE);
+          setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
           return;
         }
         dp = resolved.detailPath;
@@ -399,7 +399,7 @@ const VideoPlayer = ({
       if (isStale()) return;
       if (!src.stream?.length) {
         setStatus("error");
-        setErrorMsg(GENERIC_ERROR_MESSAGE);
+        setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
         return;
       }
       // Sort highest quality first so users on fast connections get the best
@@ -434,7 +434,7 @@ const VideoPlayer = ({
     const t = window.setTimeout(() => {
       if (loadWatchdogAttemptsRef.current >= 2) {
         setStatus("error");
-        setErrorMsg(GENERIC_ERROR_MESSAGE);
+        setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
         return;
       }
       loadWatchdogAttemptsRef.current += 1;
@@ -687,7 +687,7 @@ const VideoPlayer = ({
         }
         if (code === 429 || code === 503) {
           setStatus("error");
-          setErrorMsg("This title's source is busy right now. Please try again in a moment.");
+          setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
           return;
         }
 
@@ -707,7 +707,7 @@ const VideoPlayer = ({
         }
 
         setStatus("error");
-        setErrorMsg(GENERIC_ERROR_MESSAGE);
+        setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
       })();
     };
 
