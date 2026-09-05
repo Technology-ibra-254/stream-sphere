@@ -604,25 +604,40 @@ const VideoPlayer = ({
 
     // Distinguishes "source busy / temporarily unavailable" (retry the SAME
     // stream after a short backoff) from a genuinely broken URL (step quality).
-    // Probe the direct upstream first — that's the path bytes actually take.
+    // Probing the direct upstream cross-origin is blocked by CORS, so only the
+    // proxy URL yields a readable status code.
     const probeSource = async (): Promise<number | null> => {
-      for (const u of candidates) {
-        try {
-          const res = await fetch(u, { headers: { Range: "bytes=0-1" } });
-          if (res.status < 500 && res.status !== 429) return res.status;
-          return res.status;
-        } catch {
-          /* try next candidate */
-        }
+      try {
+        const res = await fetch(current.url, { headers: { Range: "bytes=0-1" } });
+        return res.status;
+      } catch {
+        return null;
       }
-      return null;
     };
 
+    // The proxy shares one egress IP with every viewer and is frequently
+    // throttled by the source (429/503). Give the direct URL a couple of tries
+    // before falling back to it, so a single transient hiccup doesn't push the
+    // whole session onto the expensive, rate-limited path.
+    let directRetries = 0;
 
     const handleError = () => {
       void (async () => {
-        // Direct upstream URL failed (blocked / CORS / expired) — retry the
-        // same quality through our proxy before touching anything else.
+        if (srcIdxRef.current === 0 && candidates.length > 1 && directRetries < 2) {
+          directRetries += 1;
+          setStatus("loading");
+          setErrorMsg("");
+          retryTimerRef.current = window.setTimeout(() => {
+            const v = videoRef.current;
+            if (!v) return;
+            v.src = withResume(candidates[0]);
+            try { v.load(); } catch { /* ignore */ }
+          }, 1200 * directRetries);
+          return;
+        }
+
+        // Direct upstream URL still failing (blocked / CORS / expired) — retry
+        // the same quality through our proxy before touching anything else.
         if (srcIdxRef.current < candidates.length - 1) {
           srcIdxRef.current += 1;
           const v = videoRef.current;
@@ -633,6 +648,7 @@ const VideoPlayer = ({
           }
           return;
         }
+
 
         const code = await probeSource();
         if (cancelledRef.current) return;
