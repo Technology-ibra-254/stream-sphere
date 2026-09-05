@@ -8,7 +8,10 @@ export function isFreshSourceUrl(raw: string, minimumLifetimeSeconds = 90): bool
     const value = new URL(raw).searchParams.get("t");
     if (!value) return true;
     const parsed = Number(value);
-    if (!Number.isFinite(parsed)) return false;
+    // Some CDNs use `t` for an opaque signature rather than a Unix expiry.
+    // Only apply an expiry check when the whole value is a decimal timestamp;
+    // an opaque token must not make an otherwise usable source look expired.
+    if (!/^\d+(?:\.\d+)?$/.test(value) || !Number.isFinite(parsed)) return true;
     const expiresAtMs = parsed > 10_000_000_000 ? parsed : parsed * 1000;
     return expiresAtMs > Date.now() + minimumLifetimeSeconds * 1000;
   } catch {

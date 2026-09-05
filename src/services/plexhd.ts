@@ -157,7 +157,9 @@ export function isFreshDirectUrl(raw: string | undefined, minimumLifetimeSeconds
     const value = new URL(raw).searchParams.get("t");
     if (!value) return true;
     const parsed = Number(value);
-    if (!Number.isFinite(parsed)) return false;
+    // `t` is not always a timestamp; some hosts use it as an opaque signature.
+    // Only reject links whose value is unambiguously a numeric Unix expiry.
+    if (!/^\d+(?:\.\d+)?$/.test(value) || !Number.isFinite(parsed)) return true;
     const expiresAt = parsed > 10_000_000_000 ? parsed : parsed * 1000;
     return expiresAt > Date.now() + minimumLifetimeSeconds * 1000;
   } catch {
