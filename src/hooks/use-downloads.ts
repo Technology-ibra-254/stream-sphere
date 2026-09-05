@@ -138,7 +138,9 @@ const abortControllers: Map<string, AbortController> = new Map();
  * proxy answers 403 invalid_or_expired_url — re-mint a fresh signed URL for the
  * same title/quality instead of failing the download.
  */
-async function resignUrl(item: DownloadItem): Promise<string | null> {
+async function resignUrl(
+  item: DownloadItem,
+): Promise<{ url: string; directUrl?: string } | null> {
   if (!item.plexDetailPath) return null;
   try {
     const { plexhd } = await import("@/services/plexhd");
@@ -152,10 +154,19 @@ async function resignUrl(item: DownloadItem): Promise<string | null> {
     const match =
       streams.find((s) => s.quality === item.quality) ??
       [...streams].sort((a, b) => b.quality - a.quality)[0];
-    return match?.downloadUrl ?? null;
+    if (!match?.downloadUrl) return null;
+    return { url: match.downloadUrl, directUrl: match.directUrl };
   } catch {
     return null;
   }
+}
+
+/**
+ * Byte sources to try, cheapest first: the raw upstream URL (bytes go straight
+ * from the source to the device) and only then our signed proxy URL.
+ */
+function byteSources(item: DownloadItem): string[] {
+  return [item.directUrl, item.url].filter(Boolean) as string[];
 }
 
 async function startDownload(item: DownloadItem, resume = false) {
