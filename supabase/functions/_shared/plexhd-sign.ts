@@ -68,7 +68,25 @@ export async function buildSignedProxyUrl(
   ttlSeconds: number,
   filename?: string,
 ): Promise<string> {
-  const exp = Math.floor(Date.now() / 1000) + ttlSeconds;
+  const requestedExp = Math.floor(Date.now() / 1000) + ttlSeconds;
+  // A proxy signature must never outlive the source URL embedded inside it.
+  // The video host stores that expiry in `t`; previously a 30-minute/6-hour
+  // proxy link could remain valid long after its target had expired, producing
+  // a misleading 503 instead of allowing the client to refresh the source.
+  let exp = requestedExp;
+  try {
+    const rawSourceExp = new URL(target).searchParams.get("t");
+    const parsedSourceExp = Number(rawSourceExp);
+    if (rawSourceExp && Number.isFinite(parsedSourceExp)) {
+      const sourceExpSeconds = parsedSourceExp > 10_000_000_000
+        ? Math.floor(parsedSourceExp / 1000)
+        : Math.floor(parsedSourceExp);
+      // Stop using the wrapper shortly before the upstream signature lapses.
+      exp = Math.min(requestedExp, sourceExpSeconds - 15);
+    }
+  } catch {
+    // Non-standard asset URLs keep the requested TTL.
+  }
   const sig = await signUrl(action, target, exp, filename ?? "");
   const q = new URLSearchParams({ action, url: target, exp: String(exp), sig });
   if (filename) q.set("filename", filename);
