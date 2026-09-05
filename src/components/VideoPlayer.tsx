@@ -642,6 +642,7 @@ const VideoPlayer = ({
         if (srcIdxRef.current === 0 && candidates.length > 1 && directRetries < 2) {
           directRetries += 1;
           setStatus("loading");
+          setStarted(false);
           setErrorMsg("");
           retryTimerRef.current = window.setTimeout(() => {
             const v = videoRef.current;
@@ -659,6 +660,7 @@ const VideoPlayer = ({
         if (srcIdxRef.current === 0 && activeSrc && streamRefreshAttemptsRef.current < 1) {
           streamRefreshAttemptsRef.current += 1;
           setStatus("loading");
+          setStarted(false);
           setErrorMsg("");
           plexhd.clearVidSource(activeSrc.detailPath, activeSrc.season, activeSrc.episode);
           void loadSources({ forceRefresh: true });
@@ -672,6 +674,7 @@ const VideoPlayer = ({
           const v = videoRef.current;
           if (v) {
             setStatus("loading");
+            setStarted(false);
             v.src = withResume(candidates[srcIdxRef.current]);
             try { v.load(); } catch { /* ignore */ }
           }
@@ -688,6 +691,7 @@ const VideoPlayer = ({
         if ((code === 429 || code === 503) && busyRetriesRef.current < 3) {
           busyRetriesRef.current += 1;
           setStatus("loading");
+          setStarted(false);
           setErrorMsg("");
           const delay = 2000 * busyRetriesRef.current;
           retryTimerRef.current = window.setTimeout(() => {

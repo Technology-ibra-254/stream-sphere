@@ -166,7 +166,15 @@ export function isFreshDirectUrl(raw: string | undefined, minimumLifetimeSeconds
 }
 
 function hasFreshPlaybackUrl(value: PlexHDVidSource | null | undefined): value is PlexHDVidSource {
-  return !!value?.stream?.some((stream) => isFreshDirectUrl(stream.directUrl));
+  return !!value?.stream?.some((stream) => {
+    if (!isFreshDirectUrl(stream.directUrl)) return false;
+    try {
+      const proxyExp = Number(new URL(stream.url, window.location.origin).searchParams.get("exp"));
+      return !Number.isFinite(proxyExp) || proxyExp <= 0 || proxyExp * 1000 > Date.now() + 90_000;
+    } catch {
+      return false;
+    }
+  });
 }
 
 function lsGet<T>(key: string): T | null {

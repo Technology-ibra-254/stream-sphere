@@ -2,6 +2,7 @@ import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { useCallback, useEffect, useState } from "react";
 import { putBlob, deleteBlob, OFFLINE_IDB_PREFIX } from "@/services/offline-storage";
+import { isFreshDirectUrl } from "@/services/plexhd";
 
 const isNative = Capacitor.isNativePlatform();
 
@@ -182,10 +183,13 @@ async function startDownload(item: DownloadItem, resume = false) {
   const resumeFrom = resume ? current.received || 0 : 0;
   if (!resume) partialChunks.delete(item.id);
 
-  // Refresh the signed URL up-front when its `exp` has already passed.
+  // Refresh up-front when either the wrapper or the embedded host link is
+  // expiring. A valid wrapper around an expired `t` URL only produces a 503.
   try {
     const exp = Number(new URL(item.url, window.location.origin).searchParams.get("exp"));
-    if (Number.isFinite(exp) && exp > 0 && exp * 1000 < Date.now() + 60_000) {
+    const proxyIsStale = Number.isFinite(exp) && exp > 0 && exp * 1000 < Date.now() + 60_000;
+    const sourceIsStale = !!item.directUrl && !isFreshDirectUrl(item.directUrl, 60);
+    if (proxyIsStale || sourceIsStale) {
       const fresh = await resignUrl(item);
       if (fresh) {
         item = { ...item, url: fresh.url, directUrl: fresh.directUrl ?? item.directUrl };
