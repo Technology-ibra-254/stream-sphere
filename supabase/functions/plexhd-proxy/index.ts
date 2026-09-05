@@ -191,6 +191,16 @@ Deno.serve(async (req) => {
         );
       }
 
+      // The wrapper signature can be valid while the embedded host signature
+      // has already expired. Do not send that dead URL through the backend (it
+      // becomes a 503 and wastes egress); tell the client to mint a fresh URL.
+      if ((action === "stream" || action === "download") && !isFreshSourceUrl(streamUrl, 5)) {
+        return new Response(
+          JSON.stringify({ error: "source_url_expired", message: "Refresh the playback link and try again." }),
+          { status: 410, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+
       // Binary traffic goes through the resolved backend's dedicated proxy
       // routes (VPS first, Railway as the silent fallback). Fetching a mirror
       // URL directly from this function can hang before the first byte when the

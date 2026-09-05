@@ -14,7 +14,7 @@ const PILL = "flex flex-shrink-0 items-center gap-1.5 px-1.5 py-1.5 text-white/9
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
+import { isFreshDirectUrl, plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
 import { getSavedProgress, saveProgressToStore } from "@/hooks/use-watchlist";
 import { fetchRemoteProgress } from "@/services/progress-sync";
 import { GENERIC_ERROR_MESSAGE, SOURCE_UNAVAILABLE_MESSAGE, userErrorMessage } from "@/lib/user-error";
@@ -574,6 +574,22 @@ const VideoPlayer = ({
     const current = streams[qualityIdx];
     if (!current) return;
 
+    // A page may stay open until the host's short-lived `t` signature expires.
+    // Refresh before assigning a stale URL to the media element; otherwise it
+    // fails direct playback and then reaches the proxy as a confusing 503.
+    if (current.directUrl && !isFreshDirectUrl(current.directUrl, 30)) {
+      const active = activeOnlineSourceRef.current;
+      if (active && streamRefreshAttemptsRef.current < 2) {
+        streamRefreshAttemptsRef.current += 1;
+        plexhd.clearVidSource(active.detailPath, active.season, active.episode);
+        void loadSources({ forceRefresh: true });
+      } else {
+        setStatus("error");
+        setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
+      }
+      return;
+    }
+
     cancelledRef.current = false;
     busyRetriesRef.current = 0;
     srcIdxRef.current = 0;
@@ -626,6 +642,7 @@ const VideoPlayer = ({
         if (srcIdxRef.current === 0 && candidates.length > 1 && directRetries < 2) {
           directRetries += 1;
           setStatus("loading");
+          setStarted(false);
           setErrorMsg("");
           retryTimerRef.current = window.setTimeout(() => {
             const v = videoRef.current;
@@ -643,6 +660,7 @@ const VideoPlayer = ({
         if (srcIdxRef.current === 0 && activeSrc && streamRefreshAttemptsRef.current < 1) {
           streamRefreshAttemptsRef.current += 1;
           setStatus("loading");
+          setStarted(false);
           setErrorMsg("");
           plexhd.clearVidSource(activeSrc.detailPath, activeSrc.season, activeSrc.episode);
           void loadSources({ forceRefresh: true });
@@ -656,6 +674,7 @@ const VideoPlayer = ({
           const v = videoRef.current;
           if (v) {
             setStatus("loading");
+            setStarted(false);
             v.src = withResume(candidates[srcIdxRef.current]);
             try { v.load(); } catch { /* ignore */ }
           }
@@ -672,6 +691,7 @@ const VideoPlayer = ({
         if ((code === 429 || code === 503) && busyRetriesRef.current < 3) {
           busyRetriesRef.current += 1;
           setStatus("loading");
+          setStarted(false);
           setErrorMsg("");
           const delay = 2000 * busyRetriesRef.current;
           retryTimerRef.current = window.setTimeout(() => {

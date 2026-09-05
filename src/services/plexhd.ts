@@ -151,7 +151,7 @@ const VID_CACHE = new Map<string, { value: PlexHDVidSource; expires: number }>()
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h for catalogue/detail matches
 const VID_CACHE_TTL_MS = 6 * 60 * 1000; // signed playback URLs expire quickly; keep them fresh
 
-function isFreshDirectUrl(raw: string | undefined, minimumLifetimeSeconds = 90): boolean {
+export function isFreshDirectUrl(raw: string | undefined, minimumLifetimeSeconds = 90): boolean {
   if (!raw) return false;
   try {
     const value = new URL(raw).searchParams.get("t");
@@ -166,7 +166,15 @@ function isFreshDirectUrl(raw: string | undefined, minimumLifetimeSeconds = 90):
 }
 
 function hasFreshPlaybackUrl(value: PlexHDVidSource | null | undefined): value is PlexHDVidSource {
-  return !!value?.stream?.some((stream) => isFreshDirectUrl(stream.directUrl));
+  return !!value?.stream?.some((stream) => {
+    if (!isFreshDirectUrl(stream.directUrl)) return false;
+    try {
+      const proxyExp = Number(new URL(stream.url, window.location.origin).searchParams.get("exp"));
+      return !Number.isFinite(proxyExp) || proxyExp <= 0 || proxyExp * 1000 > Date.now() + 90_000;
+    } catch {
+      return false;
+    }
+  });
 }
 
 function lsGet<T>(key: string): T | null {
