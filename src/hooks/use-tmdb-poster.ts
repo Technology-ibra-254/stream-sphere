@@ -33,14 +33,17 @@ export const useTmdbPoster = (
   fallback?: string,
 ) => {
   const key = `${isTV ? "tv" : "movie"}|${norm(title || "")}|${year || ""}`;
+  // `null` = never looked up. An empty string is a cached "no poster on TMDB"
+  // answer and must not trigger a fresh lookup on every page load.
   const cached = title ? readCache(key) : null;
 
   const { data } = useQuery({
     queryKey: ["tmdb-poster", key],
-    enabled: !!title && !cached,
+    enabled: !!title && cached === null,
     staleTime: Infinity,
     gcTime: 24 * 60 * 60 * 1000,
     retry: 0,
+
     queryFn: async () => {
       const res = (await searchMulti(title!)) as PageResult<Movie>;
       const wanted = isTV ? "tv" : "movie";
