@@ -414,7 +414,7 @@ const VideoPlayer = ({
     } catch (e) {
       if (isStale()) return;
       setStatus("error");
-      setErrorMsg(e instanceof Error && e.message.includes("503") ? SOURCE_UNAVAILABLE_MESSAGE : userErrorMessage(e));
+      setErrorMsg(userErrorMessage(e));
     }
   }, [title, year, type, season, episode, originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved]);
 
