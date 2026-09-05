@@ -604,14 +604,20 @@ const VideoPlayer = ({
 
     // Distinguishes "source busy / temporarily unavailable" (retry the SAME
     // stream after a short backoff) from a genuinely broken URL (step quality).
+    // Probe the direct upstream first — that's the path bytes actually take.
     const probeSource = async (): Promise<number | null> => {
-      try {
-        const res = await fetch(current.url, { headers: { Range: "bytes=0-1" } });
-        return res.status;
-      } catch {
-        return null;
+      for (const u of candidates) {
+        try {
+          const res = await fetch(u, { headers: { Range: "bytes=0-1" } });
+          if (res.status < 500 && res.status !== 429) return res.status;
+          return res.status;
+        } catch {
+          /* try next candidate */
+        }
       }
+      return null;
     };
+
 
     const handleError = () => {
       void (async () => {
@@ -703,29 +709,42 @@ const VideoPlayer = ({
     const withResume = (u: string) => (resumeTime && !isHls ? `${u}#t=${resumeTime}` : u);
 
     if (isHls) {
-      // hls.js needs CORS headers, so HLS always goes through the proxy.
-      srcIdxRef.current = candidates.length - 1;
-      if (video.canPlayType("application/vnd.apple.mpegurl")) {
-        video.src = resumeTime ? `${current.url}#t=${resumeTime}` : current.url;
-      } else if (Hls.isSupported()) {
-        // Larger buffer = fewer stalls on flaky mobile networks.
-        const hls = new Hls({
-          maxBufferLength: 60,
-          maxMaxBufferLength: 120,
-          backBufferLength: 30,
-          startPosition: resumeTime || -1,
-          lowLatencyMode: false,
-        });
-        hlsRef.current = hls;
-        hls.loadSource(current.url);
-        hls.attachMedia(video);
-        hls.on(Hls.Events.ERROR, (_e, data) => { if (data.fatal) handleError(); });
-      } else {
-        video.src = current.url;
-      }
+      // Direct upstream first: bytes then flow source -> viewer and never
+      // touch our backend. The signed proxy URL stays as the fallback for
+      // sources that refuse cross-origin playback.
+      const playHls = (idx: number) => {
+        srcIdxRef.current = idx;
+        const src = candidates[idx] ?? current.url;
+        if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
+        if (video.canPlayType("application/vnd.apple.mpegurl")) {
+          video.src = resumeTime ? `${src}#t=${resumeTime}` : src;
+          try { video.load(); } catch { /* ignore */ }
+        } else if (Hls.isSupported()) {
+          // Larger buffer = fewer stalls on flaky mobile networks.
+          const hls = new Hls({
+            maxBufferLength: 60,
+            maxMaxBufferLength: 120,
+            backBufferLength: 30,
+            startPosition: resumeTime || -1,
+            lowLatencyMode: false,
+          });
+          hlsRef.current = hls;
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, (_e, data) => {
+            if (!data.fatal) return;
+            if (idx < candidates.length - 1) { playHls(idx + 1); return; }
+            handleError();
+          });
+        } else {
+          video.src = src;
+        }
+      };
+      playHls(0);
     } else {
       video.src = withResume(candidates[0]);
     }
+
 
 
     return () => {
