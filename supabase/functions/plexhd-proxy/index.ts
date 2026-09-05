@@ -7,6 +7,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { buildSignedProxyUrl, verifyUrl } from "../_shared/plexhd-sign.ts";
 import { markPrimaryUnhealthy, resolveBase, upstreamBases } from "../_shared/upstream.ts";
+import { hasFreshStream, isFreshSourceUrl } from "../_shared/source-url.ts";
 
 const API_KEY = Deno.env.get("PLEXHD_API_KEY") ?? "";
 const TOKEN = Deno.env.get("PLEXHD_TOKEN") ?? "";
@@ -80,7 +81,14 @@ Deno.serve(async (req) => {
           const text = await resp.text();
           if (resp.status >= 500) return null;
           // Some mirrors answer 200 with an error envelope.
-          if (/"error"\s*:\s*true/.test(text)) return null;
+           if (/"error"\s*:\s*true/.test(text)) return null;
+           if (action === "vid-source") {
+             try {
+               if (!hasFreshStream(JSON.parse(text))) return null;
+             } catch {
+               return null;
+             }
+           }
           return { resp, text };
         } catch {
           return null;
@@ -118,8 +126,10 @@ Deno.serve(async (req) => {
           const origin = url.origin.replace(/^http:/, "https:");
           const selfBase = `${origin}/functions/v1/plexhd-proxy`;
           if (Array.isArray(json.stream)) {
-            json.stream = await Promise.all(
-              json.stream.map(async (s: { url: string; quality: number }) => ({
+             json.stream = await Promise.all(
+               json.stream.filter((s: { url?: unknown }) =>
+                 typeof s?.url === "string" && isFreshSourceUrl(s.url)
+               ).map(async (s: { url: string; quality: number }) => ({
                 ...s,
                 directUrl: s.url,
                 url: await buildSignedProxyUrl(selfBase, "stream", s.url, STREAM_TTL),

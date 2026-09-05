@@ -151,6 +151,24 @@ const VID_CACHE = new Map<string, { value: PlexHDVidSource; expires: number }>()
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h for catalogue/detail matches
 const VID_CACHE_TTL_MS = 6 * 60 * 1000; // signed playback URLs expire quickly; keep them fresh
 
+function isFreshDirectUrl(raw: string | undefined, minimumLifetimeSeconds = 90): boolean {
+  if (!raw) return false;
+  try {
+    const value = new URL(raw).searchParams.get("t");
+    if (!value) return true;
+    const parsed = Number(value);
+    if (!Number.isFinite(parsed)) return false;
+    const expiresAt = parsed > 10_000_000_000 ? parsed : parsed * 1000;
+    return expiresAt > Date.now() + minimumLifetimeSeconds * 1000;
+  } catch {
+    return false;
+  }
+}
+
+function hasFreshPlaybackUrl(value: PlexHDVidSource | null | undefined): value is PlexHDVidSource {
+  return !!value?.stream?.some((stream) => isFreshDirectUrl(stream.directUrl));
+}
+
 function lsGet<T>(key: string): T | null {
   try {
     const raw = localStorage.getItem(key);
@@ -246,16 +264,17 @@ export const plexhd = {
       // Signed playback URLs stay valid for a few minutes — reuse them instead
       // of re-minting on every mount / episode revisit.
       const mem = VID_CACHE.get(key);
-      if (mem && mem.expires > Date.now()) return mem.value;
+       if (mem && mem.expires > Date.now() && hasFreshPlaybackUrl(mem.value)) return mem.value;
+       if (mem && !hasFreshPlaybackUrl(mem.value)) VID_CACHE.delete(key);
       const persisted = lsGet<PlexHDVidSource>(key);
-      if (persisted?.stream?.length) {
+       if (hasFreshPlaybackUrl(persisted)) {
         VID_CACHE.set(key, { value: persisted, expires: Date.now() + VID_CACHE_TTL_MS });
         return persisted;
       }
     }
 
     const remember = (value: PlexHDVidSource) => {
-      if (value?.stream?.length) {
+       if (hasFreshPlaybackUrl(value)) {
         VID_CACHE.set(key, { value, expires: Date.now() + VID_CACHE_TTL_MS });
         lsSet(key, value, VID_CACHE_TTL_MS);
       }
