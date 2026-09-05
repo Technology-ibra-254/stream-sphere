@@ -387,7 +387,7 @@ const VideoPlayer = ({
         if (isStale()) return;
         if (!resolved) {
           setStatus("error");
-          setErrorMsg(GENERIC_ERROR_MESSAGE);
+          setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
           return;
         }
         dp = resolved.detailPath;
@@ -399,7 +399,7 @@ const VideoPlayer = ({
       if (isStale()) return;
       if (!src.stream?.length) {
         setStatus("error");
-        setErrorMsg(GENERIC_ERROR_MESSAGE);
+        setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
         return;
       }
       // Sort highest quality first so users on fast connections get the best
@@ -414,7 +414,7 @@ const VideoPlayer = ({
     } catch (e) {
       if (isStale()) return;
       setStatus("error");
-      setErrorMsg(userErrorMessage(e));
+      setErrorMsg(e instanceof Error && e.message.includes("503") ? SOURCE_UNAVAILABLE_MESSAGE : userErrorMessage(e));
     }
   }, [title, year, type, season, episode, originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved]);
 
@@ -434,7 +434,7 @@ const VideoPlayer = ({
     const t = window.setTimeout(() => {
       if (loadWatchdogAttemptsRef.current >= 2) {
         setStatus("error");
-        setErrorMsg(GENERIC_ERROR_MESSAGE);
+        setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
         return;
       }
       loadWatchdogAttemptsRef.current += 1;
@@ -707,7 +707,7 @@ const VideoPlayer = ({
         }
 
         setStatus("error");
-        setErrorMsg(GENERIC_ERROR_MESSAGE);
+        setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
       })();
     };
 
