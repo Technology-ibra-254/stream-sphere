@@ -273,22 +273,37 @@ async function startDownload(item: DownloadItem, resume = false) {
     if (resumeFrom > 0) headers.Range = `bytes=${resumeFrom}-`;
     const controller = new AbortController();
     abortControllers.set(item.id, controller);
-    // Retry on transient 429 / 5xx from upstream mirrors before giving up.
-    // Small linear backoff — the proxy already retries internally, so this is
-    // just a second-line safety net so a busy mirror doesn't kill the download.
+    // Source order: raw upstream first (bytes bypass our backend entirely),
+    // signed proxy URL only as a fallback when the raw source refuses us
+    // (CORS / expired mirror). Retry on transient 429 / 5xx before giving up.
     let response: Response | null = null;
     const maxAttempts = 3;
     let resigned = false;
+    const sources = byteSources(item);
+    let srcIdx = 0;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      response = await fetch(item.url, { headers, signal: controller.signal });
+      const src = sources[Math.min(srcIdx, sources.length - 1)] ?? item.url;
+      try {
+        response = await fetch(src, { headers, signal: controller.signal });
+      } catch (e) {
+        if (controller.signal.aborted) throw e;
+        response = null;
+        // Raw source blocked (usually CORS) — step to the proxy URL.
+        if (srcIdx < sources.length - 1) { srcIdx += 1; continue; }
+        if (attempt === maxAttempts) break;
+        await new Promise((r) => setTimeout(r, 1500 * attempt));
+        continue;
+      }
       if (response.ok) break;
+      // Raw source rejected the request — fall back to the proxy URL.
+      if (srcIdx < sources.length - 1) { srcIdx += 1; continue; }
       // Signed URL expired mid-flight — mint a new one once and retry.
       if (response.status === 403 && !resigned) {
         resigned = true;
         const fresh = await resignUrl(item);
         if (fresh) {
-          item = { ...item, url: fresh };
-          update(item.id, { url: fresh });
+          item = { ...item, url: fresh.url, directUrl: fresh.directUrl ?? item.directUrl };
+          update(item.id, { url: fresh.url, directUrl: fresh.directUrl ?? item.directUrl });
           continue;
         }
       }
