@@ -687,7 +687,7 @@ const VideoPlayer = ({
         }
         if (code === 429 || code === 503) {
           setStatus("error");
-          setErrorMsg("This title's source is busy right now. Please try again in a moment.");
+          setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
           return;
         }
 
