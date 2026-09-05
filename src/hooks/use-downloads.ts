@@ -29,7 +29,11 @@ export interface DownloadItem {
 
   filename: string;
 
+  /** Signed proxy URL (goes through our backend — used only as a fallback). */
   url: string;
+
+  /** Raw upstream URL — tried first so bytes never touch our backend. */
+  directUrl?: string;
 
   localPath?: string;
 
