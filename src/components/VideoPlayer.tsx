@@ -604,12 +604,19 @@ const VideoPlayer = ({
 
     // Distinguishes "source busy / temporarily unavailable" (retry the SAME
     // stream after a short backoff) from a genuinely broken URL (step quality).
+    // Probe the direct upstream first — that's the path bytes actually take.
     const probeSource = async (): Promise<number | null> => {
-      try {
-        const res = await fetch(current.url, { headers: { Range: "bytes=0-1" } });
-        return res.status;
-      } catch {
-        return null;
+      for (const u of candidates) {
+        try {
+          const res = await fetch(u, { headers: { Range: "bytes=0-1" } });
+          if (res.status < 500 && res.status !== 429) return res.status;
+          return res.status;
+        } catch {
+          /* try next candidate */
+        }
+      }
+      return null;
+
       }
     };
 
