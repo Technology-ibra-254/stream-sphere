@@ -188,8 +188,8 @@ async function startDownload(item: DownloadItem, resume = false) {
     if (Number.isFinite(exp) && exp > 0 && exp * 1000 < Date.now() + 60_000) {
       const fresh = await resignUrl(item);
       if (fresh) {
-        item = { ...item, url: fresh };
-        update(item.id, { url: fresh });
+        item = { ...item, url: fresh.url, directUrl: fresh.directUrl ?? item.directUrl };
+        update(item.id, { url: fresh.url, directUrl: fresh.directUrl ?? item.directUrl });
       }
     }
   } catch { /* not a signed URL — use as-is */ }
@@ -231,12 +231,25 @@ async function startDownload(item: DownloadItem, resume = false) {
       );
 
       try {
-        const result = await Filesystem.downloadFile({
-          url: item.url,
-          path: item.filename,
-          directory: Directory.Documents,
-          progress: true,
-        });
+        // Try the raw source first; only fall back to our proxy if it fails,
+        // so movie bytes normally never pass through our backend.
+        const sources = byteSources(item);
+        let result: { path?: string } | null = null;
+        let lastErr: unknown = null;
+        for (const src of sources) {
+          try {
+            result = await Filesystem.downloadFile({
+              url: src,
+              path: item.filename,
+              directory: Directory.Documents,
+              progress: true,
+            });
+            break;
+          } catch (e) {
+            lastErr = e;
+          }
+        }
+        if (!result) throw lastErr ?? new Error("Unable to download movie.");
 
         const finished = state.find((d) => d.id === item.id);
         update(item.id, {
