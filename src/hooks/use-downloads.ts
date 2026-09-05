@@ -29,7 +29,11 @@ export interface DownloadItem {
 
   filename: string;
 
+  /** Signed proxy URL (goes through our backend — used only as a fallback). */
   url: string;
+
+  /** Raw upstream URL — tried first so bytes never touch our backend. */
+  directUrl?: string;
 
   localPath?: string;
 
@@ -134,7 +138,9 @@ const abortControllers: Map<string, AbortController> = new Map();
  * proxy answers 403 invalid_or_expired_url — re-mint a fresh signed URL for the
  * same title/quality instead of failing the download.
  */
-async function resignUrl(item: DownloadItem): Promise<string | null> {
+async function resignUrl(
+  item: DownloadItem,
+): Promise<{ url: string; directUrl?: string } | null> {
   if (!item.plexDetailPath) return null;
   try {
     const { plexhd } = await import("@/services/plexhd");
@@ -148,10 +154,19 @@ async function resignUrl(item: DownloadItem): Promise<string | null> {
     const match =
       streams.find((s) => s.quality === item.quality) ??
       [...streams].sort((a, b) => b.quality - a.quality)[0];
-    return match?.downloadUrl ?? null;
+    if (!match?.downloadUrl) return null;
+    return { url: match.downloadUrl, directUrl: match.directUrl };
   } catch {
     return null;
   }
+}
+
+/**
+ * Byte sources to try, cheapest first: the raw upstream URL (bytes go straight
+ * from the source to the device) and only then our signed proxy URL.
+ */
+function byteSources(item: DownloadItem): string[] {
+  return [item.directUrl, item.url].filter(Boolean) as string[];
 }
 
 async function startDownload(item: DownloadItem, resume = false) {
@@ -173,8 +188,8 @@ async function startDownload(item: DownloadItem, resume = false) {
     if (Number.isFinite(exp) && exp > 0 && exp * 1000 < Date.now() + 60_000) {
       const fresh = await resignUrl(item);
       if (fresh) {
-        item = { ...item, url: fresh };
-        update(item.id, { url: fresh });
+        item = { ...item, url: fresh.url, directUrl: fresh.directUrl ?? item.directUrl };
+        update(item.id, { url: fresh.url, directUrl: fresh.directUrl ?? item.directUrl });
       }
     }
   } catch { /* not a signed URL — use as-is */ }
@@ -216,12 +231,25 @@ async function startDownload(item: DownloadItem, resume = false) {
       );
 
       try {
-        const result = await Filesystem.downloadFile({
-          url: item.url,
-          path: item.filename,
-          directory: Directory.Documents,
-          progress: true,
-        });
+        // Try the raw source first; only fall back to our proxy if it fails,
+        // so movie bytes normally never pass through our backend.
+        const sources = byteSources(item);
+        let result: { path?: string } | null = null;
+        let lastErr: unknown = null;
+        for (const src of sources) {
+          try {
+            result = await Filesystem.downloadFile({
+              url: src,
+              path: item.filename,
+              directory: Directory.Documents,
+              progress: true,
+            });
+            break;
+          } catch (e) {
+            lastErr = e;
+          }
+        }
+        if (!result) throw lastErr ?? new Error("Unable to download movie.");
 
         const finished = state.find((d) => d.id === item.id);
         update(item.id, {
@@ -245,22 +273,37 @@ async function startDownload(item: DownloadItem, resume = false) {
     if (resumeFrom > 0) headers.Range = `bytes=${resumeFrom}-`;
     const controller = new AbortController();
     abortControllers.set(item.id, controller);
-    // Retry on transient 429 / 5xx from upstream mirrors before giving up.
-    // Small linear backoff — the proxy already retries internally, so this is
-    // just a second-line safety net so a busy mirror doesn't kill the download.
+    // Source order: raw upstream first (bytes bypass our backend entirely),
+    // signed proxy URL only as a fallback when the raw source refuses us
+    // (CORS / expired mirror). Retry on transient 429 / 5xx before giving up.
     let response: Response | null = null;
     const maxAttempts = 3;
     let resigned = false;
+    const sources = byteSources(item);
+    let srcIdx = 0;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      response = await fetch(item.url, { headers, signal: controller.signal });
+      const src = sources[Math.min(srcIdx, sources.length - 1)] ?? item.url;
+      try {
+        response = await fetch(src, { headers, signal: controller.signal });
+      } catch (e) {
+        if (controller.signal.aborted) throw e;
+        response = null;
+        // Raw source blocked (usually CORS) — step to the proxy URL.
+        if (srcIdx < sources.length - 1) { srcIdx += 1; continue; }
+        if (attempt === maxAttempts) break;
+        await new Promise((r) => setTimeout(r, 1500 * attempt));
+        continue;
+      }
       if (response.ok) break;
+      // Raw source rejected the request — fall back to the proxy URL.
+      if (srcIdx < sources.length - 1) { srcIdx += 1; continue; }
       // Signed URL expired mid-flight — mint a new one once and retry.
       if (response.status === 403 && !resigned) {
         resigned = true;
         const fresh = await resignUrl(item);
         if (fresh) {
-          item = { ...item, url: fresh };
-          update(item.id, { url: fresh });
+          item = { ...item, url: fresh.url, directUrl: fresh.directUrl ?? item.directUrl };
+          update(item.id, { url: fresh.url, directUrl: fresh.directUrl ?? item.directUrl });
           continue;
         }
       }

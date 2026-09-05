@@ -92,6 +92,7 @@ export const DownloadSheet = ({
         season, episode, quality: s.quality,
         filename,
         url: url.toString(),
+        directUrl: s.directUrl,
         sizeMB: s.sizeMB,
         plexDetailPath,
       });
