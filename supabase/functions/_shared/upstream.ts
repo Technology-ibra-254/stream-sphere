@@ -24,6 +24,14 @@ const HEALTHY_TTL_MS = 60_000;
 /** Cache an unhealthy verdict this long before retrying the primary. */
 const UNHEALTHY_TTL_MS = 30_000;
 
+/** Headers expected by the streaming gateway for server-to-server requests. */
+export const upstreamJsonHeaders = (apiKey: string, noCache = false): HeadersInit => ({
+  "X-AUTH-KEY": apiKey,
+  "Accept": "application/json",
+  "User-Agent": "iBlix/1.0 (stream resolver)",
+  ...(noCache ? { "Cache-Control": "no-cache", "Pragma": "no-cache" } : {}),
+});
+
 let cachedHealthy: boolean | null = null;
 let cachedUntil = 0;
 let inflight: Promise<boolean> | null = null;
@@ -33,7 +41,7 @@ async function probePrimary(apiKey: string): Promise<boolean> {
   const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
   try {
     const res = await fetch(PRIMARY + HEALTH_PATH, {
-      headers: { "X-AUTH-KEY": apiKey },
+      headers: upstreamJsonHeaders(apiKey),
       signal: controller.signal,
     });
     // Any non-5xx answer proves the backend is alive and routing.

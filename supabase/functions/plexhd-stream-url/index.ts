@@ -7,7 +7,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildSignedProxyUrl } from "../_shared/plexhd-sign.ts";
-import { resolveBase, upstreamBases, markPrimaryUnhealthy } from "../_shared/upstream.ts";
+import { resolveBase, upstreamBases, markPrimaryUnhealthy, upstreamJsonHeaders } from "../_shared/upstream.ts";
 import { hasFreshStream, isFreshSourceUrl } from "../_shared/source-url.ts";
 
 const API_KEY = Deno.env.get("PLEXHD_API_KEY") ?? "";
@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
       target.searchParams.set("eps", eps);
       target.searchParams.set("_", String(Date.now()));
       const resp = await fetch(target.toString(), {
-        headers: { "X-AUTH-KEY": API_KEY, "Cache-Control": "no-cache", Pragma: "no-cache" },
+        headers: upstreamJsonHeaders(API_KEY, true),
       });
       if (resp.status === 429) return { rateLimited: true } as const;
       if (!resp.ok) return null;

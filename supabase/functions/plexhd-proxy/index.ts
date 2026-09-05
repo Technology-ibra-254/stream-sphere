@@ -6,7 +6,7 @@
 // is confirmed unreachable. The switch is silent to the client.
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { buildSignedProxyUrl, verifyUrl } from "../_shared/plexhd-sign.ts";
-import { markPrimaryUnhealthy, resolveBase, upstreamBases } from "../_shared/upstream.ts";
+import { markPrimaryUnhealthy, resolveBase, upstreamBases, upstreamJsonHeaders } from "../_shared/upstream.ts";
 import { hasFreshStream, isFreshSourceUrl } from "../_shared/source-url.ts";
 
 const API_KEY = Deno.env.get("PLEXHD_API_KEY") ?? "";
@@ -66,10 +66,7 @@ Deno.serve(async (req) => {
         const targetUrl = new URL(buildUrl(b, JSON_ACTIONS[action], url.searchParams));
         if (action === "vid-source") targetUrl.searchParams.set("_", String(Date.now()));
         return await fetch(targetUrl.toString(), {
-          headers: {
-            "X-AUTH-KEY": API_KEY,
-            ...(action === "vid-source" ? { "Cache-Control": "no-cache", "Pragma": "no-cache" } : {}),
-          },
+          headers: upstreamJsonHeaders(API_KEY, action === "vid-source"),
         });
       };
 
