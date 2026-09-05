@@ -17,7 +17,7 @@ import { toast } from "sonner";
 import { plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
 import { getSavedProgress, saveProgressToStore } from "@/hooks/use-watchlist";
 import { fetchRemoteProgress } from "@/services/progress-sync";
-import { GENERIC_ERROR_MESSAGE, userErrorMessage } from "@/lib/user-error";
+import { GENERIC_ERROR_MESSAGE, SOURCE_UNAVAILABLE_MESSAGE, userErrorMessage } from "@/lib/user-error";
 
 
 interface NextEpisodeInfo {

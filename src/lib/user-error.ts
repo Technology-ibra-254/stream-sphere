@@ -15,7 +15,9 @@ export function userErrorMessage(error: unknown): string {
   }
 
   const message = error instanceof Error ? error.message : String(error ?? "");
-  return NETWORK_ERROR_PATTERN.test(message) ? NETWORK_ERROR_MESSAGE : GENERIC_ERROR_MESSAGE;
+  if (NETWORK_ERROR_PATTERN.test(message)) return NETWORK_ERROR_MESSAGE;
+  if (message === SOURCE_UNAVAILABLE_MESSAGE) return message;
+  return GENERIC_ERROR_MESSAGE;
 }
 /**
  * Keeps meaningful auth messages (wrong password, user exists, …) but replaces
