@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Heart, MessageSquare, Send, Loader2, Reply, Trash2 } from "lucide-react";
+import { Heart, MessageSquare, Send, Loader2, Reply, Trash2, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -79,15 +79,10 @@ const TitleSocial = ({ detailPath, mediaType, title }: Props) => {
     loadComments();
   }, [loadLikes, loadComments]);
 
-  // Realtime updates so likes/comments appear without a refresh.
-  useEffect(() => {
-    const channel = supabase
-      .channel(`title-social-${detailPath}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "title_likes", filter: `detail_path=eq.${detailPath}` }, () => loadLikes())
-      .on("postgres_changes", { event: "*", schema: "public", table: "title_comments", filter: `detail_path=eq.${detailPath}` }, () => loadComments())
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
-  }, [detailPath, loadLikes, loadComments]);
+  // No realtime subscription here: a persistent socket per open title costs
+  // bandwidth continuously. Likes/comments refresh when the section is opened,
+  // after the viewer's own actions, and via the Refresh button.
+
 
   const requireAuth = () => {
     toast.error("Sign in to join the conversation");
@@ -189,9 +184,16 @@ const TitleSocial = ({ detailPath, mediaType, title }: Props) => {
         <span className="text-sm font-bold text-muted-foreground">
           {likeCount} {likeCount === 1 ? "like" : "likes"}
         </span>
-        <span className="ml-auto inline-flex items-center gap-1.5 text-sm font-bold text-muted-foreground">
+        <button
+          type="button"
+          onClick={() => { loadLikes(); loadComments(); }}
+          className="ml-auto inline-flex items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-foreground"
+          aria-label="Refresh likes and comments"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
           <MessageSquare className="h-4 w-4" /> {comments.length}
-        </span>
+        </button>
+
       </div>
 
       {/* Composer */}

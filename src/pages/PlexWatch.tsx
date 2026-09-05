@@ -23,6 +23,7 @@ import { plexhd } from "@/services/plexhd";
 import { InlineDownloadPicker } from "@/components/InlineDownloadPicker";
 import AppPromoDialog from "@/components/AppPromoDialog";
 import { scrollBehavior } from "@/lib/scroll";
+import { captionKey, readSubtitle, writeSubtitle } from "@/lib/subtitle-cache";
 
 interface Props {
   mediaType: "movie" | "tv";
@@ -93,10 +94,15 @@ const PlexWatch = ({ mediaType }: Props) => {
         return;
       }
       setLoadingCaptionId(c.id);
-      const res = await fetch(c.url);
-      if (!res.ok) throw new Error("fetch failed");
-      const text = await res.text();
-      const vtt = toVtt(text);
+      const storeKey = captionKey(detailPath, c.id, season, episode);
+      let vtt = await readSubtitle(storeKey);
+      if (!vtt) {
+        const res = await fetch(c.url);
+        if (!res.ok) throw new Error("fetch failed");
+        vtt = toVtt(await res.text());
+        void writeSubtitle(storeKey, vtt);
+      }
+
       const blob = new Blob([vtt], { type: "text/vtt" });
       const blobUrl = URL.createObjectURL(blob);
       captionBlobRef.current.set(c.id, blobUrl);

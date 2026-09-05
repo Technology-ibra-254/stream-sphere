@@ -184,16 +184,43 @@ function normalizeVidSource(source: PlexHDVidSource): PlexHDVidSource {
   };
 }
 
+/**
+ * Catalogue reads change slowly, so serve them from a persistent cache first.
+ * This is what stops every page load (and every browser refresh) from replaying
+ * the same listing/search requests through the edge function.
+ */
+const LIST_TTL_MS = 30 * 60 * 1000;
+const LIST_MEM = new Map<string, { value: unknown; expires: number }>();
+
+async function cachedCall<T>(
+  action: string,
+  params: Record<string, string | number>,
+  ttl = LIST_TTL_MS,
+): Promise<T> {
+  const key = `plexhd:c:${action}:${JSON.stringify(params)}`;
+  const mem = LIST_MEM.get(key);
+  if (mem && mem.expires > Date.now()) return mem.value as T;
+  const persisted = lsGet<T>(key);
+  if (persisted) {
+    LIST_MEM.set(key, { value: persisted, expires: Date.now() + ttl });
+    return persisted;
+  }
+  const fresh = await callJson<T>(action, params);
+  LIST_MEM.set(key, { value: fresh, expires: Date.now() + ttl });
+  lsSet(key, fresh, ttl);
+  return fresh;
+}
+
 export const plexhd = {
   search: (keyword: string, page = 1) =>
-    callJson<{ items: PlexHDSearchItem[]; pager?: PlexHDPager }>("search", { keyword, page }),
+    cachedCall<{ items: PlexHDSearchItem[]; pager?: PlexHDPager }>("search", { keyword, page }),
 
   // ---------- Native catalog endpoints ----------
-  home: () => callJson<{ data: PlexHDSearchItem[] }>("home", {}),
-  trending: () => callJson<{ response: PlexHDSearchItem[] }>("trending", {}),
-  rankingList: () => callJson<{ response: PlexHDSearchItem[] }>("ranking-list", {}),
+  home: () => cachedCall<{ data: PlexHDSearchItem[] }>("home", {}),
+  trending: () => cachedCall<{ response: PlexHDSearchItem[] }>("trending", {}),
+  rankingList: () => cachedCall<{ response: PlexHDSearchItem[] }>("ranking-list", {}),
   filter: (params: { type?: 1 | 2; genre?: string; country?: string; page?: number | string }) =>
-    callJson<{ items: PlexHDSearchItem[]; pager?: PlexHDPager }>("filter", {
+    cachedCall<{ items: PlexHDSearchItem[]; pager?: PlexHDPager }>("filter", {
       ...(params.type ? { type: params.type } : {}),
       ...(params.genre ? { genre: params.genre } : {}),
       ...(params.country ? { country: params.country } : {}),
@@ -201,7 +228,8 @@ export const plexhd = {
     }),
 
   details: (subjectId: string) =>
-    callJson<PlexHDDetails>("movie-details", { id: subjectId }),
+    cachedCall<PlexHDDetails>("movie-details", { id: subjectId }, 24 * 60 * 60 * 1000),
+
 
   clearVidSource(detailPath: string, sea = 0, eps = 0) {
     const key = `plexhd:vid:${detailPath}:${sea}:${eps}`;
@@ -211,8 +239,30 @@ export const plexhd = {
 
   async vidSource(detailPath: string, sea = 0, eps = 0, opts?: { forceRefresh?: boolean }): Promise<PlexHDVidSource> {
     const key = `plexhd:vid:${detailPath}:${sea}:${eps}`;
-    VID_CACHE.delete(key);
-    try { localStorage.removeItem(key); } catch { /* ignore */ }
+    if (opts?.forceRefresh) {
+      VID_CACHE.delete(key);
+      try { localStorage.removeItem(key); } catch { /* ignore */ }
+    } else {
+      // Signed playback URLs stay valid for a few minutes — reuse them instead
+      // of re-minting on every mount / episode revisit.
+      const mem = VID_CACHE.get(key);
+      if (mem && mem.expires > Date.now()) return mem.value;
+      const persisted = lsGet<PlexHDVidSource>(key);
+      if (persisted?.stream?.length) {
+        VID_CACHE.set(key, { value: persisted, expires: Date.now() + VID_CACHE_TTL_MS });
+        return persisted;
+      }
+    }
+
+    const remember = (value: PlexHDVidSource) => {
+      if (value?.stream?.length) {
+        VID_CACHE.set(key, { value, expires: Date.now() + VID_CACHE_TTL_MS });
+        lsSet(key, value, VID_CACHE_TTL_MS);
+      }
+      return value;
+    };
+
+
 
     // Signed-in users get temporary signed URLs minted by the authenticated
     // endpoint (API key injected server-side). Fall back to the proxy action.
@@ -237,7 +287,7 @@ export const plexhd = {
           });
           if (res.ok) {
             const json = normalizeVidSource(await res.json());
-            if (json.stream?.length) return json;
+            if (json.stream?.length) return remember(json);
             break; // empty payload — let the proxy try instead
           }
           if (res.status < 500 && res.status !== 429) break;
@@ -253,7 +303,8 @@ export const plexhd = {
       eps,
       ...(opts?.forceRefresh ? { _ts: Date.now() } : {}),
     }));
-    return res;
+    return remember(res);
+
   },
 
 
@@ -276,8 +327,15 @@ export const plexhd = {
     const runtimeMin = opts?.runtimeMinutes;
     const cacheKey = `plexhd:resolve:${mediaType || "any"}:${title}:${year || ""}:${originalTitle || ""}:${runtimeMin || ""}`;
     if (RESOLVE_CACHE.has(cacheKey)) return RESOLVE_CACHE.get(cacheKey)!;
-    const cached = lsGet<{ detailPath: string; subjectId: string }>(cacheKey);
-    if (cached) { RESOLVE_CACHE.set(cacheKey, cached); return cached; }
+    const cached = lsGet<{ detailPath: string; subjectId: string } | { miss: true }>(cacheKey);
+    if (cached) {
+      // Negative results are cached too, so a title with no upstream match
+      // doesn't replay a burst of searches on every page load.
+      const value = "miss" in cached ? null : cached;
+      RESOLVE_CACHE.set(cacheKey, value);
+      return value;
+    }
+
 
     const norm = (s: string) =>
       s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -289,14 +347,14 @@ export const plexhd = {
     const expectedType = mediaType === "movie" ? 1 : mediaType === "tv" ? 2 : null;
     const yearNum = year ? Number(year) : NaN;
 
+    // Keep the search budget small: at most two lookups per title. Extra
+    // keyword variants rarely change the winner but multiply egress.
     const tryKeywords = [
       title,
-      originalTitle,
-      year ? `${title} ${year}` : "",
-      title.split(":")[0],
-      title.split(" ").slice(0, 3).join(" "),
+      originalTitle || (title.includes(":") ? title.split(":")[0] : ""),
     ].filter(Boolean) as string[];
     const seen = new Set<string>();
+
 
     // Threshold: for movies with year we require strong evidence (title+year OR title+runtime).
     const minScore = mediaType === "movie" && year ? 18 : mediaType === "tv" ? 15 : 10;
@@ -366,6 +424,9 @@ export const plexhd = {
     }
 
     RESOLVE_CACHE.set(cacheKey, null);
+    // Cache the miss for an hour so repeat visits don't re-search.
+    lsSet(cacheKey, { miss: true }, 60 * 60 * 1000);
     return null;
+
   },
 };
