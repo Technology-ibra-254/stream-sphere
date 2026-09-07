@@ -389,12 +389,14 @@ export const plexhd = {
     const minScore = mediaType === "movie" && year ? 18 : mediaType === "tv" ? 15 : 10;
 
     let globalBest: { it: PlexHDSearchItem; score: number } | null = null;
+    let sawSuccessfulSearch = false;
 
     for (const kw of tryKeywords) {
       if (!kw || seen.has(kw)) continue;
       seen.add(kw);
       try {
         const r = await plexhd.search(kw);
+        sawSuccessfulSearch = true;
         if (!r.items?.length) continue;
         const scored = r.items
           .filter((it) => (expectedType ? it.type === expectedType : it.type === 1 || it.type === 2))
@@ -452,9 +454,14 @@ export const plexhd = {
       return result;
     }
 
-    RESOLVE_CACHE.set(cacheKey, null);
-    // Cache the miss for an hour so repeat visits don't re-search.
-    lsSet(cacheKey, { miss: true }, 60 * 60 * 1000);
+    // Only persist a miss when at least one search actually succeeded — a
+    // genuine "not on the source" answer. If every lookup failed (flaky
+    // network, busy source), don't cache anything so the next tap on Play
+    // re-attempts immediately instead of staying locked out for an hour.
+    if (sawSuccessfulSearch) {
+      RESOLVE_CACHE.set(cacheKey, null);
+      lsSet(cacheKey, { miss: true }, 60 * 60 * 1000);
+    }
     return null;
 
   },
