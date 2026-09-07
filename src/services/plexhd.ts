@@ -331,7 +331,7 @@ export const plexhd = {
       }
     }
 
-
+    let lastVidSourceError: unknown = null;
     try {
       const res = normalizeVidSource(await callJson<PlexHDVidSource>("vid-source", {
         detailPath,
