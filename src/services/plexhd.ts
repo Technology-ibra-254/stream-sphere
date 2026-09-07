@@ -331,13 +331,29 @@ export const plexhd = {
     }
 
 
-    const res = normalizeVidSource(await callJson<PlexHDVidSource>("vid-source", {
-      detailPath,
-      sea,
-      eps,
-      ...(opts?.forceRefresh ? { _ts: Date.now() } : {}),
-    }));
-    return remember(res);
+    try {
+      const res = normalizeVidSource(await callJson<PlexHDVidSource>("vid-source", {
+        detailPath,
+        sea,
+        eps,
+        ...(opts?.forceRefresh ? { _ts: Date.now() } : {}),
+      }));
+      if (res.stream?.length) return remember(res);
+    } catch (err) {
+      // fall through to the direct source below
+      lastVidSourceError = err;
+    }
+
+    // Backend proxy could not deliver a source (paused / stale deployment /
+    // upstream hiccup). Ask the streaming server directly so playback still
+    // works end to end.
+    const direct = await directVidSource(detailPath, sea, eps).catch(() => null);
+    if (direct?.stream?.length) return remember(direct as PlexHDVidSource);
+
+    throw lastVidSourceError instanceof Error
+      ? lastVidSourceError
+      : new Error(SOURCE_UNAVAILABLE_MESSAGE);
+
 
   },
 
