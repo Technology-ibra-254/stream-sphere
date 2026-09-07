@@ -454,9 +454,14 @@ export const plexhd = {
       return result;
     }
 
-    RESOLVE_CACHE.set(cacheKey, null);
-    // Cache the miss for an hour so repeat visits don't re-search.
-    lsSet(cacheKey, { miss: true }, 60 * 60 * 1000);
+    // Only persist a miss when at least one search actually succeeded — a
+    // genuine "not on the source" answer. If every lookup failed (flaky
+    // network, busy source), don't cache anything so the next tap on Play
+    // re-attempts immediately instead of staying locked out for an hour.
+    if (sawSuccessfulSearch) {
+      RESOLVE_CACHE.set(cacheKey, null);
+      lsSet(cacheKey, { miss: true }, 60 * 60 * 1000);
+    }
     return null;
 
   },
