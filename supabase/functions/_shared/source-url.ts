@@ -13,7 +13,10 @@ export function isFreshSourceUrl(raw: string, minimumLifetimeSeconds = 90): bool
     // an opaque token must not make an otherwise usable source look expired.
     if (!/^\d+(?:\.\d+)?$/.test(value) || !Number.isFinite(parsed)) return true;
     const expiresAtMs = parsed > 10_000_000_000 ? parsed : parsed * 1000;
-    return expiresAtMs > Date.now() + minimumLifetimeSeconds * 1000;
+    // Several hosts use `t` as the issue time rather than the expiry and keep
+    // serving the link for hours afterwards, so allow a generous grace window.
+    const GRACE_MS = 12 * 60 * 60 * 1000;
+    return expiresAtMs + GRACE_MS > Date.now() + minimumLifetimeSeconds * 1000;
   } catch {
     return false;
   }
