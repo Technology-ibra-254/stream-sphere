@@ -161,7 +161,12 @@ export function isFreshDirectUrl(raw: string | undefined, minimumLifetimeSeconds
     // Only reject links whose value is unambiguously a numeric Unix expiry.
     if (!/^\d+(?:\.\d+)?$/.test(value) || !Number.isFinite(parsed)) return true;
     const expiresAt = parsed > 10_000_000_000 ? parsed : parsed * 1000;
-    return expiresAt > Date.now() + minimumLifetimeSeconds * 1000;
+    // Several hosts use `t` as the issue time, not the expiry, and keep serving
+    // the link long afterwards. Only discard links that are very old, otherwise
+    // perfectly playable sources get thrown away and playback fails with 503.
+    const GRACE_MS = 12 * 60 * 60 * 1000;
+    return expiresAt + GRACE_MS > Date.now() + minimumLifetimeSeconds * 1000;
+
   } catch {
     return false;
   }
