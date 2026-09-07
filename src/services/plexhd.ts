@@ -1,6 +1,7 @@
 // PlexHD client service. All requests go through the Supabase edge function
 // `plexhd-proxy` so PLEXHD_API_KEY and PLEXHD_TOKEN never touch the browser.
 import { supabase } from "@/integrations/supabase/client";
+import { directVidSource } from "@/services/plexhd-direct";
 import { GENERIC_ERROR_MESSAGE, NETWORK_ERROR_MESSAGE, SOURCE_UNAVAILABLE_MESSAGE } from "@/lib/user-error";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
@@ -330,14 +331,30 @@ export const plexhd = {
       }
     }
 
+    let lastVidSourceError: unknown = null;
+    try {
+      const res = normalizeVidSource(await callJson<PlexHDVidSource>("vid-source", {
+        detailPath,
+        sea,
+        eps,
+        ...(opts?.forceRefresh ? { _ts: Date.now() } : {}),
+      }));
+      if (res.stream?.length) return remember(res);
+    } catch (err) {
+      // fall through to the direct source below
+      lastVidSourceError = err;
+    }
 
-    const res = normalizeVidSource(await callJson<PlexHDVidSource>("vid-source", {
-      detailPath,
-      sea,
-      eps,
-      ...(opts?.forceRefresh ? { _ts: Date.now() } : {}),
-    }));
-    return remember(res);
+    // Backend proxy could not deliver a source (paused / stale deployment /
+    // upstream hiccup). Ask the streaming server directly so playback still
+    // works end to end.
+    const direct = await directVidSource(detailPath, sea, eps).catch(() => null);
+    if (direct?.stream?.length) return remember(direct as PlexHDVidSource);
+
+    throw lastVidSourceError instanceof Error
+      ? lastVidSourceError
+      : new Error(SOURCE_UNAVAILABLE_MESSAGE);
+
 
   },
 
