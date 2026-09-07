@@ -389,12 +389,14 @@ export const plexhd = {
     const minScore = mediaType === "movie" && year ? 18 : mediaType === "tv" ? 15 : 10;
 
     let globalBest: { it: PlexHDSearchItem; score: number } | null = null;
+    let sawSuccessfulSearch = false;
 
     for (const kw of tryKeywords) {
       if (!kw || seen.has(kw)) continue;
       seen.add(kw);
       try {
         const r = await plexhd.search(kw);
+        sawSuccessfulSearch = true;
         if (!r.items?.length) continue;
         const scored = r.items
           .filter((it) => (expectedType ? it.type === expectedType : it.type === 1 || it.type === 2))
