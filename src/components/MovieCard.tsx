@@ -1,9 +1,7 @@
 import { useNavigate } from "react-router-dom";
-import { useState, useMemo } from "react";
-import { Star, Download, Check } from "lucide-react";
+import { useState } from "react";
+import { Star } from "lucide-react";
 import { posterUrl, type Movie } from "@/lib/tmdb";
-import { DownloadSheet } from "@/components/DownloadSheet";
-import { useDownloads } from "@/hooks/use-downloads";
 import { useNetworkLogo } from "@/hooks/use-network-logo";
 
 
@@ -13,8 +11,6 @@ interface MovieCardProps {
 
 const MovieCard = ({ movie }: MovieCardProps) => {
   const navigate = useNavigate();
-  const downloads = useDownloads();
-  const [showDownload, setShowDownload] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
 
   const title = movie.title || movie.name || "";
@@ -23,12 +19,6 @@ const MovieCard = ({ movie }: MovieCardProps) => {
   const detailPath = isTV ? `/series/${movie.id}` : `/movie/${movie.id}`;
   const poster = posterUrl(movie.poster_path);
   const { logoUrl, fallback: network } = useNetworkLogo(title, isTV);
-
-
-  const isDownloaded = useMemo(
-    () => downloads.some((d) => d.tmdbId === movie.id && d.status === "done"),
-    [downloads, movie.id]
-  );
 
   return (
     <>
@@ -87,25 +77,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={(e) => { e.stopPropagation(); setShowDownload(true); }}
-          className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-[3px] bg-secondary/70 py-1.5 text-[11px] font-black uppercase tracking-wide text-foreground/80 transition-colors hover:bg-primary hover:text-primary-foreground"
-        >
-          {isDownloaded ? <Check className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
-          {isDownloaded ? "Downloaded" : "Download"}
-        </button>
       </div>
-
-
-      <DownloadSheet
-        open={showDownload}
-        onClose={() => setShowDownload(false)}
-        tmdbId={movie.id}
-        title={title}
-        posterUrl={poster}
-        year={year}
-      />
     </>
   );
 };
