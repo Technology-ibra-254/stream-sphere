@@ -36,5 +36,52 @@ const proxyClient = createClient<Database>(
   },
 );
 
+/**
+ * Always issue auth flows through the production `https://www.iblix.app` origin,
+ * even when the app is running inside the Capacitor Android WebView (whose origin
+ * is not iblix.app). This makes Google show "iblix.app" on the consent screen
+ * instead of the Supabase project URL. The web app uses `authClient()` which already
+ * proxies on iblix.app hosts.
+ */
+export const iblixAuthClient = createClient<Database>(
+  "https://www.iblix.app",
+  SUPABASE_PUBLISHABLE_KEY,
+  {
+    auth: {
+      storage: typeof window !== "undefined" ? window.localStorage : undefined,
+      storageKey,
+      persistSession: true,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  },
+);
+
 /** Client to use for issuing sign-in flows (redirect_uri host = current origin). */
 export const authClient = () => (isAuthProxyHost() ? proxyClient : supabase);
+
+/**
+ * Runtime-selected client for OAuth (Google) sign-in.
+ *
+ * - On iblix.app hosts: same-origin proxy client (`/auth/v1/*` -> backend).
+ * - Everywhere else (Capacitor WebView, previews, custom hosts): the
+ *   `https://www.iblix.app` proxy origin.
+ *
+ * In both cases the OAuth authorize request is issued from an iblix.app URL,
+ * so the Supabase project URL is never shown to the user.
+ */
+export const oauthClient = () => (isAuthProxyHost() ? proxyClient : iblixAuthClient);
+
+/** Is the iblix.app auth proxy reachable from this runtime? */
+export const isAuthProxyReachable = async () => {
+  try {
+    const res = await fetch("https://www.iblix.app/auth/v1/health", {
+      method: "GET",
+      mode: "cors",
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+};
+

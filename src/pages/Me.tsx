@@ -8,6 +8,7 @@ import {
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
 const SettingsIcon = SettingsGearIcon;
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
 import { useProfile } from "@/hooks/use-profile";
 import { useSubscription } from "@/hooks/use-subscription";
@@ -54,6 +55,7 @@ const SectionLabel = ({ children }: { children: React.ReactNode }) => (
 
 const Me = () => {
   const { user, loading, signOut } = useAuth();
+  const { t } = useLanguage();
   const { items: watchlist } = useWatchlist();
   const { items: history } = useContinueWatching();
   const { profile, uploadAvatar } = useProfile();
@@ -163,16 +165,16 @@ const Me = () => {
         {/* Guest sign-in prompt */}
         {!user && (
           <div className="mx-5 mt-5 rounded-[3px] border border-white/10 bg-neutral-900 px-4 py-4">
-            <p className="text-sm font-bold">You're browsing as Guest</p>
+            <p className="text-sm font-bold">{t("me.guest")}</p>
             <p className="text-[12px] text-white/55 mt-1 leading-snug">
-              Sign in to sync your list, history and downloads across devices.
+              {t("me.guestDesc")}
             </p>
             <Button
               size="sm"
               onClick={() => navigate("/profile")}
               className="mt-3 h-9 w-full rounded-[3px] bg-primary hover:bg-primary/90 text-white font-bold text-[13px]"
             >
-              Sign In
+              {t("me.signIn")}
             </Button>
           </div>
         )}
@@ -189,8 +191,8 @@ const Me = () => {
           >
             <Crown className="h-5 w-5 text-white flex-shrink-0" />
             <div className="flex-1">
-              <p className="text-[14px] font-bold leading-tight">Get Premium</p>
-              <p className="text-[11px] text-white/80 leading-tight mt-0.5">Ad-free · 1080p · Downloads</p>
+              <p className="text-[14px] font-bold leading-tight">{t("me.getPremium")}</p>
+              <p className="text-[11px] text-white/80 leading-tight mt-0.5">{t("me.premiumPerks")}</p>
             </div>
             <ChevronRight className="h-4 w-4 text-white/80" />
           </button>
@@ -198,7 +200,7 @@ const Me = () => {
 
         {/* ---- My List ---- */}
         <NetflixGallery
-          title="My List"
+          title={t("me.myList")}
           entries={watchlist.slice(0, 20).map((h) =>
             entryFromItem(h, () => {
               const enc = h.plexDetailPath ? encodeDetail(h.plexDetailPath) : null;
@@ -214,7 +216,7 @@ const Me = () => {
 
         {/* ---- Watch History ---- */}
         <NetflixGallery
-          title="Continue Watching"
+          title={t("me.continueWatching")}
           entries={cw.slice(0, 20).map((h) =>
             entryFromItem(
               h,
@@ -234,21 +236,21 @@ const Me = () => {
 
         {/* ---- Menu ---- */}
         <div className="px-5">
-          <SectionLabel>Library</SectionLabel>
+          <SectionLabel>{t("me.library")}</SectionLabel>
           <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
-            <NetflixRow icon={ListChecks} label="My List" value={watchlist.length} onClick={() => navigate("/browse?list=mine")} />
-            <NetflixRow icon={History} label="Watch History" value={cw.length} onClick={() => navigate("/browse?list=history")} />
-            <NetflixRow icon={Download} label="Downloads" onClick={() => navigate("/downloads")} />
-            <NetflixRow icon={Tv} label="Sync to TV" onClick={() => navigate("/link")} />
+            <NetflixRow icon={ListChecks} label={t("me.myList")} value={watchlist.length} onClick={() => navigate("/browse?list=mine")} />
+            <NetflixRow icon={History} label={t("me.watchHistory")} value={cw.length} onClick={() => navigate("/browse?list=history")} />
+            <NetflixRow icon={Download} label={t("downloads.title")} onClick={() => navigate("/downloads")} />
+            <NetflixRow icon={Tv} label={t("me.syncTv")} onClick={() => navigate("/link")} />
           </div>
 
-          <SectionLabel>Account</SectionLabel>
+          <SectionLabel>{t("me.account")}</SectionLabel>
           <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
             <NetflixRow icon={Crown} label="Membership & Billing" onClick={() => navigate("/premium")} />
             <NetflixRow icon={SettingsIcon} label="App Settings" onClick={() => navigate("/settings")} />
           </div>
 
-          <SectionLabel>Support</SectionLabel>
+          <SectionLabel>{t("settings.section.support")}</SectionLabel>
           <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
             <NetflixRow icon={HelpCircle} label="Help Centre" onClick={() => navigate("/about")} />
             <NetflixRow icon={MessageCircle} label="Send Feedback" onClick={() => navigate("/about")} />

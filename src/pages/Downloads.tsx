@@ -31,6 +31,7 @@ import {
   type DownloadItem,
 } from "@/hooks/use-downloads";
 import { getSavedProgress } from "@/hooks/use-watchlist";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const statusLabel: Record<string, string> = {
   downloading: "Downloading",
@@ -42,6 +43,8 @@ const statusLabel: Record<string, string> = {
 };
 
 const Downloads = () => {
+  const { t } = useLanguage();
+
   const navigate = useNavigate();
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollY } = useScroll();
@@ -169,7 +172,7 @@ const Downloads = () => {
         {/* Header */}
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight">Downloads</h1>
+            <h1 className="text-3xl sm:text-4xl font-black tracking-tight">{t("downloads.title")}</h1>
             <p className="text-xs text-neutral-400 mt-1 font-bold">
               {items.length === 0
                 ? "Nothing yet"
@@ -197,7 +200,7 @@ const Downloads = () => {
             <img src={logoMark.url} alt="iBlix" className="w-full h-full object-cover" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-black text-sm">Find more to download</p>
+            <p className="font-black text-sm">{t("downloads.findMore")}</p>
             <p className="text-[11px] text-neutral-400 truncate font-semibold">
               Tap the download icon on any title
             </p>
@@ -286,7 +289,7 @@ const Downloads = () => {
             <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-neutral-900 flex items-center justify-center">
               <Download className="h-9 w-9 text-primary" />
             </div>
-            <p className="font-black text-lg">No downloads yet</p>
+            <p className="font-black text-lg">{t("downloads.empty")}</p>
             <p className="text-sm text-neutral-400 mt-1 max-w-xs mx-auto font-semibold">
               Save titles to watch offline — perfect for flights and commutes.
             </p>
@@ -473,6 +476,7 @@ const DownloadRow = ({
   onOpenDetails: (item: DownloadItem) => void;
 }) => {
   const [busy, setBusy] = useState<null | "pause" | "resume" | "retry">(null);
+  const { t } = useLanguage();
 
   // Clear the transient busy state when the underlying status actually changes.
   useEffect(() => {
@@ -621,7 +625,7 @@ const DownloadRow = ({
                   onClick={(e) => { e.stopPropagation(); onToggleMenu(); onPlay(item); }}
                   className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-white hover:bg-neutral-700"
                 >
-                  <Play className="h-3.5 w-3.5" /> Play
+                  <Play className="h-3.5 w-3.5" /> {t("common.play")}
                 </button>
               )}
               {(item.status === "downloading" || item.status === "queued") && (

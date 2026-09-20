@@ -1,5 +1,12 @@
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import { plexhd, type PlexHDSearchItem, type PlexHDPager } from "@/services/plexhd";
+import {
+  dedupePages,
+  itemKey,
+  CATALOG_STALE_MS,
+  CATALOG_GC_MS,
+  type ProviderCursor,
+} from "@/lib/plex-paging";
 
 /**
  * PlexHD-native listing hooks. Every item returned by these endpoints has a
@@ -8,7 +15,8 @@ import { plexhd, type PlexHDSearchItem, type PlexHDPager } from "@/services/plex
 
 export type PlexItem = PlexHDSearchItem;
 
-const stale = 10 * 60 * 1000;
+const stale = CATALOG_STALE_MS;
+
 
 export const usePlexDetails = (subjectId: string | undefined) =>
   useQuery({
@@ -73,7 +81,24 @@ export const usePlexByCountry = (
     enabled: !!country,
   });
 
+/**
+ * Next-page cursor for the `filter` endpoint. Guards against upstream pagers
+ * that echo the current page (which would replay the same items) or claim more
+ * pages while returning nothing (which would stall the feed).
+ */
+const nextFilterPage = (
+  last: { items?: PlexHDSearchItem[]; pager?: PlexHDPager },
+  lastParam: number | string,
+): number | string | undefined => {
+  if (!last?.pager?.hasMore) return undefined;
+  if (!last.items?.length) return undefined;
+  const next = last.pager.nextPage ?? Number(lastParam) + 1;
+  if (String(next) === String(lastParam)) return undefined;
+  return next;
+};
+
 /** Infinite (endless-scroll) version of the genre filter. "__all__" = no genre. */
+
 export const usePlexByGenreInfinite = (type: 1 | 2, genre: string) =>
   useInfiniteQuery({
     queryKey: ["plex-genre-inf", type, genre],
@@ -84,9 +109,16 @@ export const usePlexByGenreInfinite = (type: 1 | 2, genre: string) =>
         ...(genre && genre !== "__all__" ? { genre } : {}),
         page: pageParam ?? 1,
       }),
-    getNextPageParam: (last: { items: PlexHDSearchItem[]; pager?: PlexHDPager }) =>
-      last.pager?.hasMore ? last.pager?.nextPage ?? undefined : undefined,
+    getNextPageParam: (
+      last: { items: PlexHDSearchItem[]; pager?: PlexHDPager },
+      _all,
+      lastParam,
+    ) => nextFilterPage(last, lastParam),
+    // Flatten + dedupe once, inside the cache, so every consumer sees the same
+    // stable, repeat-free list.
+    select: (data) => ({ ...data, items: dedupePages(data.pages) }),
     staleTime: stale,
+    gcTime: CATALOG_GC_MS,
     enabled: !!genre,
   });
 
@@ -98,11 +130,17 @@ export const usePlexByCountryInfinite = (type: 1 | 2, country: string) =>
     initialPageParam: 1 as number | string,
     queryFn: async ({ pageParam }) =>
       plexhd.filter({ type, country, page: pageParam ?? 1 }),
-    getNextPageParam: (last: { items: PlexHDSearchItem[]; pager?: PlexHDPager }) =>
-      last.pager?.hasMore ? last.pager?.nextPage ?? undefined : undefined,
+    getNextPageParam: (
+      last: { items: PlexHDSearchItem[]; pager?: PlexHDPager },
+      _all,
+      lastParam,
+    ) => nextFilterPage(last, lastParam),
+    select: (data) => ({ ...data, items: dedupePages(data.pages) }),
     staleTime: stale,
+    gcTime: CATALOG_GC_MS,
     enabled: !!country,
   });
+
 
 /** Encode PlexHD detailPath so it survives URL routing safely. */
 export const encodeDetail = (s: string) => encodeURIComponent(s);
@@ -148,22 +186,53 @@ export const usePlexProvider = (titles: string[] | undefined, key: string) =>
     enabled: !!titles?.length,
   });
 
-/** Endless provider feed assembled from paged searches for its signature catalogue. */
+/**
+ * Endless network/brand feed assembled from paged searches over the network's
+ * signature catalogue.
+ *
+ * The cursor carries the page number *and* the subset of source titles that
+ * still have results upstream. Exhausted titles are dropped from later pages,
+ * so we never re-request their first page (repeats) and never stop the whole
+ * feed just because one title ran out (skips).
+ */
 export const usePlexProviderInfinite = (titles: string[] | undefined, key: string) =>
   useInfiniteQuery({
     queryKey: ["plex-provider-inf", key],
-    initialPageParam: 1,
+    initialPageParam: { page: 1, titles: titles ?? [] } as ProviderCursor,
     queryFn: async ({ pageParam }) => {
+      const sources = pageParam.titles.length ? pageParam.titles : (titles ?? []);
       const responses = await Promise.all(
-        (titles ?? []).map((title) => plexhd.search(title, pageParam).catch(() => ({ items: [], pager: undefined }))),
+        sources.map((title) =>
+          plexhd
+            .search(title, pageParam.page)
+            .then((r) => ({ title, items: r.items ?? [], hasMore: !!r.pager?.hasMore }))
+            .catch(() => ({ title, items: [] as PlexHDSearchItem[], hasMore: false })),
+        ),
       );
+
+      // Interleave sources round-robin so the grid stays varied instead of
+      // showing one title's whole catalogue before the next.
+      const items: PlexHDSearchItem[] = [];
+      const depth = Math.max(0, ...responses.map((r) => r.items.length));
+      for (let i = 0; i < depth; i++) {
+        for (const r of responses) {
+          const it = r.items[i];
+          if (it && itemKey(it)) items.push(it);
+        }
+      }
+
       return {
-        items: responses.flatMap((response) => response.items ?? []),
-        hasMore: responses.some((response) => response.pager?.hasMore),
-        nextPage: Number(pageParam) + 1,
+        items,
+        page: pageParam.page,
+        // Keep paging only the titles that actually returned a full-looking page.
+        nextTitles: responses.filter((r) => r.hasMore && r.items.length > 0).map((r) => r.title),
       };
     },
-    getNextPageParam: (last) => last.hasMore ? last.nextPage : undefined,
+    getNextPageParam: (last): ProviderCursor | undefined =>
+      last.nextTitles.length ? { page: last.page + 1, titles: last.nextTitles } : undefined,
+    select: (data) => ({ ...data, items: dedupePages(data.pages) }),
     staleTime: stale,
+    gcTime: CATALOG_GC_MS,
     enabled: !!titles?.length,
   });
+

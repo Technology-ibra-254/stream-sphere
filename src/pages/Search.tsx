@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { plexhd, type PlexHDSearchItem } from "@/services/plexhd";
 import { encodeDetail } from "@/hooks/use-plexhd";
 import { supabase } from "@/integrations/supabase/client";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface AiResponse {
   answer: string;
@@ -63,6 +64,8 @@ const dedupe = (items: (PlexHDSearchItem | null)[], seen: Set<string>) => {
 };
 
 const Search = () => {
+  const { t } = useLanguage();
+
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get("q") || "";
@@ -141,7 +144,7 @@ const Search = () => {
           <span className="rounded-[3px] border border-white/25 px-1.5 py-[1px] text-[9px] font-extrabold uppercase tracking-[0.14em] text-white/70">
             Beta
           </span>
-          <h1 className="text-[22px] font-bold leading-none">Search</h1>
+          <h1 className="text-[22px] font-bold leading-none">{t("search.title")}</h1>
         </div>
         <button
           onClick={() => navigate(-1)}
@@ -220,7 +223,7 @@ const Search = () => {
 
             {data.top.length > 0 && (
               <section className="mt-6">
-                <h2 className="mb-3 px-4 text-[17px] font-bold">Top matches</h2>
+                <h2 className="mb-3 px-4 text-[17px] font-bold">{t("search.topMatches")}</h2>
                 <div className="flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {data.top.map((item) => (
                     <TopMatchCard key={item.detailPath} item={item} />
@@ -234,7 +237,7 @@ const Search = () => {
                 <h2 className="mb-3 px-4 text-[17px] font-bold">{g.name}</h2>
                 <div className="flex gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {g.items.map((item, i) => (
-                    <AnimatedPlexCard key={item.detailPath} item={item} index={i} />
+                    <AnimatedPlexCard key={item.detailPath} item={item} index={i} showMeta />
                   ))}
                 </div>
               </section>
@@ -273,7 +276,7 @@ const Search = () => {
 
         {isError && !gate && (
           <p className="px-4 pt-8 text-center text-sm text-white/60">
-            Search is unavailable right now. Please try again.
+            {t("search.unavailable")}
           </p>
         )}
       </div>
@@ -290,7 +293,7 @@ const Search = () => {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={hasQuery ? "Add to your search or start over" : "Search movies, shows or a vibe"}
+            placeholder={hasQuery ? t("search.placeholderMore") : t("search.placeholder")}
             className="h-[52px] w-full rounded-full border border-primary/70 bg-black/80 pl-5 pr-14 text-[15px] text-white placeholder:text-white/45 focus:outline-none focus:ring-1 focus:ring-primary"
           />
           <button

@@ -1,3 +1,4 @@
+import { dedupePages } from "@/lib/plex-paging";
 import { useState, useEffect, useRef, useMemo, type ReactNode } from "react";
 import {
   Flame, Crown, MonitorPlay, Globe2, Layers, Shuffle, Star,
@@ -12,6 +13,10 @@ import ContinueWatchingRow from "@/components/ContinueWatchingRow";
 import GoPremiumBanner from "@/components/GoPremiumBanner";
 import ProvidersRow from "@/components/ProvidersRow";
 import BottomNav from "@/components/BottomNav";
+import { useInstalledApp, detectInstalledApp } from "@/hooks/use-installed-app";
+import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
+import Landing from "@/pages/Landing";
 
 import { SplashScreen } from "@/components/SplashScreen";
 
@@ -28,15 +33,30 @@ import {
 import { getCachedThumb, setCachedThumb } from "@/lib/category-thumb-cache";
 
 const SPLASH_SHOWN_KEY = "iblix_splash_shown";
+const LANDING_SEEN_KEY = "iblix_landing_seen";
 
 const Index = () => {
-  const [showSplash, setShowSplash] = useState(() => !sessionStorage.getItem(SPLASH_SHOWN_KEY));
+  // Splash + onboarding are installed-app only. In website mode the user
+  // lands straight on the home page (onboarding moves to the sign-up flow).
+  const isInstalledApp = useInstalledApp();
+  const { user, loading: authLoading } = useAuth();
+  const { t } = useLanguage();
+  const [showSplash, setShowSplash] = useState(
+    () => detectInstalledApp() && !sessionStorage.getItem(SPLASH_SHOWN_KEY),
+  );
+  const [showLanding, setShowLanding] = useState(
+    () => !detectInstalledApp() && !sessionStorage.getItem(LANDING_SEEN_KEY),
+  );
+  const dismissLanding = () => {
+    sessionStorage.setItem(LANDING_SEEN_KEY, "true");
+    setShowLanding(false);
+  };
   const [showOnboarding, setShowOnboarding] = useState(false);
 
   const handleSplashComplete = () => {
     setShowSplash(false);
     sessionStorage.setItem(SPLASH_SHOWN_KEY, "true");
-    if (shouldShowOnboarding()) setShowOnboarding(true);
+    if (isInstalledApp && shouldShowOnboarding()) setShowOnboarding(true);
   };
 
 
@@ -67,9 +87,12 @@ const Index = () => {
   const fromKorea = usePlexByCountryInfinite(2, "Korea");
   const fromNigeria = usePlexByCountryInfinite(1, "Nigeria");
 
-  // Flatten `useInfiniteQuery` pages into a single array of items.
-  const flat = (q: { data?: { pages?: { items?: PlexItem[] }[] } }): PlexItem[] =>
-    q.data?.pages?.flatMap((p) => p.items ?? []) ?? [];
+  // Deduped, order-stable list produced by the query's `select`. Falls back to
+  // a local flatten+dedupe for any query that doesn't provide it.
+  const flat = (q: {
+    data?: { items?: PlexItem[]; pages?: { items?: PlexItem[] }[] };
+  }): PlexItem[] => q.data?.items ?? dedupePages(q.data?.pages);
+
 
   // Build a diversified "Mixed Picks" pool by interleaving across genres so no
   // single genre (e.g. Romance) dominates the visible cards.
@@ -139,30 +162,30 @@ const Index = () => {
   // Progressive vertical endless scroll: render an initial batch of rows and
   // reveal more as the sentinel enters the viewport.
   const rows: { key: string; node: ReactNode }[] = [
-    { key: "trending", node: <PlexRow title="Trending Now" icon={<Flame className="h-5 w-5 text-primary" />} iconImage={firstImage("trending", trending.data)} items={trending.data} isLoading={trending.isLoading} /> },
-    { key: "mixed", node: <PlexRow title="Mixed Picks" icon={<Shuffle className="h-5 w-5 text-primary" />} iconImage={firstImage("mixed", mixedPicks)} items={mixedPicks} isLoading={action.isLoading && thriller.isLoading} /> },
-    { key: "featured", node: <PlexRow title="Featured" icon={<Star className="h-5 w-5 text-primary" />} iconImage={firstImage("featured", home.data)} items={home.data} isLoading={home.isLoading} /> },
-    { key: "top-movies", node: <PlexRow title="Top Movies" icon={<Crown className="h-5 w-5 text-primary" />} iconImage={firstImage("top-movies", topMovies.data)} items={topMovies.data} isLoading={topMovies.isLoading} /> },
-    { key: "top-series", node: <PlexRow title="Top Series" icon={<MonitorPlay className="h-5 w-5 text-primary" />} iconImage={firstImage("top-series", topSeries.data)} items={topSeries.data} isLoading={topSeries.isLoading} /> },
-    { key: "action", node: <PlexRow title="Action" icon={<Swords className="h-5 w-5 text-primary" />} iconImage={firstImage("action", flat(action))} {...rowProps(action)} /> },
-    { key: "thriller", node: <PlexRow title="Thriller" icon={<Skull className="h-5 w-5 text-primary" />} iconImage={firstImage("thriller", flat(thriller))} {...rowProps(thriller)} /> },
-    { key: "sci-fi", node: <PlexRow title="Sci-Fi" icon={<Rocket className="h-5 w-5 text-primary" />} iconImage={firstImage("sci-fi", flat(sciFi))} {...rowProps(sciFi)} /> },
-    { key: "horror", node: <PlexRow title="Horror" icon={<Ghost className="h-5 w-5 text-primary" />} iconImage={firstImage("horror", flat(horror))} {...rowProps(horror)} /> },
-    { key: "adventure", node: <PlexRow title="Adventure" icon={<Mountain className="h-5 w-5 text-primary" />} iconImage={firstImage("adventure", flat(adventure))} {...rowProps(adventure)} /> },
-    { key: "crime", node: <PlexRow title="Crime" icon={<Gavel className="h-5 w-5 text-primary" />} iconImage={firstImage("crime", flat(crime))} {...rowProps(crime)} /> },
-    { key: "mystery", node: <PlexRow title="Mystery" icon={<Fingerprint className="h-5 w-5 text-primary" />} iconImage={firstImage("mystery", flat(mystery))} {...rowProps(mystery)} /> },
-    { key: "fantasy", node: <PlexRow title="Fantasy" icon={<Castle className="h-5 w-5 text-primary" />} iconImage={firstImage("fantasy", flat(fantasy))} {...rowProps(fantasy)} /> },
-    { key: "comedy", node: <PlexRow title="Comedy" icon={<Laugh className="h-5 w-5 text-primary" />} iconImage={firstImage("comedy", flat(comedy))} {...rowProps(comedy)} /> },
-    { key: "animation", node: <PlexRow title="Animation" icon={<Palette className="h-5 w-5 text-primary" />} iconImage={firstImage("animation", flat(animation))} {...rowProps(animation)} /> },
-    { key: "romance", node: <PlexRow title="Romance" icon={<Heart className="h-5 w-5 text-primary" />} iconImage={firstImage("romance", flat(romance))} {...rowProps(romance)} /> },
-    { key: "drama-series", node: <PlexRow title="Drama Series" icon={<Drama className="h-5 w-5 text-primary" />} iconImage={firstImage("drama-series", flat(seriesDrama))} {...rowProps(seriesDrama)} /> },
-    { key: "action-series", node: <PlexRow title="Action Series" icon={<Swords className="h-5 w-5 text-primary" />} iconImage={firstImage("action-series", flat(seriesAction))} {...rowProps(seriesAction)} /> },
-    { key: "mystery-series", node: <PlexRow title="Mystery Series" icon={<Fingerprint className="h-5 w-5 text-primary" />} iconImage={firstImage("mystery-series", flat(seriesMystery))} {...rowProps(seriesMystery)} /> },
-    { key: "comedy-series", node: <PlexRow title="Comedy Series" icon={<Laugh className="h-5 w-5 text-primary" />} iconImage={firstImage("comedy-series", flat(seriesComedy))} {...rowProps(seriesComedy)} /> },
-    { key: "from-us", node: <PlexRow title="From the United States" icon={<Globe2 className="h-5 w-5 text-primary" />} iconImage={firstImage("from-us", flat(fromUS))} {...rowProps(fromUS)} /> },
-    { key: "from-india", node: <PlexRow title="From India" icon={<Globe2 className="h-5 w-5 text-primary" />} iconImage={firstImage("from-india", flat(fromIndia))} {...rowProps(fromIndia)} /> },
-    { key: "from-korea", node: <PlexRow title="From Korea" icon={<Globe2 className="h-5 w-5 text-primary" />} iconImage={firstImage("from-korea", flat(fromKorea))} {...rowProps(fromKorea)} /> },
-    { key: "from-nigeria", node: <PlexRow title="From Nigeria" icon={<Globe2 className="h-5 w-5 text-primary" />} iconImage={firstImage("from-nigeria", flat(fromNigeria))} {...rowProps(fromNigeria)} /> },
+    { key: "trending", node: <PlexRow title={t("rows.trending")} icon={<Flame className="h-5 w-5 text-primary" />} iconImage={firstImage("trending", trending.data)} items={trending.data} isLoading={trending.isLoading} /> },
+    { key: "mixed", node: <PlexRow title={t("rows.mixed")} icon={<Shuffle className="h-5 w-5 text-primary" />} iconImage={firstImage("mixed", mixedPicks)} items={mixedPicks} isLoading={action.isLoading && thriller.isLoading} /> },
+    { key: "featured", node: <PlexRow title={t("rows.featured")} icon={<Star className="h-5 w-5 text-primary" />} iconImage={firstImage("featured", home.data)} items={home.data} isLoading={home.isLoading} /> },
+    { key: "top-movies", node: <PlexRow title={t("rows.topMovies")} icon={<Crown className="h-5 w-5 text-primary" />} iconImage={firstImage("top-movies", topMovies.data)} items={topMovies.data} isLoading={topMovies.isLoading} /> },
+    { key: "top-series", node: <PlexRow title={t("rows.topSeries")} icon={<MonitorPlay className="h-5 w-5 text-primary" />} iconImage={firstImage("top-series", topSeries.data)} items={topSeries.data} isLoading={topSeries.isLoading} /> },
+    { key: "action", node: <PlexRow title={t("rows.action")} icon={<Swords className="h-5 w-5 text-primary" />} iconImage={firstImage("action", flat(action))} {...rowProps(action)} /> },
+    { key: "thriller", node: <PlexRow title={t("rows.thriller")} icon={<Skull className="h-5 w-5 text-primary" />} iconImage={firstImage("thriller", flat(thriller))} {...rowProps(thriller)} /> },
+    { key: "sci-fi", node: <PlexRow title={t("rows.sciFi")} icon={<Rocket className="h-5 w-5 text-primary" />} iconImage={firstImage("sci-fi", flat(sciFi))} {...rowProps(sciFi)} /> },
+    { key: "horror", node: <PlexRow title={t("rows.horror")} icon={<Ghost className="h-5 w-5 text-primary" />} iconImage={firstImage("horror", flat(horror))} {...rowProps(horror)} /> },
+    { key: "adventure", node: <PlexRow title={t("rows.adventure")} icon={<Mountain className="h-5 w-5 text-primary" />} iconImage={firstImage("adventure", flat(adventure))} {...rowProps(adventure)} /> },
+    { key: "crime", node: <PlexRow title={t("rows.crime")} icon={<Gavel className="h-5 w-5 text-primary" />} iconImage={firstImage("crime", flat(crime))} {...rowProps(crime)} /> },
+    { key: "mystery", node: <PlexRow title={t("rows.mystery")} icon={<Fingerprint className="h-5 w-5 text-primary" />} iconImage={firstImage("mystery", flat(mystery))} {...rowProps(mystery)} /> },
+    { key: "fantasy", node: <PlexRow title={t("rows.fantasy")} icon={<Castle className="h-5 w-5 text-primary" />} iconImage={firstImage("fantasy", flat(fantasy))} {...rowProps(fantasy)} /> },
+    { key: "comedy", node: <PlexRow title={t("rows.comedy")} icon={<Laugh className="h-5 w-5 text-primary" />} iconImage={firstImage("comedy", flat(comedy))} {...rowProps(comedy)} /> },
+    { key: "animation", node: <PlexRow title={t("rows.animation")} icon={<Palette className="h-5 w-5 text-primary" />} iconImage={firstImage("animation", flat(animation))} {...rowProps(animation)} /> },
+    { key: "romance", node: <PlexRow title={t("rows.romance")} icon={<Heart className="h-5 w-5 text-primary" />} iconImage={firstImage("romance", flat(romance))} {...rowProps(romance)} /> },
+    { key: "drama-series", node: <PlexRow title={t("rows.dramaSeries")} icon={<Drama className="h-5 w-5 text-primary" />} iconImage={firstImage("drama-series", flat(seriesDrama))} {...rowProps(seriesDrama)} /> },
+    { key: "action-series", node: <PlexRow title={t("rows.actionSeries")} icon={<Swords className="h-5 w-5 text-primary" />} iconImage={firstImage("action-series", flat(seriesAction))} {...rowProps(seriesAction)} /> },
+    { key: "mystery-series", node: <PlexRow title={t("rows.mysterySeries")} icon={<Fingerprint className="h-5 w-5 text-primary" />} iconImage={firstImage("mystery-series", flat(seriesMystery))} {...rowProps(seriesMystery)} /> },
+    { key: "comedy-series", node: <PlexRow title={t("rows.comedySeries")} icon={<Laugh className="h-5 w-5 text-primary" />} iconImage={firstImage("comedy-series", flat(seriesComedy))} {...rowProps(seriesComedy)} /> },
+    { key: "from-us", node: <PlexRow title={t("rows.fromUS")} icon={<Globe2 className="h-5 w-5 text-primary" />} iconImage={firstImage("from-us", flat(fromUS))} {...rowProps(fromUS)} /> },
+    { key: "from-india", node: <PlexRow title={t("rows.fromIndia")} icon={<Globe2 className="h-5 w-5 text-primary" />} iconImage={firstImage("from-india", flat(fromIndia))} {...rowProps(fromIndia)} /> },
+    { key: "from-korea", node: <PlexRow title={t("rows.fromKorea")} icon={<Globe2 className="h-5 w-5 text-primary" />} iconImage={firstImage("from-korea", flat(fromKorea))} {...rowProps(fromKorea)} /> },
+    { key: "from-nigeria", node: <PlexRow title={t("rows.fromNigeria")} icon={<Globe2 className="h-5 w-5 text-primary" />} iconImage={firstImage("from-nigeria", flat(fromNigeria))} {...rowProps(fromNigeria)} /> },
   ];
 
   const INITIAL_ROWS = 4;
@@ -251,6 +274,11 @@ const Index = () => {
     !home.isLoading && !trending.isLoading &&
     ((home.data?.length ?? 0) > 0 || (trending.data?.length ?? 0) > 0);
 
+  // Website mode: signed-out visitors see the Netflix-style landing page first.
+  if (!isInstalledApp && showLanding && !authLoading && !user) {
+    return <Landing onEnter={dismissLanding} />;
+  }
+
   return (
     <>
       {showSplash && <SplashScreen ready={contentReady} onComplete={handleSplashComplete} />}
@@ -258,8 +286,8 @@ const Index = () => {
       
       {showOnboarding && <OnboardingScreen onComplete={() => setShowOnboarding(false)} />}
       <div className="relative min-h-screen bg-background">
-        {/* Top-of-page dark gradient fading toward center — dark mode only */}
-        <div className="page-gradient pointer-events-none fixed inset-x-0 top-0 z-0 h-[60vh] bg-[radial-gradient(ellipse_at_top_left,rgba(0,0,0,0.85)_0%,rgba(0,0,0,0.42)_45%,transparent_78%)]" />
+        {/* Ambient glow from the active hero poster, top-right fading toward center */}
+        <div className="hero-ambient pointer-events-none fixed inset-x-0 top-0 z-0 h-[65vh] bg-[radial-gradient(ellipse_at_top_right,rgba(var(--hero-ambient),0.5)_0%,rgba(var(--hero-ambient),0.22)_45%,transparent_75%)]" />
         {/* Left-side dark gradient fading toward center — dark mode only */}
         <div className="page-gradient pointer-events-none fixed inset-y-0 left-0 z-0 w-[45vw] bg-[radial-gradient(ellipse_at_left,rgba(0,0,0,0.82)_0%,rgba(0,0,0,0.38)_45%,transparent_72%)]" />
 

@@ -7,7 +7,8 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildSignedProxyUrl } from "../_shared/plexhd-sign.ts";
-import { resolveBase, upstreamBases, markPrimaryUnhealthy } from "../_shared/upstream.ts";
+import { resolveBase, upstreamBases, markPrimaryUnhealthy, upstreamJsonHeaders } from "../_shared/upstream.ts";
+import { hasFreshStream, isFreshSourceUrl } from "../_shared/source-url.ts";
 
 const API_KEY = Deno.env.get("PLEXHD_API_KEY") ?? "";
 
@@ -71,7 +72,7 @@ Deno.serve(async (req) => {
       target.searchParams.set("eps", eps);
       target.searchParams.set("_", String(Date.now()));
       const resp = await fetch(target.toString(), {
-        headers: { "X-AUTH-KEY": API_KEY, "Cache-Control": "no-cache", Pragma: "no-cache" },
+        headers: upstreamJsonHeaders(API_KEY, true),
       });
       if (resp.status === 429) return { rateLimited: true } as const;
       if (!resp.ok) return null;
@@ -86,18 +87,27 @@ Deno.serve(async (req) => {
 
     // Mirrors intermittently fail with "Mirror Fetch Error" — retry across bases.
     let data: Record<string, unknown> | null = null;
+    let sawRateLimit = false;
     outer: for (let i = 0; i < 3 && !data; i++) {
       for (const b of bases) {
         const r = await fetchSource(b).catch(() => null);
-        if (r && "rateLimited" in r) return json({ error: "rate_limited" }, 429);
-        if (r && "data" in r) { data = r.data; break outer; }
+        // A rate limit belongs to this backend's egress IP, not necessarily to
+        // every backend. Continue through all configured bases before failing.
+        if (r && "rateLimited" in r) {
+          sawRateLimit = true;
+          if (b === primary) markPrimaryUnhealthy();
+          continue;
+        }
+       if (r && "data" in r && hasFreshStream(r.data)) { data = r.data; break outer; }
         if (b === primary) markPrimaryUnhealthy();
       }
       await new Promise((res) => setTimeout(res, 400 * (i + 1)));
     }
     if (!data) {
       return json(
-        { error: "source_unavailable", message: "iBlix source currently unavailable. Try again shortly." },
+        sawRateLimit
+          ? { error: "source_busy", message: "This source is busy. Please try again shortly." }
+          : { error: "source_unavailable", message: "iBlix source currently unavailable. Try again shortly." },
         503,
       );
     }
@@ -108,8 +118,13 @@ Deno.serve(async (req) => {
 
     const stream = Array.isArray(data.stream)
       ? await Promise.all(
-          data.stream.map(async (s: { url: string; quality: number }) => ({
+          data.stream.filter((s: { url?: unknown }) =>
+            typeof s?.url === "string" && isFreshSourceUrl(s.url)
+          ).map(async (s: { url: string; quality: number }) => ({
             ...s,
+            // Raw upstream URL: the player tries this first so playback uses the
+            // viewer's own IP (upstream throttles our shared edge IPs with 429).
+            directUrl: s.url,
             url: await buildSignedProxyUrl(proxyBase, "stream", s.url, STREAM_TTL),
             downloadUrl: await buildSignedProxyUrl(
               proxyBase,
@@ -121,6 +136,7 @@ Deno.serve(async (req) => {
           })),
         )
       : [];
+
 
     const caption = Array.isArray(data.caption)
       ? await Promise.all(

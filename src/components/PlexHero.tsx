@@ -4,7 +4,10 @@ import { Play, Check, Plus, Star } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { encodeDetail, detailPathToId, usePlexDetails, type PlexItem } from "@/hooks/use-plexhd";
 import { useWatchlist } from "@/hooks/use-watchlist";
+import { useLanguage } from "@/contexts/LanguageContext";
+import type { TranslationKey } from "@/lib/i18n";
 import { getNetworkBadge } from "@/lib/network-badge";
+import { getDominantColor } from "@/lib/dominant-color";
 
 export type HeroBadge = "Latest" | "Trending" | "Popular";
 export interface HeroSlide {
@@ -16,16 +19,17 @@ interface Props {
   items: HeroSlide[];
 }
 
-const BADGE_LABEL: Record<HeroBadge, string> = {
-  Latest: "New Release",
-  Trending: "Trending Now",
-  Popular: "Popular Now",
+const BADGE_KEY: Record<HeroBadge, TranslationKey> = {
+  Latest: "hero.newRelease",
+  Trending: "hero.trendingNow",
+  Popular: "hero.popularNow",
 };
 
 const PlexHero = ({ items: allItems }: Props) => {
   const [current, setCurrent] = useState(0);
   const navigate = useNavigate();
   const { toggle, isInWatchlist } = useWatchlist();
+  const { t } = useLanguage();
 
   const items = allItems.slice(0, 10);
 
@@ -44,6 +48,20 @@ const PlexHero = ({ items: allItems }: Props) => {
   const needsDetails = !!item && (!item.description || !item.genre);
   const detailsQ = usePlexDetails(needsDetails ? item?.subjectId : undefined);
   const subject = detailsQ.data?.subject;
+
+  // Publish the active poster's dominant colour so the page background can
+  // glow to match it. Falls back to the previous colour when an image is
+  // CORS-tainted and can't be sampled.
+  useEffect(() => {
+    if (!item?.imageUrl) return;
+    let cancelled = false;
+    getDominantColor(item.imageUrl).then((rgb) => {
+      if (!cancelled && rgb) {
+        document.documentElement.style.setProperty("--hero-ambient", rgb);
+      }
+    });
+    return () => { cancelled = true; };
+  }, [item?.imageUrl]);
 
   // Preload the next slide's artwork so the crossfade never shows a gap.
   useEffect(() => {
@@ -118,6 +136,16 @@ const PlexHero = ({ items: allItems }: Props) => {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.6, ease: "easeInOut" }}
             >
+              {/* Trending / New Release / Popular tag */}
+              <div className="mb-2 flex items-center justify-center gap-2">
+                <span className="inline-flex items-center gap-2 rounded-[3px] bg-black/45 px-2.5 py-1 backdrop-blur-sm">
+                  <span className="h-3.5 w-1 rounded-[2px] bg-primary" />
+                  <span className="text-[11px] font-black uppercase tracking-[0.18em] text-white">
+                    {t(BADGE_KEY[slideBadge])}
+                  </span>
+                </span>
+              </div>
+
               <h1 className="text-center text-2xl sm:text-3xl font-black text-white leading-tight">
                 {item.title}
               </h1>
@@ -142,7 +170,7 @@ const PlexHero = ({ items: allItems }: Props) => {
               </div>
 
               <p className="mt-2 text-center text-[15px] text-white font-semibold">
-                {(genres.length ? genres : [isTV ? "Series" : "Film"]).map((g, i) => (
+                {(genres.length ? genres : [isTV ? t("hero.series") : t("hero.film")]).map((g, i) => (
                   <span key={g}>
                     {i > 0 && <span className="mx-2 text-white/60">•</span>}
                     {g}
@@ -156,7 +184,7 @@ const PlexHero = ({ items: allItems }: Props) => {
                   className="hero-action flex-1 flex items-center justify-center gap-2 bg-white text-black font-bold h-[52px] rounded-[8px]"
                 >
                   <Play className="h-6 w-6 fill-black text-black" strokeWidth={0} />
-                  <span className="text-[19px]">Play</span>
+                  <span className="text-[19px]">{t("hero.play")}</span>
                 </button>
                 <button
                   onClick={() =>
@@ -176,7 +204,7 @@ const PlexHero = ({ items: allItems }: Props) => {
                   ) : (
                     <Plus className="h-6 w-6" strokeWidth={3} />
                   )}
-                  <span className="text-[19px]">My List</span>
+                  <span className="text-[19px]">{t("hero.myList")}</span>
                 </button>
               </div>
             </motion.div>

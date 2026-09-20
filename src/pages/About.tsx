@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ArrowLeft, Mail, MessageCircle, Globe, ExternalLink } from "lucide-react";
+import { ArrowLeft, Mail, Globe, ExternalLink } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import BottomNav from "@/components/BottomNav";
@@ -46,12 +46,9 @@ const About = () => {
           <h2 className="text-lg font-bold text-foreground mb-4">Developer</h2>
           <div className="space-y-3">
             <p className="text-sm text-foreground font-medium">K. Ibrahim</p>
-            <a href="mailto:ibkdigitaltech@gmail.com" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
-              <Mail className="h-4 w-4" /> ibkdigitaltech@gmail.com
+            <a href="mailto:iblix.app@gmail.com" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
+              <Mail className="h-4 w-4" /> iblix.app@gmail.com
             </a>
-            <ExternalAnchor href="https://wa.me/254757033657" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
-              <MessageCircle className="h-4 w-4" /> +254 757 033 657 (WhatsApp)
-            </ExternalAnchor>
             <ExternalAnchor href="https://www.ibkdigitaltech.com" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors">
               <Globe className="h-4 w-4" /> www.ibkdigitaltech.com
             </ExternalAnchor>

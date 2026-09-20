@@ -1,7 +1,8 @@
 // PlexHD client service. All requests go through the Supabase edge function
 // `plexhd-proxy` so PLEXHD_API_KEY and PLEXHD_TOKEN never touch the browser.
 import { supabase } from "@/integrations/supabase/client";
-import { GENERIC_ERROR_MESSAGE, NETWORK_ERROR_MESSAGE } from "@/lib/user-error";
+import { directVidSource } from "@/services/plexhd-direct";
+import { GENERIC_ERROR_MESSAGE, NETWORK_ERROR_MESSAGE, SOURCE_UNAVAILABLE_MESSAGE } from "@/lib/user-error";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 const FN_URL = `${SUPABASE_URL}/functions/v1/plexhd-proxy`;
@@ -35,6 +36,7 @@ export interface PlexHDStream {
   sizeMB?: number;
   sizeGB?: string;
   url: string;           // proxied stream URL (already routed through edge fn)
+  directUrl?: string;    // raw upstream URL — played first (viewer's own IP avoids proxy-IP throttling)
   downloadUrl: string;   // proxied download URL with filename attachment
 }
 
@@ -123,7 +125,9 @@ async function callJson<T>(action: string, params: Record<string, string | numbe
         clearTimeout(timeout),
       );
       if (res.ok) return (await res.json()) as T;
-      const friendly = new Error(GENERIC_ERROR_MESSAGE);
+      const friendly = new Error(
+        res.status === 503 ? SOURCE_UNAVAILABLE_MESSAGE : GENERIC_ERROR_MESSAGE,
+      );
       // Retry rate-limits and server errors, otherwise fail fast.
       if (res.status !== 429 && res.status < 500) throw friendly;
       lastErr = friendly;
@@ -147,6 +151,39 @@ const RESOLVE_CACHE = new Map<string, { detailPath: string; subjectId: string } 
 const VID_CACHE = new Map<string, { value: PlexHDVidSource; expires: number }>();
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24h for catalogue/detail matches
 const VID_CACHE_TTL_MS = 6 * 60 * 1000; // signed playback URLs expire quickly; keep them fresh
+
+export function isFreshDirectUrl(raw: string | undefined, minimumLifetimeSeconds = 90): boolean {
+  if (!raw) return false;
+  try {
+    const value = new URL(raw).searchParams.get("t");
+    if (!value) return true;
+    const parsed = Number(value);
+    // `t` is not always a timestamp; some hosts use it as an opaque signature.
+    // Only reject links whose value is unambiguously a numeric Unix expiry.
+    if (!/^\d+(?:\.\d+)?$/.test(value) || !Number.isFinite(parsed)) return true;
+    const expiresAt = parsed > 10_000_000_000 ? parsed : parsed * 1000;
+    // Several hosts use `t` as the issue time, not the expiry, and keep serving
+    // the link long afterwards. Only discard links that are very old, otherwise
+    // perfectly playable sources get thrown away and playback fails with 503.
+    const GRACE_MS = 12 * 60 * 60 * 1000;
+    return expiresAt + GRACE_MS > Date.now() + minimumLifetimeSeconds * 1000;
+
+  } catch {
+    return false;
+  }
+}
+
+function hasFreshPlaybackUrl(value: PlexHDVidSource | null | undefined): value is PlexHDVidSource {
+  return !!value?.stream?.some((stream) => {
+    if (!isFreshDirectUrl(stream.directUrl)) return false;
+    try {
+      const proxyExp = Number(new URL(stream.url, window.location.origin).searchParams.get("exp"));
+      return !Number.isFinite(proxyExp) || proxyExp <= 0 || proxyExp * 1000 > Date.now() + 90_000;
+    } catch {
+      return false;
+    }
+  });
+}
 
 function lsGet<T>(key: string): T | null {
   try {
@@ -181,16 +218,43 @@ function normalizeVidSource(source: PlexHDVidSource): PlexHDVidSource {
   };
 }
 
+/**
+ * Catalogue reads change slowly, so serve them from a persistent cache first.
+ * This is what stops every page load (and every browser refresh) from replaying
+ * the same listing/search requests through the edge function.
+ */
+const LIST_TTL_MS = 30 * 60 * 1000;
+const LIST_MEM = new Map<string, { value: unknown; expires: number }>();
+
+async function cachedCall<T>(
+  action: string,
+  params: Record<string, string | number>,
+  ttl = LIST_TTL_MS,
+): Promise<T> {
+  const key = `plexhd:c:${action}:${JSON.stringify(params)}`;
+  const mem = LIST_MEM.get(key);
+  if (mem && mem.expires > Date.now()) return mem.value as T;
+  const persisted = lsGet<T>(key);
+  if (persisted) {
+    LIST_MEM.set(key, { value: persisted, expires: Date.now() + ttl });
+    return persisted;
+  }
+  const fresh = await callJson<T>(action, params);
+  LIST_MEM.set(key, { value: fresh, expires: Date.now() + ttl });
+  lsSet(key, fresh, ttl);
+  return fresh;
+}
+
 export const plexhd = {
   search: (keyword: string, page = 1) =>
-    callJson<{ items: PlexHDSearchItem[]; pager?: PlexHDPager }>("search", { keyword, page }),
+    cachedCall<{ items: PlexHDSearchItem[]; pager?: PlexHDPager }>("search", { keyword, page }),
 
   // ---------- Native catalog endpoints ----------
-  home: () => callJson<{ data: PlexHDSearchItem[] }>("home", {}),
-  trending: () => callJson<{ response: PlexHDSearchItem[] }>("trending", {}),
-  rankingList: () => callJson<{ response: PlexHDSearchItem[] }>("ranking-list", {}),
+  home: () => cachedCall<{ data: PlexHDSearchItem[] }>("home", {}),
+  trending: () => cachedCall<{ response: PlexHDSearchItem[] }>("trending", {}),
+  rankingList: () => cachedCall<{ response: PlexHDSearchItem[] }>("ranking-list", {}),
   filter: (params: { type?: 1 | 2; genre?: string; country?: string; page?: number | string }) =>
-    callJson<{ items: PlexHDSearchItem[]; pager?: PlexHDPager }>("filter", {
+    cachedCall<{ items: PlexHDSearchItem[]; pager?: PlexHDPager }>("filter", {
       ...(params.type ? { type: params.type } : {}),
       ...(params.genre ? { genre: params.genre } : {}),
       ...(params.country ? { country: params.country } : {}),
@@ -198,7 +262,8 @@ export const plexhd = {
     }),
 
   details: (subjectId: string) =>
-    callJson<PlexHDDetails>("movie-details", { id: subjectId }),
+    cachedCall<PlexHDDetails>("movie-details", { id: subjectId }, 24 * 60 * 60 * 1000),
+
 
   clearVidSource(detailPath: string, sea = 0, eps = 0) {
     const key = `plexhd:vid:${detailPath}:${sea}:${eps}`;
@@ -208,35 +273,89 @@ export const plexhd = {
 
   async vidSource(detailPath: string, sea = 0, eps = 0, opts?: { forceRefresh?: boolean }): Promise<PlexHDVidSource> {
     const key = `plexhd:vid:${detailPath}:${sea}:${eps}`;
-    VID_CACHE.delete(key);
-    try { localStorage.removeItem(key); } catch { /* ignore */ }
+    if (opts?.forceRefresh) {
+      VID_CACHE.delete(key);
+      try { localStorage.removeItem(key); } catch { /* ignore */ }
+    } else {
+      // Signed playback URLs stay valid for a few minutes — reuse them instead
+      // of re-minting on every mount / episode revisit.
+      const mem = VID_CACHE.get(key);
+       if (mem && mem.expires > Date.now() && hasFreshPlaybackUrl(mem.value)) return mem.value;
+       if (mem && !hasFreshPlaybackUrl(mem.value)) VID_CACHE.delete(key);
+      const persisted = lsGet<PlexHDVidSource>(key);
+       if (hasFreshPlaybackUrl(persisted)) {
+        VID_CACHE.set(key, { value: persisted, expires: Date.now() + VID_CACHE_TTL_MS });
+        return persisted;
+      }
+    }
+
+    const remember = (value: PlexHDVidSource) => {
+       if (hasFreshPlaybackUrl(value)) {
+        VID_CACHE.set(key, { value, expires: Date.now() + VID_CACHE_TTL_MS });
+        lsSet(key, value, VID_CACHE_TTL_MS);
+      }
+      return value;
+    };
+
+
 
     // Signed-in users get temporary signed URLs minted by the authenticated
     // endpoint (API key injected server-side). Fall back to the proxy action.
+    // The call is time-boxed and retried once so a cold edge function can't
+    // leave the player spinning indefinitely.
     const { data: { session } } = await supabase.auth.getSession();
     if (session?.access_token) {
-      try {
-        const res = await fetch(`${SUPABASE_URL}/functions/v1/plexhd-stream-url`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-              import.meta.env.VITE_SUPABASE_ANON_KEY) as string,
-            Authorization: `Bearer ${session.access_token}`,
-          },
-          body: JSON.stringify({ detailPath, sea, eps }),
-        });
-        if (res.ok) return normalizeVidSource(await res.json());
-      } catch { /* fall through to proxy */ }
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12_000);
+        try {
+          const res = await fetch(`${SUPABASE_URL}/functions/v1/plexhd-stream-url`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+                import.meta.env.VITE_SUPABASE_ANON_KEY) as string,
+              Authorization: `Bearer ${session.access_token}`,
+            },
+            body: JSON.stringify({ detailPath, sea, eps }),
+            signal: controller.signal,
+          });
+          if (res.ok) {
+            const json = normalizeVidSource(await res.json());
+            if (json.stream?.length) return remember(json);
+            break; // empty payload — let the proxy try instead
+          }
+          if (res.status < 500 && res.status !== 429) break;
+        } catch { /* timeout / network — retry then fall through */ }
+        finally { clearTimeout(timer); }
+      }
     }
 
-    const res = normalizeVidSource(await callJson<PlexHDVidSource>("vid-source", {
-      detailPath,
-      sea,
-      eps,
-      ...(opts?.forceRefresh ? { _ts: Date.now() } : {}),
-    }));
-    return res;
+    let lastVidSourceError: unknown = null;
+    try {
+      const res = normalizeVidSource(await callJson<PlexHDVidSource>("vid-source", {
+        detailPath,
+        sea,
+        eps,
+        ...(opts?.forceRefresh ? { _ts: Date.now() } : {}),
+      }));
+      if (res.stream?.length) return remember(res);
+    } catch (err) {
+      // fall through to the direct source below
+      lastVidSourceError = err;
+    }
+
+    // Backend proxy could not deliver a source (paused / stale deployment /
+    // upstream hiccup). Ask the streaming server directly so playback still
+    // works end to end.
+    const direct = await directVidSource(detailPath, sea, eps).catch(() => null);
+    if (direct?.stream?.length) return remember(direct as PlexHDVidSource);
+
+    throw lastVidSourceError instanceof Error
+      ? lastVidSourceError
+      : new Error(SOURCE_UNAVAILABLE_MESSAGE);
+
+
   },
 
 
@@ -259,8 +378,15 @@ export const plexhd = {
     const runtimeMin = opts?.runtimeMinutes;
     const cacheKey = `plexhd:resolve:${mediaType || "any"}:${title}:${year || ""}:${originalTitle || ""}:${runtimeMin || ""}`;
     if (RESOLVE_CACHE.has(cacheKey)) return RESOLVE_CACHE.get(cacheKey)!;
-    const cached = lsGet<{ detailPath: string; subjectId: string }>(cacheKey);
-    if (cached) { RESOLVE_CACHE.set(cacheKey, cached); return cached; }
+    const cached = lsGet<{ detailPath: string; subjectId: string } | { miss: true }>(cacheKey);
+    if (cached) {
+      // Negative results are cached too, so a title with no upstream match
+      // doesn't replay a burst of searches on every page load.
+      const value = "miss" in cached ? null : cached;
+      RESOLVE_CACHE.set(cacheKey, value);
+      return value;
+    }
+
 
     const norm = (s: string) =>
       s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -272,25 +398,27 @@ export const plexhd = {
     const expectedType = mediaType === "movie" ? 1 : mediaType === "tv" ? 2 : null;
     const yearNum = year ? Number(year) : NaN;
 
+    // Keep the search budget small: at most two lookups per title. Extra
+    // keyword variants rarely change the winner but multiply egress.
     const tryKeywords = [
       title,
-      originalTitle,
-      year ? `${title} ${year}` : "",
-      title.split(":")[0],
-      title.split(" ").slice(0, 3).join(" "),
+      originalTitle || (title.includes(":") ? title.split(":")[0] : ""),
     ].filter(Boolean) as string[];
     const seen = new Set<string>();
+
 
     // Threshold: for movies with year we require strong evidence (title+year OR title+runtime).
     const minScore = mediaType === "movie" && year ? 18 : mediaType === "tv" ? 15 : 10;
 
     let globalBest: { it: PlexHDSearchItem; score: number } | null = null;
+    let sawSuccessfulSearch = false;
 
     for (const kw of tryKeywords) {
       if (!kw || seen.has(kw)) continue;
       seen.add(kw);
       try {
         const r = await plexhd.search(kw);
+        sawSuccessfulSearch = true;
         if (!r.items?.length) continue;
         const scored = r.items
           .filter((it) => (expectedType ? it.type === expectedType : it.type === 1 || it.type === 2))
@@ -348,7 +476,15 @@ export const plexhd = {
       return result;
     }
 
-    RESOLVE_CACHE.set(cacheKey, null);
+    // Only persist a miss when at least one search actually succeeded — a
+    // genuine "not on the source" answer. If every lookup failed (flaky
+    // network, busy source), don't cache anything so the next tap on Play
+    // re-attempts immediately instead of staying locked out for an hour.
+    if (sawSuccessfulSearch) {
+      RESOLVE_CACHE.set(cacheKey, null);
+      lsSet(cacheKey, { miss: true }, 60 * 60 * 1000);
+    }
     return null;
+
   },
 };

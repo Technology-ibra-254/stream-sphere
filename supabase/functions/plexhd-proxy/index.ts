@@ -6,7 +6,8 @@
 // is confirmed unreachable. The switch is silent to the client.
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { buildSignedProxyUrl, verifyUrl } from "../_shared/plexhd-sign.ts";
-import { markPrimaryUnhealthy, resolveBase, upstreamBases } from "../_shared/upstream.ts";
+import { markPrimaryUnhealthy, resolveBase, upstreamBases, upstreamJsonHeaders } from "../_shared/upstream.ts";
+import { hasFreshStream, isFreshSourceUrl } from "../_shared/source-url.ts";
 
 const API_KEY = Deno.env.get("PLEXHD_API_KEY") ?? "";
 const TOKEN = Deno.env.get("PLEXHD_TOKEN") ?? "";
@@ -65,10 +66,7 @@ Deno.serve(async (req) => {
         const targetUrl = new URL(buildUrl(b, JSON_ACTIONS[action], url.searchParams));
         if (action === "vid-source") targetUrl.searchParams.set("_", String(Date.now()));
         return await fetch(targetUrl.toString(), {
-          headers: {
-            "X-AUTH-KEY": API_KEY,
-            ...(action === "vid-source" ? { "Cache-Control": "no-cache", "Pragma": "no-cache" } : {}),
-          },
+          headers: upstreamJsonHeaders(API_KEY, action === "vid-source"),
         });
       };
 
@@ -80,7 +78,14 @@ Deno.serve(async (req) => {
           const text = await resp.text();
           if (resp.status >= 500) return null;
           // Some mirrors answer 200 with an error envelope.
-          if (/"error"\s*:\s*true/.test(text)) return null;
+           if (/"error"\s*:\s*true/.test(text)) return null;
+           if (action === "vid-source") {
+             try {
+               if (!hasFreshStream(JSON.parse(text))) return null;
+             } catch {
+               return null;
+             }
+           }
           return { resp, text };
         } catch {
           return null;
@@ -118,9 +123,12 @@ Deno.serve(async (req) => {
           const origin = url.origin.replace(/^http:/, "https:");
           const selfBase = `${origin}/functions/v1/plexhd-proxy`;
           if (Array.isArray(json.stream)) {
-            json.stream = await Promise.all(
-              json.stream.map(async (s: { url: string; quality: number }) => ({
+             json.stream = await Promise.all(
+               json.stream.filter((s: { url?: unknown }) =>
+                 typeof s?.url === "string" && isFreshSourceUrl(s.url)
+               ).map(async (s: { url: string; quality: number }) => ({
                 ...s,
+                directUrl: s.url,
                 url: await buildSignedProxyUrl(selfBase, "stream", s.url, STREAM_TTL),
                 downloadUrl: await buildSignedProxyUrl(
                   selfBase,
@@ -132,6 +140,7 @@ Deno.serve(async (req) => {
               })),
             );
           }
+
           if (Array.isArray(json.caption)) {
             json.caption = await Promise.all(
               json.caption.map(async (c: { url: string }) => ({
@@ -179,6 +188,16 @@ Deno.serve(async (req) => {
         );
       }
 
+      // The wrapper signature can be valid while the embedded host signature
+      // has already expired. Do not send that dead URL through the backend (it
+      // becomes a 503 and wastes egress); tell the client to mint a fresh URL.
+      if ((action === "stream" || action === "download") && !isFreshSourceUrl(streamUrl, 5)) {
+        return new Response(
+          JSON.stringify({ error: "source_url_expired", message: "Refresh the playback link and try again." }),
+          { status: 410, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+
       // Binary traffic goes through the resolved backend's dedicated proxy
       // routes (VPS first, Railway as the silent fallback). Fetching a mirror
       // URL directly from this function can hang before the first byte when the
@@ -207,17 +226,43 @@ Deno.serve(async (req) => {
         }
       }
 
-      const binFetch = (t: string) =>
+      const binFetch = (t: string, extraHeaders: Record<string, string> = {}) =>
         fetch(t, {
           headers: {
             ...forwardHeaders,
-            ...(action === "stream" ? { "User-Agent": "Mozilla/5.0", "Accept": "video/mp4,video/*;q=0.9,*/*;q=0.8" } : {}),
+            ...(action === "stream" || action === "download"
+              ? {
+                  "User-Agent":
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
+                  "Accept": "video/mp4,video/*;q=0.9,*/*;q=0.8",
+                }
+              : {}),
+            ...extraHeaders,
           },
         });
+
+      // Last-resort: hit the mirror directly with browser-like headers when the
+      // backend proxy route itself is failing (it commonly answers 502 when the
+      // mirror rate-limits it).
+      const directFetch = () =>
+        binFetch(streamUrl, {
+          "Referer": "https://www.aoneroom.com/",
+          "Origin": "https://www.aoneroom.com",
+        });
+
+      const isRateLimited = async (r: Response) => {
+        if (r.status === 429) return true;
+        if (r.status < 500) return false;
+        const ct = r.headers.get("content-type") ?? "";
+        if (!ct.includes("json") && !ct.includes("text")) return false;
+        const text = await r.clone().text().catch(() => "");
+        return /too many requests/i.test(text);
+      };
 
       // Retry a few times on transient 429/5xx from the mirror.
       let resp: Response | null = null;
       let usingPrimary = base === primary;
+      let triedFallback = base === fallback;
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
           resp = await binFetch(target);
@@ -228,38 +273,69 @@ Deno.serve(async (req) => {
             target = targetFor(fallback);
             continue;
           }
-          throw e;
+          resp = null;
+          if (attempt === 2) break;
+          await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+          continue;
         }
-        // The primary is answering with server errors — fail over silently.
-        if (usingPrimary && resp.status >= 500) {
+        // A busy/erroring primary must not be retried repeatedly from the same
+        // server IP. Move to the fallback, which has a separate egress path.
+        if (usingPrimary && (resp.status === 429 || resp.status >= 500)) {
           markPrimaryUnhealthy();
           usingPrimary = false;
+          triedFallback = true;
+          target = targetFor(fallback);
+          continue;
+        }
+        // resolveBase may already have selected the fallback. If that endpoint
+        // is throttled and a distinct primary exists, give the primary one try.
+        if (resp.status === 429 && !triedFallback && fallback) {
+          usingPrimary = false;
+          triedFallback = true;
           target = targetFor(fallback);
           continue;
         }
         if (resp.status !== 429 && resp.status < 500) break;
-        // Peek body to detect "Too Many Requests" wrapped as 500.
-        if (resp.status >= 500) {
-          const ct = resp.headers.get("content-type") ?? "";
-          if (ct.includes("application/json")) {
-            const text = await resp.clone().text();
-            if (!/too many requests/i.test(text)) break;
-          } else {
-            break;
-          }
-        }
         await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
       }
-      if (!resp) throw new Error("No upstream response");
 
+      // Backend proxy still failing or throttled — try the mirror directly
+      // before giving up. Previously 429 skipped this fallback entirely.
+      if (!resp || resp.status === 429 || resp.status >= 500) {
+        const direct = await directFetch().catch(() => null);
+        if (direct && direct.status !== 429 && direct.status < 500) resp = direct;
+      }
+
+      if (!resp) {
+        return new Response(
+          JSON.stringify({
+            error: "source_unavailable",
+            message: "Something went wrong loading this video. Please try again in a moment.",
+          }),
+          { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
 
       // Normalize upstream rate-limit to a real 429 so the client can react.
-      if (resp.status === 429 || (resp.status >= 500 && /too many requests/i.test(await resp.clone().text().catch(() => "")))) {
+      if (await isRateLimited(resp)) {
         return new Response(
           JSON.stringify({ error: "rate_limited", message: "Source is busy. Please try again in a moment." }),
           { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "30" } },
         );
       }
+
+      // Never leak raw upstream 5xx (502/500) to the player — it can't recover
+      // from those. Present a clean, retryable error instead.
+      if (resp.status >= 500) {
+        return new Response(
+          JSON.stringify({
+            error: "source_unavailable",
+            message: "Something went wrong loading this video. Please try again in a moment.",
+          }),
+          { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+
 
       const respHeaders = new Headers(resp.headers);
       respHeaders.delete("content-encoding");

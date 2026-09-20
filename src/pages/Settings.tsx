@@ -3,8 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ChevronLeft, Info, Mail,
-  MessageCircle, Globe, ChevronRight, Eye, Download, Loader2,
+  HelpCircle, Globe, ChevronRight, Eye, Download, Loader2, Languages, Check,
 } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { NotificationIcon } from "@/components/icons/NotificationIcon";
 import { PrivacyShieldIcon } from "@/components/icons/PrivacyShieldIcon";
 import { TermsClipboardIcon } from "@/components/icons/TermsClipboardIcon";
@@ -24,30 +25,34 @@ import { toast } from "sonner";
 const SETTINGS_SECTIONS = [
   {
     title: "General",
+    titleKey: "settings.section.general" as const,
     items: [
-      { icon: NotificationIcon, label: "Notifications", description: "Manage push notifications", action: "toggle" as const },
-      { icon: Eye, label: "Autoplay", description: "Auto-play next episode", action: "toggle" as const },
+      { icon: NotificationIcon, key: "Notifications", labelKey: "settings.notifications" as const, descKey: "settings.notifications.desc" as const, action: "toggle" as const },
+      { icon: Eye, key: "Autoplay", labelKey: "settings.autoplay" as const, descKey: "settings.autoplay.desc" as const, action: "toggle" as const },
     ],
   },
   {
     title: "Legal",
+    titleKey: "settings.section.legal" as const,
     items: [
-      { icon: PrivacyShieldIcon, label: "Privacy Policy", description: "How we handle your data", to: "/privacy" },
-      { icon: TermsClipboardIcon, label: "Terms of Service", description: "Usage terms and conditions", to: "/terms" },
+      { icon: PrivacyShieldIcon, key: "Privacy", labelKey: "settings.privacy" as const, descKey: "settings.privacy.desc" as const, to: "/privacy" },
+      { icon: TermsClipboardIcon, key: "Terms", labelKey: "settings.terms" as const, descKey: "settings.terms.desc" as const, to: "/terms" },
     ],
   },
   {
     title: "Support",
+    titleKey: "settings.section.support" as const,
     items: [
-      { icon: Mail, label: "Email Support", description: "ibkdigitaltech@gmail.com", href: "mailto:ibkdigitaltech@gmail.com" },
-      { icon: MessageCircle, label: "WhatsApp Support", description: "+254757033657", href: "https://wa.me/254757033657" },
-      { icon: Globe, label: "Website", description: "www.ibkdigitaltech.com", href: "https://www.ibkdigitaltech.com" },
+      { icon: HelpCircle, key: "HelpCenter", labelKey: "settings.helpCenter" as const, descKey: "settings.helpCenter.desc" as const, to: "/help" },
+      { icon: Mail, key: "Email", labelKey: "settings.email" as const, description: "iblix.app@gmail.com", href: "mailto:iblix.app@gmail.com" },
+      { icon: Globe, key: "Website", labelKey: "settings.website" as const, description: "www.ibkdigitaltech.com", href: "https://www.ibkdigitaltech.com" },
     ],
   },
   {
     title: "About",
+    titleKey: "settings.section.about" as const,
     items: [
-      { icon: Info, label: "Developer Credits", description: "About the developer", to: "/about" },
+      { icon: Info, key: "Credits", labelKey: "settings.credits" as const, descKey: "settings.credits.desc" as const, to: "/about" },
     ],
   },
 ];
@@ -55,6 +60,8 @@ const SETTINGS_SECTIONS = [
 const Settings = () => {
   const navigate = useNavigate();
   const isInstalledApp = useInstalledApp();
+  const { language, setLanguage, languages, t } = useLanguage();
+  const [languageOpen, setLanguageOpen] = useState(false);
 
 
   const [toggles, setToggles] = useState<Record<string, boolean>>({
@@ -75,11 +82,11 @@ const Settings = () => {
       if (status.hasUpdate && status.manifest) {
         setUpdateManifest(status.manifest);
       } else {
-        toast.success("You're on the latest version");
+        toast.success(t("settings.upToDate"));
       }
     } catch (err) {
       console.error(err);
-      toast.error("Couldn't check for updates. Check your connection.");
+      toast.error(t("settings.updateFailed"));
     } finally {
       setCheckingUpdate(false);
     }
@@ -97,17 +104,60 @@ const Settings = () => {
           <button
             onClick={() => navigate(-1)}
             className="text-white/90 hover:text-white -ml-1 p-1"
-            aria-label="Back"
+            aria-label={t("settings.back")}
           >
             <ChevronLeft className="h-6 w-6" strokeWidth={2.4} />
           </button>
-          <h1 className="text-[17px] font-extrabold tracking-tight">Settings</h1>
+          <h1 className="text-[17px] font-extrabold tracking-tight">{t("settings.title")}</h1>
         </div>
       </header>
 
       <div className="max-w-2xl mx-auto px-4 pt-5 pb-28">
         <div className="space-y-6">
 
+
+          {/* App language */}
+          <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
+            <p className="px-3 mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/40">
+              {t("settings.language")}
+            </p>
+            <div className="bg-white/[0.04] rounded-2xl border border-white/5 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setLanguageOpen((o) => !o)}
+                className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-white/[0.04] active:bg-white/10 transition-colors text-left"
+              >
+                <span className="flex items-center justify-center w-9 h-9 rounded-lg bg-white/5 text-white/80 flex-shrink-0">
+                  <Languages className="h-[18px] w-[18px]" strokeWidth={2} />
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[15px] font-semibold tracking-tight text-white">{t("settings.appLanguage")}</p>
+                  <p className="text-[12.5px] text-white/50 truncate">{language.native} · {language.label}</p>
+                </div>
+                <ChevronRight
+                  className={`h-4 w-4 text-white/30 flex-shrink-0 transition-transform ${languageOpen ? "rotate-90" : ""}`}
+                />
+              </button>
+              {languageOpen && (
+                <div className="border-t border-white/5">
+                  {languages.map((l) => (
+                    <button
+                      key={l.code}
+                      type="button"
+                      onClick={() => { setLanguage(l.code); setLanguageOpen(false); }}
+                      className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/[0.05] active:bg-white/10 transition-colors text-left"
+                    >
+                      <span className="flex-1 min-w-0">
+                        <span className="block text-[14px] font-semibold text-white">{l.native}</span>
+                        <span className="block text-[12px] text-white/45">{l.label}</span>
+                      </span>
+                      {l.code === language.code && <Check className="h-4 w-4 text-primary flex-shrink-0" />}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </motion.section>
 
           {visibleSections.map((section, si) => (
             <motion.section
@@ -117,7 +167,7 @@ const Settings = () => {
               transition={{ delay: si * 0.05 }}
             >
               <p className="px-3 mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/40">
-                {section.title}
+                {t(section.titleKey)}
               </p>
               <div className="bg-white/[0.04] rounded-2xl border border-white/5 overflow-hidden">
                 {section.items.map((item: any, idx: number) => {
@@ -133,8 +183,8 @@ const Settings = () => {
                         <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
                       </span>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[15px] font-semibold tracking-tight text-white">{item.label}</p>
-                        <p className="text-[12.5px] text-white/50 truncate">{item.description}</p>
+                        <p className="text-[15px] font-semibold tracking-tight text-white">{t(item.labelKey)}</p>
+                        <p className="text-[12.5px] text-white/50 truncate">{item.descKey ? t(item.descKey) : item.description}</p>
                       </div>
                       {isToggle ? (
                         <button
@@ -142,16 +192,16 @@ const Settings = () => {
                           onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
-                            setToggles((prev) => ({ ...prev, [item.label]: !prev[item.label] }));
+                            setToggles((prev) => ({ ...prev, [item.key]: !prev[item.key] }));
                           }}
                           className={`relative w-[46px] h-[26px] rounded-full transition-colors duration-200 flex-shrink-0 ${
-                            toggles[item.label] ? "bg-primary" : "bg-white/15"
+                            toggles[item.key] ? "bg-primary" : "bg-white/15"
                           }`}
-                          aria-pressed={!!toggles[item.label]}
+                          aria-pressed={!!toggles[item.key]}
                         >
                           <span
                             className={`absolute top-1/2 -translate-y-1/2 left-[3px] w-[20px] h-[20px] rounded-full bg-white shadow-md transition-transform duration-200 ease-in-out ${
-                              toggles[item.label] ? "translate-x-[20px]" : "translate-x-0"
+                              toggles[item.key] ? "translate-x-[20px]" : "translate-x-0"
                             }`}
                           />
                         </button>
@@ -161,15 +211,15 @@ const Settings = () => {
                     </div>
                   );
 
-                  if (item.to) return <Link key={item.label} to={item.to}>{content}</Link>;
+                  if (item.to) return <Link key={item.key} to={item.to}>{content}</Link>;
                   if (item.href) {
                     return (
-                      <div key={item.label} onClick={() => openUrl(item.href!)}>
+                      <div key={item.key} onClick={() => openUrl(item.href!)}>
                         {content}
                       </div>
                     );
                   }
-                  return <div key={item.label}>{content}</div>;
+                  return <div key={item.key}>{content}</div>;
                 })}
               </div>
             </motion.section>
@@ -183,7 +233,7 @@ const Settings = () => {
               transition={{ delay: 0.05 * visibleSections.length }}
             >
               <p className="px-3 mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/40">
-                App
+                {t("settings.section.app")}
               </p>
               <div className="bg-white/[0.04] rounded-2xl border border-white/5 overflow-hidden">
                 <button
@@ -201,10 +251,10 @@ const Settings = () => {
                   </span>
                   <div className="flex-1 min-w-0">
                     <p className="text-[15px] font-semibold tracking-tight text-white">
-                      Check for updates
+                      {t("settings.checkUpdates")}
                     </p>
                     <p className="text-[12.5px] text-white/50 truncate">
-                      {checkingUpdate ? "Checking…" : "Install the latest iBlix build"}
+                      {checkingUpdate ? t("settings.checking") : t("settings.latestBuild")}
                     </p>
                   </div>
                   <ChevronRight className="h-4 w-4 text-white/30 flex-shrink-0" />
@@ -215,7 +265,7 @@ const Settings = () => {
         </div>
 
         <div className="mt-10 text-center">
-          <p className="text-[10px] tracking-[0.3em] uppercase text-white/40 font-bold">iBlix · Stream Freely</p>
+          <p className="text-[10px] tracking-[0.3em] uppercase text-white/40 font-bold">{t("settings.tagline")}</p>
           <p className="text-[11px] text-white/30 mt-2">v1.0.0 · Built by K.Ibrahim</p>
         </div>
       </div>

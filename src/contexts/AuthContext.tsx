@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { authClient } from "@/integrations/supabase/auth-client";
-import { lovable } from "@/integrations/lovable";
+import { oauthClient, isAuthProxyHost } from "@/integrations/supabase/auth-client";
+import { runAuthPreflight, PROXY_AUTH_ORIGIN } from "@/lib/auth-preflight";
 import { Capacitor } from "@capacitor/core";
 import { App } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
@@ -12,6 +12,7 @@ interface AuthContextType {
   session: Session | null;
   loading: boolean;
   signInWithGoogle: () => Promise<void>;
+  signInWithApple: () => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<{ error: Error | null }>;
   signUpWithEmail: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
@@ -54,11 +55,37 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => subscription.unsubscribe();
   }, []);
 
+  /**
+   * Validate the iblix.app proxy + callback wiring before handing off to
+   * Google. Returns the client to issue the authorize request with, or throws
+   * a user-friendly error when nothing is usable.
+   */
+  const resolveGoogleClient = async () => {
+    const authOrigin = isAuthProxyHost() ? window.location.origin : PROXY_AUTH_ORIGIN;
+    const preflight = await runAuthPreflight(authOrigin);
+    if (preflight.ok) return oauthClient();
+
+    // Proxy or callback misconfigured — fall back to the backend auth server
+    // only if it is itself healthy, so the user still gets a working sign-in.
+    if (!preflight.proxyOk || !preflight.callbackOk) {
+      const direct = await runAuthPreflight(
+        import.meta.env.VITE_SUPABASE_URL as string,
+        window.location.origin,
+      );
+      if (direct.proxyOk && direct.googleEnabled) return supabase;
+    }
+
+    throw new Error(preflight.reason ?? "Something went wrong. Please try again.");
+  };
+
   const signInWithGoogle = async () => {
     // The Lovable OAuth broker (/~oauth/*) is only served on Lovable-hosted
     // origins. On any other host (custom deploy, Capacitor WebView) those paths
     // 404, so we go straight to Supabase's Google redirect flow instead.
     if (Capacitor.isNativePlatform()) {
+      // Validate proxy + callback wiring before attaching listeners / opening
+      // the browser, so misconfiguration surfaces as a clean message.
+      const nativeClient = await resolveGoogleClient();
       const callbackUrl = "com.iblix.app://auth/callback";
       const webCallbackUrl = "https://www.iblix.app/auth/callback?native=1";
       let listenerRemoved = false;
@@ -93,7 +120,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
       });
 
-      const { data, error } = await supabase.auth.signInWithOAuth({
+      // Issue the Google OAuth authorize request through the iblix.app proxy so
+      // Google shows "iblix.app" on the consent screen instead of the Supabase
+      // project URL. The flow still ends back at the native app via AuthCallback.
+      const client = nativeClient;
+      const { data, error } = await client.auth.signInWithOAuth({
         provider: "google",
         options: {
           redirectTo: webCallbackUrl,
@@ -110,29 +141,80 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       return;
     }
 
-    const host = window.location.hostname;
-    const isLovableHost = host.endsWith(".lovable.app") || host === "localhost" || host === "127.0.0.1";
+    // Web: runtime check — issue the authorize request through the iblix.app
+    // /auth/v1 proxy (same-origin on iblix.app, otherwise www.iblix.app) so the
+    // consent screen shows our domain. Fall back to the backend only if the
+    // proxy is unreachable (e.g. local dev).
+    const webClient = await resolveGoogleClient();
+    const { error } = await webClient.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: window.location.origin,
+        queryParams: { prompt: "select_account" },
+      },
+    });
+    if (error) throw error;
+  };
 
-    if (!isLovableHost) {
-      // On iblix.app this issues the flow through our own /auth/v1 proxy, so
-      // Google's consent screen shows "iblix.app" instead of the backend host.
-      const { error } = await authClient().auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: window.location.origin,
-          queryParams: { prompt: "select_account" },
-        },
+  /**
+   * Apple sign-in — mirrors the Google flow: proxy-preflighted authorize
+   * request so the consent screen shows iblix.app, native deep-link back via
+   * AuthCallback on Capacitor.
+   */
+  const signInWithApple = async () => {
+    if (Capacitor.isNativePlatform()) {
+      const client = await resolveGoogleClient();
+      const callbackUrl = "com.iblix.app://auth/callback";
+      const webCallbackUrl = "https://www.iblix.app/auth/callback?native=1";
+      let listenerRemoved = false;
+      let listener: Awaited<ReturnType<typeof App.addListener>> | undefined;
+      listener = await App.addListener("appUrlOpen", async ({ url }) => {
+        if (!url.startsWith(callbackUrl)) return;
+        await Browser.close().catch(() => undefined);
+        if (!listenerRemoved) {
+          listenerRemoved = true;
+          void listener?.remove();
+        }
+        const parsed = new URL(url);
+        const code = parsed.searchParams.get("code");
+        try {
+          if (code) {
+            const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+            if (exchangeError) throw exchangeError;
+            return;
+          }
+          const hash = new URLSearchParams(parsed.hash.replace(/^#/, ""));
+          const accessToken = hash.get("access_token");
+          const refreshToken = hash.get("refresh_token");
+          if (!accessToken || !refreshToken) throw new Error("Unable to complete sign-in");
+          const { error: sessionError } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          if (sessionError) throw sessionError;
+        } catch (callbackError) {
+          console.error("[Auth] Unable to complete Apple sign-in", callbackError);
+        }
       });
-      if (error) throw error;
+
+      const { data, error } = await client.auth.signInWithOAuth({
+        provider: "apple",
+        options: { redirectTo: webCallbackUrl, skipBrowserRedirect: true },
+      });
+      if (error || !data.url) {
+        void listener.remove();
+        throw error ?? new Error("Unable to start sign-in");
+      }
+      await Browser.open({ url: data.url });
       return;
     }
 
-
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
-      extraParams: { prompt: "select_account" },
+    const webClient = await resolveGoogleClient();
+    const { error } = await webClient.auth.signInWithOAuth({
+      provider: "apple",
+      options: { redirectTo: window.location.origin },
     });
-    if (result?.error) throw result.error;
+    if (error) throw error;
   };
 
   const signInWithEmail = async (email: string, password: string) => {
@@ -154,7 +236,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, signInWithGoogle, signInWithEmail, signUpWithEmail, signOut }}>
+    <AuthContext.Provider value={{ user, session, loading, signInWithGoogle, signInWithApple, signInWithEmail, signUpWithEmail, signOut }}>
       {children}
     </AuthContext.Provider>
   );

@@ -7,7 +7,11 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
-import { userErrorMessage } from "@/lib/user-error";
+import { authErrorMessage, userErrorMessage } from "@/lib/user-error";
+import { useInstalledApp, detectInstalledApp } from "@/hooks/use-installed-app";
+import { OnboardingScreen, shouldShowOnboarding } from "@/components/OnboardingScreen";
+import authBackdrop from "@/assets/me-backdrop.jpg";
+
 
 const GoogleIcon = () => (
   <svg viewBox="0 0 48 48" className="h-5 w-5">
@@ -21,8 +25,15 @@ const GoogleIcon = () => (
 type AuthView = "signin" | "signup" | "forgot-request" | "forgot-verify";
 
 const Profile = () => {
-  const { user, loading, signInWithEmail, signUpWithEmail, signInWithGoogle } = useAuth();
+  const { user, loading, signInWithEmail, signUpWithEmail, signInWithGoogle, signInWithApple } = useAuth();
   const navigate = useNavigate();
+
+  // Website mode shows the onboarding slides here — right before sign-up —
+  // instead of on the home page (installed apps keep it at launch).
+  const isInstalledApp = useInstalledApp();
+  const [showOnboarding, setShowOnboarding] = useState(
+    () => !detectInstalledApp() && shouldShowOnboarding(),
+  );
 
   useEffect(() => {
     if (user) {
@@ -78,7 +89,7 @@ const Profile = () => {
     }
     const fn = isSignUp ? signUpWithEmail : signInWithEmail;
     const { error } = await fn(email, password);
-    if (error) setError(error.message);
+    if (error) setError(authErrorMessage(error));
     setAuthLoading(false);
   };
 
@@ -90,7 +101,7 @@ const Profile = () => {
     // contains a link; users only need to copy the numeric code shown.
     const { error } = await supabase.auth.resetPasswordForEmail(email);
     setAuthLoading(false);
-    if (error) { setError(error.message); return; }
+    if (error) { setError(authErrorMessage(error)); return; }
     setInfo("We sent a 6-digit code to your email. Paste it below to continue.");
     setView("forgot-verify");
   };
@@ -121,67 +132,94 @@ const Profile = () => {
     );
   }
 
+  if (!user && !isInstalledApp && showOnboarding) {
+    return <OnboardingScreen onComplete={() => setShowOnboarding(false)} />;
+  }
+
   if (!user) {
-    const handleGoogle = async () => {
-      setError("");
-      setAuthLoading(true);
+    // Google / Apple sign-in run through our own auth project, proxied via
+    // iblix.app so the consent screen shows our domain.
+    const handleOAuth = async (provider: "google" | "apple") => {
+      setError(""); setInfo(""); setAuthLoading(true);
       try {
-        await signInWithGoogle();
-      } catch (e) {
-        sonner.error(userErrorMessage(e));
+        if (provider === "google") await signInWithGoogle();
+        else await signInWithApple();
+      } catch (err) {
+        setError(userErrorMessage(err));
       } finally {
         setAuthLoading(false);
       }
     };
 
+
+
+
     return (
       <div className="relative page-surface min-h-screen bg-black text-foreground overflow-hidden">
-        {/* Red radial gradient rising from the bottom-left corner, fading to black */}
+        {/* Cinematic backdrop, Netflix sign-in style */}
         <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(90% 70% at 8% 108%, hsl(357 74% 50% / 0.85) 0%, hsl(357 74% 42% / 0.55) 22%, hsl(357 74% 26% / 0.28) 48%, transparent 72%)",
-          }}
+          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-45"
+          style={{ backgroundImage: `url(${authBackdrop})` }}
         />
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(70% 50% at 100% 108%, hsl(357 74% 46% / 0.30) 0%, transparent 65%)",
-          }}
-        />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(0,0,0,0.6)_100%)]" />
-        <div className="relative pt-6 pb-24 px-5 max-w-md mx-auto">
-          <button onClick={() => navigate(-1)} className="text-white/70 text-sm mb-6">✕</button>
+        <div className="pointer-events-none absolute inset-0 bg-black/60" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.95),rgba(0,0,0,0.5)_45%,rgba(0,0,0,0.9))]" />
+
+        {/* Top bar */}
+        <div className="relative z-10 flex items-center justify-between px-5 sm:px-12 pt-5">
+          <button onClick={() => navigate("/")} className="logo-red text-3xl sm:text-4xl font-black tracking-tight leading-none">
+            iBlix
+          </button>
+          <button
+            onClick={() => { setView(isSignUp ? "signin" : "signup"); setError(""); setPassword(""); setConfirmPassword(""); }}
+            className="rounded-[3px] bg-primary px-4 py-1.5 text-sm font-semibold text-white hover:bg-primary/90"
+          >
+            {isSignUp ? "Sign In" : "Sign Up"}
+          </button>
+        </div>
+
+        <div className="relative z-10 px-4 pt-8 pb-16 flex justify-center">
+          <div className="w-full max-w-[420px] rounded-[4px] bg-black/75 px-6 py-10 sm:px-14 sm:py-12 backdrop-blur-[2px]">
 
           <AnimatePresence mode="wait">
             {(view === "signin" || view === "signup") && (
               <motion.div key="auth" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                <div className="flex flex-col items-center mb-8">
-                  <span className="logo-red text-4xl font-black tracking-tight leading-none">iBlix</span>
-                  <span className="text-white/60 text-[10px] font-bold tracking-wide leading-none mt-1">movie streams</span>
-                </div>
-                <h1 className="text-3xl font-extrabold text-white text-center">
-                  {isSignUp ? "Create Account" : "Welcome Back"}
+                <h1 className="text-[32px] font-bold text-white mb-6">
+                  {isSignUp ? "Sign Up" : "Sign In"}
                 </h1>
-                <p className="text-xs text-white/60 text-center mt-2 mb-6">
-                  By clicking an option, you agree to our <span className="text-white">Terms of Service</span> and <span className="text-white">Privacy Policy</span>
-                </p>
 
                 <div className="space-y-3">
-                  <Button
-                    onClick={handleGoogle}
-                    disabled={authLoading}
-                    className="w-full h-12 bg-white text-neutral-900 font-bold gap-3 hover:bg-white/90 disabled:opacity-60"
-                  >
-                    <GoogleIcon /> CONTINUE WITH GOOGLE
-                  </Button>
-                  <Button disabled aria-disabled className="w-full h-12 bg-white text-black font-bold gap-3 opacity-40 cursor-not-allowed">
-                    <Apple className="h-5 w-5 fill-current" /> CONTINUE WITH APPLE
-                  </Button>
 
-                  <div className="pt-2 pb-1 text-center text-xs text-white/50 uppercase tracking-widest">or</div>
+                  {/* Social sign-in */}
+                  <div className="space-y-2.5">
+                    <button
+                      type="button"
+                      onClick={() => handleOAuth("google")}
+                      disabled={authLoading}
+                      className="flex w-full h-12 items-center justify-center gap-3 rounded-lg bg-white text-sm font-semibold text-black hover:bg-white/90 disabled:opacity-60"
+                    >
+                      <GoogleIcon />
+                      Continue with Google
+                    </button>
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      title="Coming soon"
+                      className="relative flex w-full h-12 items-center justify-center gap-3 rounded-lg bg-neutral-900 border border-neutral-700 text-sm font-semibold text-white opacity-40 cursor-not-allowed select-none"
+                    >
+                      <Apple className="h-5 w-5 fill-current" />
+                      Continue with Apple
+                      <span className="absolute right-3 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white/70">
+                        Coming soon
+                      </span>
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-3 py-1">
+                    <div className="h-px flex-1 bg-white/15" />
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-white/40">or</span>
+                    <div className="h-px flex-1 bg-white/15" />
+                  </div>
 
                   <form onSubmit={handleEmailAuth} className="space-y-3">
                     <input type="email" placeholder="Email" required value={email} onChange={(e) => setEmail(e.target.value)}
@@ -362,6 +400,7 @@ const Profile = () => {
               </motion.div>
             )}
           </AnimatePresence>
+          </div>
         </div>
       </div>
     );

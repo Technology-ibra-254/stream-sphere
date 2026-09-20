@@ -89,7 +89,7 @@ const CatalogSearch = () => {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {results.isLoading
             ? Array.from({ length: 12 }).map((_, index) => <Skeleton key={index} className="aspect-[2/3] rounded-[3px]" />)
-            : items.map((item) => <PlexCard key={item.detailPath} item={item} />)}
+            : items.map((item) => <PlexCard key={item.detailPath} item={item} showMeta />)}
         </div>
         <div ref={sentinelRef} className="h-4" />
         {results.isFetchingNextPage && <div className="flex justify-center py-8"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>}

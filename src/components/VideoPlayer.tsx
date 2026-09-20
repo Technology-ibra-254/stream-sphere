@@ -4,7 +4,7 @@ import { nativePipSupported, enterNativePip, exitNativePip, watchNativePip } fro
 import { getOfflineMovie, resolveOfflineSrc } from "@/services/offline";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
-import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, ListVideo, Loader2 } from "lucide-react";
+import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, Loader2, Ratio } from "lucide-react";
 
 const SPEEDS = [0.5, 1, 1.25, 1.5, 2];
 const INTRO_SKIP_SECONDS = 85;
@@ -14,10 +14,10 @@ const PILL = "flex flex-shrink-0 items-center gap-1.5 px-1.5 py-1.5 text-white/9
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
+import { isFreshDirectUrl, plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
 import { getSavedProgress, saveProgressToStore } from "@/hooks/use-watchlist";
 import { fetchRemoteProgress } from "@/services/progress-sync";
-import { GENERIC_ERROR_MESSAGE, userErrorMessage } from "@/lib/user-error";
+import { GENERIC_ERROR_MESSAGE, SOURCE_UNAVAILABLE_MESSAGE, userErrorMessage } from "@/lib/user-error";
 
 
 interface NextEpisodeInfo {
@@ -52,12 +52,14 @@ interface VideoPlayerProps {
   playToken?: number;
   /** Reports live playback state so the page can show Play / Resume and progress. */
   onPlaybackState?: (s: { playing: boolean; currentTime: number; duration: number }) => void;
-  /** Available season numbers for the current show (TV only). Enables the in-player season picker. */
-  seasons?: number[];
-
-  /** Called when the user picks a season from the in-player picker. */
-  onSelectSeason?: (season: number) => void;
 }
+
+/** Aspect-ratio / zoom modes cycled from the control bar. */
+const FIT_MODES = [
+  { label: "Fit", cls: "object-contain" },
+  { label: "Fill", cls: "object-cover" },
+  { label: "Stretch", cls: "object-fill" },
+] as const;
 
 
 /**
@@ -74,7 +76,6 @@ const VideoPlayer = ({
   selectedCaptionUrl,
   nextEpisode, onPlayNext,
   trailerUrl, playToken = 0, onPlaybackState,
-  seasons, onSelectSeason,
 
 }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -88,6 +89,11 @@ const VideoPlayer = ({
   const loadTokenRef = useRef(0);
   const activeOnlineSourceRef = useRef<{ detailPath: string; season: number; episode: number } | null>(null);
   const streamRefreshAttemptsRef = useRef(0);
+  // Backoff state for "source busy" (429/503) retries on the same stream.
+  const busyRetriesRef = useRef(0);
+  const srcIdxRef = useRef(0);
+  const retryTimerRef = useRef<number | null>(null);
+  const cancelledRef = useRef(false);
   // Track the currently-active offline blob URL so we can revoke it even if
   // the offline useEffect cleanup misses it (e.g. offline→online switch).
   const activeBlobUrlRef = useRef<string | null>(null);
@@ -113,7 +119,8 @@ const VideoPlayer = ({
 
 
   const [locked, setLocked] = useState(false);
-  const [menuOpen, setMenuOpen] = useState<null | "quality" | "subtitle" | "season">(null);
+  const [fitIdx, setFitIdx] = useState(0);
+  const [menuOpen, setMenuOpen] = useState<null | "quality" | "subtitle">(null);
   const [autoRotated, setAutoRotated] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   const hideTimerRef = useRef<number | null>(null);
@@ -148,6 +155,7 @@ const VideoPlayer = ({
   // been buffering underneath the whole time.
   const trailerVideoRef = useRef<HTMLVideoElement>(null);
   const [trailerDone, setTrailerDone] = useState(false);
+  const [trailerStarted, setTrailerStarted] = useState(false);
   useEffect(() => { setTrailerDone(false); }, [plexDetailPath, tmdbId, season, episode, trailerUrl]);
   const trailerActive = !!trailerUrl && !trailerDone;
   useEffect(() => {
@@ -379,7 +387,7 @@ const VideoPlayer = ({
         if (isStale()) return;
         if (!resolved) {
           setStatus("error");
-          setErrorMsg(GENERIC_ERROR_MESSAGE);
+          setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
           return;
         }
         dp = resolved.detailPath;
@@ -391,7 +399,7 @@ const VideoPlayer = ({
       if (isStale()) return;
       if (!src.stream?.length) {
         setStatus("error");
-        setErrorMsg(GENERIC_ERROR_MESSAGE);
+        setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
         return;
       }
       // Sort highest quality first so users on fast connections get the best
@@ -411,6 +419,53 @@ const VideoPlayer = ({
   }, [title, year, type, season, episode, originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved]);
 
   useEffect(() => { void loadSources(); }, [loadSources]);
+
+  // ---- Stability watchdogs --------------------------------------------------
+  // Signed stream URLs occasionally resolve but never start (expired mirror,
+  // cold edge function). Instead of spinning forever, re-sign and retry, then
+  // fall back to the next quality before finally surfacing an error.
+  const loadWatchdogAttemptsRef = useRef(0);
+  useEffect(() => {
+    loadWatchdogAttemptsRef.current = 0;
+  }, [plexDetailPath, tmdbId, season, episode]);
+
+  useEffect(() => {
+    if (status !== "loading" || isOfflineMovie) return;
+    const t = window.setTimeout(() => {
+      if (loadWatchdogAttemptsRef.current >= 2) {
+        setStatus("error");
+        setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
+        return;
+      }
+      loadWatchdogAttemptsRef.current += 1;
+      const active = activeOnlineSourceRef.current;
+      if (active) plexhd.clearVidSource(active.detailPath, active.season, active.episode);
+      void loadSources({ forceRefresh: true });
+    }, 20000);
+    return () => window.clearTimeout(t);
+  }, [status, isOfflineMovie, loadSources, streams]);
+
+  // Long mid-playback stalls: try the next quality (different mirror), then re-sign.
+  useEffect(() => {
+    if (!buffering || isOfflineMovie) return;
+    const t = window.setTimeout(() => {
+      const v = videoRef.current;
+      if (!v || !v.paused) {
+        if (qualityIdx < streams.length - 1) {
+          setQualityIdx((i) => i + 1);
+          return;
+        }
+        const active = activeOnlineSourceRef.current;
+        if (active && loadWatchdogAttemptsRef.current < 2) {
+          loadWatchdogAttemptsRef.current += 1;
+          plexhd.clearVidSource(active.detailPath, active.season, active.episode);
+          void loadSources({ forceRefresh: true });
+        }
+      }
+    }, 25000);
+    return () => window.clearTimeout(t);
+  }, [buffering, isOfflineMovie, qualityIdx, streams.length, loadSources]);
+
 
   // Release any active blob URL on unmount.
   useEffect(() => {
@@ -519,6 +574,31 @@ const VideoPlayer = ({
     const current = streams[qualityIdx];
     if (!current) return;
 
+    // A page may stay open until the host's short-lived `t` signature expires.
+    // Refresh before assigning a stale URL to the media element; otherwise it
+    // fails direct playback and then reaches the proxy as a confusing 503.
+    if (current.directUrl && !isFreshDirectUrl(current.directUrl, 30)) {
+      const active = activeOnlineSourceRef.current;
+      if (active && streamRefreshAttemptsRef.current < 2) {
+        streamRefreshAttemptsRef.current += 1;
+        plexhd.clearVidSource(active.detailPath, active.season, active.episode);
+        void loadSources({ forceRefresh: true });
+      } else {
+        setStatus("error");
+        setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
+      }
+      return;
+    }
+
+    cancelledRef.current = false;
+    busyRetriesRef.current = 0;
+    srcIdxRef.current = 0;
+    if (retryTimerRef.current) { window.clearTimeout(retryTimerRef.current); retryTimerRef.current = null; }
+
+    // Prefer the raw upstream URL (viewer's own IP dodges the per-IP throttle
+    // that hits our shared proxy), and fall back to the signed proxy URL.
+    const candidates = [current.directUrl, current.url].filter(Boolean) as string[];
+
     // Clean up any previous hls instance.
     if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
 
@@ -538,24 +618,119 @@ const VideoPlayer = ({
       }
     };
 
-    const handleError = () => {
-      // First: try the next available quality (usually a different mirror URL).
-      if (qualityIdx < streams.length - 1) {
-        setQualityIdx((i) => i + 1);
-        return;
+    // Distinguishes "source busy / temporarily unavailable" (retry the SAME
+    // stream after a short backoff) from a genuinely broken URL (step quality).
+    // Probing the direct upstream cross-origin is blocked by CORS, so only the
+    // proxy URL yields a readable status code.
+    const probeSource = async (): Promise<number | null> => {
+      try {
+        const res = await fetch(current.url, { headers: { Range: "bytes=0-1" } });
+        return res.status;
+      } catch {
+        return null;
       }
-      // All qualities exhausted — refresh the vid-source once in case URLs went stale.
-      const active = activeOnlineSourceRef.current;
-      if (active && streamRefreshAttemptsRef.current < 1) {
-        streamRefreshAttemptsRef.current += 1;
-        plexhd.clearVidSource(active.detailPath, active.season, active.episode);
-        void loadSources({ forceRefresh: true });
-        return;
-      }
-
-      setStatus("error");
-      setErrorMsg(GENERIC_ERROR_MESSAGE);
     };
+
+    // The proxy shares one egress IP with every viewer and is frequently
+    // throttled by the source (429/503). Give the direct URL a couple of tries
+    // before falling back to it, so a single transient hiccup doesn't push the
+    // whole session onto the expensive, rate-limited path.
+    let directRetries = 0;
+
+    const handleError = () => {
+      void (async () => {
+        if (srcIdxRef.current === 0 && candidates.length > 1 && directRetries < 2) {
+          directRetries += 1;
+          setStatus("loading");
+          setStarted(false);
+          setErrorMsg("");
+          retryTimerRef.current = window.setTimeout(() => {
+            const v = videoRef.current;
+            if (!v) return;
+            v.src = withResume(candidates[0]);
+            try { v.load(); } catch { /* ignore */ }
+          }, 1200 * directRetries);
+          return;
+        }
+
+        // Signed source links are short-lived (a few minutes). Before falling
+        // back to the shared proxy — which the source throttles and which then
+        // answers 503 — mint a fresh link once and retry the direct path.
+        const activeSrc = activeOnlineSourceRef.current;
+        if (srcIdxRef.current === 0 && activeSrc && streamRefreshAttemptsRef.current < 1) {
+          streamRefreshAttemptsRef.current += 1;
+          setStatus("loading");
+          setStarted(false);
+          setErrorMsg("");
+          plexhd.clearVidSource(activeSrc.detailPath, activeSrc.season, activeSrc.episode);
+          void loadSources({ forceRefresh: true });
+          return;
+        }
+
+        // Direct upstream URL still failing (blocked / CORS / expired) — retry
+        // the same quality through our proxy before touching anything else.
+        if (srcIdxRef.current < candidates.length - 1) {
+          srcIdxRef.current += 1;
+          const v = videoRef.current;
+          if (v) {
+            setStatus("loading");
+            setStarted(false);
+            v.src = withResume(candidates[srcIdxRef.current]);
+            try { v.load(); } catch { /* ignore */ }
+          }
+          return;
+        }
+
+
+
+        const code = await probeSource();
+        if (cancelledRef.current) return;
+
+        // Upstream is throttling or temporarily down — waiting works, switching
+        // quality does not (every mirror shares the same limit).
+        if ((code === 429 || code === 503) && busyRetriesRef.current < 3) {
+          busyRetriesRef.current += 1;
+          setStatus("loading");
+          setStarted(false);
+          setErrorMsg("");
+          const delay = 2000 * busyRetriesRef.current;
+          retryTimerRef.current = window.setTimeout(() => {
+            const v = videoRef.current;
+            if (!v) return;
+            // Retry from the direct source again — the throttle is per-IP and
+            // the viewer's own connection is usually not the one limited.
+            srcIdxRef.current = 0;
+            v.src = withResume(candidates[0]);
+            try { v.load(); } catch { /* ignore */ }
+          }, delay);
+          return;
+        }
+        if (code === 429 || code === 503) {
+          setStatus("error");
+          setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
+          return;
+        }
+
+
+        // First: try the next available quality (usually a different mirror URL).
+        if (qualityIdx < streams.length - 1) {
+          setQualityIdx((i) => i + 1);
+          return;
+        }
+        // All qualities exhausted — refresh the vid-source once in case URLs went stale.
+        const active = activeOnlineSourceRef.current;
+        if (active && streamRefreshAttemptsRef.current < 1) {
+          streamRefreshAttemptsRef.current += 1;
+          plexhd.clearVidSource(active.detailPath, active.season, active.episode);
+          void loadSources({ forceRefresh: true });
+          return;
+        }
+
+        setStatus("error");
+        setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
+      })();
+    };
+
 
     video.addEventListener("canplay", handleCanPlay);
     video.addEventListener("error", handleError);
@@ -584,29 +759,47 @@ const VideoPlayer = ({
     const withResume = (u: string) => (resumeTime && !isHls ? `${u}#t=${resumeTime}` : u);
 
     if (isHls) {
-      if (video.canPlayType("application/vnd.apple.mpegurl")) {
-        video.src = resumeTime ? `${current.url}#t=${resumeTime}` : current.url;
-      } else if (Hls.isSupported()) {
-        // Larger buffer = fewer stalls on flaky mobile networks.
-        const hls = new Hls({
-          maxBufferLength: 60,
-          maxMaxBufferLength: 120,
-          backBufferLength: 30,
-          startPosition: resumeTime || -1,
-          lowLatencyMode: false,
-        });
-        hlsRef.current = hls;
-        hls.loadSource(current.url);
-        hls.attachMedia(video);
-        hls.on(Hls.Events.ERROR, (_e, data) => { if (data.fatal) handleError(); });
-      } else {
-        video.src = current.url;
-      }
+      // Direct upstream first: bytes then flow source -> viewer and never
+      // touch our backend. The signed proxy URL stays as the fallback for
+      // sources that refuse cross-origin playback.
+      const playHls = (idx: number) => {
+        srcIdxRef.current = idx;
+        const src = candidates[idx] ?? current.url;
+        if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
+        if (video.canPlayType("application/vnd.apple.mpegurl")) {
+          video.src = resumeTime ? `${src}#t=${resumeTime}` : src;
+          try { video.load(); } catch { /* ignore */ }
+        } else if (Hls.isSupported()) {
+          // Larger buffer = fewer stalls on flaky mobile networks.
+          const hls = new Hls({
+            maxBufferLength: 60,
+            maxMaxBufferLength: 120,
+            backBufferLength: 30,
+            startPosition: resumeTime || -1,
+            lowLatencyMode: false,
+          });
+          hlsRef.current = hls;
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, (_e, data) => {
+            if (!data.fatal) return;
+            if (idx < candidates.length - 1) { playHls(idx + 1); return; }
+            handleError();
+          });
+        } else {
+          video.src = src;
+        }
+      };
+      playHls(0);
     } else {
-      video.src = withResume(current.url);
+      video.src = withResume(candidates[0]);
     }
 
+
+
     return () => {
+      cancelledRef.current = true;
+      if (retryTimerRef.current) { window.clearTimeout(retryTimerRef.current); retryTimerRef.current = null; }
       persist();
       video.removeEventListener("canplay", handleCanPlay);
       video.removeEventListener("error", handleError);
@@ -872,6 +1065,7 @@ const VideoPlayer = ({
   const currentQuality = streams[qualityIdx]?.quality;
   const progressPct = duration > 0 ? (currentTime / duration) * 100 : 0;
   const bufferedPct = duration > 0 ? Math.min(100, (buffered / duration) * 100) : 0;
+  const fit = FIT_MODES[fitIdx];
 
   return (
     <div
@@ -881,7 +1075,7 @@ const VideoPlayer = ({
     >
       <video
         ref={videoRef}
-        className="absolute inset-0 h-full w-full bg-black"
+        className={`absolute inset-0 h-full w-full bg-black ${fit.cls}`}
         style={{ accentColor: "hsl(var(--primary))", colorScheme: "dark" }}
         playsInline
         preload="metadata"
@@ -902,16 +1096,30 @@ const VideoPlayer = ({
           <video
             ref={trailerVideoRef}
             src={trailerUrl || undefined}
-            className="absolute inset-0 h-full w-full object-contain bg-black"
+            className={`absolute inset-0 h-full w-full object-contain bg-black ${
+              trailerStarted ? "opacity-100" : "opacity-0"
+            }`}
             autoPlay
             playsInline
             controls={false}
+            poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+            onPlay={() => setTrailerStarted(true)}
+            onPlaying={() => setTrailerStarted(true)}
+            onLoadedData={(e) => { if (!e.currentTarget.paused) setTrailerStarted(true); }}
+            onTimeUpdate={(e) => { if (e.currentTarget.currentTime > 0) setTrailerStarted(true); }}
             onEnded={() => setTrailerDone(true)}
             onError={() => setTrailerDone(true)}
           />
-          <span className="absolute left-3 top-3 text-[10px] font-black uppercase tracking-[0.2em] text-white/90">
-            Trailer
-          </span>
+          {!trailerStarted && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black">
+              <span className="block h-16 w-16 rounded-full border-[5px] border-white/15 border-t-primary animate-spin" />
+            </div>
+          )}
+          {trailerStarted && (
+            <span className="absolute left-3 top-3 text-[10px] font-black uppercase tracking-[0.2em] text-white/90">
+              Trailer
+            </span>
+          )}
         </div>
       )}
 
@@ -928,11 +1136,16 @@ const VideoPlayer = ({
       />
 
 
-      {/* Poster stays until the movie actually starts rendering frames. */}
-      {status !== "error" && !started && !trailerActive && posterUrl && (
+      {/* Solid cover until the movie actually starts rendering frames — hides
+          the WebView's default play placeholder. */}
+      {status !== "error" && !started && !trailerActive && (
         <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden bg-black">
-          <img src={posterUrl} alt="" className="h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-black/40" />
+          {posterUrl && (
+            <>
+              <img src={posterUrl} alt="" className="h-full w-full object-cover" />
+              <div className="absolute inset-0 bg-black/40" />
+            </>
+          )}
         </div>
       )}
 
@@ -940,9 +1153,10 @@ const VideoPlayer = ({
           still coming in, and on any mid-playback buffering stall. */}
       {status !== "error" && !trailerActive && (status === "loading" || !started || buffering) && (
         <div className="pointer-events-none absolute inset-0 z-[35] flex items-center justify-center">
-          <Loader2 className="h-11 w-11 animate-spin text-primary" strokeWidth={2.6} />
+          <span className="block h-16 w-16 rounded-full border-[5px] border-white/15 border-t-primary animate-spin" />
         </div>
       )}
+
 
       {/* Playback failure — persistent, dismissable retry surface. */}
       {status === "error" && (
@@ -969,26 +1183,8 @@ const VideoPlayer = ({
         />
       )}
 
-      {/* Top controls — Season picker (left, TV only) and Lock (right) */}
-      {type === "tv" && seasons && seasons.length > 0 && onSelectSeason && (
-        <div
-          data-player-chrome
-          className={`absolute left-2 top-2 z-50 flex gap-2 transition-opacity duration-300 ${
-            controlsVisible && !locked ? "opacity-100" : "opacity-0 pointer-events-none"
-          }`}
-        >
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); setMenuOpen((m) => (m === "season" ? null : "season")); revealControls(); }}
-            className={PILL}
-            aria-label="Select season"
-          >
-            <ListVideo className="h-4 w-4" />
-            <span className="text-xs font-bold">Season {season || seasons[0]}</span>
-            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${menuOpen === "season" ? "rotate-180" : ""}`} />
-          </button>
-        </div>
-      )}
+      {/* Top controls — Lock (right). Seasons live below the player. */}
+
 
       <div
         data-player-chrome
@@ -1008,31 +1204,8 @@ const VideoPlayer = ({
 
       </div>
 
-      {/* Season picker dropdown */}
-      <AnimatePresence>
-        {menuOpen === "season" && !locked && seasons && onSelectSeason && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
-            className="absolute top-12 left-2 z-50 bg-card border border-border rounded-lg shadow-xl overflow-hidden min-w-[160px] max-h-[60%] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="p-1">
-              <p className="text-[10px] text-muted-foreground px-2 py-1 uppercase tracking-wider font-bold">Seasons</p>
-              {seasons.map((s) => (
-                <button
-                  key={s}
-                  onClick={() => { onSelectSeason(s); setMenuOpen(null); }}
-                  className={`w-full text-left text-sm px-3 py-2 rounded-lg transition-colors ${
-                    s === season ? "bg-primary/20 text-primary font-bold" : "text-foreground hover:bg-accent"
-                  }`}
-                >
-                  Season {s}
-                </button>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+
+
 
       <AnimatePresence>
         {menuOpen && !locked && (
@@ -1250,6 +1423,15 @@ const VideoPlayer = ({
                 <span className="text-xs font-bold">{currentQuality ? `${currentQuality}p` : "Auto"}</span>
               </button>
             )}
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); setFitIdx((i) => (i + 1) % FIT_MODES.length); }}
+              className={PILL}
+              aria-label={`Aspect ratio: ${fit.label}`}
+            >
+              <Ratio className="h-4 w-4" />
+              <span className="text-xs font-bold">{fit.label}</span>
+            </button>
             <button
               type="button"
               onClick={async (e) => {

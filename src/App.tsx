@@ -7,9 +7,11 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import GetAppBar from "@/components/GetAppBar";
 import DownloadProgressBar from "@/components/DownloadProgressBar";
 import BackButtonHandler from "@/components/BackButtonHandler";
+import PageTransition from "@/components/PageTransition";
 
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { LanguageProvider } from "@/contexts/LanguageContext";
 
 import { InAppBrowserProvider } from "@/components/InAppBrowser";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
@@ -40,6 +42,7 @@ const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 const GetApp = lazy(() => import("./pages/GetApp"));
 const LinkTv = lazy(() => import("./pages/LinkTv"));
 const Categories = lazy(() => import("./pages/Categories"));
+const HelpCenter = lazy(() => import("./pages/HelpCenter"));
 
 
 const queryClient = new QueryClient({
@@ -83,6 +86,7 @@ const App = () => {
     return (
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
+          <LanguageProvider>
           <AuthProvider>
             <MotionConfig reducedMotion="always" transition={{ duration: 0 }}>
               <Suspense fallback={<Loading />}>
@@ -90,6 +94,7 @@ const App = () => {
               </Suspense>
             </MotionConfig>
           </AuthProvider>
+          </LanguageProvider>
         </ThemeProvider>
       </QueryClientProvider>
     );
@@ -98,6 +103,7 @@ const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
+      <LanguageProvider>
       <MotionConfig reducedMotion={perfMode ? "always" : "never"} transition={perfMode ? { duration: 0 } : undefined}>
       <AuthProvider>
         <InAppBrowserProvider>
@@ -109,6 +115,7 @@ const App = () => {
             <BrowserRouter>
               <BackButtonHandler />
               <Suspense fallback={<Loading />}>
+                <PageTransition>
                 <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/browse" element={<Browse />} />
@@ -133,8 +140,10 @@ const App = () => {
                   <Route path="/payment/success" element={<PaymentSuccess />} />
                   <Route path="/get-app" element={<GetApp />} />
                   <Route path="/link" element={<LinkTv />} />
+                  <Route path="/help" element={<HelpCenter />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
+                </PageTransition>
               </Suspense>
               <GetAppBar />
               <DownloadProgressBar />
@@ -144,6 +153,7 @@ const App = () => {
         </InAppBrowserProvider>
       </AuthProvider>
       </MotionConfig>
+      </LanguageProvider>
       </ThemeProvider>
     </QueryClientProvider>
 
