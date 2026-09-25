@@ -82,21 +82,17 @@ const PlexCard = ({ item, showMeta = false }: Props) => {
               {network.mark}
             </span>
           ) : null}
+        </div>
 
-
-
-          <div className="keep-gradient absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/95 via-black/40 to-transparent pointer-events-none z-10" />
-
-          <div className="absolute inset-x-0 bottom-0 p-3 z-20">
-            <p className="text-sm font-extrabold text-white line-clamp-1">
-              {item.title}
+        <div className="mt-2 space-y-0.5">
+          <p className="line-clamp-1 text-sm font-extrabold text-foreground">
+            {item.title}
+          </p>
+          {displayYear && (
+            <p className="text-[11px] font-bold text-muted-foreground">
+              {displayYear}{isTV ? " • Series" : ""}
             </p>
-            {displayYear && (
-              <p className="text-[11px] font-bold text-white/70">
-                {displayYear}{isTV ? " • Series" : ""}
-              </p>
-            )}
-          </div>
+          )}
         </div>
 
         {showMeta && (
