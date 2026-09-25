@@ -173,6 +173,20 @@ export function isFreshDirectUrl(raw: string | undefined, minimumLifetimeSeconds
   }
 }
 
+export function getSourcePriorityCandidates(
+  stream: Pick<PlexHDStream, "url" | "directUrl">,
+  isNative: boolean,
+): string[] {
+  const proxied = stream.url;
+  const direct = stream.directUrl;
+
+  if (isNative) {
+    return [proxied, direct].filter(Boolean) as string[];
+  }
+
+  return [direct, proxied].filter(Boolean) as string[];
+}
+
 function hasFreshPlaybackUrl(value: PlexHDVidSource | null | undefined): value is PlexHDVidSource {
   return !!value?.stream?.some((stream) => {
     if (!isFreshDirectUrl(stream.directUrl)) return false;

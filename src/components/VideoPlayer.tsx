@@ -14,7 +14,7 @@ const PILL = "flex flex-shrink-0 items-center gap-1.5 px-1.5 py-1.5 text-white/9
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { isFreshDirectUrl, plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
+import { getSourcePriorityCandidates, isFreshDirectUrl, plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
 import { getSavedProgress, saveProgressToStore } from "@/hooks/use-watchlist";
 import { fetchRemoteProgress } from "@/services/progress-sync";
 import { GENERIC_ERROR_MESSAGE, SOURCE_UNAVAILABLE_MESSAGE, userErrorMessage } from "@/lib/user-error";
@@ -595,9 +595,10 @@ const VideoPlayer = ({
     srcIdxRef.current = 0;
     if (retryTimerRef.current) { window.clearTimeout(retryTimerRef.current); retryTimerRef.current = null; }
 
-    // Prefer the raw upstream URL (viewer's own IP dodges the per-IP throttle
-    // that hits our shared proxy), and fall back to the signed proxy URL.
-    const candidates = [current.directUrl, current.url].filter(Boolean) as string[];
+    // Android WebView is much more reliable with the proxied edge URL first,
+    // while web keeps the raw direct URL first to avoid the shared proxy IP
+    // throttle when possible.
+    const candidates = getSourcePriorityCandidates(current, Capacitor.isNativePlatform());
 
     // Clean up any previous hls instance.
     if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
