@@ -1,9 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { Star, Download } from "lucide-react";
+import { Star } from "lucide-react";
 import { motion } from "framer-motion";
-import { encodeDetail, detailPathToId, type PlexItem } from "@/hooks/use-plexhd";
-import { DownloadSheet } from "@/components/DownloadSheet";
+import { encodeDetail, type PlexItem } from "@/hooks/use-plexhd";
 import { useNetworkLogo } from "@/hooks/use-network-logo";
 import { useTmdbPoster } from "@/hooks/use-tmdb-poster";
 import { useTmdbMeta } from "@/hooks/use-tmdb-meta";
@@ -18,7 +17,6 @@ interface Props {
 const PlexCard = ({ item, showMeta = false }: Props) => {
   const navigate = useNavigate();
   const [imgLoaded, setImgLoaded] = useState(false);
-  const [downloadOpen, setDownloadOpen] = useState(false);
   const isTV = item.type === 2;
   const year = (item.releaseDate || "").slice(0, 4);
   const to = isTV ? `/p/tv/${encodeDetail(item.detailPath)}` : `/p/movie/${encodeDetail(item.detailPath)}`;
@@ -116,26 +114,7 @@ const PlexCard = ({ item, showMeta = false }: Props) => {
           </div>
         )}
 
-        {/* Download label under the poster */}
-        <button
-          type="button"
-          onClick={(e) => { e.stopPropagation(); setDownloadOpen(true); }}
-          className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-[3px] bg-secondary/70 py-1.5 text-[11px] font-black uppercase tracking-wide text-foreground/80 transition-colors hover:bg-primary hover:text-primary-foreground"
-        >
-          <Download className="h-3.5 w-3.5" /> Download
-        </button>
       </div>
-
-
-      <DownloadSheet
-        open={downloadOpen}
-        onClose={() => setDownloadOpen(false)}
-        tmdbId={detailPathToId(item.detailPath)}
-        title={item.title}
-        posterUrl={item.imageUrl}
-        year={year}
-        plexDetailPath={item.detailPath}
-      />
     </>
   );
 };
