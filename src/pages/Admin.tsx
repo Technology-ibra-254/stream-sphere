@@ -9,9 +9,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { PREMIUM_PLANS, planLabel, type PlanId } from "@/lib/pricing";
 import { toast } from "@/hooks/use-toast";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { Checkbox } from "@/components/ui/checkbox";
 
 interface ProfileRow {
   id: string;
+  email: string;
   display_name: string | null;
   subscription_type: PlanId | "free";
   subscription_active: boolean;
@@ -41,6 +43,7 @@ const Admin = () => {
   const [query, setQuery] = useState("");
   const [notificationTitle, setNotificationTitle] = useState("");
   const [notificationBody, setNotificationBody] = useState("");
+  const [emailNotification, setEmailNotification] = useState(true);
   const qc = useQueryClient();
 
   useEffect(() => {
@@ -52,13 +55,11 @@ const Admin = () => {
     queryKey: ["admin", "profiles"],
     enabled: !!user && isAdmin,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("id, display_name, subscription_type, subscription_active, subscription_started_at, subscription_expiry, created_at")
-        .order("created_at", { ascending: false })
-        .limit(500);
+      const { data, error } = await supabase.functions.invoke("admin-communications", {
+        body: { action: "list-users" },
+      });
       if (error) throw error;
-      return (data ?? []) as ProfileRow[];
+      return ((data as { users?: ProfileRow[] } | null)?.users ?? []) as ProfileRow[];
     },
   });
 
@@ -121,17 +122,33 @@ const Admin = () => {
   const sendNotification = useMutation({
     mutationFn: async ({ title, body }: { title: string; body: string }) => {
       if (!user) throw new Error("Sign in required");
-      const { error } = await supabase.from("app_notifications").insert({
+      const { error: insertError } = await supabase.from("app_notifications").insert({
         title,
         body,
         created_by: user.id,
       });
-      if (error) throw error;
+      if (insertError) throw insertError;
+      if (!emailNotification) return { emailQueued: null as number | null, emailError: null as string | null };
+      const { data, error } = await supabase.functions.invoke("admin-communications", {
+        body: { action: "send-broadcast-email", title, message: body },
+      });
+      if (error) return { emailQueued: null, emailError: error.message };
+      const result = data as { queued?: number; failed?: number } | null;
+      return {
+        emailQueued: result?.queued ?? 0,
+        emailError: result?.failed ? `${result.failed} email(s) could not be queued.` : null,
+      };
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       setNotificationTitle("");
       setNotificationBody("");
-      toast({ title: "Notification sent to signed-in users" });
+      toast({
+        title: "In-app notification sent",
+        description: emailNotification
+          ? result.emailError ?? `${result.emailQueued ?? 0} email(s) queued for delivery.`
+          : "It is available in signed-in users’ inboxes.",
+        variant: result.emailError ? "destructive" : "default",
+      });
       qc.invalidateQueries({ queryKey: ["app-notifications"] });
     },
     onError: (e) => toast({ title: "Failed to send", description: (e as Error).message, variant: "destructive" }),
@@ -148,7 +165,8 @@ const Admin = () => {
   const filtered = (profiles ?? []).filter((p) => {
     const q = query.toLowerCase();
     if (!q) return true;
-    return (p.display_name ?? "").toLowerCase().includes(q) || p.id.includes(q);
+    return (p.display_name ?? "").toLowerCase().includes(q) ||
+      p.email.toLowerCase().includes(q) || p.id.includes(q);
   });
 
   return (
@@ -199,7 +217,14 @@ const Admin = () => {
               className="w-full resize-y border border-white/10 bg-black/20 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-1 focus:ring-primary"
             />
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs text-white/45">Visible to signed-in users in their notification inbox.</p>
+              <label className="flex min-w-0 items-center gap-2 text-xs text-white/65">
+                <Checkbox
+                  checked={emailNotification}
+                  onCheckedChange={(checked) => setEmailNotification(checked === true)}
+                  aria-label="Also email all registered users"
+                />
+                Also email registered users
+              </label>
               <button
                 type="submit"
                 disabled={sendNotification.isPending || !notificationTitle.trim() || !notificationBody.trim()}
@@ -237,7 +262,7 @@ const Admin = () => {
               <div key={p.id} className="grid grid-cols-[1fr_120px_120px_180px] items-center px-3 py-3 border-b border-white/5 text-xs">
                 <div className="min-w-0">
                   <p className="text-white font-bold truncate">{p.display_name || "—"}</p>
-                  <p className="text-white/40 text-[10px] truncate">{p.id}</p>
+                  <p className="text-white/55 text-[10px] truncate">{p.email}</p>
                 </div>
                 <span className="text-white/80">{planLabel(p.subscription_type)}</span>
                 <span className={p.subscription_active ? "text-green-400 font-bold" : "text-white/40"}>
