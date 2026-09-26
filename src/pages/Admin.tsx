@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Shield, Search, Crown, X, Loader2 } from "lucide-react";
+import { Shield, Search, Crown, X, Loader2, Bell, Send } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/use-subscription";
@@ -39,6 +39,8 @@ const Admin = () => {
   const { user, loading: authLoading } = useAuth();
   const { isAdmin, loading: subLoading } = useSubscription();
   const [query, setQuery] = useState("");
+  const [notificationTitle, setNotificationTitle] = useState("");
+  const [notificationBody, setNotificationBody] = useState("");
   const qc = useQueryClient();
 
   useEffect(() => {
@@ -116,6 +118,25 @@ const Admin = () => {
     onError: (e) => toast({ title: "Failed", description: (e as Error).message, variant: "destructive" }),
   });
 
+  const sendNotification = useMutation({
+    mutationFn: async ({ title, body }: { title: string; body: string }) => {
+      if (!user) throw new Error("Sign in required");
+      const { error } = await supabase.from("app_notifications").insert({
+        title,
+        body,
+        created_by: user.id,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      setNotificationTitle("");
+      setNotificationBody("");
+      toast({ title: "Notification sent to signed-in users" });
+      qc.invalidateQueries({ queryKey: ["app-notifications"] });
+    },
+    onError: (e) => toast({ title: "Failed to send", description: (e as Error).message, variant: "destructive" }),
+  });
+
   if (authLoading || subLoading || !isAdmin) {
     return (
       <div className="page-surface min-h-screen bg-neutral-950 flex items-center justify-center">
@@ -147,6 +168,49 @@ const Admin = () => {
           <Stat label="Active Premium" value={(profiles ?? []).filter((p) => p.subscription_active).length} />
           <Stat label="Payments (100)" value={payments?.length ?? 0} />
         </div>
+
+        <section className="mb-8 border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+          <div className="mb-4 flex items-center gap-2">
+            <Bell className="h-4 w-4 text-primary" />
+            <h2 className="text-base font-black">Send a notification</h2>
+          </div>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              sendNotification.mutate({ title: notificationTitle.trim(), body: notificationBody.trim() });
+            }}
+            className="space-y-3"
+          >
+            <input
+              value={notificationTitle}
+              onChange={(event) => setNotificationTitle(event.target.value)}
+              maxLength={120}
+              required
+              placeholder="Notification title"
+              className="h-10 w-full border border-white/10 bg-black/20 px-3 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-1 focus:ring-primary"
+            />
+            <textarea
+              value={notificationBody}
+              onChange={(event) => setNotificationBody(event.target.value)}
+              maxLength={2000}
+              required
+              rows={4}
+              placeholder="Write an update for signed-in users"
+              className="w-full resize-y border border-white/10 bg-black/20 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-1 focus:ring-primary"
+            />
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs text-white/45">Visible to signed-in users in their notification inbox.</p>
+              <button
+                type="submit"
+                disabled={sendNotification.isPending || !notificationTitle.trim() || !notificationBody.trim()}
+                className="flex h-9 items-center gap-2 bg-primary px-4 text-xs font-black text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {sendNotification.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                Send
+              </button>
+            </div>
+          </form>
+        </section>
 
         {/* Users */}
         <section className="mb-8">

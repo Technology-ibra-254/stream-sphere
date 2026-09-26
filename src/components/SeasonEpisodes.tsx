@@ -41,8 +41,9 @@ const SeasonEpisodes = ({
   const [doneSeasons, setDoneSeasons] = useState<number[]>([]);
   const [epBusy, setEpBusy] = useState<string | null>(null);
   const [epDone, setEpDone] = useState<string[]>([]);
-  const { requestDownload, dialogOpen, closeDialog, appDialogOpen, closeAppDialog, role } =
+  const { requestDownload, dialogOpen, closeDialog, appDialogOpen, closeAppDialog, role, isAdmin } =
     useDownloadPermission();
+  const canDownload = isAdmin || role === "premium";
 
   const sorted = useMemo(
     () => [...seasons].filter((s) => s && s.maxEp > 0).sort((a, b) => a.se - b.se),
@@ -187,7 +188,7 @@ const SeasonEpisodes = ({
                     </>
                   ) : (
                     <>
-                      {role === "premium" ? <DownloadIcon className="h-3.5 w-3.5" /> : <Crown className="h-3.5 w-3.5" />}
+                      {canDownload ? <DownloadIcon className="h-3.5 w-3.5" /> : <Crown className="h-3.5 w-3.5" />}
                       Season
                     </>
                   )}
@@ -245,7 +246,7 @@ const SeasonEpisodes = ({
                             <Loader2 className="h-4 w-4 animate-spin" />
                           ) : epDone.includes(key) ? (
                             <CheckCircle2 className="h-4 w-4 text-primary" />
-                          ) : role === "premium" ? (
+                          ) : canDownload ? (
                             <DownloadIcon className="h-4 w-4" />
                           ) : (
                             <Crown className="h-4 w-4" />
@@ -261,7 +262,7 @@ const SeasonEpisodes = ({
         })}
       </div>
 
-      {role !== "premium" && (
+      {!canDownload && (
         <p className="mt-3 text-xs font-semibold text-muted-foreground">
           Episode and season downloads are a Premium feature.
         </p>

@@ -43,6 +43,7 @@ const GetApp = lazy(() => import("./pages/GetApp"));
 const LinkTv = lazy(() => import("./pages/LinkTv"));
 const Categories = lazy(() => import("./pages/Categories"));
 const HelpCenter = lazy(() => import("./pages/HelpCenter"));
+const Notifications = lazy(() => import("./pages/Notifications"));
 
 
 const queryClient = new QueryClient({
@@ -130,6 +131,7 @@ const App = () => {
                   <Route path="/auth/callback" element={<AuthCallback />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/settings" element={<Settings />} />
+                  <Route path="/notifications" element={<Notifications />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/privacy" element={<Privacy />} />
                   <Route path="/terms" element={<Terms />} />

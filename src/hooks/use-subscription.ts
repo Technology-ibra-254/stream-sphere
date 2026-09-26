@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import type { PlanId } from "@/lib/pricing";
+import { isDesignatedAdmin } from "@/lib/admin";
 
 export type UserRole = "guest" | "registered" | "premium";
 
@@ -56,13 +57,7 @@ export const useSubscription = (): SubscriptionState => {
         .eq("id", user.id)
         .maybeSingle();
 
-      let [{ data: profile }, { data: roles }] = await Promise.all([
-        fetchProfile(),
-        supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", user.id),
-      ]);
+      let { data: profile } = await fetchProfile();
 
       let hasPendingPayment = false;
       const profileRow = (profile ?? null) as ProfileRow | null;
@@ -94,7 +89,7 @@ export const useSubscription = (): SubscriptionState => {
 
       return {
         profile: (profile ?? null) as ProfileRow | null,
-        isAdmin: !!roles?.some((r) => r.role === "admin"),
+        isAdmin: isDesignatedAdmin(user.email),
         hasPendingPayment,
       };
     },

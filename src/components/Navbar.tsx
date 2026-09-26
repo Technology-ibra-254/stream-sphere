@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Search, X, Info, Compass, Heart, HelpCircle, ChevronRight, ChevronDown, ChevronUp, Cast, Menu, Layers, User as UserIcon } from "lucide-react";
+import { Search, X, Info, Compass, Heart, HelpCircle, ChevronRight, ChevronDown, ChevronUp, Cast, Menu, Layers, User as UserIcon, Bell } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { TranslationKey } from "@/lib/i18n";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
@@ -15,6 +15,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfile } from "@/hooks/use-profile";
+import { useNotificationInbox } from "@/hooks/use-notifications";
 import { CATEGORIES, categoryHref } from "@/lib/categories";
 import iblixLogo from "@/assets/iblix-logo-new.png";
 
@@ -92,6 +93,7 @@ const Navbar = () => {
     location.pathname.startsWith("/p/watch");
   const isInstalledApp = useInstalledApp();
   const { user } = useAuth();
+  const { unreadCount } = useNotificationInbox();
   const { profile } = useProfile();
   const { t } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -196,6 +198,23 @@ const Navbar = () => {
             )}
 
             <div className="flex-1" />
+
+            {user && (
+              <button
+                type="button"
+                onClick={() => navigate("/notifications")}
+                aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
+                title="Notifications"
+                className="relative flex h-9 w-9 flex-shrink-0 items-center justify-center text-foreground/90 hover:text-foreground"
+              >
+                <Bell className="h-[21px] w-[21px]" strokeWidth={2.2} />
+                {unreadCount > 0 && (
+                  <span className="absolute right-0.5 top-0.5 min-w-4 h-4 rounded-full bg-primary px-1 text-[9px] font-black leading-4 text-primary-foreground">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                )}
+              </button>
+            )}
 
             <div className="hidden md:flex items-center gap-6">
               {NAV_LINKS.map((link) => (

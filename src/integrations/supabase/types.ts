@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_notification_reads: {
+        Row: {
+          created_at: string
+          notification_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          notification_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          notification_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      app_notifications: {
+        Row: {
+          body: string
+          created_at: string
+          created_by: string | null
+          id: string
+          title: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          title: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          title?: string
+        }
+        Relationships: []
+      }
       ai_search_usage: {
         Row: {
           period: string

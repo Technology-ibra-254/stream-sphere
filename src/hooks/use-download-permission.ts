@@ -14,7 +14,7 @@ import { detectInstalledApp } from "./use-installed-app";
  *   - Premium → run the download.
  */
 export const useDownloadPermission = () => {
-  const { role, loading } = useSubscription();
+  const { role, isAdmin, loading } = useSubscription();
   const navigate = useNavigate();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [appDialogOpen, setAppDialogOpen] = useState(false);
@@ -26,7 +26,7 @@ export const useDownloadPermission = () => {
         navigate("/get-app");
         return;
       }
-      if (role === "premium") {
+      if (isAdmin || role === "premium") {
         onAllowed();
         return;
       }
@@ -37,12 +37,13 @@ export const useDownloadPermission = () => {
 
       navigate("/premium");
     },
-    [role, loading, navigate],
+    [role, isAdmin, loading, navigate],
   );
 
   return {
     role,
-    canDownload: role === "premium" && detectInstalledApp(),
+    isAdmin,
+    canDownload: (isAdmin || role === "premium") && detectInstalledApp(),
     requestDownload,
     dialogOpen,
     closeDialog: () => setDialogOpen(false),
