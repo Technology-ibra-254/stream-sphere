@@ -41,9 +41,8 @@ const SeasonEpisodes = ({
   const [doneSeasons, setDoneSeasons] = useState<number[]>([]);
   const [epBusy, setEpBusy] = useState<string | null>(null);
   const [epDone, setEpDone] = useState<string[]>([]);
-  const { requestDownload, dialogOpen, closeDialog, appDialogOpen, closeAppDialog, role, isAdmin } =
+  const { requestDownload, dialogOpen, closeDialog, appDialogOpen, closeAppDialog, role, canDownload } =
     useDownloadPermission();
-  const canDownload = isAdmin || role === "premium";
 
   const sorted = useMemo(
     () => [...seasons].filter((s) => s && s.maxEp > 0).sort((a, b) => a.se - b.se),

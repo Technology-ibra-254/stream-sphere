@@ -11,6 +11,7 @@ import { authErrorMessage, userErrorMessage } from "@/lib/user-error";
 import { useInstalledApp, detectInstalledApp } from "@/hooks/use-installed-app";
 import { OnboardingScreen, shouldShowOnboarding } from "@/components/OnboardingScreen";
 import authBackdrop from "@/assets/me-backdrop.jpg";
+import { storePendingReferralCode } from "@/lib/referral";
 
 
 const GoogleIcon = () => (
@@ -27,6 +28,13 @@ type AuthView = "signin" | "signup" | "forgot-request" | "forgot-verify";
 const Profile = () => {
   const { user, loading, signInWithEmail, signUpWithEmail, signInWithGoogle, signInWithApple } = useAuth();
   const navigate = useNavigate();
+  const referralCode = typeof window !== "undefined"
+    ? new URLSearchParams(window.location.search).get("ref")
+    : null;
+
+  useEffect(() => {
+    storePendingReferralCode(referralCode);
+  }, [referralCode]);
 
   // Website mode shows the onboarding slides here — right before sign-up —
   // instead of on the home page (installed apps keep it at launch).
@@ -87,8 +95,9 @@ const Profile = () => {
         return;
       }
     }
-    const fn = isSignUp ? signUpWithEmail : signInWithEmail;
-    const { error } = await fn(email, password);
+    const { error } = isSignUp
+      ? await signUpWithEmail(email, password, referralCode)
+      : await signInWithEmail(email, password);
     if (error) setError(authErrorMessage(error));
     setAuthLoading(false);
   };
@@ -142,8 +151,8 @@ const Profile = () => {
     const handleOAuth = async (provider: "google" | "apple") => {
       setError(""); setInfo(""); setAuthLoading(true);
       try {
-        if (provider === "google") await signInWithGoogle();
-        else await signInWithApple();
+        if (provider === "google") await signInWithGoogle(referralCode);
+        else await signInWithApple(referralCode);
       } catch (err) {
         setError(userErrorMessage(err));
       } finally {

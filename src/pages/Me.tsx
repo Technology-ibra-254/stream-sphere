@@ -22,6 +22,7 @@ import PremiumStatusCard from "@/components/PremiumStatusCard";
 import meBackdrop from "@/assets/me-backdrop.jpg";
 import NetflixGallery, { entryFromItem } from "@/components/NetflixGallery";
 import { userErrorMessage } from "@/lib/user-error";
+import CoinRewardsPanel from "@/components/CoinRewardsPanel";
 
 
 
@@ -182,6 +183,8 @@ const Me = () => {
         <div className="px-5 mt-5">
           <PremiumStatusCard />
         </div>
+
+        {user && <CoinRewardsPanel />}
 
         {/* Get premium — flat Netflix bar */}
         {!user && (

@@ -14,6 +14,8 @@ export interface SubscriptionState {
   active: boolean;
   startedAt: string | null;
   expiry: string | null;
+  coinPassExpiresAt: string | null;
+  coinPassActive: boolean;
   daysRemaining: number;
   refresh: () => void;
   loading: boolean;
@@ -24,6 +26,7 @@ interface ProfileRow {
   subscription_active: boolean;
   subscription_started_at: string | null;
   subscription_expiry: string | null;
+  coin_pass_expires_at: string | null;
 }
 
 interface SubscriptionQueryData {
@@ -53,7 +56,7 @@ export const useSubscription = (): SubscriptionState => {
       if (!user) return null;
       const fetchProfile = () => supabase
         .from("profiles")
-        .select("subscription_type, subscription_active, subscription_started_at, subscription_expiry")
+        .select("subscription_type, subscription_active, subscription_started_at, subscription_expiry, coin_pass_expires_at")
         .eq("id", user.id)
         .maybeSingle();
 
@@ -100,6 +103,8 @@ export const useSubscription = (): SubscriptionState => {
     const now = Date.now();
     const expiryMs = profile?.subscription_expiry ? Date.parse(profile.subscription_expiry) : 0;
     const active = !!profile?.subscription_active && expiryMs > now;
+    const coinPassExpiresAt = profile?.coin_pass_expires_at ?? null;
+    const coinPassActive = !!coinPassExpiresAt && Date.parse(coinPassExpiresAt) > now;
     const plan: PlanId | "free" = active && profile?.subscription_type ? profile.subscription_type : "free";
 
     let role: UserRole = "guest";
@@ -114,6 +119,8 @@ export const useSubscription = (): SubscriptionState => {
       active,
       startedAt: profile?.subscription_started_at ?? null,
       expiry: profile?.subscription_expiry ?? null,
+      coinPassExpiresAt,
+      coinPassActive,
       daysRemaining,
       loading: authLoading || (!!user && isLoading),
       refresh: () => qc.invalidateQueries({ queryKey: ["subscription", user?.id] }),

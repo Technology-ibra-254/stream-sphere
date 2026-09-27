@@ -55,13 +55,46 @@ const Admin = () => {
     queryKey: ["admin", "profiles"],
     enabled: !!user && isAdmin,
     queryFn: async () => {
-      const { data, error } = await supabase.functions.invoke("admin-communications", {
-        body: { action: "list-users" },
+      const [directoryResult, profileRows] = await Promise.all([
+        supabase.functions.invoke("admin-communications", {
+          body: { action: "list-users" },
+        }),
+        (async () => {
+          const rows: Omit<ProfileRow, "email">[] = [];
+          for (let offset = 0; ; offset += 1000) {
+            const { data, error } = await supabase
+              .from("profiles")
+              .select("id, display_name, subscription_type, subscription_active, subscription_started_at, subscription_expiry, created_at")
+              .order("created_at", { ascending: false })
+              .range(offset, offset + 999);
+            if (error) throw error;
+            rows.push(...(data ?? []) as Omit<ProfileRow, "email">[]);
+            if ((data?.length ?? 0) < 1000) break;
+          }
+          return rows;
+        })(),
+      ]);
+      if (directoryResult.error) throw directoryResult.error;
+      const directory = (directoryResult.data as { users?: { id: string; email: string; created_at: string; name: string | null }[] } | null)?.users ?? [];
+      const profilesById = new Map(profileRows.map((profile) => [profile.id, profile]));
+      return directory.map((account) => {
+        const profile = profilesById.get(account.id);
+        return {
+          id: account.id,
+          email: account.email,
+          display_name: profile?.display_name ?? account.name,
+          subscription_type: profile?.subscription_type ?? "free",
+          subscription_active: profile?.subscription_active ?? false,
+          subscription_started_at: profile?.subscription_started_at ?? null,
+          subscription_expiry: profile?.subscription_expiry ?? null,
+          created_at: profile?.created_at ?? account.created_at,
+        } satisfies ProfileRow;
       });
-      if (error) throw error;
-      return ((data as { users?: ProfileRow[] } | null)?.users ?? []) as ProfileRow[];
     },
   });
+  const profilesError = profilesLoading ? null : profiles === undefined
+    ? "Could not load user accounts. Refresh the page or check the admin-communications Edge Function logs."
+    : null;
 
   const { data: payments } = useQuery({
     queryKey: ["admin", "payments"],
@@ -182,8 +215,8 @@ const Admin = () => {
 
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3 mb-6">
-          <Stat label="Users" value={profiles?.length ?? 0} />
-          <Stat label="Active Premium" value={(profiles ?? []).filter((p) => p.subscription_active).length} />
+          <Stat label="Users" value={profilesError ? "—" : profiles?.length ?? 0} />
+          <Stat label="Active Premium" value={profilesError ? "—" : (profiles ?? []).filter((p) => p.subscription_active).length} />
           <Stat label="Payments (100)" value={payments?.length ?? 0} />
         </div>
 
@@ -258,6 +291,11 @@ const Admin = () => {
             {profilesLoading && (
               <div className="p-6 text-center text-white/50 text-sm">Loading...</div>
             )}
+            {profilesError && (
+              <div role="alert" className="p-4 text-sm text-red-200">
+                {profilesError}
+              </div>
+            )}
             {filtered.map((p) => (
               <div key={p.id} className="grid grid-cols-[1fr_120px_120px_180px] items-center px-3 py-3 border-b border-white/5 text-xs">
                 <div className="min-w-0">
@@ -321,7 +359,7 @@ const Admin = () => {
   );
 };
 
-const Stat = ({ label, value }: { label: string; value: number }) => (
+const Stat = ({ label, value }: { label: string; value: number | string }) => (
   <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3">
     <p className="text-[10px] uppercase tracking-widest text-white/50 font-bold">{label}</p>
     <p className="text-2xl font-black text-white mt-0.5">{value}</p>

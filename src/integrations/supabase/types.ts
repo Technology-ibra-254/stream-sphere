@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_coin_ledger: {
+        Row: {
+          amount: number
+          created_at: string
+          description: string
+          id: string
+          source_key: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          description: string
+          id?: string
+          source_key: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          description?: string
+          id?: string
+          source_key?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       app_notification_reads: {
         Row: {
           created_at: string
@@ -73,6 +100,39 @@ export type Database = {
           period?: string
           search_count?: number
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      daily_quiz_attempts: {
+        Row: {
+          coins_awarded: number
+          created_at: string
+          id: string
+          is_correct: boolean
+          question_id: string
+          quiz_date: string
+          selected_option: number
+          user_id: string
+        }
+        Insert: {
+          coins_awarded?: number
+          created_at?: string
+          id?: string
+          is_correct: boolean
+          question_id: string
+          quiz_date: string
+          selected_option: number
+          user_id: string
+        }
+        Update: {
+          coins_awarded?: number
+          created_at?: string
+          id?: string
+          is_correct?: boolean
+          question_id?: string
+          quiz_date?: string
+          selected_option?: number
           user_id?: string
         }
         Relationships: []
@@ -171,6 +231,8 @@ export type Database = {
           created_at: string
           display_name: string | null
           id: string
+          invite_code: string
+          coin_pass_expires_at: string | null
           subscription_active: boolean
           subscription_expiry: string | null
           subscription_started_at: string | null
@@ -183,6 +245,8 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id: string
+          invite_code?: string
+          coin_pass_expires_at?: string | null
           subscription_active?: boolean
           subscription_expiry?: string | null
           subscription_started_at?: string | null
@@ -195,6 +259,8 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          invite_code?: string
+          coin_pass_expires_at?: string | null
           subscription_active?: boolean
           subscription_expiry?: string | null
           subscription_started_at?: string | null
@@ -513,6 +579,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_user_referral: {
+        Args: { _invite_code: string; _referred_user_id: string }
+        Returns: boolean
+      }
+      get_coin_account: {
+        Args: { _user_id: string }
+        Returns: {
+          balance: number
+          invite_code: string
+          pass_expires_at: string | null
+          rewarded_referrals: number
+        }[]
+      }
+      get_coin_balance: {
+        Args: { _user_id: string }
+        Returns: number
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
@@ -531,6 +614,22 @@ export type Database = {
         Returns: boolean
       }
       is_subscription_active: { Args: { _user_id: string }; Returns: boolean }
+      submit_daily_quiz_answer: {
+        Args: {
+          _correct_option: number
+          _question_id: string
+          _quiz_date: string
+          _reward: number
+          _selected_option: number
+          _user_id: string
+        }
+        Returns: {
+          already_answered: boolean
+          balance: number
+          coins_awarded: number
+          is_correct: boolean
+        }[]
+      }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -546,6 +645,14 @@ export type Database = {
           message: Json
           msg_id: number
           read_ct: number
+        }[]
+      }
+      redeem_coin_pass: {
+        Args: { _request_id: string; _user_id: string }
+        Returns: {
+          balance: number
+          pass_expires_at: string | null
+          redeemed: boolean
         }[]
       }
     }

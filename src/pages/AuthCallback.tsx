@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { storePendingReferralCode } from "@/lib/referral";
 
 const NATIVE_CALLBACK = "com.iblix.app://auth/callback";
 
@@ -6,6 +7,7 @@ const NATIVE_CALLBACK = "com.iblix.app://auth/callback";
 const AuthCallback = () => {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    storePendingReferralCode(params.get("ref"));
     if (params.get("native") !== "1") {
       window.location.replace("/");
       return;

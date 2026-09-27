@@ -1,0 +1,30 @@
+const PENDING_REFERRAL_KEY = "iblix_pending_referral_code";
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export const isValidReferralCode = (code: string) => UUID_PATTERN.test(code);
+
+export const storePendingReferralCode = (code?: string | null) => {
+  if (!code || !isValidReferralCode(code)) return;
+  try {
+    localStorage.setItem(PENDING_REFERRAL_KEY, code.toLowerCase());
+  } catch {
+    // Storage can be unavailable in restricted browser modes.
+  }
+};
+
+export const getPendingReferralCode = () => {
+  try {
+    const code = localStorage.getItem(PENDING_REFERRAL_KEY);
+    return code && isValidReferralCode(code) ? code : null;
+  } catch {
+    return null;
+  }
+};
+
+export const clearPendingReferralCode = () => {
+  try {
+    localStorage.removeItem(PENDING_REFERRAL_KEY);
+  } catch {
+    // Ignore storage errors.
+  }
+};

@@ -28,6 +28,7 @@ Deno.serve(async (req) => {
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
   if (!token) return json({ error: "unauthorized" }, 401);
 
+  let verifiedAdmin = false;
   try {
     const service = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
       auth: { persistSession: false },
@@ -41,6 +42,7 @@ Deno.serve(async (req) => {
     if (callerError || caller?.email?.trim().toLowerCase() !== ADMIN_EMAIL) {
       return json({ error: "forbidden" }, 403);
     }
+    verifiedAdmin = true;
 
     const body = await req.json().catch(() => ({}));
     const action = String(body.action ?? "");
@@ -66,29 +68,7 @@ Deno.serve(async (req) => {
         if ((data.users?.length ?? 0) < 500) break;
       }
 
-      const profiles: { id: string; display_name: string | null; subscription_type: string; subscription_active: boolean; subscription_started_at: string | null; subscription_expiry: string | null; created_at: string }[] = [];
-      for (let offset = 0; offset < users.length; offset += 500) {
-        const batch = users.slice(offset, offset + 500);
-        const { data, error } = await service
-          .from("profiles")
-          .select("id, display_name, subscription_type, subscription_active, subscription_started_at, subscription_expiry, created_at")
-          .in("id", batch.map((item) => item.id));
-        if (error) throw error;
-        profiles.push(...(data ?? []));
-      }
-      const profileById = new Map(profiles.map((profile) => [profile.id, profile]));
-      return json({
-        users: users.map((item) => ({
-          subscription_type: profileById.get(item.id)?.subscription_type ?? "free",
-          subscription_active: profileById.get(item.id)?.subscription_active ?? false,
-          subscription_started_at: profileById.get(item.id)?.subscription_started_at ?? null,
-          subscription_expiry: profileById.get(item.id)?.subscription_expiry ?? null,
-          id: item.id,
-          email: item.email,
-          created_at: profileById.get(item.id)?.created_at ?? item.created_at,
-          display_name: profileById.get(item.id)?.display_name ?? item.name,
-        })),
-      });
+      return json({ users });
     }
 
     if (action === "send-broadcast-email") {
@@ -135,6 +115,16 @@ Deno.serve(async (req) => {
     return json({ error: "unknown_action" }, 400);
   } catch (error) {
     console.error("admin-communications failed", error);
-    return json({ error: "request_failed" }, 500);
+    const fields = ["name", "message", "status", "code", "details", "hint"] as const;
+    const record = error && typeof error === "object" ? error as Record<string, unknown> : null;
+    const detail = error instanceof Error
+      ? error.message
+      : record
+        ? JSON.stringify(Object.fromEntries(fields.filter((key) => record[key] !== undefined).map((key) => [key, record[key]])))
+        : String(error);
+    return json({
+      error: "request_failed",
+      ...(verifiedAdmin ? { detail: detail.slice(0, 500) } : {}),
+    }, 500);
   }
 });

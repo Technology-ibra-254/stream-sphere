@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { oauthClient, isAuthProxyHost } from "@/integrations/supabase/auth-client";
 import { runAuthPreflight, PROXY_AUTH_ORIGIN } from "@/lib/auth-preflight";
@@ -6,15 +6,16 @@ import { Capacitor } from "@capacitor/core";
 import { App } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
 import type { User, Session } from "@supabase/supabase-js";
+import { clearPendingReferralCode, getPendingReferralCode, storePendingReferralCode } from "@/lib/referral";
 
 interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
-  signInWithGoogle: () => Promise<void>;
-  signInWithApple: () => Promise<void>;
+  signInWithGoogle: (referralCode?: string | null) => Promise<void>;
+  signInWithApple: (referralCode?: string | null) => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUpWithEmail: (email: string, password: string) => Promise<{ error: Error | null }>;
+  signUpWithEmail: (email: string, password: string, referralCode?: string | null) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
 
@@ -24,12 +25,32 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const referralClaimInFlight = useRef(false);
+
+  const claimPendingReferral = () => {
+    const inviteCode = getPendingReferralCode();
+    if (!inviteCode || referralClaimInFlight.current) return;
+    referralClaimInFlight.current = true;
+    window.setTimeout(() => {
+      void supabase.functions.invoke("daily-quiz", {
+        body: { action: "claim-referral", inviteCode },
+      }).then(({ error }) => {
+        if (!error) clearPendingReferralCode();
+      }).catch(() => {
+        // Keep the invite code for the next authenticated session retry.
+      }).finally(() => {
+        referralClaimInFlight.current = false;
+      });
+    }, 0);
+  };
 
   useEffect(() => {
+    storePendingReferralCode(new URLSearchParams(window.location.search).get("ref"));
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
+      if (session?.user) claimPendingReferral();
       if (session?.user && (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED")) {
         void import("@/services/progress-sync").then((m) => m.pullAllRemoteProgress());
         void import("@/services/downloads-sync").then(async (m) => {
@@ -44,6 +65,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(session?.user ?? null);
       setLoading(false);
       if (session?.user) {
+        claimPendingReferral();
         void import("@/services/progress-sync").then((m) => m.pullAllRemoteProgress());
         void import("@/services/downloads-sync").then(async (m) => {
           await m.pushAllLocalDownloads();
@@ -78,7 +100,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     throw new Error(preflight.reason ?? "Something went wrong. Please try again.");
   };
 
-  const signInWithGoogle = async () => {
+  const signInWithGoogle = async (referralCode?: string | null) => {
+    storePendingReferralCode(referralCode);
     // The Lovable OAuth broker (/~oauth/*) is only served on Lovable-hosted
     // origins. On any other host (custom deploy, Capacitor WebView) those paths
     // 404, so we go straight to Supabase's Google redirect flow instead.
@@ -87,11 +110,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // the browser, so misconfiguration surfaces as a clean message.
       const nativeClient = await resolveGoogleClient();
       const callbackUrl = "com.iblix.app://auth/callback";
-      const webCallbackUrl = "https://www.iblix.app/auth/callback?native=1";
+      const callbackParams = new URLSearchParams({ native: "1" });
+      if (referralCode) callbackParams.set("ref", referralCode);
+      const webCallbackUrl = `https://www.iblix.app/auth/callback?${callbackParams.toString()}`;
       let listenerRemoved = false;
       let listener: Awaited<ReturnType<typeof App.addListener>> | undefined;
       listener = await App.addListener("appUrlOpen", async ({ url }) => {
         if (!url.startsWith(callbackUrl)) return;
+        storePendingReferralCode(new URL(url).searchParams.get("ref"));
         await Browser.close().catch(() => undefined);
         if (!listenerRemoved) {
           listenerRemoved = true;
@@ -149,7 +175,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const { error } = await webClient.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: window.location.origin,
+          redirectTo: `${window.location.origin}/auth/callback${referralCode ? `?ref=${encodeURIComponent(referralCode)}` : ""}`,
         queryParams: { prompt: "select_account" },
       },
     });
@@ -161,15 +187,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
    * request so the consent screen shows iblix.app, native deep-link back via
    * AuthCallback on Capacitor.
    */
-  const signInWithApple = async () => {
+  const signInWithApple = async (referralCode?: string | null) => {
+    storePendingReferralCode(referralCode);
     if (Capacitor.isNativePlatform()) {
       const client = await resolveGoogleClient();
       const callbackUrl = "com.iblix.app://auth/callback";
-      const webCallbackUrl = "https://www.iblix.app/auth/callback?native=1";
+      const callbackParams = new URLSearchParams({ native: "1" });
+      if (referralCode) callbackParams.set("ref", referralCode);
+      const webCallbackUrl = `https://www.iblix.app/auth/callback?${callbackParams.toString()}`;
       let listenerRemoved = false;
       let listener: Awaited<ReturnType<typeof App.addListener>> | undefined;
       listener = await App.addListener("appUrlOpen", async ({ url }) => {
         if (!url.startsWith(callbackUrl)) return;
+        storePendingReferralCode(new URL(url).searchParams.get("ref"));
         await Browser.close().catch(() => undefined);
         if (!listenerRemoved) {
           listenerRemoved = true;
@@ -212,7 +242,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const webClient = await resolveGoogleClient();
     const { error } = await webClient.auth.signInWithOAuth({
       provider: "apple",
-      options: { redirectTo: window.location.origin },
+      options: { redirectTo: `${window.location.origin}/auth/callback${referralCode ? `?ref=${encodeURIComponent(referralCode)}` : ""}` },
     });
     if (error) throw error;
   };
@@ -222,11 +252,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return { error: error as Error | null };
   };
 
-  const signUpWithEmail = async (email: string, password: string) => {
+  const signUpWithEmail = async (email: string, password: string, referralCode?: string | null) => {
+    storePendingReferralCode(referralCode);
     const { error } = await supabase.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: window.location.origin },
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback${referralCode ? `?ref=${encodeURIComponent(referralCode)}` : ""}`,
+      },
     });
     return { error: error as Error | null };
   };

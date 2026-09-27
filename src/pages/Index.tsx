@@ -11,6 +11,7 @@ import PlexRow from "@/components/PlexRow";
 import PlexCard from "@/components/PlexCard";
 import ContinueWatchingRow from "@/components/ContinueWatchingRow";
 import GoPremiumBanner from "@/components/GoPremiumBanner";
+import DailyQuizBanner from "@/components/DailyQuizBanner";
 import ProvidersRow from "@/components/ProvidersRow";
 import BottomNav from "@/components/BottomNav";
 import { useInstalledApp, detectInstalledApp } from "@/hooks/use-installed-app";
@@ -298,6 +299,7 @@ const Index = () => {
         <div className="relative z-10 mt-4 space-y-2 pb-24">
           <ProvidersRow />
           <GoPremiumBanner />
+          <DailyQuizBanner />
           <ContinueWatchingRow />
 
           {rows.slice(0, visibleCount).map((r) => (
