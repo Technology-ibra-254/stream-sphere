@@ -1,11 +1,14 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, Coins, Gift, Loader2, Share2, Sparkles } from "lucide-react";
 import { useCoinAccount } from "@/hooks/use-coin-account";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 
-const CoinRewardsPanel = () => {
+const CoinRewardsPanel = ({ className = "" }: { className?: string }) => {
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const { data: account, isLoading, isError } = useCoinAccount();
   const [copied, setCopied] = useState(false);
@@ -56,8 +59,28 @@ const CoinRewardsPanel = () => {
   const progress = Math.min(100, Math.round((balance / 400) * 100));
   const activePass = !!account?.passExpiresAt && Date.parse(account.passExpiresAt) > Date.now();
 
+  if (!user) {
+    return (
+      <section className={`mx-5 mt-5 border border-amber-400/25 border-t-2 border-t-amber-400/80 bg-neutral-900/95 p-4 shadow-sm sm:p-5 ${className}`} aria-labelledby="coin-invite-title">
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 flex-none items-center justify-center bg-amber-400/10 text-amber-300">
+            <Gift className="h-5 w-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[10px] font-black uppercase tracking-wider text-amber-300">Invite &amp; earn</p>
+            <h2 id="coin-invite-title" className="mt-0.5 text-base font-black text-white">Bring a friend. Earn together.</h2>
+            <p className="mt-1 text-xs leading-relaxed text-white/55">When a new user joins with your invite and subscribes to their first plan, you both get 100 virtual coins.</p>
+          </div>
+        </div>
+        <Link to="/profile?view=signin" className="mt-4 flex h-10 items-center justify-center bg-primary px-4 text-xs font-black text-primary-foreground hover:bg-primary/90">
+          Sign in to get your invite link
+        </Link>
+      </section>
+    );
+  }
+
   return (
-    <section className="mx-5 mt-5 border border-amber-400/20 bg-neutral-900/90 p-4 sm:p-5" aria-labelledby="coin-rewards-title">
+    <section className={`mx-5 mt-5 border border-amber-400/25 border-t-2 border-t-amber-400/80 bg-neutral-900/95 p-4 shadow-sm sm:p-5 ${className}`} aria-labelledby="coin-rewards-title">
       <div className="flex items-start gap-3">
         <span className="flex h-10 w-10 flex-none items-center justify-center bg-amber-400/10 text-amber-300">
           <Coins className="h-5 w-5" />

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Search, X, Info, Compass, Heart, HelpCircle, ChevronRight, ChevronDown, ChevronUp, Cast, Menu, Layers, User as UserIcon, Bell } from "lucide-react";
+import { Search, X, Info, Compass, Heart, HelpCircle, ChevronRight, ChevronDown, ChevronUp, Cast, Menu, Layers, User as UserIcon, Bell, Coins, Download, Loader2 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { TranslationKey } from "@/lib/i18n";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
@@ -16,6 +16,10 @@ import { useInstalledApp } from "@/hooks/use-installed-app";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfile } from "@/hooks/use-profile";
 import { useNotificationInbox } from "@/hooks/use-notifications";
+import CoinBalanceButton from "@/components/CoinBalanceButton";
+import UpdateDialog from "@/components/UpdateDialog";
+import { canCheckForNativeUpdates, checkForUpdate, type UpdateManifest } from "@/services/app-updater";
+import { toast } from "sonner";
 import { CATEGORIES, categoryHref } from "@/lib/categories";
 import iblixLogo from "@/assets/iblix-logo-new.png";
 
@@ -61,6 +65,7 @@ const MENU_SECTIONS: MenuSection[] = [
     items: [
       { label: "menu.myList", to: "/me", icon: Heart },
       { label: "nav.downloads", to: "/downloads", icon: DownloadCloudIcon },
+      { label: "menu.playEarn", to: "/daily-quiz", icon: Coins },
       { label: "settings.title", to: "/settings", icon: Settings },
     ],
   },
@@ -82,6 +87,8 @@ const Navbar = () => {
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [catOpen, setCatOpen] = useState(false);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateManifest, setUpdateManifest] = useState<UpdateManifest>();
   const catRef = useRef<HTMLDivElement>(null);
 
   const navigate = useNavigate();
@@ -97,6 +104,7 @@ const Navbar = () => {
   const { profile } = useProfile();
   const { t } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
+  const canCheckAndroidUpdate = canCheckForNativeUpdates();
 
   const displayName = profile?.display_name || (user ? (user.email?.split("@")[0] || "User") : "Guest");
   const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url || "";
@@ -163,6 +171,21 @@ const Navbar = () => {
     }
   };
 
+  const handleCheckAndroidUpdate = async () => {
+    if (checkingUpdate) return;
+    setCheckingUpdate(true);
+    setMenuOpen(false);
+    try {
+      const status = await checkForUpdate();
+      if (status.hasUpdate && status.manifest) setUpdateManifest(status.manifest);
+      else toast.success(t("settings.upToDate"));
+    } catch {
+      toast.error(t("settings.updateFailed"));
+    } finally {
+      setCheckingUpdate(false);
+    }
+  };
+
   const isMenuItemActive = (to: string) => {
     const [path, query] = to.split("?");
     if (path !== location.pathname) return false;
@@ -198,6 +221,10 @@ const Navbar = () => {
             )}
 
             <div className="flex-1" />
+
+            {user && (
+              <CoinBalanceButton compact />
+            )}
 
             {user && (
               <button
@@ -486,11 +513,37 @@ const Navbar = () => {
                     {t("me.syncTv")}
                   </button>
                 </div>
+
+                {canCheckAndroidUpdate && (
+                  <div className="mb-4">
+                    <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/70">
+                      {t("settings.section.app")}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => void handleCheckAndroidUpdate()}
+                      disabled={checkingUpdate}
+                      className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[15px] font-semibold text-foreground/90 hover:bg-foreground/5 disabled:opacity-60"
+                    >
+                      {checkingUpdate
+                        ? <Loader2 className="h-5 w-5 animate-spin text-foreground/70" />
+                        : <Download className="h-5 w-5 text-foreground/70" />}
+                      {t("settings.checkUpdates")}
+                    </button>
+                  </div>
+                )}
               </div>
             </motion.aside>
           </>
         )}
       </AnimatePresence>
+      {updateManifest && (
+        <UpdateDialog
+          forceOpen
+          initialManifest={updateManifest}
+          onClose={() => setUpdateManifest(undefined)}
+        />
+      )}
     </>
   );
 };

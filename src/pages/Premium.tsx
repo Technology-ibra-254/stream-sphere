@@ -12,6 +12,9 @@ import { useSubscription } from "@/hooks/use-subscription";
 import { useLocalPrice } from "@/hooks/use-local-price";
 import { useCountry } from "@/hooks/use-country";
 import { PREMIUM_PLANS, formatMoney, COUNTRIES, currencyForCountry, type PlanId, type PremiumPlan } from "@/lib/pricing";
+import DailyQuizBanner from "@/components/DailyQuizBanner";
+import CoinRewardsPanel from "@/components/CoinRewardsPanel";
+import CoinBalanceButton from "@/components/CoinBalanceButton";
 
 const BENEFITS = [
   { icon: Ban, label: "Ad-free" },
@@ -48,7 +51,8 @@ const Premium = () => {
         >
           <ArrowLeft className="h-5 w-5" strokeWidth={2.6} />
         </button>
-        <span className="ml-4 font-black text-lg tracking-tight">Premium</span>
+        <span className="ml-4 flex-1 font-black text-lg tracking-tight">Premium</span>
+        <CoinBalanceButton />
       </header>
 
       <div className="pb-32 px-5 sm:px-6 max-w-3xl mx-auto">
@@ -80,6 +84,11 @@ const Premium = () => {
         </section>
 
         <PremiumStatusCard variant="banner" />
+
+        <div className="-mx-5 mb-4 sm:-mx-6">
+          <DailyQuizBanner />
+        </div>
+        <CoinRewardsPanel className="mx-0 mt-4 mb-8" />
 
         {/* Benefits */}
         <section className="mb-8">

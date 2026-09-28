@@ -13,6 +13,7 @@ const en = {
   "menu.browse": "Browse",
   "menu.library": "Library",
   "menu.help": "Help",
+  "menu.playEarn": "Play & Earn",
   "menu.browseAll": "Browse All",
   "menu.myList": "My List",
   "menu.discover": "Discover",
