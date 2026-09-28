@@ -26,6 +26,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const referralClaimInFlight = useRef(false);
+  const authEventSeen = useRef(false);
 
   const claimPendingReferral = () => {
     const inviteCode = getPendingReferralCode();
@@ -47,6 +48,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     storePendingReferralCode(new URLSearchParams(window.location.search).get("ref"));
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      authEventSeen.current = true;
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
@@ -61,6 +63,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
 
     supabase.auth.getSession().then(({ data: { session } }) => {
+      if (authEventSeen.current) return;
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
@@ -72,6 +75,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           await m.pullAllRemoteDownloads();
         });
       }
+    }).catch((error) => {
+      console.error("[Auth] Initial session lookup failed", error);
+      if (!authEventSeen.current) setLoading(false);
     });
 
     return () => subscription.unsubscribe();
