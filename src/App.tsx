@@ -45,6 +45,7 @@ const Categories = lazy(() => import("./pages/Categories"));
 const HelpCenter = lazy(() => import("./pages/HelpCenter"));
 const Notifications = lazy(() => import("./pages/Notifications"));
 const DailyQuiz = lazy(() => import("./pages/DailyQuiz"));
+const RewardsCenter = lazy(() => import("./pages/RewardsCenter"));
 
 
 const queryClient = new QueryClient({
@@ -134,6 +135,7 @@ const App = () => {
                   <Route path="/settings" element={<Settings />} />
                   <Route path="/notifications" element={<Notifications />} />
                   <Route path="/daily-quiz" element={<DailyQuiz />} />
+                  <Route path="/rewards" element={<RewardsCenter />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/privacy" element={<Privacy />} />
                   <Route path="/terms" element={<Terms />} />

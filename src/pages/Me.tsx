@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   ChevronRight, Crown, ListChecks, History,
   Download, LogOut, User as UserIcon, Camera, Tv,
-  MessageCircle, HelpCircle,
+  MessageCircle, HelpCircle, Gift,
 } from "lucide-react";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
 const SettingsIcon = SettingsGearIcon;
@@ -249,6 +249,7 @@ const Me = () => {
 
           <SectionLabel>{t("me.account")}</SectionLabel>
           <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
+            <NetflixRow icon={Gift} label="Rewards Center" onClick={() => navigate("/rewards")} />
             <NetflixRow icon={Crown} label="Membership & Billing" onClick={() => navigate("/premium")} />
             <NetflixRow icon={SettingsIcon} label="App Settings" onClick={() => navigate("/settings")} />
           </div>

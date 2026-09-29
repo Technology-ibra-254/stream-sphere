@@ -65,7 +65,7 @@ const MENU_SECTIONS: MenuSection[] = [
     items: [
       { label: "menu.myList", to: "/me", icon: Heart },
       { label: "nav.downloads", to: "/downloads", icon: DownloadCloudIcon },
-      { label: "menu.playEarn", to: "/daily-quiz", icon: Coins },
+      { label: "menu.rewardsCenter", to: "/rewards", icon: Coins },
       { label: "settings.title", to: "/settings", icon: Settings },
     ],
   },

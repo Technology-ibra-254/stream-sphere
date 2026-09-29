@@ -12,9 +12,9 @@ const CoinBalanceButton = ({ compact = false }: { compact?: boolean }) => {
 
   return (
     <Link
-      to="/daily-quiz"
-      aria-label={`${value} coins. Open Play and Earn`}
-      title="Play & Earn"
+      to="/rewards"
+      aria-label={`${value} coins. Open Rewards Center`}
+      title="Rewards Center"
       className={`flex flex-shrink-0 items-center justify-center gap-1.5 border border-amber-400/30 bg-amber-400/10 font-black tabular-nums text-amber-500 hover:bg-amber-400/15 ${compact ? "h-8 min-w-[44px] gap-1 px-1.5 text-[11px]" : "h-9 min-w-[54px] px-2 text-xs"}`}
     >
       <Coins className="h-4 w-4" />
