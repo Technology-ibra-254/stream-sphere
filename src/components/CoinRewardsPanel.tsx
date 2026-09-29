@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, Coins, Gift, Loader2, Share2, Sparkles } from "lucide-react";
+import { Check, Coins, Gift, Loader2, Share2, Sparkles, Trophy } from "lucide-react";
 import { useCoinAccount } from "@/hooks/use-coin-account";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -122,6 +122,12 @@ const CoinRewardsPanel = ({ className = "" }: { className?: string }) => {
           {redeem.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Gift className="h-4 w-4" />}
           Redeem 400 for 3 days
         </button>
+        <Link
+          to="/daily-quiz"
+          className="flex h-10 items-center justify-center gap-2 border border-amber-400/30 bg-amber-400/10 px-3 text-xs font-bold text-amber-300 hover:bg-amber-400/15"
+        >
+          <Trophy className="h-4 w-4" /> Play &amp; Earn
+        </Link>
         <button
           type="button"
           onClick={() => void shareInvite()}
