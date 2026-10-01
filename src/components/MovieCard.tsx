@@ -26,7 +26,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
         onClick={() => navigate(detailPath)}
         className="group relative flex-shrink-0 w-[150px] sm:w-[170px] cursor-pointer [.grid_&]:w-full"
       >
-        <div className="relative overflow-hidden rounded-xl aspect-[2/3] bg-secondary shadow-lg ring-1 ring-border/50 transition-all duration-300 group-hover:ring-primary/60 group-hover:shadow-primary/20 group-hover:shadow-2xl">
+        <div className="relative overflow-hidden rounded-[3px] aspect-[2/3] bg-secondary shadow-lg ring-1 ring-border/50 transition-all duration-300 group-hover:ring-primary/60 group-hover:shadow-primary/20 group-hover:shadow-2xl">
           {!imgLoaded && <div className="shimmer absolute inset-0 z-0" />}
           <img
             src={poster}

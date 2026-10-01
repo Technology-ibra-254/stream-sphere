@@ -35,7 +35,7 @@ const PlexCard = ({ item, showMeta = false }: Props) => {
         onClick={() => navigate(to, { state: { item } })}
         className="keep-dark group relative flex-shrink-0 w-[150px] sm:w-[170px] cursor-pointer [.grid_&]:w-full"
       >
-        <div className="relative overflow-hidden rounded-xl aspect-[2/3] bg-secondary shadow-lg ring-1 ring-border/50 transition-[box-shadow] duration-200 ease-out group-hover:ring-primary/60 group-hover:shadow-xl">
+        <div className="relative overflow-hidden rounded-[3px] aspect-[2/3] bg-secondary shadow-lg ring-1 ring-border/50 transition-[box-shadow] duration-200 ease-out group-hover:ring-primary/60 group-hover:shadow-xl">
 
           {/* Shimmer skeleton shown until poster paints */}
           {(!poster || !imgLoaded) && (

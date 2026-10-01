@@ -100,7 +100,7 @@ const PlexRow = ({ title, icon, iconImage, items, isLoading, onLoadMore, hasMore
           {isLoading
             ? Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} className="flex-shrink-0 w-[150px] sm:w-[170px]">
-                  <Skeleton className="aspect-[2/3] rounded-xl" />
+                  <Skeleton className="aspect-[2/3] rounded-[3px]" />
                 </div>
               ))
             : items?.map((it, idx) => (
@@ -112,7 +112,7 @@ const PlexRow = ({ title, icon, iconImage, items, isLoading, onLoadMore, hasMore
               {isFetchingMore &&
                 Array.from({ length: 4 }).map((_, i) => (
                   <div key={`sk-${i}`} className="flex-shrink-0 w-[150px] sm:w-[170px]">
-                    <Skeleton className="aspect-[2/3] rounded-xl" />
+                    <Skeleton className="aspect-[2/3] rounded-[3px]" />
                   </div>
                 ))}
               <div
@@ -122,7 +122,7 @@ const PlexRow = ({ title, icon, iconImage, items, isLoading, onLoadMore, hasMore
                 {isFetchingMore ? (
                   <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                 ) : (
-                  <Skeleton className="w-full aspect-[2/3] rounded-xl" />
+                  <Skeleton className="w-full aspect-[2/3] rounded-[3px]" />
                 )}
               </div>
             </>

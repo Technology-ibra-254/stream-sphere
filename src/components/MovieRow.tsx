@@ -62,7 +62,7 @@ const MovieRow = ({ title, icon, movies, isLoading }: MovieRowProps) => {
           {isLoading
             ? Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} className="flex-shrink-0 w-[150px] sm:w-[170px]">
-                  <Skeleton className="aspect-[2/3] rounded-xl" />
+                  <Skeleton className="aspect-[2/3] rounded-[3px]" />
                 </div>
               ))
             : movies?.map((movie) => <MovieCard key={movie.id} movie={movie} />)}
