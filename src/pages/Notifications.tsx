@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Bell, Check, Loader2, Shield } from "lucide-react";
+import { ArrowLeft, Bell, Check, Loader2, Shield, Trash2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/use-subscription";
 import { useNotificationInbox } from "@/hooks/use-notifications";
@@ -26,6 +26,17 @@ const Notifications = () => {
         .from("app_notification_reads")
         .insert({ notification_id: notificationId, user_id: user.id });
       if (insertError) throw insertError;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["app-notifications", user?.id] }),
+  });
+
+  const dismissNotification = useMutation({
+    mutationFn: async (notificationId: string) => {
+      if (!user) throw new Error("Sign in required");
+      const { error } = await supabase
+        .from("app_notification_dismissals")
+        .insert({ notification_id: notificationId, user_id: user.id });
+      if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["app-notifications", user?.id] }),
   });
@@ -91,20 +102,34 @@ const Notifications = () => {
                   </div>
                   <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{notice.body}</p>
                 </div>
-                {!notice.read && (
+                <div className="flex flex-col gap-2">
+                  {!notice.read && (
+                    <button
+                      type="button"
+                      onClick={() => markRead.mutate(notice.id)}
+                      disabled={markRead.isPending}
+                      aria-label={`Mark ${notice.title} as read`}
+                      title="Mark as read"
+                      className="mt-0.5 flex h-8 w-8 flex-none items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-50"
+                    >
+                      {markRead.isPending && markRead.variables === notice.id
+                        ? <Loader2 className="h-4 w-4 animate-spin" />
+                        : <Check className="h-4 w-4" />}
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => markRead.mutate(notice.id)}
-                    disabled={markRead.isPending}
-                    aria-label={`Mark ${notice.title} as read`}
-                    title="Mark as read"
-                    className="mt-0.5 flex h-8 w-8 flex-none items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-50"
+                    onClick={() => dismissNotification.mutate(notice.id)}
+                    disabled={dismissNotification.isPending}
+                    aria-label={`Delete ${notice.title}`}
+                    title="Delete for me"
+                    className="flex h-8 w-8 flex-none items-center justify-center text-muted-foreground hover:text-destructive disabled:opacity-50"
                   >
-                    {markRead.isPending && markRead.variables === notice.id
+                    {dismissNotification.isPending && dismissNotification.variables === notice.id
                       ? <Loader2 className="h-4 w-4 animate-spin" />
-                      : <Check className="h-4 w-4" />}
+                      : <Trash2 className="h-4 w-4" />}
                   </button>
-                )}
+                </div>
               </article>
             ))}
           </div>

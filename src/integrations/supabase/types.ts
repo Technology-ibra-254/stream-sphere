@@ -41,6 +41,24 @@ export type Database = {
         }
         Relationships: []
       }
+      app_notification_dismissals: {
+        Row: {
+          dismissed_at: string
+          notification_id: string
+          user_id: string
+        }
+        Insert: {
+          dismissed_at?: string
+          notification_id: string
+          user_id: string
+        }
+        Update: {
+          dismissed_at?: string
+          notification_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       app_notification_reads: {
         Row: {
           created_at: string

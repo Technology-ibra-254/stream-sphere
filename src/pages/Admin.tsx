@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Shield, Search, Crown, X, Loader2, Bell, Send } from "lucide-react";
+import { Shield, Search, Crown, X, Loader2, Bell, Send, MailCheck } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/use-subscription";
@@ -19,6 +19,14 @@ interface ProfileRow {
   subscription_active: boolean;
   subscription_started_at: string | null;
   subscription_expiry: string | null;
+  created_at: string;
+}
+
+interface NotificationRow {
+  id: string;
+  title: string;
+  body: string;
+  created_by: string | null;
   created_at: string;
 }
 
@@ -44,6 +52,9 @@ const Admin = () => {
   const [notificationTitle, setNotificationTitle] = useState("");
   const [notificationBody, setNotificationBody] = useState("");
   const [emailNotification, setEmailNotification] = useState(true);
+  const [editingNotificationId, setEditingNotificationId] = useState<string | null>(null);
+  const [draftNotificationTitle, setDraftNotificationTitle] = useState("");
+  const [draftNotificationBody, setDraftNotificationBody] = useState("");
   const qc = useQueryClient();
 
   useEffect(() => {
@@ -96,6 +107,20 @@ const Admin = () => {
     ? "Could not load user accounts. Refresh the page or check the admin-communications Edge Function logs."
     : null;
 
+  const { data: notifications } = useQuery({
+    queryKey: ["admin", "notifications"],
+    enabled: !!user && isAdmin,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("app_notifications")
+        .select("id, title, body, created_by, created_at")
+        .order("created_at", { ascending: false })
+        .limit(20);
+      if (error) throw error;
+      return (data ?? []) as NotificationRow[];
+    },
+  });
+
   const { data: payments } = useQuery({
     queryKey: ["admin", "payments"],
     enabled: !!user && isAdmin,
@@ -108,6 +133,41 @@ const Admin = () => {
       if (error) throw error;
       return (data ?? []) as PaymentRow[];
     },
+  });
+
+  const updateNotification = useMutation({
+    mutationFn: async ({ id, title, body }: { id: string; title: string; body: string }) => {
+      const { error } = await supabase
+        .from("app_notifications")
+        .update({ title, body })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      setEditingNotificationId(null);
+      setDraftNotificationTitle("");
+      setDraftNotificationBody("");
+      toast({ title: "Notification updated" });
+      qc.invalidateQueries({ queryKey: ["admin", "notifications"] });
+      qc.invalidateQueries({ queryKey: ["app-notifications"] });
+    },
+    onError: (e) => toast({ title: "Update failed", description: (e as Error).message, variant: "destructive" }),
+  });
+
+  const deleteNotification = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from("app_notifications")
+        .delete()
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast({ title: "Notification deleted" });
+      qc.invalidateQueries({ queryKey: ["admin", "notifications"] });
+      qc.invalidateQueries({ queryKey: ["app-notifications"] });
+    },
+    onError: (e) => toast({ title: "Delete failed", description: (e as Error).message, variant: "destructive" }),
   });
 
   const grant = useMutation({
@@ -187,6 +247,22 @@ const Admin = () => {
     onError: (e) => toast({ title: "Failed to send", description: (e as Error).message, variant: "destructive" }),
   });
 
+  const retryPremiumEmails = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.functions.invoke("admin-communications", {
+        body: { action: "dispatch-premium-emails" },
+      });
+      if (error) throw error;
+      return data as { dispatched: boolean };
+    },
+    onSuccess: (result) => {
+      toast(result.dispatched
+        ? { title: "Priority email queue processed", description: "Check the recipient inbox and spam folder." }
+        : { title: "Email queue could not be started", description: "Check the Edge Function secrets and deployment.", variant: "destructive" });
+    },
+    onError: (error) => toast({ title: "Email retry failed", description: (error as Error).message, variant: "destructive" }),
+  });
+
   if (authLoading || subLoading || !isAdmin) {
     return (
       <div className="page-surface min-h-screen bg-neutral-950 flex items-center justify-center">
@@ -219,6 +295,22 @@ const Admin = () => {
           <Stat label="Active Premium" value={profilesError ? "—" : (profiles ?? []).filter((p) => p.subscription_active).length} />
           <Stat label="Payments (100)" value={payments?.length ?? 0} />
         </div>
+
+        <section className="mb-6 flex flex-col gap-3 border border-white/10 bg-white/[0.03] p-4 sm:flex-row sm:items-center">
+          <div className="flex-1">
+            <h2 className="text-sm font-black">Purchase confirmation emails</h2>
+            <p className="mt-1 text-xs text-white/50">Process the priority queue only; old announcement emails will not be sent by this action.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => retryPremiumEmails.mutate()}
+            disabled={retryPremiumEmails.isPending}
+            className="flex h-9 items-center justify-center gap-2 bg-white/10 px-3 text-xs font-black text-white hover:bg-white/15 disabled:opacity-50"
+          >
+            {retryPremiumEmails.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <MailCheck className="h-4 w-4" />}
+            Retry purchase emails
+          </button>
+        </section>
 
         <section className="mb-8 border border-white/10 bg-white/[0.03] p-4 sm:p-5">
           <div className="mb-4 flex items-center gap-2">
@@ -268,6 +360,109 @@ const Admin = () => {
               </button>
             </div>
           </form>
+        </section>
+
+        <section className="mb-8 border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Bell className="h-4 w-4 text-primary" />
+              <h2 className="text-base font-black">Recent notifications</h2>
+            </div>
+            <span className="text-[10px] uppercase tracking-widest text-white/45">Admin controls</span>
+          </div>
+
+          {editingNotificationId && (
+            <form
+              className="mb-4 space-y-3 rounded-xl border border-white/10 bg-black/20 p-3"
+              onSubmit={(event) => {
+                event.preventDefault();
+                updateNotification.mutate({
+                  id: editingNotificationId,
+                  title: draftNotificationTitle.trim(),
+                  body: draftNotificationBody.trim(),
+                });
+              }}
+            >
+              <input
+                value={draftNotificationTitle}
+                onChange={(event) => setDraftNotificationTitle(event.target.value)}
+                maxLength={120}
+                required
+                placeholder="Notification title"
+                className="h-10 w-full border border-white/10 bg-white/5 px-3 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+              <textarea
+                value={draftNotificationBody}
+                onChange={(event) => setDraftNotificationBody(event.target.value)}
+                maxLength={2000}
+                required
+                rows={4}
+                placeholder="Notification body"
+                className="w-full resize-y border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingNotificationId(null);
+                    setDraftNotificationTitle("");
+                    setDraftNotificationBody("");
+                  }}
+                  className="h-9 px-3 text-xs font-bold text-white/70 hover:text-white"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={updateNotification.isPending || !draftNotificationTitle.trim() || !draftNotificationBody.trim()}
+                  className="flex h-9 items-center gap-2 bg-primary px-3 text-xs font-black text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {updateNotification.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                  Save changes
+                </button>
+              </div>
+            </form>
+          )}
+
+          <div className="space-y-3">
+            {(notifications ?? []).map((item) => (
+              <div key={item.id} className="rounded-xl border border-white/10 bg-black/20 p-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-black text-white">{item.title}</p>
+                    <p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-white/65">{item.body}</p>
+                    <p className="mt-2 text-[10px] uppercase tracking-widest text-white/45">{new Date(item.created_at).toLocaleString()}</p>
+                  </div>
+                  <div className="flex shrink-0 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingNotificationId(item.id);
+                        setDraftNotificationTitle(item.title);
+                        setDraftNotificationBody(item.body);
+                      }}
+                      className="h-8 rounded-md border border-white/10 bg-white/5 px-2 text-[10px] font-black uppercase tracking-widest text-white/75 hover:bg-white/10"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteNotification.mutate(item.id)}
+                      disabled={deleteNotification.isPending}
+                      className="h-8 rounded-md border border-red-400/30 bg-red-500/10 px-2 text-[10px] font-black uppercase tracking-widest text-red-200 hover:bg-red-500/15 disabled:opacity-50"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+            {!notifications?.length && (
+              <div className="rounded-xl border border-dashed border-white/10 bg-black/10 p-5 text-center text-sm text-white/40">
+                No notifications yet.
+              </div>
+            )}
+          </div>
         </section>
 
         {/* Users */}

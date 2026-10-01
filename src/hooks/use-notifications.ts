@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import type { Tables } from "@/integrations/supabase/types";
+import { filterVisibleNotifications } from "@/lib/notification-visibility";
 
 export type AppNotification = Tables<"app_notifications"> & { read: boolean };
 
@@ -14,7 +15,7 @@ export const useNotificationInbox = () => {
     refetchInterval: 60_000,
     queryFn: async () => {
       if (!user) return [] as AppNotification[];
-      const [noticeResult, readResult] = await Promise.all([
+      const [noticeResult, readResult, dismissedResult] = await Promise.all([
         supabase
           .from("app_notifications")
           .select("id, title, body, created_by, created_at")
@@ -24,14 +25,23 @@ export const useNotificationInbox = () => {
           .from("app_notification_reads")
           .select("notification_id")
           .eq("user_id", user.id),
+        supabase
+          .from("app_notification_dismissals")
+          .select("notification_id")
+          .eq("user_id", user.id),
       ]);
       if (noticeResult.error) throw noticeResult.error;
       if (readResult.error) throw readResult.error;
+      if (dismissedResult.error) throw dismissedResult.error;
       const readIds = new Set((readResult.data ?? []).map((row) => row.notification_id));
-      return (noticeResult.data ?? []).map((notice) => ({
-        ...notice,
-        read: readIds.has(notice.id),
-      }));
+      const dismissedIds = new Set((dismissedResult.data ?? []).map((row) => row.notification_id));
+      return filterVisibleNotifications(
+        (noticeResult.data ?? []).map((notice) => ({
+          ...notice,
+          read: readIds.has(notice.id),
+        })),
+        dismissedIds,
+      );
     },
   });
 
