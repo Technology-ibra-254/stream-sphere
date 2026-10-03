@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Coins, Gift, Trophy } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import CoinRewardsPanel from "@/components/CoinRewardsPanel";
@@ -11,9 +11,10 @@ type RewardsTab = "quiz" | "coins";
 
 const RewardsCenter = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const { data: balance, isLoading, isError } = useCoinBalance();
-  const [tab, setTab] = useState<RewardsTab>("quiz");
+  const [tab, setTab] = useState<RewardsTab>(() => searchParams.get("tab") === "coins" ? "coins" : "quiz");
 
   return (
     <div className="page-surface min-h-screen bg-background text-foreground">

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" fill="none">
+  <defs>
+    <linearGradient id="back" x1="48" y1="28" x2="922" y2="530" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#171719"/>
+      <stop offset=".55" stop-color="#351015"/>
+      <stop offset="1" stop-color="#0D0D0F"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="491" y1="111" x2="790" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF2A6"/>
+      <stop offset=".4" stop-color="#F6C542"/>
+      <stop offset="1" stop-color="#D88917"/>
+    </linearGradient>
+    <linearGradient id="ticket" x1="315" y1="94" x2="567" y2="442" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6F2E9"/>
+      <stop offset="1" stop-color="#C9C0B1"/>
+    </linearGradient>
+    <filter id="shadow" x="245" y="57" width="614" height="453" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="18"/>
+      <feGaussianBlur stdDeviation="17"/>
+      <feComposite in2="hardAlpha" operator="out"/>
+      <feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.48 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+    <pattern id="grain" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#FFF" fill-opacity=".12"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="540" rx="28" fill="url(#back)"/>
+  <path d="M0 408C162 335 284 536 448 449c158-84 278-191 512-122v213H0V408Z" fill="#A31520" fill-opacity=".32"/>
+  <path d="M0 453c181-101 274 95 444 8 152-78 310-145 516-82v161H0V453Z" fill="#E1262F" fill-opacity=".14"/>
+  <rect width="960" height="540" rx="28" fill="url(#grain)"/>
+  <g opacity=".8">
+    <path d="M85 118h120v18H85zm0 36h76v10H85z" fill="#E1262F"/>
+    <text x="84" y="226" fill="#FFF" font-family="Arial,sans-serif" font-size="62" font-weight="900" letter-spacing="-2">iBLIX</text>
+    <rect x="86" y="245" width="148" height="5" rx="2.5" fill="#E1262F"/>
+    <text x="87" y="286" fill="#F6C542" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="4">PLAY. SHARE. EARN.</text>
+  </g>
+  <g filter="url(#shadow)" transform="rotate(-10 442 270)">
+    <path d="M329 113h222v38c-16 0-29 13-29 29s13 29 29 29v133c-16 0-29 13-29 29s13 29 29 29v38H329v-38c16 0 29-13 29-29s-13-29-29-29V209c16 0 29-13 29-29s-13-29-29-29v-38Z" fill="url(#ticket)"/>
+    <path d="M378 157v263" stroke="#A89F92" stroke-width="2" stroke-dasharray="5 9"/>
+    <text x="404" y="197" fill="#2B2520" font-family="Arial,sans-serif" font-size="15" font-weight="800" letter-spacing="3">DAILY MOVIE QUIZ</text>
+    <text x="403" y="268" fill="#A31520" font-family="Arial,sans-serif" font-size="56" font-weight="900">10</text>
+    <text x="405" y="292" fill="#544B40" font-family="Arial,sans-serif" font-size="13" font-weight="800" letter-spacing="2">COINS</text>
+    <path d="M404 317h107" stroke="#B9B0A3" stroke-width="2"/>
+    <text x="404" y="346" fill="#544B40" font-family="Arial,sans-serif" font-size="12" font-weight="700">ONE QUESTION. EVERY DAY.</text>
+    <text x="404" y="371" fill="#544B40" font-family="Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="1.5">iBLIX REWARDS</text>
+    <circle cx="353" cy="179" r="5" fill="#A89F92"/>
+    <circle cx="353" cy="348" r="5" fill="#A89F92"/>
+  </g>
+  <g transform="rotate(12 716 316)">
+    <circle cx="714" cy="315" r="105" fill="#6D3910" fill-opacity=".36"/>
+    <circle cx="714" cy="301" r="94" fill="url(#gold)" stroke="#FFF0A0" stroke-width="4"/>
+    <circle cx="714" cy="301" r="77" stroke="#B87811" stroke-width="2" stroke-dasharray="3 7"/>
+    <circle cx="714" cy="301" r="62" stroke="#FFF4B8" stroke-opacity=".58" stroke-width="2"/>
+    <text x="714" y="289" text-anchor="middle" fill="#713B0B" font-family="Arial,sans-serif" font-size="17" font-weight="900" letter-spacing="3">iBLIX</text>
+    <text x="714" y="332" text-anchor="middle" fill="#713B0B" font-family="Arial,sans-serif" font-size="40" font-weight="900">+10</text>
+    <path d="M669 377c25 18 64 18 90 0" stroke="#FFF4B8" stroke-opacity=".75" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g fill="#FFF0A0">
+    <path d="m840 105 7 18 18 7-18 7-7 18-7-18-18-7 18-7 7-18Z"/>
+    <path d="m636 89 4 11 11 4-11 4-4 11-4-11-11-4 11-4 4-11Z" opacity=".72"/>
+    <circle cx="835" cy="217" r="4" opacity=".8"/>
+    <circle cx="607" cy="423" r="5" opacity=".7"/>
+  </g>
+  <g transform="translate(692 443)">
+    <rect width="176" height="42" rx="21" fill="#E1262F"/>
+    <text x="88" y="27" text-anchor="middle" fill="#FFF" font-family="Arial,sans-serif" font-size="13" font-weight="900" letter-spacing="1.5">QUIZ + INVITE REWARDS</text>
+  </g>
+</svg>
