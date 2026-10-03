@@ -132,36 +132,11 @@ const CoinRewardsPanel = ({ className = "" }: { className?: string }) => {
           </button>
         </div>
 
-        <div className="mt-8 border-t border-white/15 pt-6">
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">A clear guide to your rewards</p>
-          <h3 className="mt-1 text-xl font-black">How coins and invites work</h3>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/70">There are two ways to earn iBlix Coins: answer a movie question correctly each day, or invite someone new to join iBlix. Your balance is tied to your account, so it stays with you when you sign in on another device.</p>
-
-          <ol className="mt-5 grid gap-3 sm:grid-cols-2">
-            <li className="border-l-2 border-amber-400 bg-[#191711] px-4 py-3">
-              <p className="text-xs font-black uppercase tracking-wider text-amber-300">01 · Daily movie quiz</p>
-              <p className="mt-1 text-sm font-bold text-white">One question, once per day</p>
-              <p className="mt-1 text-xs leading-relaxed text-white/65">Open Play today&apos;s quiz and choose your answer. A correct answer earns 10 coins. Each account gets one attempt for that day; an incorrect answer earns no coins. A fresh quiz arrives daily at midnight East Africa Time.</p>
-            </li>
-            <li className="border-l-2 border-amber-400 bg-[#191711] px-4 py-3">
-              <p className="text-xs font-black uppercase tracking-wider text-amber-300">02 · Share your invite</p>
-              <p className="mt-1 text-sm font-bold text-white">Send your personal link</p>
-              <p className="mt-1 text-xs leading-relaxed text-white/65">Use Share invite link to send your unique iBlix referral link. Your friend needs to create a new account through that link and confirm their email within 7 days of signing up. Signing up alone does not trigger a coin reward.</p>
-            </li>
-            <li className="border-l-2 border-amber-400 bg-[#191711] px-4 py-3">
-              <p className="text-xs font-black uppercase tracking-wider text-amber-300">03 · Earn together</p>
-              <p className="mt-1 text-sm font-bold text-white">100 coins for each of you</p>
-              <p className="mt-1 text-xs leading-relaxed text-white/65">When an eligible invited member completes their first successful paid Premium subscription, 100 coins are credited to your account and 100 to theirs. This is a one-time reward for each eligible invited account; self-referrals do not qualify.</p>
-            </li>
-            <li className="border-l-2 border-amber-400 bg-[#191711] px-4 py-3">
-              <p className="text-xs font-black uppercase tracking-wider text-amber-300">04 · Redeem your balance</p>
-              <p className="mt-1 text-sm font-bold text-white">400 coins unlock 3 days of downloads</p>
-              <p className="mt-1 text-xs leading-relaxed text-white/65">Redeeming deducts 400 coins and adds 3 days of download access. If you already have Premium time or a coin pass, the new access starts after that time ends. Streaming is already free on iBlix.</p>
-            </li>
-          </ol>
-
-          <p className="mt-4 border-t border-white/10 pt-3 text-[11px] leading-relaxed text-white/50">iBlix Coins are virtual rewards: they have no cash value, cannot be transferred, and can only be earned or redeemed through the actions shown here. Referral rewards are credited after the first successful Premium payment is confirmed.</p>
-          <p className="mt-2 text-[11px] text-white/45">Successful invites: {isLoading ? "..." : isError ? "—" : account?.rewardedReferrals ?? 0}</p>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4">
+          <p className="text-xs text-white/55">Successful invites: {isLoading ? "..." : isError ? "—" : account?.rewardedReferrals ?? 0}</p>
+          <Link to="/rewards/how-it-works" className="inline-flex min-h-10 items-center border-b border-amber-300 px-1 text-sm font-bold text-amber-200 hover:text-white">
+            How rewards work <span aria-hidden="true" className="ml-2 text-lg leading-none">→</span>
+          </Link>
         </div>
       </div>
     </section>
