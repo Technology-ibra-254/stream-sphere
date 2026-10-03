@@ -1,5 +1,4 @@
 import { motion } from "framer-motion";
-import { Crown, Calendar, BadgeCheck, ShieldOff, ChevronRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useSubscription } from "@/hooks/use-subscription";
 import { planLabel, getPlan, formatMoney, type PlanId } from "@/lib/pricing";
@@ -38,117 +37,92 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="mb-5 rounded-2xl border border-green-500/40 bg-secondary p-4 sm:p-5"
+        className="mb-5 border border-green-500/40 bg-[#111611] p-4 sm:p-5"
       >
-        <div className="flex items-start gap-3">
-          <div
-            className="keep-white h-11 w-11 rounded-xl flex items-center justify-center shrink-0"
-            style={{ background: "linear-gradient(135deg, hsl(357 74% 50%), hsl(357 74% 42%))" }}
-          >
-            <BadgeCheck className="h-6 w-6 text-white" strokeWidth={2.4} />
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex flex-wrap items-baseline gap-x-2">
-              <p className="text-base font-black text-foreground">You're on {planLabel(planId)}</p>
-              <span className="text-[10px] uppercase tracking-widest font-black bg-green-500/20 text-green-600 dark:text-green-300 px-1.5 py-0.5 rounded">Active</span>
-            </div>
-            <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-              <Chip label="Amount" value={planData ? formatMoney(planData.priceKes, "KES") : "—"} />
-              <Chip label="Renews" value={fmtDate(expiry)} />
-              <Chip label="Days left" value={String(daysRemaining)} />
-              <Chip label="Ads" value="Disabled" icon={ShieldOff} />
-            </div>
-            <p className="text-[11px] text-muted-foreground mt-2">
-              No auto-renew — you'll get a reminder before {fmtDate(expiry)}.
-            </p>
-          </div>
+        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <p className="text-base font-black text-white">You're on {planLabel(planId)}</p>
+          <span className="bg-green-500/20 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-green-300">Active</span>
         </div>
+        <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs sm:grid-cols-4">
+          <Chip label="Amount" value={planData ? formatMoney(planData.priceKes, "KES") : "—"} />
+          <Chip label="Ends" value={fmtDate(expiry)} />
+          <Chip label="Days left" value={String(daysRemaining)} />
+          <Chip label="Ads" value="Disabled" />
+        </div>
+        <p className="mt-2 text-[11px] text-white/50">
+          No auto-renew; you'll get a reminder before {fmtDate(expiry)}.
+        </p>
       </motion.div>
     );
   }
 
   return (
-    <div className="mb-6 rounded-[3px] border border-white/10 bg-neutral-900 overflow-hidden">
-      {/* Header row */}
-      <div className="flex items-center gap-3 px-4 pt-4">
-        <div className={`h-9 w-9 rounded-[3px] flex items-center justify-center ${isPremium ? "bg-primary" : "bg-white/10"}`}>
-          {isPremium
-            ? <Crown className="h-[18px] w-[18px] text-white" strokeWidth={2} />
-            : <Crown className="h-[18px] w-[18px] text-white/60" strokeWidth={2} />}
+    <div className="relative mb-6 isolate overflow-hidden border border-white/10 bg-[#101113] text-white">
+      <img src="/iblix-premium-card.svg" alt="" aria-hidden="true" className="absolute inset-0 -z-20 h-full w-full object-cover object-[68%_center]" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#101113] via-[#101113]/95 to-[#101113]/50" />
+      <div className="relative p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-red-300">Your iBlix plan</p>
+            <h2 className="mt-1 text-xl font-black sm:text-2xl">{planLabel(planId)}</h2>
+          </div>
+          <span className={`border px-2.5 py-1 text-[10px] font-black uppercase tracking-widest ${isPremium ? "border-emerald-300/50 bg-[#102018] text-emerald-200" : "border-white/20 bg-[#171719] text-white/70"}`}>
+            {isPremium ? "Active" : "Not active"}
+          </span>
         </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-[10px] uppercase tracking-[0.18em] text-white/40 font-bold">Your plan</p>
-          <p className="text-[16px] font-bold text-white truncate">{planLabel(planId)}</p>
-        </div>
-        <span
-          className={`text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-[3px] ${
-            isPremium ? "bg-primary text-white" : "bg-white/10 text-white/60"
-          }`}
-        >
-          {isPremium ? "Active" : "Inactive"}
-        </span>
-      </div>
 
-      {isPremium ? (
-        <div className="px-4 pt-4">
-          {/* Renewal + days left */}
-          <div className="flex items-end justify-between">
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.18em] text-white/40 font-bold">Renews on</p>
-              <p className="text-[14px] font-semibold text-white mt-0.5">{fmtDate(expiry)}</p>
+        {isPremium ? (
+          <div className="mt-5 max-w-xl">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/50">Access ends</p>
+                <p className="mt-0.5 text-base font-bold">{fmtDate(expiry)}</p>
+              </div>
+              <p className="text-xs font-semibold text-white/65">{daysRemaining} days remaining</p>
             </div>
-            <p className="text-[12px] text-white/50">{daysRemaining} days left</p>
+            <div className="mt-3 h-1.5 w-full overflow-hidden bg-black/70">
+              <div className="h-full bg-[#E1262F]" style={{ width: `${pct}%` }} />
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-white/15 py-3 text-xs sm:grid-cols-3">
+              <div><p className="text-[9px] font-bold uppercase tracking-wider text-white/45">Started</p><p className="mt-0.5 font-semibold">{fmtDate(startedAt)}</p></div>
+              <div><p className="text-[9px] font-bold uppercase tracking-wider text-white/45">Plan value</p><p className="mt-0.5 font-semibold">{planData ? `${formatMoney(planData.priceKes, "KES")} · ${planData.durationDays} days` : "—"}</p></div>
+              <div><p className="text-[9px] font-bold uppercase tracking-wider text-white/45">Ads</p><p className="mt-0.5 font-semibold">Disabled</p></div>
+            </div>
+            <p className="mt-3 text-[11px] text-white/55">No auto-renew. We&apos;ll remind you before your access ends.</p>
           </div>
-
-          <div className="mt-2.5 h-[3px] w-full bg-white/15 overflow-hidden rounded-full">
-            <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
+        ) : (
+          <div className="mt-4 max-w-lg">
+            <p className="text-sm leading-relaxed text-white/75">Make movie night yours with Premium: download titles for offline viewing, watch in Full HD, and enjoy fewer interruptions.</p>
+            <p className="mt-2 text-xs font-semibold text-white/55">Plans start at KES 60. Your plan does not auto-renew.</p>
           </div>
+        )}
 
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-white/45">
-            <span className="inline-flex items-center gap-1"><Calendar className="h-3 w-3" /> Started {fmtDate(startedAt)}</span>
-            {planData && (
-              <span className="inline-flex items-center gap-1"><BadgeCheck className="h-3 w-3" /> {formatMoney(planData.priceKes, "KES")} · {planData.durationDays} days</span>
-            )}
-            <span className="inline-flex items-center gap-1"><ShieldOff className="h-3 w-3" /> Ads disabled</span>
-          </div>
-          <p className="mt-2 text-[11px] text-white/35">No auto-renew — we'll remind you before it ends.</p>
-        </div>
-      ) : (
-        <div className="px-4 pt-3">
-          <p className="text-[13px] text-white/60 leading-snug">
-            Upgrade to watch ad-free in 1080p and download titles to watch offline.
-          </p>
-        </div>
-      )}
-
-      <div className="p-4 pt-4 flex gap-2">
-        <button
-          onClick={() => navigate("/premium")}
-          className="flex-1 h-10 rounded-[3px] bg-primary text-white text-[14px] font-bold active:opacity-90 inline-flex items-center justify-center gap-1.5"
-        >
-          {isPremium ? "Renew Plan" : "Upgrade to Premium"}
-          <ChevronRight className="h-4 w-4" />
-        </button>
-        {isPremium && (
+        <div className="mt-5 flex flex-wrap gap-2">
           <button
             onClick={() => navigate("/premium")}
-            className="h-10 px-4 rounded-[3px] border border-white/25 text-[13px] font-semibold text-white/85 active:bg-white/10"
+            className="flex min-h-11 flex-1 items-center justify-center bg-[#E1262F] px-4 text-sm font-black text-white hover:bg-[#c91f28]"
           >
-            Change
+            {isPremium ? "Renew Premium" : "Explore Premium plans"}
+            <span aria-hidden="true" className="ml-2 text-lg leading-none">→</span>
           </button>
-        )}
+          {isPremium && (
+            <button
+              onClick={() => navigate("/premium")}
+              className="min-h-11 border border-white/25 bg-[#171719] px-4 text-sm font-bold text-white/90 hover:bg-[#252525]"
+            >
+              Change plan
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
 };
 
-
-const Chip = ({ label, value, icon: Icon }: { label: string; value: string; icon?: React.ElementType }) => (
-  <div className="rounded-lg bg-muted border border-border px-2 py-1.5">
-    <p className="text-[9px] uppercase tracking-wider text-muted-foreground font-bold">{label}</p>
-    <p className="text-xs font-bold text-foreground truncate flex items-center gap-1">
-      {Icon && <Icon className="h-3 w-3" />} {value}
-    </p>
+const Chip = ({ label, value }: { label: string; value: string }) => (
+  <div className="border-l border-white/20 pl-2">
+    <p className="text-[9px] font-bold uppercase tracking-wider text-white/45">{label}</p>
+    <p className="truncate text-xs font-bold text-white">{value}</p>
   </div>
 );
 

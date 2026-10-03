@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" fill="none">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="960" y2="520" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#15110B"/>
+      <stop offset=".58" stop-color="#24150A"/>
+      <stop offset="1" stop-color="#111113"/>
+    </linearGradient>
+    <linearGradient id="coin" x1="544" y1="108" x2="813" y2="421" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF2A6"/>
+      <stop offset=".46" stop-color="#F1BD38"/>
+      <stop offset="1" stop-color="#B66A0F"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(266 0 0 197 700 257)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E7A524" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#E7A524" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#FFF" fill-opacity=".12"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="520" fill="url(#base)"/>
+  <rect width="960" height="520" fill="url(#dots)"/>
+  <ellipse cx="700" cy="257" rx="266" ry="197" fill="url(#glow)"/>
+  <path d="M0 424c175-89 270 45 407-7 195-74 320-110 553-47v150H0V424Z" fill="#A71520" fill-opacity=".23"/>
+  <path d="M0 468c169-68 246 40 408-9 183-55 350-82 552-24v85H0v-52Z" fill="#E1262F" fill-opacity=".14"/>
+  <g opacity=".9">
+    <text x="56" y="101" fill="#F5C64A" font-family="Arial,sans-serif" font-size="15" font-weight="800" letter-spacing="4">THE iBLIX REWARDS CLUB</text>
+    <path d="M57 119h180" stroke="#E1262F" stroke-width="4"/>
+    <text x="56" y="169" fill="#FFF" font-family="Arial,sans-serif" font-size="38" font-weight="900" letter-spacing="-1">PLAY. SHARE.</text>
+    <text x="56" y="213" fill="#FFF" font-family="Arial,sans-serif" font-size="38" font-weight="900" letter-spacing="-1">EARN TOGETHER.</text>
+    <text x="58" y="255" fill="#DDD4C5" font-family="Arial,sans-serif" font-size="15" font-weight="600">Daily movie quiz + friend invites</text>
+  </g>
+  <g transform="rotate(-12 702 282)">
+    <ellipse cx="701" cy="349" rx="114" ry="35" fill="#74430E"/>
+    <path d="M587 310c0 20 51 36 114 36s114-16 114-36v39c0 20-51 36-114 36s-114-16-114-36v-39Z" fill="#C98718"/>
+    <ellipse cx="701" cy="310" rx="114" ry="36" fill="#F6C94C" stroke="#FFF0A6" stroke-width="3"/>
+    <ellipse cx="701" cy="310" rx="93" ry="26" stroke="#B87811" stroke-width="2" stroke-dasharray="4 7"/>
+    <text x="701" y="319" text-anchor="middle" fill="#69400B" font-family="Arial,sans-serif" font-size="21" font-weight="900" letter-spacing="3">iBLIX COIN</text>
+    <ellipse cx="701" cy="265" rx="114" ry="36" fill="#D99520"/>
+    <path d="M587 227c0 20 51 36 114 36s114-16 114-36v39c0 20-51 36-114 36s-114-16-114-36v-39Z" fill="#B87512"/>
+    <ellipse cx="701" cy="227" rx="114" ry="36" fill="url(#coin)" stroke="#FFF0A6" stroke-width="3"/>
+    <ellipse cx="701" cy="227" rx="93" ry="26" stroke="#B87811" stroke-width="2" stroke-dasharray="4 7"/>
+    <text x="701" y="236" text-anchor="middle" fill="#69400B" font-family="Arial,sans-serif" font-size="21" font-weight="900" letter-spacing="3">+10 COINS</text>
+    <ellipse cx="701" cy="182" rx="114" ry="36" fill="#D99520"/>
+    <path d="M587 144c0 20 51 36 114 36s114-16 114-36v39c0 20-51 36-114 36s-114-16-114-36v-39Z" fill="#B87512"/>
+    <ellipse cx="701" cy="144" rx="114" ry="36" fill="url(#coin)" stroke="#FFF0A6" stroke-width="3"/>
+    <ellipse cx="701" cy="144" rx="93" ry="26" stroke="#B87811" stroke-width="2" stroke-dasharray="4 7"/>
+    <text x="701" y="153" text-anchor="middle" fill="#69400B" font-family="Arial,sans-serif" font-size="21" font-weight="900" letter-spacing="3">+100 COINS</text>
+  </g>
+  <g transform="translate(527 405)">
+    <rect width="305" height="48" rx="4" fill="#E1262F"/>
+    <text x="152.5" y="30" text-anchor="middle" fill="#FFF" font-family="Arial,sans-serif" font-size="14" font-weight="900" letter-spacing="2">MOVIE QUIZ  /  INVITE FRIENDS</text>
+  </g>
+  <g fill="#FFF0A6">
+    <path d="m861 113 6 15 15 6-15 6-6 15-6-15-15-6 15-6 6-15Z"/>
+    <circle cx="527" cy="127" r="4" opacity=".8"/>
+    <circle cx="850" cy="369" r="5" opacity=".65"/>
+  </g>
+</svg>
