@@ -12,7 +12,7 @@ import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { GENERIC_ERROR_MESSAGE, userErrorMessage } from "@/lib/user-error";
 
 interface Props {
-  tmdbId: number;
+  catalogId: number;
   title: string;
   posterUrl?: string;
   year?: string;
@@ -31,7 +31,7 @@ interface Props {
  * quality they want and the download starts.
  */
 export const InlineDownloadPicker = ({
-  tmdbId, title, posterUrl, year, season, episode, originalTitle, runtimeMinutes, plexDetailPath,
+  catalogId, title, posterUrl, year, season, episode, originalTitle, runtimeMinutes, plexDetailPath,
 }: Props) => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -85,7 +85,7 @@ export const InlineDownloadPicker = ({
       const id = `${safe}${epSeg}_${s.quality}`;
       downloadsManager.enqueue({
         id,
-        tmdbId,
+        catalogId,
         title: title + epSeg.replace("_", " "),
         posterUrl,
         type: typeof season === "number" && season > 0 ? "tv" : "movie",

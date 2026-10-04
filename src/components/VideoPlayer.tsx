@@ -29,7 +29,7 @@ interface NextEpisodeInfo {
 }
 
 interface VideoPlayerProps {
-  tmdbId: number;
+  catalogId: number;
   type: "movie" | "tv";
   title: string;
   year?: string;
@@ -71,7 +71,7 @@ const FIT_MODES = [
  * - Optional lock overlay that blocks touches without pausing playback.
  */
 const VideoPlayer = ({
-  tmdbId, type, title, year, season = 0, episode = 0, posterUrl,
+  catalogId, type, title, year, season = 0, episode = 0, posterUrl,
   originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved,
   selectedCaptionUrl,
   nextEpisode, onPlayNext,
@@ -156,7 +156,7 @@ const VideoPlayer = ({
   const trailerVideoRef = useRef<HTMLVideoElement>(null);
   const [trailerDone, setTrailerDone] = useState(false);
   const [trailerStarted, setTrailerStarted] = useState(false);
-  useEffect(() => { setTrailerDone(false); }, [plexDetailPath, tmdbId, season, episode, trailerUrl]);
+  useEffect(() => { setTrailerDone(false); }, [plexDetailPath, catalogId, season, episode, trailerUrl]);
   const trailerActive = !!trailerUrl && !trailerDone;
   useEffect(() => {
     const v = videoRef.current;
@@ -338,18 +338,18 @@ const VideoPlayer = ({
     // resolved so playback does not wait behind a slow progress sync request.
     void (async () => {
       try {
-        const remote = await fetchRemoteProgress(tmdbId, type, season, episode);
+        const remote = await fetchRemoteProgress(catalogId, type, season, episode);
         if (isStale()) return;
         if (remote && remote.time > 5) {
-          const local = getSavedProgress(tmdbId, type, season, episode);
+          const local = getSavedProgress(catalogId, type, season, episode);
           if (!local || remote.updated > (local.updated || 0)) {
-            saveProgressToStore(tmdbId, type, season, episode, remote.time, remote.duration || 0);
+            saveProgressToStore(catalogId, type, season, episode, remote.time, remote.duration || 0);
           }
         }
       } catch { /* ignore */ }
     })();
 
-    const offlineMovie = getOfflineMovie(tmdbId, type === "tv" ? season : undefined, type === "tv" ? episode : undefined);
+    const offlineMovie = getOfflineMovie(catalogId, type === "tv" ? season : undefined, type === "tv" ? episode : undefined);
 
     if (offlineMovie?.localPath) {
       const src = await resolveOfflineSrc(offlineMovie);
@@ -430,7 +430,7 @@ const VideoPlayer = ({
   const loadWatchdogAttemptsRef = useRef(0);
   useEffect(() => {
     loadWatchdogAttemptsRef.current = 0;
-  }, [plexDetailPath, tmdbId, season, episode]);
+  }, [plexDetailPath, catalogId, season, episode]);
 
   useEffect(() => {
     if (status !== "loading" || isOfflineMovie) return;
@@ -485,7 +485,7 @@ const VideoPlayer = ({
     if (!video) return;
 
     // Resolve the resume time once per source change.
-    const saved = getSavedProgress(tmdbId, type, season, episode);
+    const saved = getSavedProgress(catalogId, type, season, episode);
     const resumeTime =
       saved?.time && saved.time > 5 && (!saved.duration || saved.time < saved.duration - 15)
         ? Math.floor(saved.time)
@@ -499,7 +499,7 @@ const VideoPlayer = ({
       let lastSave = 0;
       const persist = () => {
         if (!video.duration || Number.isNaN(video.duration)) return;
-        saveProgressToStore(tmdbId, type, season, episode, video.currentTime, video.duration);
+        saveProgressToStore(catalogId, type, season, episode, video.currentTime, video.duration);
       };
       const handleTimeUpdate = () => {
         const now = Date.now();
@@ -758,7 +758,7 @@ const VideoPlayer = ({
     let lastSave = 0;
     const persist = () => {
       if (!video.duration || Number.isNaN(video.duration)) return;
-      saveProgressToStore(tmdbId, type, season, episode, video.currentTime, video.duration);
+      saveProgressToStore(catalogId, type, season, episode, video.currentTime, video.duration);
     };
     const handleTimeUpdate = () => {
       const now = Date.now();
@@ -828,7 +828,7 @@ const VideoPlayer = ({
       window.removeEventListener("beforeunload", persist);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [streams, qualityIdx, autoRotated, tmdbId, type, season, episode, isOfflineMovie, offlineWebPath, loadSources]);
+  }, [streams, qualityIdx, autoRotated, catalogId, type, season, episode, isOfflineMovie, offlineWebPath, loadSources]);
 
 
   // Attach subtitle track. Prefer externally-controlled URL (parent-managed
@@ -1036,7 +1036,7 @@ const VideoPlayer = ({
     setUpNextVisible(false);
     setUpNextDismissed(false);
     setUpNextCountdown(10);
-  }, [tmdbId, season, episode]);
+  }, [catalogId, season, episode]);
 
   // Show Up Next in the last 20s of an episode.
   useEffect(() => {

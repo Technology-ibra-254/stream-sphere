@@ -13,7 +13,7 @@ import { useWatchlist, useContinueWatching } from "@/hooks/use-watchlist";
 import type { PlexHDCaption, PlexHDStream } from "@/services/plexhd";
 import {
   decodeDetail,
-  detailPathToId,
+  plexCatalogIdFromDetailPath,
   encodeDetail,
   usePlexDetails,
   usePlexByGenre,
@@ -156,7 +156,7 @@ const PlexWatch = ({ mediaType }: Props) => {
   const details = detailsQ.data;
   const subj = details?.subject;
 
-  const tmdbLikeId = detailPathToId(detailPath);
+  const catalogItemId = plexCatalogIdFromDetailPath(detailPath);
   const title = subj?.title || item?.title || detailPath.replace(/-/g, " ");
   const description = subj?.description || item?.description;
   const year = (subj?.releaseDate || item?.releaseDate || "").slice(0, 4);
@@ -168,7 +168,7 @@ const PlexWatch = ({ mediaType }: Props) => {
   const rawRating = subj?.imdbRatingValue || item?.imdbRatingValue;
   const rating = rawRating && Number(rawRating) > 0 ? Number(rawRating).toFixed(1) : null;
   const genres = (subj?.genre || item?.genre || "").split(",").map((g) => g.trim()).filter(Boolean);
-  const inList = isInWatchlist(tmdbLikeId, mediaType);
+  const inList = isInWatchlist(catalogItemId, mediaType);
   const trailerUrl = subj?.trailer?.videoAddress?.url;
 
   // Recommendations via first genre — paginated and accumulated for endless scroll.
@@ -208,7 +208,7 @@ const PlexWatch = ({ mediaType }: Props) => {
   useEffect(() => {
     if (!item) return;
     upsert({
-      id: tmdbLikeId,
+      id: catalogItemId,
       type: mediaType,
       title: item.title,
       poster_path: item.imageUrl ?? null,
@@ -278,7 +278,7 @@ const PlexWatch = ({ mediaType }: Props) => {
       <Navbar />
       <div className="sticky top-14 z-40">
         <VideoPlayer
-          tmdbId={tmdbLikeId}
+          catalogId={catalogItemId}
           type={mediaType}
           title={title}
           year={year}
@@ -301,8 +301,9 @@ const PlexWatch = ({ mediaType }: Props) => {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-5">
           <SeasonEpisodes
             detailPath={detailPath}
-            tmdbId={tmdbLikeId}
+            catalogId={catalogItemId}
             title={title}
+            year={year}
             posterUrl={item?.imageUrl}
             seasons={seasons}
             currentSeason={season}
@@ -390,7 +391,7 @@ const PlexWatch = ({ mediaType }: Props) => {
         <div className="flex items-center gap-8 mb-6 pl-1">
           <button
             onClick={() => toggle({
-              id: tmdbLikeId,
+              id: catalogItemId,
               type: mediaType,
               title,
               poster_path: item?.imageUrl ?? null,
@@ -556,7 +557,7 @@ const PlexWatch = ({ mediaType }: Props) => {
             </p>
             <div className="max-w-2xl">
               <InlineDownloadPicker
-                tmdbId={tmdbLikeId}
+                catalogId={catalogItemId}
                 title={title}
                 posterUrl={item?.imageUrl}
                 year={year}

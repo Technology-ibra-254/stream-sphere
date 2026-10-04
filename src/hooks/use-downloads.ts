@@ -11,7 +11,8 @@ const isNative = Capacitor.isNativePlatform();
 export interface DownloadItem {
   id: string;
 
-  tmdbId: number;
+  /** Stable local key derived from the Plex detailPath, not a TMDB API ID. */
+  catalogId: number;
 
   title: string;
 
@@ -64,17 +65,30 @@ export interface DownloadItem {
 /* ---------------- Local Storage ---------------- */
 
 const META_KEY = "iblix_downloads";
+type StoredDownloadItem = Omit<DownloadItem, "catalogId"> & {
+  catalogId?: number;
+  tmdbId?: number;
+};
 
 function loadMeta(): DownloadItem[] {
   try {
-    return JSON.parse(localStorage.getItem(META_KEY) || "[]");
+    const stored = JSON.parse(localStorage.getItem(META_KEY) || "[]") as StoredDownloadItem[];
+    return stored.flatMap((item) => {
+      const { tmdbId: legacyTmdbId, catalogId, ...rest } = item;
+      const resolvedCatalogId = catalogId ?? legacyTmdbId;
+      return typeof resolvedCatalogId === "number"
+        ? [{ ...rest, catalogId: resolvedCatalogId }]
+        : [];
+    });
   } catch {
     return [];
   }
 }
 
 function saveMeta(items: DownloadItem[]) {
-  localStorage.setItem(META_KEY, JSON.stringify(items));
+  // Keep the legacy field for older app builds and stored download records.
+  const stored = items.map(({ catalogId, ...item }) => ({ ...item, tmdbId: catalogId }));
+  localStorage.setItem(META_KEY, JSON.stringify(stored));
 }
 
 /* ---------------- Event Bus ---------------- */

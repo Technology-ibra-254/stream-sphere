@@ -21,6 +21,8 @@ export interface Movie {
   id: number;
   title?: string;
   name?: string;
+  original_title?: string;
+  original_name?: string;
   poster_path: string | null;
   backdrop_path: string | null;
   overview: string;
@@ -147,6 +149,51 @@ export const getSeasonEpisodes = (tvId: string, seasonNumber: string) =>
 
 export const searchMulti = (query: string, page = "1") =>
   tmdbFetch<PageResult<Movie>>("/search/multi", { query, page });
+
+export type TmdbMediaType = "movie" | "tv";
+
+const normalizeTitle = (value: string) =>
+  value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+const releaseYear = (movie: Movie, mediaType: TmdbMediaType) =>
+  (mediaType === "tv" ? movie.first_air_date : movie.release_date)?.slice(0, 4);
+
+/** Select only an unambiguous result of the requested media type. */
+export const matchTmdbResult = (
+  results: Movie[],
+  title: string,
+  mediaType: TmdbMediaType,
+  year?: string,
+): Movie | undefined => {
+  const target = normalizeTitle(title);
+  if (!target) return undefined;
+
+  const candidates = results.filter((result) => {
+    if (result.media_type !== mediaType) return false;
+    const names = mediaType === "tv"
+      ? [result.name, result.original_name]
+      : [result.title, result.original_title];
+    return names.some((name) => name && normalizeTitle(name) === target);
+  });
+
+  if (year) {
+    const matchingYear = candidates.filter((candidate) => releaseYear(candidate, mediaType) === year);
+    if (matchingYear.length === 1) return matchingYear[0];
+    if (matchingYear.length > 1) return undefined;
+    if (candidates.some((candidate) => releaseYear(candidate, mediaType))) return undefined;
+  }
+
+  return candidates.length === 1 ? candidates[0] : undefined;
+};
+
+export const findTmdbMatch = async (
+  title: string,
+  mediaType: TmdbMediaType,
+  year?: string,
+): Promise<Movie | null> => {
+  const response = await searchMulti(title);
+  return matchTmdbResult(response.results || [], title, mediaType, year) ?? null;
+};
 
 export const GENRE_MAP: Record<string, string> = {
   action: "28",

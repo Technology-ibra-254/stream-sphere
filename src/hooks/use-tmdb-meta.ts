@@ -1,12 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import {
-  searchMulti,
   getMovieDetails,
   getTVDetails,
   type MovieDetails,
-  type Movie,
-  type PageResult,
 } from "@/lib/tmdb";
+import { useTmdbMatch } from "@/hooks/use-tmdb-match";
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
@@ -29,46 +27,28 @@ export const useTmdbMeta = (
   year?: string,
 ): TmdbMeta | undefined => {
   const key = `${isTV ? "tv" : "movie"}|${norm(title || "")}|${year || ""}`;
+  const match = useTmdbMatch(title, isTV ? "tv" : "movie", year).data;
 
   const { data } = useQuery({
-    queryKey: ["tmdb-meta", key],
-    enabled: !!title,
+    queryKey: ["tmdb-meta", key, match?.id],
+    enabled: !!match?.id,
     staleTime: 24 * 60 * 60 * 1000,
     gcTime: 24 * 60 * 60 * 1000,
     retry: 0,
     queryFn: async (): Promise<TmdbMeta | null> => {
-      const res = (await searchMulti(title!)) as PageResult<Movie>;
-      const wanted = isTV ? "tv" : "movie";
-      const target = norm(title!);
-      const scored = (res.results || [])
-        .map((r) => {
-          const name = norm(r.title || r.name || "");
-          const rYear = (r.release_date || r.first_air_date || "").slice(0, 4);
-          let score = 0;
-          if (r.media_type === wanted) score += 4;
-          if (name === target) score += 4;
-          else if (name.includes(target) || target.includes(name)) score += 2;
-          if (year && rYear === year) score += 3;
-          return { r, score };
-        })
-        .sort((a, b) => b.score - a.score);
-      const best = scored[0];
-      if (!best || best.score < 4) return null;
-
-      const id = String(best.r.id);
-      const isSeries = (best.r.media_type || wanted) === "tv";
+      const id = String(match.id);
       let details: MovieDetails | null = null;
       try {
-        details = isSeries ? await getTVDetails(id) : await getMovieDetails(id);
+        details = isTV ? await getTVDetails(id) : await getMovieDetails(id);
       } catch {
         details = null;
       }
 
-      const vote = details?.vote_average ?? best.r.vote_average;
+      const vote = details?.vote_average ?? match.vote_average;
       const rt = details?.runtime;
       const date =
         details?.release_date || details?.first_air_date ||
-        best.r.release_date || best.r.first_air_date || "";
+        match.release_date || match.first_air_date || "";
 
       return {
         rating: vote ? vote.toFixed(1) : undefined,

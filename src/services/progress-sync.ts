@@ -36,25 +36,25 @@ async function getUserId(): Promise<string | null> {
 
 /** Debounced upsert (2s) — reduces write volume during timeupdate. */
 export function queueRemoteProgress(
-  tmdbId: number,
+  catalogId: number,
   type: "movie" | "tv",
   season: number,
   episode: number,
   time: number,
   duration: number,
 ) {
-  const k = progressKey(tmdbId, type, season, episode);
+  const k = progressKey(catalogId, type, season, episode);
   const existing = PENDING.get(k);
   if (existing) clearTimeout(existing);
   const t = setTimeout(() => {
     PENDING.delete(k);
-    void flushOne(tmdbId, type, season, episode, time, duration);
+    void flushOne(catalogId, type, season, episode, time, duration);
   }, 2000);
   PENDING.set(k, t);
 }
 
 async function flushOne(
-  tmdbId: number,
+  catalogId: number,
   type: "movie" | "tv",
   season: number,
   episode: number,
@@ -73,7 +73,7 @@ async function flushOne(
     const list: WatchProgress[] = JSON.parse(localStorage.getItem(CONTINUE_KEY) || "[]");
     const hit = list.find(
       (i) =>
-        i.id === tmdbId &&
+        i.id === catalogId &&
         i.type === type &&
         (i.season || 0) === (season || 0) &&
         (i.episode || 0) === (episode || 0),
@@ -91,10 +91,10 @@ async function flushOne(
     {
       user_id: userId,
       media_type: type,
-      tmdb_id: tmdbId,
+      tmdb_id: catalogId,
       season,
       episode,
-      title: title || `${type}:${tmdbId}`,
+      title: title || `${type}:${catalogId}`,
       poster_path,
       backdrop_path,
       episode_name,
@@ -108,7 +108,7 @@ async function flushOne(
 
 /** Fetch a single row from the server (used by the player on load). */
 export async function fetchRemoteProgress(
-  tmdbId: number,
+  catalogId: number,
   type: "movie" | "tv",
   season = 0,
   episode = 0,
@@ -120,7 +120,7 @@ export async function fetchRemoteProgress(
     .select("position_seconds,duration_seconds,updated_at")
     .eq("user_id", userId)
     .eq("media_type", type)
-    .eq("tmdb_id", tmdbId)
+    .eq("tmdb_id", catalogId)
     .eq("season", season)
     .eq("episode", episode)
     .maybeSingle();
