@@ -7,7 +7,7 @@ import { downloadsManager } from "@/hooks/use-downloads";
 import { useDownloadPermission } from "@/hooks/use-download-permission";
 import { PremiumLockedDialog } from "@/components/PremiumLockedDialog";
 import { AppRequiredDialog } from "@/components/AppRequiredDialog";
-import { getSeasonEpisodes, IMG_BASE, type Episode } from "@/lib/tmdb";
+import { getSeasonEpisodes, IMG_BASE, searchMulti, type Episode } from "@/lib/tmdb";
 import { userErrorMessage } from "@/lib/user-error";
 import { toast } from "sonner";
 
@@ -49,16 +49,22 @@ const SeasonEpisodes = ({
     [seasons],
   );
 
-  // Episode synopses come from TMDB for the season the user opened.
+  // tmdbId is a local watchlist hash, so resolve the actual TV id by title first.
   const { data: tmdbEpisodes } = useQuery({
-    queryKey: ["tmdb-season", tmdbId, open],
-    enabled: !!tmdbId && open !== null,
+    queryKey: ["tmdb-season", tmdbId, title, open],
+    enabled: open !== null,
     staleTime: 24 * 60 * 60 * 1000,
     retry: 0,
     queryFn: async () => {
-      const res = await getSeasonEpisodes(String(tmdbId), String(open));
+      const search = await searchMulti(title);
+      const tvResults = search.results.filter((result) => result.media_type === "tv");
+      const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      const tv = tvResults.find((result) => normalize(result.name || "") === normalize(title)) || tvResults[0];
+      if (!tv) return {} as Record<number, Episode>;
+
+      const res = await getSeasonEpisodes(String(tv.id), String(open));
       const map: Record<number, Episode> = {};
-      (res.episodes || []).forEach((e) => { map[e.episode_number] = e; });
+      (res.episodes || []).forEach((episode) => { map[episode.episode_number] = episode; });
       return map;
     },
   });
@@ -200,8 +206,9 @@ const SeasonEpisodes = ({
                     const ep = i + 1;
                     const key = `${s.se}-${ep}`;
                     const isCurrent = s.se === currentSeason && ep === currentEpisode;
-                    const meta = tmdbEpisodes?.[ep];
+                    const meta = open === s.se ? tmdbEpisodes?.[ep] : undefined;
                     const still = meta?.still_path ? `${IMG_BASE}/w300${meta.still_path}` : posterUrl;
+                    const summary = meta?.overview?.trim() || `${title} · Season ${s.se}, Episode ${ep}`;
                     return (
                       <div
                         key={ep}
@@ -217,9 +224,10 @@ const SeasonEpisodes = ({
                           aria-label={`Play episode ${ep}`}
                         >
                           {still && (
-                            <img src={still} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-70" />
+                            <img src={still} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-80" />
                           )}
-                          <Play className="relative h-5 w-5 fill-foreground text-foreground" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+                          <Play className="relative z-10 h-5 w-5 fill-foreground text-foreground" />
                         </button>
 
                         <button
@@ -230,8 +238,8 @@ const SeasonEpisodes = ({
                             {ep}. {meta?.name || `Episode ${ep}`}
                             {isCurrent && <span className="ml-1 text-[10px] text-primary">NOW PLAYING</span>}
                           </span>
-                          <span className="mt-1 block text-xs leading-relaxed text-muted-foreground line-clamp-3">
-                            {meta?.overview?.trim() || `${title} · Season ${s.se}, Episode ${ep}`}
+                          <span className="mt-1 block text-xs leading-5 text-muted-foreground">
+                            {summary}
                           </span>
                         </button>
 
