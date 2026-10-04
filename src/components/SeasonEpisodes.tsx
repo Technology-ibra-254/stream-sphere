@@ -197,7 +197,7 @@ const SeasonEpisodes = ({
               </div>
 
               {expanded && (
-                <div className="space-y-2 border-t border-border/60 p-3">
+                <div className="border-t border-border/60 px-3">
                   {Array.from({ length: s.maxEp }).map((_, i) => {
                     const ep = i + 1;
                     const key = `${s.se}-${ep}`;
@@ -208,15 +208,15 @@ const SeasonEpisodes = ({
                     return (
                       <div
                         key={ep}
-                        className={`flex items-start gap-3 rounded-[3px] border p-2.5 transition ${
+                        className={`flex items-start gap-3 border-b border-border/60 py-3 last:border-b-0 sm:gap-4 ${
                           isCurrent
-                            ? "border-primary/50 bg-primary/15"
-                            : "border-transparent bg-background/60 hover:border-primary/40"
+                            ? "border-l-2 border-l-primary pl-2"
+                            : "pl-2"
                         }`}
                       >
                         <button
                           onClick={() => onSelectEpisode(s.se, ep)}
-                          className="relative flex aspect-video w-28 shrink-0 items-center justify-center overflow-hidden rounded-[3px] bg-background"
+                          className="relative flex aspect-video w-24 shrink-0 items-center justify-center overflow-hidden rounded-[3px] bg-background sm:w-32"
                           aria-label={`Play episode ${ep}`}
                         >
                           {still && (
@@ -230,11 +230,11 @@ const SeasonEpisodes = ({
                           onClick={() => onSelectEpisode(s.se, ep)}
                           className="min-w-0 flex-1 text-left"
                         >
-                          <span className="block truncate text-sm font-extrabold text-foreground">
+                          <span className="block text-sm font-extrabold text-foreground">
                             {ep}. {meta?.name || `Episode ${ep}`}
                             {isCurrent && <span className="ml-1 text-[10px] text-primary">NOW PLAYING</span>}
                           </span>
-                          <span className="mt-1 block text-xs leading-5 text-muted-foreground">
+                          <span className="mt-1 block text-[13px] leading-5 text-muted-foreground">
                             {summary}
                           </span>
                         </button>
