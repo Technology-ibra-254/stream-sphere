@@ -147,7 +147,7 @@ export const encodeDetail = (s: string) => encodeURIComponent(s);
 export const decodeDetail = (s: string) => decodeURIComponent(s);
 
 /** Stable numeric id derived from detailPath — used for watchlist keying. */
-export const plexCatalogIdFromDetailPath = (detailPath: string): number => {
+export const detailPathToId = (detailPath: string): number => {
   let h = 5381;
   for (let i = 0; i < detailPath.length; i++) {
     h = ((h << 5) + h + detailPath.charCodeAt(i)) | 0;

@@ -19,14 +19,14 @@ import { downloadsManager, type DownloadItem } from "@/hooks/use-downloads";
 import { getBlob, OFFLINE_IDB_PREFIX } from "@/services/offline-storage";
 
 /**
- * Find a completed offline download for a Plex catalog id.
+ * Find a completed offline download for a given TMDB id.
  * For TV, optionally match a specific season/episode; falls back to any
  * completed download for the show when s/e is omitted or no exact match exists.
  */
-export function getOfflineMovie(catalogId: number, season?: number, episode?: number) {
+export function getOfflineMovie(tmdbId: number, season?: number, episode?: number) {
   const all = downloadsManager
     .list()
-    .filter((d) => d.catalogId === catalogId && d.status === "done" && d.localPath);
+    .filter((d) => d.tmdbId === tmdbId && d.status === "done" && d.localPath);
 
   if (season !== undefined && episode !== undefined) {
     const exact = all.find((d) => d.season === season && d.episode === episode);

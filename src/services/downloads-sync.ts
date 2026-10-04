@@ -17,7 +17,7 @@ function toRow(userId: string, item: DownloadItem) {
   return {
     user_id: userId,
     download_id: item.id,
-    tmdb_id: item.catalogId,
+    tmdb_id: item.tmdbId,
     media_type: item.type,
     title: item.title,
     poster_url: item.posterUrl ?? null,
@@ -76,7 +76,7 @@ export async function pullAllRemoteDownloads() {
     if (localById.has(r.download_id)) continue; // keep local (has blob/progress)
     downloadsManager.injectRemote({
       id: r.download_id,
-      catalogId: r.tmdb_id,
+      tmdbId: r.tmdb_id,
       type: r.media_type as "movie" | "tv",
       title: r.title,
       posterUrl: r.poster_url ?? undefined,

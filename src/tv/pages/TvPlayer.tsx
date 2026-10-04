@@ -11,7 +11,7 @@ import {
   ArrowLeft, Loader2, Play, Pause, RotateCcw, RotateCw, SkipForward,
   Subtitles, Settings2, Gauge,
 } from "lucide-react";
-import { plexCatalogIdFromDetailPath } from "@/hooks/use-plexhd";
+import { detailPathToId } from "@/hooks/use-plexhd";
 import {
   getSavedProgress,
   saveProgressToStore,
@@ -67,7 +67,7 @@ export default function TvPlayer({
   const [s, setS] = useState(isSeries ? season || 1 : 0);
   const [e, setE] = useState(isSeries ? episode || 1 : 0);
   const mediaType: "movie" | "tv" = isSeries ? "tv" : "movie";
-  const mediaId = plexCatalogIdFromDetailPath(item.detailPath);
+  const mediaId = detailPathToId(item.detailPath);
 
   const maxEpisode = useMemo(() => {
     const seasons = details?.resource?.seasons ?? [];

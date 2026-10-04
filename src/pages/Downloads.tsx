@@ -72,7 +72,7 @@ const Downloads = () => {
   const playMovie = (item: DownloadItem) => {
     if (!item.localPath) return;
     // Prefer the PlexHD detailPath route — downloads originate from PlexHD so
-    // the VideoPlayer resolves the offline copy via plexCatalogIdFromDetailPath(detailPath).
+    // the VideoPlayer resolves the offline copy via detailPathToId(detailPath).
     if (item.plexDetailPath) {
       const dp = encodeURIComponent(item.plexDetailPath);
       if (item.type === "tv") {
@@ -85,13 +85,13 @@ const Downloads = () => {
       return;
     }
     // Legacy fallback for any pre-existing TMDB-keyed downloads.
-    if (!item.catalogId) return;
+    if (!item.tmdbId) return;
     if (item.type === "tv") {
       const s = item.season ?? 1;
       const e = item.episode ?? 1;
-      navigate(`/watch/tv/${item.catalogId}?s=${s}&e=${e}`);
+      navigate(`/watch/tv/${item.tmdbId}?s=${s}&e=${e}`);
     } else {
-      navigate(`/watch/movie/${item.catalogId}`);
+      navigate(`/watch/movie/${item.tmdbId}`);
     }
   };
 
@@ -101,8 +101,8 @@ const Downloads = () => {
       navigate(item.type === "tv" ? `/p/tv/${enc}` : `/p/movie/${enc}`);
       return;
     }
-    if (item.catalogId) {
-      navigate(item.type === "tv" ? `/tv/${item.catalogId}` : `/movie/${item.catalogId}`);
+    if (item.tmdbId) {
+      navigate(item.type === "tv" ? `/tv/${item.tmdbId}` : `/movie/${item.tmdbId}`);
       return;
     }
     toast.error("Details not available for this download");
@@ -488,7 +488,7 @@ const DownloadRow = ({
   const isActive = item.status === "downloading";
 
   const saved = isDone
-    ? getSavedProgress(item.catalogId, item.type, item.season ?? 0, item.episode ?? 0)
+    ? getSavedProgress(item.tmdbId, item.type, item.season ?? 0, item.episode ?? 0)
     : null;
   const watchedPct = saved && saved.duration > 0
     ? Math.min(100, Math.max(0, (saved.time / saved.duration) * 100))

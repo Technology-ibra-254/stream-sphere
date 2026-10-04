@@ -7,16 +7,14 @@ import { downloadsManager } from "@/hooks/use-downloads";
 import { useDownloadPermission } from "@/hooks/use-download-permission";
 import { PremiumLockedDialog } from "@/components/PremiumLockedDialog";
 import { AppRequiredDialog } from "@/components/AppRequiredDialog";
-import { getSeasonEpisodes, IMG_BASE, type Episode } from "@/lib/tmdb";
-import { useTmdbMatch } from "@/hooks/use-tmdb-match";
+import { getSeasonEpisodes, IMG_BASE, searchMulti, type Episode } from "@/lib/tmdb";
 import { userErrorMessage } from "@/lib/user-error";
 import { toast } from "sonner";
 
 interface Props {
   detailPath: string;
-  catalogId: number;
+  tmdbId: number;
   title: string;
-  year?: string;
   posterUrl?: string;
   seasons: PlexHDSeason[];
   currentSeason: number;
@@ -33,7 +31,7 @@ const safeName = (title: string) =>
  * be downloaded on its own; Premium users can also queue a whole season.
  */
 const SeasonEpisodes = ({
-  detailPath, catalogId, title, year, posterUrl, seasons,
+  detailPath, tmdbId, title, posterUrl, seasons,
   currentSeason, currentEpisode, onSelectEpisode,
 }: Props) => {
   // Collapsed by default — nothing opens until the user taps the drop-down.
@@ -51,14 +49,20 @@ const SeasonEpisodes = ({
     [seasons],
   );
 
-  const tmdbMatch = useTmdbMatch(open === null ? undefined : title, "tv", year).data;
+  // tmdbId is a local watchlist hash, so resolve the actual TV id by title first.
   const { data: tmdbEpisodes } = useQuery({
-    queryKey: ["tmdb-season", tmdbMatch?.id, open],
-    enabled: open !== null && !!tmdbMatch?.id,
+    queryKey: ["tmdb-season", tmdbId, title, open],
+    enabled: open !== null,
     staleTime: 24 * 60 * 60 * 1000,
     retry: 0,
     queryFn: async () => {
-      const res = await getSeasonEpisodes(String(tmdbMatch!.id), String(open));
+      const search = await searchMulti(title);
+      const tvResults = search.results.filter((result) => result.media_type === "tv");
+      const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      const tv = tvResults.find((result) => normalize(result.name || "") === normalize(title)) || tvResults[0];
+      if (!tv) return {} as Record<number, Episode>;
+
+      const res = await getSeasonEpisodes(String(tv.id), String(open));
       const map: Record<number, Episode> = {};
       (res.episodes || []).forEach((episode) => { map[episode.episode_number] = episode; });
       return map;
@@ -75,7 +79,7 @@ const SeasonEpisodes = ({
       const base = safeName(title);
       downloadsManager.enqueue({
         id: `${base}_S${se}E${ep}_${best.quality}`,
-        catalogId,
+        tmdbId,
         title: `${title} S${se}E${ep}`,
         posterUrl,
         type: "tv",
@@ -111,7 +115,7 @@ const SeasonEpisodes = ({
             const id = `${base}_S${se}E${ep}_${best.quality}`;
             downloadsManager.enqueue({
               id,
-              catalogId,
+              tmdbId,
               title: `${title} S${se}E${ep}`,
               posterUrl,
               type: "tv",

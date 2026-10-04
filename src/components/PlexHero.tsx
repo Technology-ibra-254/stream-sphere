@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Play, Check, Plus, Star } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { encodeDetail, plexCatalogIdFromDetailPath, usePlexDetails, type PlexItem } from "@/hooks/use-plexhd";
+import { encodeDetail, detailPathToId, usePlexDetails, type PlexItem } from "@/hooks/use-plexhd";
 import { useWatchlist } from "@/hooks/use-watchlist";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { TranslationKey } from "@/lib/i18n";
@@ -189,7 +189,7 @@ const PlexHero = ({ items: allItems }: Props) => {
                 <button
                   onClick={() =>
                     toggle({
-                      id: plexCatalogIdFromDetailPath(item.detailPath),
+                      id: detailPathToId(item.detailPath),
                       type: isTV ? "tv" : "movie",
                       title: item.title,
                       poster_path: item.imageUrl ?? null,
@@ -199,7 +199,7 @@ const PlexHero = ({ items: allItems }: Props) => {
                   }
                   className="hero-action flex-1 flex items-center justify-center gap-2 bg-neutral-700 text-white font-bold h-[52px] rounded-[8px] active:bg-neutral-600"
                 >
-                  {isInWatchlist(plexCatalogIdFromDetailPath(item.detailPath), isTV ? "tv" : "movie") ? (
+                  {isInWatchlist(detailPathToId(item.detailPath), isTV ? "tv" : "movie") ? (
                     <Check className="h-6 w-6" strokeWidth={3} />
                   ) : (
                     <Plus className="h-6 w-6" strokeWidth={3} />

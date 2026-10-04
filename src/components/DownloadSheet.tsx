@@ -13,7 +13,7 @@ import { GENERIC_ERROR_MESSAGE, userErrorMessage } from "@/lib/user-error";
 interface DownloadSheetProps {
   open: boolean;
   onClose: () => void;
-  catalogId: number;
+  tmdbId: number;
   title: string;
   posterUrl?: string;
   /** For TV: pass season and episode so PlexHD resolves the right video. */
@@ -30,7 +30,7 @@ interface DownloadSheetProps {
 }
 
 export const DownloadSheet = ({
-  open, onClose, catalogId, title, posterUrl, year, season, episode,
+  open, onClose, tmdbId, title, posterUrl, year, season, episode,
   originalTitle, runtimeMinutes, streams: streamsProp, plexDetailPath,
 }: DownloadSheetProps) => {
   const navigate = useNavigate();
@@ -85,7 +85,7 @@ export const DownloadSheet = ({
       const id = `${safe}${epSeg}_${s.quality}`;
       downloadsManager.enqueue({
         id,
-        catalogId,
+        tmdbId,
         title: title + epSeg.replace("_", " "),
         posterUrl,
         type: typeof season === "number" && season > 0 ? "tv" : "movie",
