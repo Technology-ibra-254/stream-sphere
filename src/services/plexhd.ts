@@ -101,6 +101,50 @@ export interface PlexHDDetails {
   };
 }
 
+export async function fetchJsonWithRetry<T>(
+  url: string,
+  headers: HeadersInit,
+  options: {
+    maxAttempts?: number;
+    timeoutMs?: number;
+    retryDelayMs?: number;
+    fetchImpl?: typeof fetch;
+  } = {},
+): Promise<T> {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const maxAttempts = options.maxAttempts ?? 2;
+  const timeoutMs = options.timeoutMs ?? 8_000;
+  const retryDelayMs = options.retryDelayMs ?? 250;
+
+  let lastErr: unknown = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetchImpl(url, { headers, signal: controller.signal });
+      if (res.ok) return (await res.json()) as T;
+
+      const friendly = new Error(
+        res.status === 503 ? SOURCE_UNAVAILABLE_MESSAGE : GENERIC_ERROR_MESSAGE,
+      );
+      if (res.status !== 429 && res.status < 500) throw friendly;
+      lastErr = friendly;
+    } catch (err) {
+      lastErr = err instanceof TypeError || (err instanceof DOMException && err.name === "AbortError")
+        ? new Error(NETWORK_ERROR_MESSAGE)
+        : err;
+    } finally {
+      clearTimeout(timer);
+    }
+
+    if (attempt < maxAttempts) {
+      await new Promise((r) => setTimeout(r, retryDelayMs * attempt));
+    }
+  }
+
+  throw lastErr instanceof Error ? lastErr : new Error(GENERIC_ERROR_MESSAGE);
+}
+
 async function callJson<T>(action: string, params: Record<string, string | number>): Promise<T> {
   const q = new URLSearchParams({ action });
   for (const [k, v] of Object.entries(params)) q.set(k, String(v));
@@ -112,35 +156,10 @@ async function callJson<T>(action: string, params: Record<string, string | numbe
   const token = session?.access_token || anonKey;
   if (token) (headers as Record<string, string>)["Authorization"] = `Bearer ${token}`;
 
-  // Resilient fetch: retry on transient network failures (edge function cold
-  // starts surface as "Failed to fetch") and on 429/5xx from upstream.
+  // Keep startup fast: cold edge-function calls should fail quickly and fall
+  // back to the next source instead of sitting in a long retry loop.
   const url = `${FN_URL}?${q.toString()}`;
-  const maxAttempts = 3;
-  let lastErr: unknown = null;
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 25_000);
-      const res = await fetch(url, { headers, signal: controller.signal }).finally(() =>
-        clearTimeout(timeout),
-      );
-      if (res.ok) return (await res.json()) as T;
-      const friendly = new Error(
-        res.status === 503 ? SOURCE_UNAVAILABLE_MESSAGE : GENERIC_ERROR_MESSAGE,
-      );
-      // Retry rate-limits and server errors, otherwise fail fast.
-      if (res.status !== 429 && res.status < 500) throw friendly;
-      lastErr = friendly;
-    } catch (err) {
-      lastErr = err instanceof TypeError || (err instanceof DOMException && err.name === "AbortError")
-        ? new Error(NETWORK_ERROR_MESSAGE)
-        : err;
-    }
-    if (attempt < maxAttempts) {
-      await new Promise((r) => setTimeout(r, 600 * attempt));
-    }
-  }
-  throw lastErr instanceof Error ? lastErr : new Error(GENERIC_ERROR_MESSAGE);
+  return fetchJsonWithRetry<T>(url, headers, { maxAttempts: 2, timeoutMs: 8_000, retryDelayMs: 250 });
 }
 
 // In-memory + persistent localStorage caches (24h TTL) so revisiting a title
@@ -314,35 +333,30 @@ export const plexhd = {
 
 
     // Signed-in users get temporary signed URLs minted by the authenticated
-    // endpoint (API key injected server-side). Fall back to the proxy action.
-    // The call is time-boxed and retried once so a cold edge function can't
-    // leave the player spinning indefinitely.
+    // endpoint (API key injected server-side). Keep this fast so playback starts
+    // immediately instead of waiting on a long cold edge-function retry loop.
     const { data: { session } } = await supabase.auth.getSession();
     if (session?.access_token) {
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 12_000);
-        try {
-          const res = await fetch(`${SUPABASE_URL}/functions/v1/plexhd-stream-url`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              apikey: (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-                import.meta.env.VITE_SUPABASE_ANON_KEY) as string,
-              Authorization: `Bearer ${session.access_token}`,
-            },
-            body: JSON.stringify({ detailPath, sea, eps }),
-            signal: controller.signal,
-          });
-          if (res.ok) {
-            const json = normalizeVidSource(await res.json());
-            if (json.stream?.length) return remember(json);
-            break; // empty payload — let the proxy try instead
-          }
-          if (res.status < 500 && res.status !== 429) break;
-        } catch { /* timeout / network — retry then fall through */ }
-        finally { clearTimeout(timer); }
-      }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8_000);
+      try {
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/plexhd-stream-url`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+              import.meta.env.VITE_SUPABASE_ANON_KEY) as string,
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({ detailPath, sea, eps }),
+          signal: controller.signal,
+        });
+        if (res.ok) {
+          const json = normalizeVidSource(await res.json());
+          if (json.stream?.length) return remember(json);
+        }
+      } catch { /* timeout / network — fall through quickly */ }
+      finally { clearTimeout(timer); }
     }
 
     let lastVidSourceError: unknown = null;

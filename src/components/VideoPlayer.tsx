@@ -334,17 +334,20 @@ const VideoPlayer = ({
     resumeAppliedRef.current = false;
     playAfterSeekRef.current = false;
 
-    // Pull remote resume position for signed-in users (non-blocking failure OK).
-    try {
-      const remote = await fetchRemoteProgress(tmdbId, type, season, episode);
-      if (isStale()) return;
-      if (remote && remote.time > 5) {
-        const local = getSavedProgress(tmdbId, type, season, episode);
-        if (!local || remote.updated > (local.updated || 0)) {
-          saveProgressToStore(tmdbId, type, season, episode, remote.time, remote.duration || 0);
+    // Pull remote resume position in the background after the relevant stream is
+    // resolved so playback does not wait behind a slow progress sync request.
+    void (async () => {
+      try {
+        const remote = await fetchRemoteProgress(tmdbId, type, season, episode);
+        if (isStale()) return;
+        if (remote && remote.time > 5) {
+          const local = getSavedProgress(tmdbId, type, season, episode);
+          if (!local || remote.updated > (local.updated || 0)) {
+            saveProgressToStore(tmdbId, type, season, episode, remote.time, remote.duration || 0);
+          }
         }
-      }
-    } catch { /* ignore */ }
+      } catch { /* ignore */ }
+    })();
 
     const offlineMovie = getOfflineMovie(tmdbId, type === "tv" ? season : undefined, type === "tv" ? episode : undefined);
 
@@ -599,6 +602,21 @@ const VideoPlayer = ({
     // while web keeps the raw direct URL first to avoid the shared proxy IP
     // throttle when possible.
     const candidates = getSourcePriorityCandidates(current, Capacitor.isNativePlatform());
+
+    // Tiny warm-up: ask the browser to establish a connection for the very
+    // first stream URL in the background. This is intentionally limited to a
+    // 1-byte range request and ignored on failure so it does not block playback.
+    const warmFirstSource = (src: string) => {
+      if (!src || src.startsWith("blob:")) return;
+      try {
+        const controller = new AbortController();
+        const timer = window.setTimeout(() => controller.abort(), 1200);
+        void fetch(src, { headers: { Range: "bytes=0-1" }, signal: controller.signal, cache: "force-cache" })
+          .catch(() => {})
+          .finally(() => window.clearTimeout(timer));
+      } catch { /* ignore */ }
+    };
+    warmFirstSource(candidates[0] ?? current.url);
 
     // Clean up any previous hls instance.
     if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
