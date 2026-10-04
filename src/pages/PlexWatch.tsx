@@ -276,7 +276,7 @@ const PlexWatch = ({ mediaType }: Props) => {
     <div className="relative min-h-screen bg-background">
       <AppPromoDialog />
       <Navbar />
-      <div className="sticky top-0 z-40 pt-16">
+      <div className="sticky top-14 z-40">
         <VideoPlayer
           tmdbId={tmdbLikeId}
           type={mediaType}
