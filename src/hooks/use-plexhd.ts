@@ -17,6 +17,37 @@ export type PlexItem = PlexHDSearchItem;
 
 const stale = CATALOG_STALE_MS;
 
+const fetchFilteredCatalog = async (
+  type: 1 | 2,
+  genre?: string,
+  country?: string,
+  page: number | string = 1,
+) => {
+  try {
+    const result = await plexhd.filter({
+      type,
+      ...(genre && genre !== "__all__" ? { genre } : {}),
+      ...(country ? { country } : {}),
+      page,
+    });
+    if (result.items?.length) return result;
+  } catch {
+    // Search remains available when the upstream filter endpoint is unhealthy.
+  }
+
+  const keyword = genre && genre !== "__all__"
+    ? genre
+    : country || (type === 1 ? "movie" : "series");
+  const result = await plexhd.search(keyword, Number(page) || 1);
+  const typedItems = (result.items ?? []).filter((item) => item.type === type);
+  return {
+    ...result,
+    items: country
+      ? typedItems.filter((item) => item.countryName?.toLowerCase().includes(country.toLowerCase()))
+      : typedItems,
+  };
+};
+
 
 export const usePlexDetails = (subjectId: string | undefined) =>
   useQuery({
@@ -24,7 +55,7 @@ export const usePlexDetails = (subjectId: string | undefined) =>
     queryFn: async () => plexhd.details(subjectId!),
     staleTime: stale,
     enabled: !!subjectId,
-    retry: 1,
+    retry: false,
   });
 
 export const usePlexHome = () =>
@@ -34,23 +65,31 @@ export const usePlexHome = () =>
     staleTime: stale,
   });
 
-export const usePlexTrending = () =>
+export const usePlexTrending = (enabled = true) =>
   useQuery({
     queryKey: ["plex-trending"],
     queryFn: async () => (await plexhd.trending()).response ?? [],
     staleTime: stale,
+    enabled,
   });
 
-export const usePlexRanking = (kind: "movie" | "tv" | "all" = "all") =>
+export const usePlexRanking = (kind: "movie" | "tv" | "all" = "all", enabled = true) =>
   useQuery({
     queryKey: ["plex-ranking", kind],
     queryFn: async () => {
       const list = (await plexhd.rankingList()).response ?? [];
-      if (kind === "movie") return list.filter((i) => i.type === 1);
-      if (kind === "tv") return list.filter((i) => i.type === 2);
-      return list;
+      const filtered = kind === "movie"
+        ? list.filter((i) => i.type === 1)
+        : kind === "tv"
+          ? list.filter((i) => i.type === 2)
+          : list;
+      if (filtered.length || kind === "all") return filtered;
+
+      const fallback = await plexhd.search(kind === "tv" ? "series" : "movie");
+      return (fallback.items ?? []).filter((item) => item.type === (kind === "tv" ? 2 : 1));
     },
     staleTime: stale,
+    enabled,
   });
 
 export const usePlexByGenre = (
@@ -60,11 +99,7 @@ export const usePlexByGenre = (
 ) =>
   useQuery({
     queryKey: ["plex-genre", type, genre, page],
-    queryFn: async () => {
-      // "__all__" sentinel = no genre filter, just fetch by type.
-      const params = genre === "__all__" ? { type, page } : { type, genre, page };
-      return (await plexhd.filter(params)).items ?? [];
-    },
+    queryFn: async () => (await fetchFilteredCatalog(type, genre, undefined, page)).items ?? [],
     staleTime: stale,
     enabled: !!genre,
   });
@@ -76,7 +111,7 @@ export const usePlexByCountry = (
 ) =>
   useQuery({
     queryKey: ["plex-country", type, country, page],
-    queryFn: async () => (await plexhd.filter({ type, country, page })).items ?? [],
+    queryFn: async () => (await fetchFilteredCatalog(type, undefined, country, page)).items ?? [],
     staleTime: stale,
     enabled: !!country,
   });
@@ -99,16 +134,12 @@ const nextFilterPage = (
 
 /** Infinite (endless-scroll) version of the genre filter. "__all__" = no genre. */
 
-export const usePlexByGenreInfinite = (type: 1 | 2, genre: string) =>
+export const usePlexByGenreInfinite = (type: 1 | 2, genre: string, enabled = true) =>
   useInfiniteQuery({
     queryKey: ["plex-genre-inf", type, genre],
     initialPageParam: 1 as number | string,
     queryFn: async ({ pageParam }) =>
-      plexhd.filter({
-        type,
-        ...(genre && genre !== "__all__" ? { genre } : {}),
-        page: pageParam ?? 1,
-      }),
+      fetchFilteredCatalog(type, genre, undefined, pageParam ?? 1),
     getNextPageParam: (
       last: { items: PlexHDSearchItem[]; pager?: PlexHDPager },
       _all,
@@ -117,28 +148,30 @@ export const usePlexByGenreInfinite = (type: 1 | 2, genre: string) =>
     // Flatten + dedupe once, inside the cache, so every consumer sees the same
     // stable, repeat-free list.
     select: (data) => ({ ...data, items: dedupePages(data.pages) }),
+    retry: false,
     staleTime: stale,
     gcTime: CATALOG_GC_MS,
-    enabled: !!genre,
+    enabled: !!genre && enabled,
   });
 
 
 /** Infinite (endless-scroll) version of the country filter. */
-export const usePlexByCountryInfinite = (type: 1 | 2, country: string) =>
+export const usePlexByCountryInfinite = (type: 1 | 2, country: string, enabled = true) =>
   useInfiniteQuery({
     queryKey: ["plex-country-inf", type, country],
     initialPageParam: 1 as number | string,
     queryFn: async ({ pageParam }) =>
-      plexhd.filter({ type, country, page: pageParam ?? 1 }),
+      fetchFilteredCatalog(type, undefined, country, pageParam ?? 1),
     getNextPageParam: (
       last: { items: PlexHDSearchItem[]; pager?: PlexHDPager },
       _all,
       lastParam,
     ) => nextFilterPage(last, lastParam),
     select: (data) => ({ ...data, items: dedupePages(data.pages) }),
+    retry: 1,
     staleTime: stale,
     gcTime: CATALOG_GC_MS,
-    enabled: !!country,
+    enabled: !!country && enabled,
   });
 
 
