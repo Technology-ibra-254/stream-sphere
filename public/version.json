@@ -1,10 +1,10 @@
 {
-  "versionCode": 24,
-  "versionName": "5.3.0",
+  "versionCode": 25,
+  "versionName": "6.0.0",
   "apkUrl": "https://dikydyixxivxlfiuznfm.supabase.co/storage/v1/object/public/app-updates/iblix-latest.apk",
   "mandatory": false,
   "minSupportedVersionCode": 11,
-  "releaseDate": "2026-10-04",
+  "releaseDate": "2026-10-05",
   "notes": [
     "Keep the video player visible while browsing the watch page",
     "Redesigned dashboard Premium and iBlix Coins cards",
