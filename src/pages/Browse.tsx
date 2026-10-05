@@ -55,18 +55,17 @@ const Browse = () => {
   const type: 1 | 2 = typeParam === "tv" ? 2 : 1;
   const [selectedGenre, setSelectedGenre] = useState(genreParam);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const isTrending = sort === "trending";
+  const showGenre = !!selectedGenre;
 
   // Keep the chip selection in sync when arriving from the Categories picker.
   useEffect(() => setSelectedGenre(genreParam), [genreParam]);
 
-  const isTrending = sort === "trending";
-  const showGenre = !!selectedGenre;
-
-  const ranked = usePlexRanking(type === 2 ? "tv" : "movie");
-  const trending = usePlexTrending();
+  const ranked = usePlexRanking(type === 2 ? "tv" : "movie", !provider && !isTrending && !showGenre);
+  const trending = usePlexTrending(!provider && (isTrending || !showGenre));
   const providerQ = usePlexProviderInfinite(provider?.titles, provider?.id ?? "none");
   // Endless scroll feed — genre filter, or the whole type when no genre is set.
-  const feed = usePlexByGenreInfinite(type, selectedGenre || "__all__");
+  const feed = usePlexByGenreInfinite(type, selectedGenre || "__all__", !provider && !isTrending);
 
   // Both feeds are already flattened + deduped inside the query cache.
   const feedItems = feed.data?.items ?? dedupePages(feed.data?.pages);
@@ -221,9 +220,24 @@ const Browse = () => {
             )}
 
             {!isLoading && (items?.length ?? 0) === 0 && (
-              <p className="py-16 text-center text-sm font-semibold text-muted-foreground">
-                Nothing here yet. Try another category.
-              </p>
+              !provider && !isTrending && feed.isError ? (
+                <div role="alert" className="py-16 text-center">
+                  <p className="text-sm font-semibold text-muted-foreground">
+                    This category couldn&apos;t load right now.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void feed.refetch()}
+                    className="mt-3 text-sm font-bold text-primary underline underline-offset-4"
+                  >
+                    Retry
+                  </button>
+                </div>
+              ) : (
+                <p className="py-16 text-center text-sm font-semibold text-muted-foreground">
+                  Nothing here yet. Try another category.
+                </p>
+              )
             )}
           </div>
         )}
