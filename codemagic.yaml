@@ -6,6 +6,8 @@ workflows:
       java: 21
       vars:
         JAVA_HOME: "/Library/Java/JavaVirtualMachines/zulu-21.jdk/Contents/Home"
+      android_signing:
+        - iBlix Release Key
     scripts:
       - name: Install npm dependencies
         script: |
