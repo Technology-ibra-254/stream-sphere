@@ -8,7 +8,7 @@ workflows:
         - android_credentials
       node: v22.11.0
       java: 17
-      cache_paths:
+      cache:
         - $HOME/.gradle/caches
         - $CM_BUILD_DIR/node_modules
     scripts:
