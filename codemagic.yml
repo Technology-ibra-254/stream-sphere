@@ -1,1 +1,33 @@
+workflows:
+  android-capacitor-apk:
+    name: iBlix Android APK
+    max_build_duration: 60
+    instance_type: linux_x2
+    environment:
+      groups:
+        - android_credentials
+      node: v22.11.0
+      java: 17
+    cache_paths:
+      - $HOME/.gradle/caches
+      - $CM_BUILD_DIR/node_modules
+    scripts:
+      - name: Install npm dependencies
+        script: npm ci
 
+      - name: Build web assets (Vite)
+        script: npm run build
+
+      - name: Sync Capacitor Android
+        script: npx cap sync android
+
+      - name: Set Android SDK location
+        script: echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/android/local.properties"
+
+      - name: Build signed APK
+        script: |
+          cd android
+          ./gradlew assembleRelease
+
+    artifacts:
+      - android/app/build/outputs/**/*.apk
