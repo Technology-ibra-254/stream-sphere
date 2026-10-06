@@ -8,9 +8,9 @@ workflows:
         - android_credentials
       node: v22.11.0
       java: 17
-    cache_paths:
-      - $HOME/.gradle/caches
-      - $CM_BUILD_DIR/node_modules
+      cache_paths:
+        - $HOME/.gradle/caches
+        - $CM_BUILD_DIR/node_modules
     scripts:
       - name: Install npm dependencies
         script: npm ci
