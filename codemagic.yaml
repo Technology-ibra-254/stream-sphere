@@ -28,6 +28,7 @@ workflows:
       - name: Build signed APK
         script: |
           cd android
+          chmod +x gradlew
           ./gradlew assembleRelease
 
     artifacts:
