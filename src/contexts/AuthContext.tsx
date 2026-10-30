@@ -5,6 +5,7 @@ import { runAuthPreflight, PROXY_AUTH_ORIGIN } from "@/lib/auth-preflight";
 import { Capacitor } from "@capacitor/core";
 import { App } from "@capacitor/app";
 import { Browser } from "@capacitor/browser";
+import { identifyPushUser, logoutPushUser } from "@/services/push-notifications";
 import type { User, Session } from "@supabase/supabase-js";
 import { clearPendingReferralCode, getPendingReferralCode, storePendingReferralCode } from "@/lib/referral";
 
@@ -27,6 +28,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
   const referralClaimInFlight = useRef(false);
   const authEventSeen = useRef(false);
+  const pushUserId = useRef<string | null>(null);
+
+  useEffect(() => {
+    const nextUserId = user?.id ?? null;
+    const previousUserId = pushUserId.current;
+    pushUserId.current = nextUserId;
+
+    void (async () => {
+      if (previousUserId && previousUserId !== nextUserId) {
+        await logoutPushUser().catch((error) => console.warn("[Push] Unable to unlink signed-out user", error));
+      }
+      if (nextUserId) {
+        await identifyPushUser(nextUserId).catch((error) => console.warn("[Push] User identification failed", error));
+      }
+    })();
+  }, [user?.id]);
 
   const claimPendingReferral = () => {
     const inviteCode = getPendingReferralCode();

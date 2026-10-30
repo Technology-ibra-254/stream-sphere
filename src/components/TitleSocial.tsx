@@ -174,7 +174,7 @@ const TitleSocial = ({ detailPath, mediaType, title }: Props) => {
           className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-black transition ${
             liked
               ? "border-primary/60 bg-primary/15 text-primary"
-              : "border-border bg-secondary/60 text-foreground hover:border-primary/40"
+              : "border-border bg-secondary text-foreground hover:bg-secondary/80"
           }`}
           aria-pressed={liked}
         >

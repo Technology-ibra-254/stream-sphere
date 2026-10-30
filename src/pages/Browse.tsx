@@ -149,7 +149,7 @@ const Browse = () => {
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
-                    className="keep-dark absolute left-0 top-full z-50 mt-2 grid max-h-[60vh] w-[260px] grid-cols-2 gap-x-4 gap-y-1 overflow-y-auto border border-white/25 bg-black/95 p-4 shadow-2xl backdrop-blur"
+                    className="keep-dark absolute left-0 top-full z-50 mt-2 grid max-h-[60vh] w-[260px] grid-cols-2 gap-x-4 gap-y-1 overflow-y-auto border border-neutral-800 bg-[#141414] p-4 shadow-2xl"
                   >
                     {GENRES.map((g) => (
                       <button

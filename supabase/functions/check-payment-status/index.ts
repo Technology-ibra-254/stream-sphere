@@ -1,5 +1,6 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { dispatchEmailQueue } from '../_shared/email-queue.ts';
 
 /**
  * Reconciles a pending subscription payment against Paystack's
@@ -72,24 +73,31 @@ Deno.serve(async (req: Request) => {
       : paystackStatus === 'abandoned' || paystackStatus === 'cancelled' ? 'cancelled'
       : 'pending';
 
-    if (status !== 'pending') {
-      await admin.from('subscription_payments').update({
-        status,
-        provider_ref: reference,
-        metadata: data?.data ?? data,
-      }).eq('id', paymentRow.id);
-    }
-
     if (status === 'success' && paymentRow.status !== 'success') {
       const days = PLAN_DURATION_DAYS[paymentRow.plan_id] ?? 30;
       const now = new Date();
       const expiry = new Date(now.getTime() + days * 86_400_000);
-      await admin.from('profiles').update({
+      const { data: profile, error: profileError } = await admin.from('profiles').update({
         subscription_type: paymentRow.plan_id,
         subscription_active: true,
         subscription_started_at: now.toISOString(),
         subscription_expiry: expiry.toISOString(),
-      }).eq('id', paymentRow.user_id);
+      }).eq('id', paymentRow.user_id).select('id').maybeSingle();
+      if (profileError) throw profileError;
+      if (!profile) throw new Error('Profile not found for successful payment');
+    }
+
+    if (status !== 'pending') {
+      const { error: paymentUpdateError } = await admin.from('subscription_payments').update({
+        status,
+        provider_ref: reference,
+        metadata: data?.data ?? data,
+      }).eq('id', paymentRow.id);
+      if (paymentUpdateError) throw paymentUpdateError;
+    }
+
+    if (status === 'success' && paymentRow.status !== 'success') {
+      await dispatchEmailQueue('check-payment-status', true);
     }
 
     return json({ status, planId: paymentRow.plan_id, state: paystackStatus.toUpperCase() || 'PENDING' });

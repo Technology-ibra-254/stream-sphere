@@ -128,15 +128,22 @@ Deno.serve(async (req) => {
 
   const batchSize = state?.batch_size ?? DEFAULT_BATCH_SIZE
   const sendDelayMs = state?.send_delay_ms ?? DEFAULT_SEND_DELAY_MS
+  const requestBody = await req.json().catch(() => ({})) as { priorityOnly?: boolean }
+  const priorityOnly = requestBody.priorityOnly === true
   const ttlMinutes: Record<string, number> = {
+    priority_emails: state?.transactional_email_ttl_minutes ?? DEFAULT_TRANSACTIONAL_TTL_MINUTES,
     auth_emails: state?.auth_email_ttl_minutes ?? DEFAULT_AUTH_TTL_MINUTES,
     transactional_emails: state?.transactional_email_ttl_minutes ?? DEFAULT_TRANSACTIONAL_TTL_MINUTES,
   }
 
   let totalProcessed = 0
 
-  // 2. Process auth_emails first (priority), then transactional_emails
-  for (const queue of ['auth_emails', 'transactional_emails']) {
+  // Purchase confirmations bypass older broadcast backlogs. When any priority
+  // messages are claimed, process only that queue in this run.
+  const queues = priorityOnly
+    ? ['priority_emails']
+    : ['priority_emails', 'auth_emails', 'transactional_emails']
+  for (const queue of queues) {
     const { data: messages, error: readError } = await supabase.rpc('read_email_batch', {
       queue_name: queue,
       batch_size: batchSize,
@@ -149,6 +156,8 @@ Deno.serve(async (req) => {
     }
 
     if (!messages?.length) continue
+
+    const isPriorityQueue = queue === 'priority_emails'
 
     // Retry budget is based on real send failures, not pgmq read_ct.
     // read_ct increments for every message in a claimed batch, including
@@ -354,6 +363,8 @@ Deno.serve(async (req) => {
         await new Promise((r) => setTimeout(r, sendDelayMs))
       }
     }
+
+    if (isPriorityQueue) break
   }
 
   return new Response(

@@ -187,7 +187,7 @@ const Profile = () => {
         </div>
 
         <div className="relative z-10 px-4 pt-8 pb-16 flex justify-center">
-          <div className="w-full max-w-[420px] rounded-[4px] bg-black/75 px-6 py-10 sm:px-14 sm:py-12 backdrop-blur-[2px]">
+          <div className="w-full max-w-[420px] rounded-[4px] bg-[#141414] border border-neutral-800 px-6 py-10 sm:px-14 sm:py-12 shadow-2xl">
 
           <AnimatePresence mode="wait">
             {(view === "signin" || view === "signup") && (

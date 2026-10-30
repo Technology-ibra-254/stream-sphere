@@ -449,7 +449,7 @@ const PlexWatch = ({ mediaType }: Props) => {
                 className={`flex items-center justify-between gap-3 rounded-lg p-3 text-left border transition ${
                   selectedCaptionUrl === null
                     ? "bg-primary/15 border-primary/60 text-primary"
-                    : "bg-secondary/60 hover:bg-secondary border-transparent hover:border-primary/40 text-foreground"
+                    : "bg-secondary hover:bg-secondary/80 border-border text-foreground"
                 }`}
               >
                 <span className="flex items-center gap-3">
@@ -466,7 +466,7 @@ const PlexWatch = ({ mediaType }: Props) => {
                   <div
                     key={c.id}
                     className={`flex items-stretch rounded-lg overflow-hidden border transition ${
-                      active ? "bg-primary/15 border-primary/60" : "bg-secondary/60 hover:bg-secondary border-transparent hover:border-primary/40"
+                      active ? "bg-primary/15 border-primary/60" : "bg-secondary hover:bg-secondary/80 border-border"
                     }`}
                   >
                     <button
@@ -598,7 +598,7 @@ const TabButton = ({ active, onClick, icon, label, accent }: TabButtonProps) => 
     {active && (
       <span
         className={`absolute left-2 right-2 -bottom-px h-0.5 rounded-full ${
-          accent ? "bg-primary" : "bg-white"
+          accent ? "bg-primary" : "bg-foreground"
         }`}
       />
     )}

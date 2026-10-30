@@ -181,7 +181,7 @@ export const InlineDownloadPicker = ({
                         ? "bg-gradient-to-br from-primary via-primary to-primary text-primary-foreground shadow-lg shadow-primary/40"
                         : isTop
                           ? "bg-gradient-to-br from-primary/20 via-primary/10 to-primary/20 border border-primary/40 text-foreground hover:from-primary/30 hover:to-primary/30"
-                          : "bg-background border border-border text-foreground hover:border-primary/50 hover:bg-primary/5"
+                          : "bg-secondary border border-border text-foreground hover:bg-secondary/80"
                     }`}
                   >
                     {isTop && !started && (

@@ -48,6 +48,10 @@ const Index = () => {
   const [showLanding, setShowLanding] = useState(
     () => !detectInstalledApp() && !sessionStorage.getItem(LANDING_SEEN_KEY),
   );
+  const INITIAL_ROWS = 4;
+  const STEP = 3;
+  const [visibleCount, setVisibleCount] = useState(INITIAL_ROWS);
+  const rowVisible = (index: number) => visibleCount > index;
   const dismissLanding = () => {
     sessionStorage.setItem(LANDING_SEEN_KEY, "true");
     setShowLanding(false);
@@ -66,27 +70,27 @@ const Index = () => {
   const topMovies = usePlexRanking("movie");
   const topSeries = usePlexRanking("tv");
 
-  const action = usePlexByGenreInfinite(1, "Action");
-  const comedy = usePlexByGenreInfinite(1, "Comedy");
-  const horror = usePlexByGenreInfinite(1, "Horror");
-  const romance = usePlexByGenreInfinite(1, "Romance");
-  const thriller = usePlexByGenreInfinite(1, "Thriller");
-  const sciFi = usePlexByGenreInfinite(1, "Sci-Fi");
-  const animation = usePlexByGenreInfinite(1, "Animation");
-  const adventure = usePlexByGenreInfinite(1, "Adventure");
-  const crime = usePlexByGenreInfinite(1, "Crime");
-  const mystery = usePlexByGenreInfinite(1, "Mystery");
-  const fantasy = usePlexByGenreInfinite(1, "Fantasy");
+  const action = usePlexByGenreInfinite(1, "Action", true);
+  const comedy = usePlexByGenreInfinite(1, "Comedy", rowVisible(13));
+  const horror = usePlexByGenreInfinite(1, "Horror", rowVisible(8));
+  const romance = usePlexByGenreInfinite(1, "Romance", rowVisible(15));
+  const thriller = usePlexByGenreInfinite(1, "Thriller", true);
+  const sciFi = usePlexByGenreInfinite(1, "Sci-Fi", rowVisible(7));
+  const animation = usePlexByGenreInfinite(1, "Animation", rowVisible(14));
+  const adventure = usePlexByGenreInfinite(1, "Adventure", rowVisible(9));
+  const crime = usePlexByGenreInfinite(1, "Crime", rowVisible(10));
+  const mystery = usePlexByGenreInfinite(1, "Mystery", rowVisible(11));
+  const fantasy = usePlexByGenreInfinite(1, "Fantasy", rowVisible(12));
 
-  const seriesDrama = usePlexByGenreInfinite(2, "Drama");
-  const seriesComedy = usePlexByGenreInfinite(2, "Comedy");
-  const seriesAction = usePlexByGenreInfinite(2, "Action");
-  const seriesMystery = usePlexByGenreInfinite(2, "Mystery");
+  const seriesDrama = usePlexByGenreInfinite(2, "Drama", rowVisible(16));
+  const seriesComedy = usePlexByGenreInfinite(2, "Comedy", rowVisible(19));
+  const seriesAction = usePlexByGenreInfinite(2, "Action", rowVisible(17));
+  const seriesMystery = usePlexByGenreInfinite(2, "Mystery", rowVisible(18));
 
-  const fromUS = usePlexByCountryInfinite(1, "United States");
-  const fromIndia = usePlexByCountryInfinite(1, "India");
-  const fromKorea = usePlexByCountryInfinite(2, "Korea");
-  const fromNigeria = usePlexByCountryInfinite(1, "Nigeria");
+  const fromUS = usePlexByCountryInfinite(1, "United States", rowVisible(20));
+  const fromIndia = usePlexByCountryInfinite(1, "India", rowVisible(21));
+  const fromKorea = usePlexByCountryInfinite(2, "Korea", rowVisible(22));
+  const fromNigeria = usePlexByCountryInfinite(1, "Nigeria", rowVisible(23));
 
   // Deduped, order-stable list produced by the query's `select`. Falls back to
   // a local flatten+dedupe for any query that doesn't provide it.
@@ -189,9 +193,6 @@ const Index = () => {
     { key: "from-nigeria", node: <PlexRow title={t("rows.fromNigeria")} icon={<Globe2 className="h-5 w-5 text-primary" />} iconImage={firstImage("from-nigeria", flat(fromNigeria))} {...rowProps(fromNigeria)} /> },
   ];
 
-  const INITIAL_ROWS = 4;
-  const STEP = 3;
-  const [visibleCount, setVisibleCount] = useState(INITIAL_ROWS);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {

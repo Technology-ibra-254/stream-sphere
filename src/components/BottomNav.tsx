@@ -37,7 +37,7 @@ const BottomNav = () => {
   return (
     <>
       <DesktopSidebar />
-      <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background/90 border-t border-border text-foreground">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background border-t border-border text-foreground">
         <div className="flex items-end justify-around h-[72px] pb-2 pt-2.5">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.path);

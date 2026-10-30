@@ -26,7 +26,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
         onClick={() => navigate(detailPath)}
         className="group relative flex-shrink-0 w-[150px] sm:w-[170px] cursor-pointer [.grid_&]:w-full"
       >
-        <div className="relative overflow-hidden rounded-[3px] aspect-[2/3] bg-secondary shadow-lg ring-1 ring-border/50 transition-all duration-300 group-hover:ring-primary/60 group-hover:shadow-primary/20 group-hover:shadow-2xl">
+        <div className="relative overflow-hidden rounded-[3px] aspect-[2/3] bg-secondary shadow-md transition-transform duration-200 ease-out">
           {!imgLoaded && <div className="shimmer absolute inset-0 z-0" />}
           <img
             src={poster}
@@ -38,7 +38,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
           />
 
           {/* Rating badge */}
-          <div className="absolute top-2 left-2 z-20 flex items-center gap-1 rounded-full bg-background/80 px-2 py-0.5 text-[10px] font-extrabold text-foreground shadow">
+          <div className="absolute top-2 left-2 z-20 flex items-center gap-1 rounded-full bg-black/80 px-2 py-0.5 text-[10px] font-extrabold text-white shadow">
             <Star className="h-2.5 w-2.5 text-primary fill-primary" />
             {movie.vote_average.toFixed(1)}
           </div>

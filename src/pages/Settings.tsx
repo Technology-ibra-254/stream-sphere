@@ -3,9 +3,11 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   ChevronLeft, Info, Mail,
-  HelpCircle, Globe, ChevronRight, Eye, Download, Loader2, Languages, Check,
+  HelpCircle, ChevronRight, Eye, Download, Loader2, Languages, Check,
 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useTheme } from "@/contexts/ThemeContext";
+import { Sun, Moon } from "lucide-react";
 import { NotificationIcon } from "@/components/icons/NotificationIcon";
 import { PrivacyShieldIcon } from "@/components/icons/PrivacyShieldIcon";
 import { TermsClipboardIcon } from "@/components/icons/TermsClipboardIcon";
@@ -27,6 +29,7 @@ const SETTINGS_SECTIONS = [
     title: "General",
     titleKey: "settings.section.general" as const,
     items: [
+      { icon: Moon, key: "Theme", label: "Dark Theme", desc: "Toggle dark or light appearance", action: "theme-toggle" as const },
       { icon: NotificationIcon, key: "Notifications", labelKey: "settings.notifications" as const, descKey: "settings.notifications.desc" as const, action: "toggle" as const },
       { icon: Eye, key: "Autoplay", labelKey: "settings.autoplay" as const, descKey: "settings.autoplay.desc" as const, action: "toggle" as const },
     ],
@@ -45,7 +48,6 @@ const SETTINGS_SECTIONS = [
     items: [
       { icon: HelpCircle, key: "HelpCenter", labelKey: "settings.helpCenter" as const, descKey: "settings.helpCenter.desc" as const, to: "/help" },
       { icon: Mail, key: "Email", labelKey: "settings.email" as const, description: "iblix.app@gmail.com", href: "mailto:iblix.app@gmail.com" },
-      { icon: Globe, key: "Website", labelKey: "settings.website" as const, description: "www.ibkdigitaltech.com", href: "https://www.ibkdigitaltech.com" },
     ],
   },
   {
@@ -58,6 +60,7 @@ const SETTINGS_SECTIONS = [
 ];
 
 const Settings = () => {
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const isInstalledApp = useInstalledApp();
   const { language, setLanguage, languages, t } = useLanguage();
@@ -97,13 +100,13 @@ const Settings = () => {
     : SETTINGS_SECTIONS;
 
   return (
-    <div className="page-surface min-h-screen bg-neutral-900 dark:bg-neutral-900 text-white">
+    <div className="page-surface min-h-screen bg-background text-foreground">
       {/* Netflix-style header */}
-      <header className="sticky top-0 z-40 bg-neutral-900/85 border-b border-white/5">
+      <header className="sticky top-0 z-40 bg-background border-b border-border">
         <div className="max-w-2xl mx-auto flex items-center gap-3 px-4 h-14">
           <button
             onClick={() => navigate(-1)}
-            className="text-white/90 hover:text-white -ml-1 p-1"
+            className="text-foreground/90 hover:text-foreground -ml-1 p-1"
             aria-label={t("settings.back")}
           >
             <ChevronLeft className="h-6 w-6" strokeWidth={2.4} />
@@ -118,24 +121,24 @@ const Settings = () => {
 
           {/* App language */}
           <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-            <p className="px-3 mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/40">
+            <p className="px-3 mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
               {t("settings.language")}
             </p>
-            <div className="bg-white/[0.04] rounded-2xl border border-white/5 overflow-hidden">
+            <div className="bg-card rounded-2xl border border-border overflow-hidden">
               <button
                 type="button"
                 onClick={() => setLanguageOpen((o) => !o)}
-                className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-white/[0.04] active:bg-white/10 transition-colors text-left"
+                className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-secondary active:bg-accent transition-colors text-left"
               >
-                <span className="flex items-center justify-center w-9 h-9 rounded-lg bg-white/5 text-white/80 flex-shrink-0">
+                <span className="flex items-center justify-center w-9 h-9 rounded-lg bg-secondary text-foreground flex-shrink-0">
                   <Languages className="h-[18px] w-[18px]" strokeWidth={2} />
                 </span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[15px] font-semibold tracking-tight text-white">{t("settings.appLanguage")}</p>
-                  <p className="text-[12.5px] text-white/50 truncate">{language.native} · {language.label}</p>
+                  <p className="text-[15px] font-semibold tracking-tight text-foreground">{t("settings.appLanguage")}</p>
+                  <p className="text-[12.5px] text-muted-foreground truncate">{language.native} · {language.label}</p>
                 </div>
                 <ChevronRight
-                  className={`h-4 w-4 text-white/30 flex-shrink-0 transition-transform ${languageOpen ? "rotate-90" : ""}`}
+                  className={`h-4 w-4 text-muted-foreground flex-shrink-0 transition-transform ${languageOpen ? "rotate-90" : ""}`}
                 />
               </button>
               {languageOpen && (
@@ -173,8 +176,9 @@ const Settings = () => {
                 {section.items.map((item: any, idx: number) => {
                   const Icon = item.icon;
                   const isToggle = item.action === "toggle";
+                  const isThemeToggle = item.action === "theme-toggle";
                   const rowClasses = `flex items-center gap-4 px-4 py-3.5 transition-colors ${
-                    idx !== section.items.length - 1 ? "border-b border-white/5" : ""
+                    idx !== section.items.length - 1 ? "border-b border-border" : ""
                   } ${isToggle ? "" : "hover:bg-white/[0.04] active:bg-white/10 cursor-pointer"}`;
 
                   const content = (
@@ -186,7 +190,22 @@ const Settings = () => {
                         <p className="text-[15px] font-semibold tracking-tight text-white">{t(item.labelKey)}</p>
                         <p className="text-[12.5px] text-white/50 truncate">{item.descKey ? t(item.descKey) : item.description}</p>
                       </div>
-                      {isToggle ? (
+                      {isThemeToggle ? (
+                        <button
+                          type="button"
+                          onClick={toggleTheme}
+                          className={`relative w-[46px] h-[26px] rounded-full transition-colors duration-200 flex-shrink-0 ${
+                            theme === "dark" ? "bg-primary" : "bg-neutral-300 dark:bg-neutral-700"
+                          }`}
+                          aria-pressed={theme === "dark"}
+                        >
+                          <span
+                            className={`absolute top-1/2 -translate-y-1/2 left-[3px] w-[20px] h-[20px] rounded-full bg-white shadow-md transition-transform duration-200 ease-in-out ${
+                              theme === "dark" ? "translate-x-[20px]" : "translate-x-0"
+                            }`}
+                          />
+                        </button>
+                      ) : isToggle ? (
                         <button
                           type="button"
                           onClick={(e) => {
@@ -266,7 +285,7 @@ const Settings = () => {
 
         <div className="mt-10 text-center">
           <p className="text-[10px] tracking-[0.3em] uppercase text-white/40 font-bold">{t("settings.tagline")}</p>
-          <p className="text-[11px] text-white/30 mt-2">v1.0.0 · Built by K.Ibrahim</p>
+          <p className="text-[11px] text-white/30 mt-2">v1.0.0 · iBlix Team</p>
         </div>
       </div>
 

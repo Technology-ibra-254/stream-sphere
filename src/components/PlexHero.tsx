@@ -138,7 +138,7 @@ const PlexHero = ({ items: allItems }: Props) => {
             >
               {/* Trending / New Release / Popular tag */}
               <div className="mb-2 flex items-center justify-center gap-2">
-                <span className="inline-flex items-center gap-2 rounded-[3px] bg-black/45 px-2.5 py-1 backdrop-blur-sm">
+                <span className="inline-flex items-center gap-2 rounded-[3px] bg-black/80 px-2.5 py-1">
                   <span className="h-3.5 w-1 rounded-[2px] bg-primary" />
                   <span className="text-[11px] font-black uppercase tracking-[0.18em] text-white">
                     {t(BADGE_KEY[slideBadge])}

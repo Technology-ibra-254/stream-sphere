@@ -231,7 +231,7 @@ const Downloads = () => {
                   <div key={s.detailPath} className="flex-shrink-0 w-[112px] group">
                     <button
                       onClick={() => navigate(to, { state: { item: s } })}
-                      className="relative w-full aspect-[2/3] rounded-lg overflow-hidden bg-neutral-900 ring-1 ring-white/5 hover:ring-red-600/60 transition-all"
+                      className="relative w-full aspect-[2/3] rounded-lg overflow-hidden bg-neutral-900 ring-1 ring-white/5 transition-all"
                     >
                       {s.imageUrl && (
                         <img src={s.imageUrl} alt={s.title} loading="lazy" className="h-full w-full object-cover" />

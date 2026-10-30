@@ -51,7 +51,7 @@ const Admin = () => {
   const [query, setQuery] = useState("");
   const [notificationTitle, setNotificationTitle] = useState("");
   const [notificationBody, setNotificationBody] = useState("");
-  const [emailNotification, setEmailNotification] = useState(true);
+  const [emailNotification, setEmailNotification] = useState(false);
   const [editingNotificationId, setEditingNotificationId] = useState<string | null>(null);
   const [draftNotificationTitle, setDraftNotificationTitle] = useState("");
   const [draftNotificationBody, setDraftNotificationBody] = useState("");
@@ -215,33 +215,58 @@ const Admin = () => {
   const sendNotification = useMutation({
     mutationFn: async ({ title, body }: { title: string; body: string }) => {
       if (!user) throw new Error("Sign in required");
-      const { error: insertError } = await supabase.from("app_notifications").insert({
-        title,
-        body,
-        created_by: user.id,
-      });
-      if (insertError) throw insertError;
-      if (!emailNotification) return { emailQueued: null as number | null, emailError: null as string | null };
       const { data, error } = await supabase.functions.invoke("admin-communications", {
-        body: { action: "send-broadcast-email", title, message: body },
+        body: { action: "send-broadcast-notification", title, message: body },
       });
-      if (error) return { emailQueued: null, emailError: error.message };
-      const result = data as { queued?: number; failed?: number } | null;
+      if (error) throw error;
+
+      const broadcast = data as {
+        push?: {
+          configured?: boolean;
+          targetedUsers?: number;
+          recipients?: number;
+          messagesCreated?: number;
+          error?: string | null;
+        };
+      } | null;
+      let emailQueued: number | null = null;
+      let emailError: string | null = null;
+      if (emailNotification) {
+        const emailResult = await supabase.functions.invoke("admin-communications", {
+          body: { action: "send-broadcast-email", title, message: body },
+        });
+        if (emailResult.error) {
+          emailError = emailResult.error.message;
+        } else {
+          const emailData = emailResult.data as { queued?: number; failed?: number } | null;
+          emailQueued = emailData?.queued ?? 0;
+          if (emailData?.failed) emailError = `${emailData.failed} email(s) could not be queued.`;
+        }
+      }
+
       return {
-        emailQueued: result?.queued ?? 0,
-        emailError: result?.failed ? `${result.failed} email(s) could not be queued.` : null,
+        push: broadcast?.push ?? null,
+        emailQueued,
+        emailError,
       };
     },
     onSuccess: (result) => {
       setNotificationTitle("");
       setNotificationBody("");
+      const pushDescription = result.push?.error
+        ? `In-app notice saved, but push failed: ${result.push.error}`
+        : result.push?.configured
+          ? `${result.push.recipients ?? 0} opted-in device(s) received the push.`
+          : "In-app notice saved. Configure OneSignal server secrets to enable push delivery.";
+      const description = emailNotification
+        ? [pushDescription, result.emailError ?? `${result.emailQueued ?? 0} email(s) queued.`].join(" ")
+        : pushDescription;
       toast({
-        title: "In-app notification sent",
-        description: emailNotification
-          ? result.emailError ?? `${result.emailQueued ?? 0} email(s) queued for delivery.`
-          : "It is available in signed-in users’ inboxes.",
-        variant: result.emailError ? "destructive" : "default",
+        title: "Broadcast processed",
+        description,
+        variant: result.push?.error || result.emailError ? "destructive" : "default",
       });
+      qc.invalidateQueries({ queryKey: ["admin", "notifications"] });
       qc.invalidateQueries({ queryKey: ["app-notifications"] });
     },
     onError: (e) => toast({ title: "Failed to send", description: (e as Error).message, variant: "destructive" }),
@@ -317,6 +342,9 @@ const Admin = () => {
             <Bell className="h-4 w-4 text-primary" />
             <h2 className="text-base font-black">Send a notification</h2>
           </div>
+          <p className="mb-3 text-xs text-white/50">
+            Push goes to opted-in users. Every broadcast is also saved to the signed-in users&apos; notification inbox.
+          </p>
           <form
             onSubmit={(event) => {
               event.preventDefault();

@@ -96,7 +96,7 @@ const DailyQuiz = () => {
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-20 border-b border-border/70 bg-background/95 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-border bg-background">
         <div className="mx-auto flex h-14 max-w-2xl items-center gap-3 px-4">
           <button type="button" onClick={() => navigate(-1)} aria-label="Go back" className="flex h-9 w-9 items-center justify-center text-muted-foreground hover:text-foreground">
             <ArrowLeft className="h-5 w-5" />
@@ -149,7 +149,7 @@ const DailyQuiz = () => {
                     ? "border-destructive/70 bg-destructive/10 text-foreground"
                     : chosen
                       ? "border-primary bg-primary/10 text-foreground"
-                      : "border-border bg-background text-foreground hover:border-primary/50";
+                      : "border-border bg-card text-foreground hover:bg-secondary";
                 return (
                   <button
                     key={option}

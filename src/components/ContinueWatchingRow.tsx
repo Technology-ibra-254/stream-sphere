@@ -35,7 +35,7 @@ const ContinueWatchingRow = () => {
             >
               <button
                 onClick={() => navigate(path)}
-                className="relative w-full aspect-video rounded-2xl overflow-hidden bg-secondary ring-1 ring-white/10 focus:outline-none"
+                className="relative w-full aspect-video rounded-2xl overflow-hidden bg-secondary border border-border/50 focus:outline-none"
               >
                 {item.poster_path && (
                   <img
@@ -67,7 +67,7 @@ const ContinueWatchingRow = () => {
                 <button
                   onClick={() => navigate(detailPath)}
                   aria-label="Info"
-                  className="flex-shrink-0 h-7 w-7 rounded-full border border-white/25 text-white/80 hover:text-white hover:border-white/60 flex items-center justify-center"
+                  className="flex-shrink-0 h-7 w-7 rounded-full border border-border text-muted-foreground hover:text-foreground hover:bg-secondary flex items-center justify-center transition-colors"
                 >
                   <Info className="h-3.5 w-3.5" />
                 </button>

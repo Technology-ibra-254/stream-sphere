@@ -31,7 +31,7 @@ const CategoryTile = ({ cat, index }: { cat: CategoryDef; index: number }) => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: (index % 12) * 0.03, duration: 0.3 }}
       onClick={() => navigate(categoryHref(cat))}
-      className={`group relative h-28 sm:h-36 overflow-hidden rounded-2xl bg-gradient-to-br ${cat.accent} text-left ring-1 ring-white/10 transition-all duration-300 hover:ring-white/40 active:scale-[0.97]`}
+      className={`group relative h-28 sm:h-36 overflow-hidden rounded-2xl bg-gradient-to-br ${cat.accent} text-left ring-1 ring-white/10 transition-all duration-300 active:scale-[0.97]`}
     >
       {art && (
         <img
@@ -54,16 +54,16 @@ const Categories = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-40 flex items-center gap-3 border-b border-white/10 bg-black/70 px-4 py-3">
+      <header className="sticky top-0 z-40 flex items-center gap-3 border-b border-border bg-background px-4 py-3">
         <button
           onClick={() => navigate(-1)}
           aria-label="Go back"
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-foreground hover:bg-accent"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
         <Layers className="h-5 w-5 text-primary" />
-        <h1 className="text-lg font-black tracking-tight text-white">Categories</h1>
+        <h1 className="text-lg font-black tracking-tight text-foreground">Categories</h1>
       </header>
 
       <div className="mx-auto max-w-6xl px-4 pb-28 pt-5 sm:px-6">
@@ -73,7 +73,7 @@ const Categories = () => {
           ))}
         </div>
 
-        <h2 className="mb-4 mt-10 text-lg font-black tracking-tight text-white">Networks</h2>
+        <h2 className="mb-4 mt-10 text-lg font-black tracking-tight text-foreground">Networks</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {PROVIDERS.map((p, i) => (
             <motion.button
@@ -82,7 +82,7 @@ const Categories = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: (i % 10) * 0.03, duration: 0.3 }}
               onClick={() => navigate(`/browse?provider=${p.id}`)}
-              className={`flex h-24 items-center justify-center rounded-2xl ${p.bg} ring-1 ring-white/10 transition-all duration-300 hover:ring-white/40 active:scale-[0.97] sm:h-28`}
+              className={`flex h-24 items-center justify-center rounded-2xl ${p.bg} ring-1 ring-white/10 transition-all duration-300 active:scale-[0.97] sm:h-28`}
             >
               <span className={`${p.font} text-lg sm:text-xl`} style={{ color: p.color }}>
                 {p.wordmark}

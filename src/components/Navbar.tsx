@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Search, X, Info, Compass, Heart, HelpCircle, ChevronRight, ChevronDown, ChevronUp, Cast, Menu, Layers, User as UserIcon, Bell, Coins, Download, Loader2 } from "lucide-react";
+import { Search, X, Info, Compass, Heart, HelpCircle, ChevronRight, ChevronDown, ChevronUp, Cast, Menu, Layers, User as UserIcon, Bell, Coins, Download, Loader2, Sun, Moon } from "lucide-react";
+import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { TranslationKey } from "@/lib/i18n";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
@@ -100,6 +101,7 @@ const Navbar = () => {
     location.pathname.startsWith("/p/watch");
   const isInstalledApp = useInstalledApp();
   const { user } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const { unreadCount } = useNotificationInbox();
   const { profile } = useProfile();
   const { t } = useLanguage();
@@ -271,7 +273,7 @@ const Navbar = () => {
                     transition={{ duration: 0.25, ease: "easeOut" }}
                     className="relative overflow-hidden"
                   >
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/70" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <input
                       ref={inputRef}
                       autoFocus
@@ -279,12 +281,12 @@ const Navbar = () => {
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onBlur={() => { if (!searchQuery) setSearchOpen(false); }}
                       placeholder={SEARCH_PLACEHOLDERS[placeholderIndex]}
-                      className="w-full h-9 bg-black/70 border border-white/40 pl-9 pr-9 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-white"
+                      className="w-full h-9 bg-card border border-border pl-9 pr-9 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary rounded-[3px]"
                     />
                     <button
                       type="button"
                       onClick={() => { setSearchQuery(""); setSearchOpen(false); }}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-white/70 hover:text-white"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                       aria-label="Close search"
                     >
                       <X className="h-4 w-4" />
@@ -305,6 +307,20 @@ const Navbar = () => {
                 )}
               </AnimatePresence>
             </div>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+              className="hidden md:flex h-9 w-9 items-center justify-center text-foreground/90 hover:text-foreground flex-shrink-0 transition-colors"
+            >
+              {theme === "dark" ? (
+                <Sun className="h-[20px] w-[20px]" strokeWidth={2.2} />
+              ) : (
+                <Moon className="h-[20px] w-[20px]" strokeWidth={2.2} />
+              )}
+            </button>
 
             <button
               onClick={() => navigate(user ? "/me" : "/profile")}
@@ -372,18 +388,18 @@ const Navbar = () => {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -24, scale: 0.97 }}
                         transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                        className="fixed left-0 right-0 top-14 z-[55] mx-auto max-w-md overflow-hidden rounded-b-[3px] bg-[#141414] shadow-2xl ring-1 ring-white/10"
+                        className="fixed left-0 right-0 top-14 z-[55] mx-auto max-w-md overflow-hidden rounded-b-[3px] bg-card text-card-foreground shadow-2xl border border-border"
                       >
-                        <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
+                        <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
                           <div className="flex items-center gap-2">
                             <Layers className="h-4 w-4 text-primary" />
-                            <span className="text-sm font-black uppercase tracking-wider text-white">Categories</span>
+                            <span className="text-sm font-black uppercase tracking-wider text-foreground">Categories</span>
                           </div>
                           <button
                             type="button"
                             onClick={() => setCatOpen(false)}
                             aria-label="Close categories"
-                            className="flex h-9 w-9 items-center justify-center rounded-[3px] bg-white/5 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                            className="flex h-9 w-9 items-center justify-center rounded-[3px] bg-secondary text-foreground transition-colors hover:bg-accent"
                           >
                             <ChevronUp className="h-5 w-5" />
                           </button>
@@ -394,10 +410,10 @@ const Navbar = () => {
                               key={`${c.label}-${c.type}`}
                               to={categoryHref(c)}
                               onClick={() => setCatOpen(false)}
-                              className="flex min-h-[52px] items-center justify-between rounded-[3px] px-4 py-3 text-[15px] font-semibold text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+                              className="flex min-h-[52px] items-center justify-between rounded-[3px] px-4 py-3 text-[15px] font-semibold text-foreground/85 transition-colors hover:bg-secondary hover:text-foreground"
                             >
                               <span>{c.label}</span>
-                              <span className="ml-4 text-[11px] font-bold uppercase tracking-wide text-white/40">
+                              <span className="ml-4 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
                                 {c.type === 2 ? "Series" : "Film"}
                               </span>
                             </Link>
@@ -413,7 +429,7 @@ const Navbar = () => {
               <button
                 onClick={() => navigate("/search")}
                 aria-label="iBlix beta search"
-                className="flex flex-shrink-0 items-center gap-1.5 rounded-full border border-white/60 px-5 py-1.5 text-[15px] font-semibold text-white"
+                className="flex flex-shrink-0 items-center gap-1.5 rounded-full border border-foreground/30 px-5 py-1.5 text-[15px] font-semibold text-foreground hover:bg-foreground/5"
               >
                 <Search className="h-4 w-4" />
                 iBlix Beta
@@ -486,6 +502,38 @@ const Navbar = () => {
                     })}
                   </div>
                 ))}
+
+                                {/* Theme Toggle in hamburger menu */}
+                <div className="mb-4">
+                  <p className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground/70">
+                    Theme
+                  </p>
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    className="w-full flex items-center justify-between rounded-lg px-3 py-2.5 text-[15px] font-semibold text-foreground/90 hover:bg-foreground/5 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      {theme === "dark" ? (
+                        <Moon className="h-5 w-5 text-primary" />
+                      ) : (
+                        <Sun className="h-5 w-5 text-amber-500" />
+                      )}
+                      <span>{theme === "dark" ? "Dark Theme" : "Light Theme"}</span>
+                    </div>
+                    <div
+                      className={`relative w-11 h-6 rounded-full transition-colors duration-200 ${
+                        theme === "dark" ? "bg-primary" : "bg-neutral-300 dark:bg-neutral-700"
+                      }`}
+                    >
+                      <span
+                        className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200 ${
+                          theme === "dark" ? "translate-x-5" : "translate-x-0"
+                        }`}
+                      />
+                    </div>
+                  </button>
+                </div>
 
                 {/* Categories */}
                 <div className="mb-4">

@@ -67,13 +67,13 @@ const HelpCenter = () => {
     : FAQS;
 
   return (
-    <div className="page-surface min-h-screen bg-black text-white">
+    <div className="page-surface min-h-screen bg-background text-foreground">
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-black/85 backdrop-blur border-b border-white/10">
+      <header className="sticky top-0 z-40 bg-background border-b border-border">
         <div className="max-w-5xl mx-auto flex items-center gap-3 px-4 sm:px-6 h-16">
           <button
             onClick={() => navigate(-1)}
-            className="text-white/80 hover:text-white -ml-1 p-1"
+            className="text-foreground/80 hover:text-foreground -ml-1 p-1"
             aria-label="Back"
           >
             <ChevronLeft className="h-6 w-6" strokeWidth={2.4} />
@@ -82,7 +82,7 @@ const HelpCenter = () => {
             <img src={iblixLogo} alt="iBlix" className="h-7 w-auto" />
           </Link>
           <span className="text-white/40 text-lg font-light">|</span>
-          <span className="text-[17px] font-semibold tracking-tight">Help Center</span>
+          <span className="text-[17px] font-semibold tracking-tight">iBlix Support</span>
           <div className="ml-auto">
             <Link
               to="/premium"
@@ -95,25 +95,32 @@ const HelpCenter = () => {
       </header>
 
       {/* Hero / search */}
-      <section className="bg-neutral-900 border-b border-white/10">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-14 sm:py-20 text-center">
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
-            How can we help?
+      <section className="relative overflow-hidden border-b border-border bg-secondary/50">
+        <div className="absolute inset-0 bg-[linear-gradient(115deg,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(rgba(255,255,255,0.025)_1px,transparent_1px)] bg-[size:44px_44px]" />
+        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">iBlix Help Center</p>
+          <h1 className="mt-3 max-w-2xl text-3xl sm:text-5xl font-extrabold tracking-tight">
+            Support from the iBlix team.
           </h1>
-          <div className="mt-6 flex items-stretch max-w-xl mx-auto rounded overflow-hidden border border-white/20 focus-within:border-white/50 transition-colors">
-            <div className="flex items-center pl-4 bg-neutral-800">
+          <p className="mt-3 max-w-xl text-sm sm:text-base leading-relaxed text-muted-foreground">
+            Find answers about watching, your account, Premium, payments, and iBlix on your TV.
+          </p>
+          <div className="mt-7 flex items-stretch max-w-2xl rounded overflow-hidden border border-border focus-within:border-primary transition-colors">
+            <div className="flex items-center pl-4 bg-secondary">
               <Search className="h-5 w-5 text-white/50" />
             </div>
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search help articles"
-              className="flex-1 min-w-0 bg-neutral-800 px-3 py-3.5 text-[15px] placeholder:text-white/40 focus:outline-none"
+              placeholder="Search iBlix help topics"
+              aria-label="Search iBlix help topics"
+              className="flex-1 min-w-0 bg-secondary px-3 py-3.5 text-foreground text-[15px] placeholder:text-white/40 focus:outline-none"
             />
             {query && (
               <button
+                type="button"
                 onClick={() => setQuery("")}
-                className="bg-neutral-800 px-4 text-white/60 hover:text-white text-sm font-medium"
+                className="bg-secondary px-4 text-muted-foreground hover:text-foreground text-sm font-medium"
               >
                 Clear
               </button>
@@ -124,15 +131,23 @@ const HelpCenter = () => {
 
       {/* Quick topics */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 py-12">
-        <h2 className="text-xl sm:text-2xl font-bold tracking-tight mb-6">Browse topics</h2>
+        <div className="mb-6 flex items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Find your answer</p>
+            <h2 className="mt-1 text-xl sm:text-2xl font-bold tracking-tight">Browse iBlix topics</h2>
+          </div>
+          <span className="hidden sm:block text-xs text-white/40">Support by the iBlix team</span>
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {TOPICS.map((topic) => (
             <Link
               key={topic.title}
               to={topic.to}
-              className="group flex items-center gap-4 bg-neutral-900 hover:bg-neutral-800 border border-white/10 rounded p-5 transition-colors"
+              className="group flex items-center gap-4 bg-card hover:bg-secondary border border-border rounded-[3px] p-5 transition-colors"
             >
-              <topic.icon className="h-7 w-7 text-white flex-shrink-0" strokeWidth={1.8} />
+              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[3px] bg-primary/10 text-primary">
+                <topic.icon className="h-5 w-5" strokeWidth={1.8} />
+              </span>
               <div className="flex-1 min-w-0">
                 <p className="text-[15px] font-semibold">{topic.title}</p>
                 <p className="text-[13px] text-white/50 truncate">{topic.desc}</p>
@@ -153,7 +168,7 @@ const HelpCenter = () => {
             No articles match your search. Try different words or contact us below.
           </p>
         ) : (
-          <div className="divide-y divide-white/10 border-y border-white/10">
+          <div className="divide-y divide-border border-y border-border">
             {filteredFaqs.map((faq, i) => {
               const open = openFaq === i;
               return (
@@ -162,7 +177,7 @@ const HelpCenter = () => {
                     onClick={() => setOpenFaq(open ? null : i)}
                     className="w-full flex items-center justify-between gap-4 py-4 text-left group"
                   >
-                    <span className="text-[15px] sm:text-base font-medium group-hover:text-white text-white/90 transition-colors">
+                    <span className="text-[15px] sm:text-base font-medium group-hover:text-white text-foreground transition-colors">
                       {faq.q}
                     </span>
                     <ChevronDown
@@ -182,13 +197,14 @@ const HelpCenter = () => {
       </section>
 
       {/* Contact */}
-      <section className="bg-neutral-900 border-y border-white/10">
+      <section className="bg-card border-y border-border">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-14 text-center">
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Still need help?
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">iBlix customer care</p>
+          <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight">
+            The iBlix team is here to help.
           </h2>
           <p className="mt-3 text-white/60 text-[15px]">
-            Our support team usually replies within 24 hours.
+            Email us about your account, viewing experience, or anything else on iBlix. We usually reply within 24 hours.
           </p>
           <a
             href={`mailto:${SUPPORT_EMAIL}`}
@@ -210,7 +226,7 @@ const HelpCenter = () => {
           <Link to="/get-app" className="hover:underline">Get the App</Link>
           <Link to="/settings" className="hover:underline">Settings</Link>
         </div>
-        <p className="mt-8 text-white/30">© {new Date().getFullYear()} iBlix. All rights reserved.</p>
+        <p className="mt-8 text-white/30">© {new Date().getFullYear()} iBlix. Support from the iBlix team.</p>
       </footer>
 
       <BottomNav />

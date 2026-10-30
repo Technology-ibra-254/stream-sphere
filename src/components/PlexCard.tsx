@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Star } from "lucide-react";
 import { motion } from "framer-motion";
 import { encodeDetail, type PlexItem } from "@/hooks/use-plexhd";
@@ -16,40 +16,77 @@ interface Props {
 
 const PlexCard = ({ item, showMeta = false }: Props) => {
   const navigate = useNavigate();
+  const cardRef = useRef<HTMLDivElement>(null);
   const [imgLoaded, setImgLoaded] = useState(false);
+  const [nearViewport, setNearViewport] = useState(false);
+  const [visiblePoster, setVisiblePoster] = useState(item.imageUrl || "");
   const isTV = item.type === 2;
   const year = (item.releaseDate || "").slice(0, 4);
   const to = isTV ? `/p/tv/${encodeDetail(item.detailPath)}` : `/p/movie/${encodeDetail(item.detailPath)}`;
   const plexRating = item.imdbRatingValue && Number(item.imdbRatingValue) > 0 ? Number(item.imdbRatingValue).toFixed(1) : null;
-  const { logoUrl, fallback: network } = useNetworkLogo(item.title, isTV);
-  const poster = useTmdbPoster(item.title, isTV, year, item.imageUrl);
-  const meta = useTmdbMeta(showMeta ? item.title : undefined, isTV, year);
+  const { logoUrl, fallback: network } = useNetworkLogo(nearViewport ? item.title : undefined, isTV);
+  const poster = useTmdbPoster(nearViewport ? item.title : undefined, isTV, year, item.imageUrl);
+  const meta = useTmdbMeta(showMeta && nearViewport ? item.title : undefined, isTV, year);
   const rating = meta?.rating ?? plexRating;
   const displayYear = meta?.year || year;
+
+  useEffect(() => {
+    if (!poster || poster === visiblePoster) return;
+    const image = new Image();
+    let active = true;
+    image.onload = () => {
+      if (active) setVisiblePoster(poster);
+    };
+    image.src = poster;
+    return () => {
+      active = false;
+      image.onload = null;
+    };
+  }, [poster, visiblePoster]);
+
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setNearViewport(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setNearViewport(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "300px" });
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, []);
 
 
 
   return (
     <>
       <div
+        ref={cardRef}
         onClick={() => navigate(to, { state: { item } })}
         className="keep-dark group relative flex-shrink-0 w-[150px] sm:w-[170px] cursor-pointer [.grid_&]:w-full"
       >
-        <div className="relative overflow-hidden rounded-[3px] aspect-[2/3] bg-secondary shadow-lg ring-1 ring-border/50 transition-[box-shadow] duration-200 ease-out group-hover:ring-primary/60 group-hover:shadow-xl">
+        <div className="relative overflow-hidden rounded-[3px] aspect-[2/3] bg-secondary shadow-md transition-transform duration-200 ease-out">
 
           {/* Shimmer skeleton shown until poster paints */}
-          {(!poster || !imgLoaded) && (
+          {(!visiblePoster || !imgLoaded) && (
             <div className="shimmer absolute inset-0 z-0" />
           )}
-          {poster ? (
+          {visiblePoster ? (
             <img
-              src={poster}
+              src={visiblePoster}
               alt={item.title}
               loading="lazy"
+              decoding="async"
               onLoad={() => setImgLoaded(true)}
               onError={(e) => {
                 setImgLoaded(true);
-                if (item.imageUrl && e.currentTarget.src !== item.imageUrl) e.currentTarget.src = item.imageUrl;
+                if (item.imageUrl && visiblePoster !== item.imageUrl) setVisiblePoster(item.imageUrl);
               }}
               className={`absolute inset-0 z-0 h-full w-full object-cover transition-all duration-500 group-hover:scale-105 ${imgLoaded ? "opacity-100" : "opacity-0"}`}
             />
@@ -61,7 +98,7 @@ const PlexCard = ({ item, showMeta = false }: Props) => {
           )}
 
           {rating && (
-            <div className="absolute top-2 left-2 z-20 flex items-center gap-1 rounded-full bg-background/80 px-2 py-0.5 text-[10px] font-extrabold text-foreground shadow">
+            <div className="absolute top-2 left-2 z-20 flex items-center gap-1 rounded-full bg-black/80 px-2 py-0.5 text-[10px] font-extrabold text-white shadow">
               <Star className="h-2.5 w-2.5 text-primary fill-primary" />
               {rating}
             </div>

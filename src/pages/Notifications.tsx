@@ -154,15 +154,15 @@ const Notifications = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#141414] text-white flex flex-col">
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
       {/* Solid Netflix-Style Header (No glassmorphism / No backdrop-blur) */}
-      <header className="sticky top-0 z-30 border-b border-[#262626] bg-[#141414]">
+      <header className="sticky top-0 z-30 border-b border-border bg-background">
         <div className="mx-auto flex h-16 max-w-4xl items-center gap-3 px-4 sm:px-6">
           <button
             type="button"
             onClick={() => navigate(-1)}
             aria-label="Go back"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-400 hover:bg-[#222222] hover:text-white transition-colors"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
           >
             <ArrowLeft className="h-5 w-5" strokeWidth={2.2} />
           </button>
@@ -184,7 +184,7 @@ const Notifications = () => {
                 type="button"
                 onClick={() => markAllRead.mutate()}
                 disabled={markAllRead.isPending}
-                className="flex items-center gap-1.5 rounded bg-[#202020] hover:bg-[#2a2a2a] border border-[#333333] px-3 py-1.5 text-xs font-semibold text-neutral-200 transition-colors disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded bg-secondary hover:bg-accent border border-border px-3 py-1.5 text-xs font-semibold text-neutral-200 transition-colors disabled:opacity-50"
               >
                 {markAllRead.isPending ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -212,10 +212,10 @@ const Notifications = () => {
       {/* Main Content Area */}
       <main className="flex-1 mx-auto w-full max-w-4xl px-4 sm:px-6 py-6 pb-28">
         {/* Solid Netflix Settings Panel for Push Notifications */}
-        <section className="mb-6 rounded-md border border-[#262626] bg-[#1a1a1a] p-4 sm:p-5">
+        <section className="mb-6 rounded-md border border-border bg-card p-4 sm:p-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-[#222222] border border-[#2f2f2f] text-[#e50914]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-secondary border border-border text-[#e50914]">
                 <BellRing className="h-5 w-5" strokeWidth={2} />
               </div>
               <div className="min-w-0 flex-1">
@@ -272,7 +272,7 @@ const Notifications = () => {
             </p>
           </div>
         ) : notifications.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-md border border-[#262626] bg-[#181818] py-20 px-4 text-center">
+          <div className="flex flex-col items-center justify-center rounded-md border border-border bg-card py-20 px-4 text-center">
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#222222] border border-[#2f2f2f] text-neutral-500 mb-4">
               <Bell className="h-8 w-8 text-neutral-400" />
             </div>
@@ -290,8 +290,8 @@ const Notifications = () => {
                   key={notice.id}
                   className={`rounded-md border transition-colors overflow-hidden ${
                     notice.read
-                      ? "border-[#262626] bg-[#181818] hover:border-[#383838]"
-                      : "border-[#383838] bg-[#1c1c1c] hover:border-[#4d4d4d]"
+                      ? "border-border bg-card"
+                      : "border-primary/30 bg-secondary"
                   }`}
                 >
                   {/* Clickable Heading Bar */}
@@ -306,7 +306,7 @@ const Notifications = () => {
                         toggleNotification(notice.id, notice.read);
                       }
                     }}
-                    className="flex cursor-pointer items-center gap-3.5 p-4 sm:p-4.5 select-none hover:bg-[#202020] transition-colors"
+                    className="flex cursor-pointer items-center gap-3.5 p-4 sm:p-4.5 select-none hover:bg-accent/40 transition-colors"
                   >
                     {/* Unread indicator / Netflix Red Dot */}
                     <div className="flex items-center justify-center w-3 shrink-0">
@@ -359,7 +359,7 @@ const Notifications = () => {
                           disabled={markRead.isPending}
                           aria-label={`Mark "${notice.title}" as read`}
                           title="Mark as read"
-                          className="flex h-8 w-8 items-center justify-center rounded text-neutral-400 hover:bg-[#2a2a2a] hover:text-white disabled:opacity-50 transition-colors"
+                          className="flex h-8 w-8 items-center justify-center rounded text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-50 transition-colors"
                         >
                           {markRead.isPending && markRead.variables === notice.id ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -400,11 +400,11 @@ const Notifications = () => {
 
                   {/* Expanded Full Message Drawer */}
                   {isExpanded && (
-                    <div className="border-t border-[#262626] bg-[#121212] px-4 py-4 sm:px-5">
+                    <div className="border-t border-border bg-card/90 px-4 py-4 sm:px-5">
                       <p className="whitespace-pre-wrap text-sm leading-relaxed text-neutral-200 font-normal">
                         {notice.body}
                       </p>
-                      <div className="mt-4 flex items-center justify-between border-t border-[#202020] pt-3 text-xs text-neutral-400">
+                      <div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs text-neutral-400">
                         <span>
                           Delivered {new Date(notice.created_at).toLocaleString()}
                         </span>

@@ -218,14 +218,24 @@ function hasFreshPlaybackUrl(value: PlexHDVidSource | null | undefined): value i
   });
 }
 
-function lsGet<T>(key: string): T | null {
+function lsRead<T>(key: string): { value: T; expires: number } | null {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { v: T; e: number };
-    if (!parsed.e || parsed.e < Date.now()) { localStorage.removeItem(key); return null; }
-    return parsed.v;
+    if (!parsed.e) return null;
+    return { value: parsed.v, expires: parsed.e };
   } catch { return null; }
+}
+
+function lsGet<T>(key: string): T | null {
+  const cached = lsRead<T>(key);
+  if (!cached) return null;
+  if (cached.expires < Date.now()) {
+    try { localStorage.removeItem(key); } catch { /* ignore */ }
+    return null;
+  }
+  return cached.value;
 }
 function lsSet(key: string, value: unknown, ttl = CACHE_TTL_MS) {
   try { localStorage.setItem(key, JSON.stringify({ v: value, e: Date.now() + ttl })); }
@@ -267,15 +277,24 @@ async function cachedCall<T>(
   const key = `plexhd:c:${action}:${JSON.stringify(params)}`;
   const mem = LIST_MEM.get(key);
   if (mem && mem.expires > Date.now()) return mem.value as T;
-  const persisted = lsGet<T>(key);
-  if (persisted) {
-    LIST_MEM.set(key, { value: persisted, expires: Date.now() + ttl });
-    return persisted;
+  const persisted = lsRead<T>(key);
+  if (persisted && persisted.expires > Date.now()) {
+    LIST_MEM.set(key, { value: persisted.value, expires: Date.now() + ttl });
+    return persisted.value;
   }
-  const fresh = await callJson<T>(action, params);
-  LIST_MEM.set(key, { value: fresh, expires: Date.now() + ttl });
-  lsSet(key, fresh, ttl);
-  return fresh;
+  try {
+    const fresh = await callJson<T>(action, params);
+    LIST_MEM.set(key, { value: fresh, expires: Date.now() + ttl });
+    lsSet(key, fresh, ttl);
+    return fresh;
+  } catch (error) {
+    const stale = persisted?.value ?? mem?.value;
+    if (stale !== undefined) {
+      LIST_MEM.set(key, { value: stale, expires: Date.now() + 30_000 });
+      return stale as T;
+    }
+    throw error;
+  }
 }
 
 export const plexhd = {
