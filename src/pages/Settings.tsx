@@ -151,8 +151,8 @@ const Settings = () => {
                       className="w-full flex items-center gap-3 px-4 py-3 hover:bg-secondary active:bg-accent transition-colors text-left"
                     >
                       <span className="flex-1 min-w-0">
-                        <span className="block text-[14px] font-semibold text-white">{l.native}</span>
-                        <span className="block text-[12px] text-white/45">{l.label}</span>
+                        <span className="block text-[14px] font-semibold text-foreground">{l.native}</span>
+                        <span className="block text-[12px] text-foreground/45">{l.label}</span>
                       </span>
                       {l.code === language.code && <Check className="h-4 w-4 text-primary flex-shrink-0" />}
                     </button>
@@ -187,8 +187,8 @@ const Settings = () => {
                         <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
                       </span>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[15px] font-semibold tracking-tight text-white">{t(item.labelKey)}</p>
-                        <p className="text-[12.5px] text-white/50 truncate">{item.descKey ? t(item.descKey) : item.description}</p>
+                        <p className="text-[15px] font-semibold tracking-tight text-foreground">{t(item.labelKey)}</p>
+                        <p className="text-[12.5px] text-foreground/50 truncate">{item.descKey ? t(item.descKey) : item.description}</p>
                       </div>
                       {isThemeToggle ? (
                         <button
@@ -269,14 +269,14 @@ const Settings = () => {
                     )}
                   </span>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[15px] font-semibold tracking-tight text-white">
+                    <p className="text-[15px] font-semibold tracking-tight text-foreground">
                       {t("settings.checkUpdates")}
                     </p>
-                    <p className="text-[12.5px] text-white/50 truncate">
+                    <p className="text-[12.5px] text-foreground/50 truncate">
                       {checkingUpdate ? t("settings.checking") : t("settings.latestBuild")}
                     </p>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-white/30 flex-shrink-0" />
+                  <ChevronRight className="h-4 w-4 text-foreground/30 flex-shrink-0" />
                 </button>
               </div>
             </motion.section>
@@ -284,8 +284,8 @@ const Settings = () => {
         </div>
 
         <div className="mt-10 text-center">
-          <p className="text-[10px] tracking-[0.3em] uppercase text-white/40 font-bold">{t("settings.tagline")}</p>
-          <p className="text-[11px] text-white/30 mt-2">v1.0.0 · iBlix Team</p>
+          <p className="text-[10px] tracking-[0.3em] uppercase text-foreground/40 font-bold">{t("settings.tagline")}</p>
+          <p className="text-[11px] text-foreground/30 mt-2">v1.0.0 · iBlix Team</p>
         </div>
       </div>
 
