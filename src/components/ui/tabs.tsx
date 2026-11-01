@@ -29,7 +29,7 @@ const TabsTrigger = React.forwardRef<
     ref={ref}
     className={cn(
       // M3 tab: text-only with active underline, state layer on hover
-      "relative inline-flex h-12 items-center justify-center whitespace-nowrap rounded-none px-4 text-sm font-medium tracking-[0.01em] transition-colors text-neutral-400 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-white data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-2 data-[state=active]:after:right-2 data-[state=active]:after:h-[3px] data-[state=active]:after:rounded-t-full data-[state=active]:after:bg-white",
+      "relative inline-flex h-12 items-center justify-center whitespace-nowrap rounded-none px-4 text-sm font-medium tracking-[0.01em] transition-colors text-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-foreground data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-2 data-[state=active]:after:right-2 data-[state=active]:after:h-[3px] data-[state=active]:after:rounded-t-full data-[state=active]:after:bg-foreground",
       className,
     )}
     {...props}

@@ -48,7 +48,7 @@ const AppPromoDialog = () => {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 40, opacity: 0 }}
             transition={{ type: "spring", stiffness: 240, damping: 26 }}
-            className="relative w-full max-w-sm rounded-[3px] bg-neutral-950 p-6 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.9)]"
+            className="relative w-full max-w-sm rounded-[3px] bg-background p-6 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.9)]"
           >
             <button
               onClick={() => setOpen(false)}
