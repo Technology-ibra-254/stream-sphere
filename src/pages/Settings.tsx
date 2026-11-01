@@ -142,13 +142,13 @@ const Settings = () => {
                 />
               </button>
               {languageOpen && (
-                <div className="border-t border-white/5">
+                <div className="border-t border-border">
                   {languages.map((l) => (
                     <button
                       key={l.code}
                       type="button"
                       onClick={() => { setLanguage(l.code); setLanguageOpen(false); }}
-                      className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/[0.05] active:bg-white/10 transition-colors text-left"
+                      className="w-full flex items-center gap-3 px-4 py-3 hover:bg-secondary active:bg-accent transition-colors text-left"
                     >
                       <span className="flex-1 min-w-0">
                         <span className="block text-[14px] font-semibold text-white">{l.native}</span>
@@ -169,21 +169,21 @@ const Settings = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: si * 0.05 }}
             >
-              <p className="px-3 mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/40">
+              <p className="px-3 mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
                 {t(section.titleKey)}
               </p>
-              <div className="bg-white/[0.04] rounded-2xl border border-white/5 overflow-hidden">
+              <div className="bg-card rounded-2xl border border-border overflow-hidden">
                 {section.items.map((item: any, idx: number) => {
                   const Icon = item.icon;
                   const isToggle = item.action === "toggle";
                   const isThemeToggle = item.action === "theme-toggle";
                   const rowClasses = `flex items-center gap-4 px-4 py-3.5 transition-colors ${
                     idx !== section.items.length - 1 ? "border-b border-border" : ""
-                  } ${isToggle ? "" : "hover:bg-white/[0.04] active:bg-white/10 cursor-pointer"}`;
+                  } ${isToggle ? "" : "hover:bg-secondary active:bg-accent cursor-pointer"}`;
 
                   const content = (
                     <div className={rowClasses}>
-                      <span className="flex items-center justify-center w-9 h-9 rounded-lg bg-white/5 text-white/80 flex-shrink-0">
+                      <span className="flex items-center justify-center w-9 h-9 rounded-lg bg-secondary text-foreground flex-shrink-0">
                         <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
                       </span>
                       <div className="flex-1 min-w-0">
@@ -214,7 +214,7 @@ const Settings = () => {
                             setToggles((prev) => ({ ...prev, [item.key]: !prev[item.key] }));
                           }}
                           className={`relative w-[46px] h-[26px] rounded-full transition-colors duration-200 flex-shrink-0 ${
-                            toggles[item.key] ? "bg-primary" : "bg-white/15"
+                            toggles[item.key] ? "bg-primary" : "bg-secondary"
                           }`}
                           aria-pressed={!!toggles[item.key]}
                         >
@@ -225,7 +225,7 @@ const Settings = () => {
                           />
                         </button>
                       ) : (
-                        <ChevronRight className="h-4 w-4 text-white/30 flex-shrink-0" />
+                        <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                       )}
                     </div>
                   );
@@ -251,17 +251,17 @@ const Settings = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.05 * visibleSections.length }}
             >
-              <p className="px-3 mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/40">
+              <p className="px-3 mb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
                 {t("settings.section.app")}
               </p>
-              <div className="bg-white/[0.04] rounded-2xl border border-white/5 overflow-hidden">
+              <div className="bg-card rounded-2xl border border-border overflow-hidden">
                 <button
                   type="button"
                   onClick={handleCheckForUpdate}
                   disabled={checkingUpdate}
-                  className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-white/[0.04] active:bg-white/10 disabled:opacity-60 transition-colors text-left"
+                  className="w-full flex items-center gap-4 px-4 py-3.5 hover:bg-secondary active:bg-accent disabled:opacity-60 transition-colors text-left"
                 >
-                  <span className="flex items-center justify-center w-9 h-9 rounded-lg bg-white/5 text-white/80 flex-shrink-0">
+                  <span className="flex items-center justify-center w-9 h-9 rounded-lg bg-secondary text-foreground flex-shrink-0">
                     {checkingUpdate ? (
                       <Loader2 className="h-[18px] w-[18px] animate-spin" />
                     ) : (

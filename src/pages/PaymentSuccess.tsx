@@ -67,7 +67,7 @@ const PaymentSuccess = () => {
   }, [paymentId, user, authLoading, navigate, refresh]);
 
   return (
-    <div className="page-surface min-h-screen bg-neutral-950 text-white flex items-center justify-center px-6">
+    <div className="page-surface min-h-screen bg-background text-foreground flex items-center justify-center px-6">
       <div className="w-full max-w-md">
         <AnimatePresence mode="wait">
           {phase === "checking" && (

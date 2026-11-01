@@ -37,19 +37,19 @@ const NetflixRow = ({
 }) => (
   <button
     onClick={onClick}
-    className="w-full flex items-center gap-4 px-1 py-4 text-left active:bg-white/5 transition-colors"
+    className="w-full flex items-center gap-4 px-1 py-4 text-left active:bg-secondary transition-colors"
   >
-    <Icon className="h-[22px] w-[22px] text-white/80 flex-shrink-0" strokeWidth={1.8} />
-    <span className="flex-1 text-[15px] text-white/90">{label}</span>
+    <Icon className="h-[22px] w-[22px] text-foreground/80 flex-shrink-0" strokeWidth={1.8} />
+    <span className="flex-1 text-[15px] text-foreground font-semibold">{label}</span>
     {value !== undefined && (
-      <span className="text-[13px] text-white/40">{value}</span>
+      <span className="text-[13px] text-muted-foreground">{value}</span>
     )}
-    <ChevronRight className="h-4 w-4 text-white/30" />
+    <ChevronRight className="h-4 w-4 text-muted-foreground" />
   </button>
 );
 
 const SectionLabel = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/40 mb-1 mt-7 px-1">
+  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground mb-1 mt-7 px-1">
     {children}
   </p>
 );
@@ -83,8 +83,8 @@ const Me = () => {
 
   if (loading) {
     return (
-      <div className="page-surface min-h-screen bg-black flex items-center justify-center">
-        <LoadingSpinner size="lg" variant="white" />
+      <div className="page-surface min-h-screen bg-background flex items-center justify-center">
+        <LoadingSpinner size="lg" variant="primary" />
       </div>
     );
   }
@@ -94,13 +94,13 @@ const Me = () => {
   const cw = history.filter((h) => !!h.plexDetailPath);
 
   return (
-    <div className="page-surface min-h-screen bg-black text-white">
+    <div className="page-surface min-h-screen bg-background text-foreground">
       <Navbar />
       <div className="pt-16 pb-32 max-w-3xl mx-auto">
         {/* ---- Netflix profile header with background card ---- */}
         <div className="relative px-5 pt-6 pb-2 overflow-hidden">
           {/* Background card: people watching movies on TV */}
-          <div className="absolute inset-x-4 -top-10 bottom-0 rounded-[3px] overflow-hidden bg-neutral-900 pointer-events-none" aria-hidden="true">
+          <div className="absolute inset-x-4 -top-10 bottom-0 rounded-[3px] overflow-hidden bg-card border border-border pointer-events-none" aria-hidden="true">
             <img
               src={meBackdrop}
               alt=""
@@ -122,13 +122,13 @@ const Me = () => {
           <div className="relative">
             <button
               onClick={() => user && fileInputRef.current?.click()}
-              className="w-[92px] h-[92px] rounded-full overflow-hidden flex items-center justify-center bg-neutral-800"
+              className="w-[92px] h-[92px] rounded-full overflow-hidden flex items-center justify-center bg-secondary border border-border"
               aria-label="Change avatar"
             >
               {avatarUrl ? (
                 <img src={avatarUrl} alt={displayName} className="h-full w-full object-cover" />
               ) : (
-                <UserIcon className="h-10 w-10 text-white/50" />
+                <UserIcon className="h-10 w-10 text-muted-foreground" />
               )}
               {uploading && (
                 <span className="absolute inset-0 bg-black/60 flex items-center justify-center">
@@ -154,7 +154,7 @@ const Me = () => {
 
             <button
               onClick={() => navigate("/settings")}
-              className="mt-3 rounded-[3px] border border-white/25 px-4 py-1.5 text-[13px] font-medium text-white/85 active:bg-white/10"
+              className="mt-3 rounded-[3px] border border-border px-4 py-1.5 text-[13px] font-medium text-foreground hover:bg-secondary transition-colors"
             >
               Manage Profile
             </button>
@@ -165,9 +165,9 @@ const Me = () => {
 
         {/* Guest sign-in prompt */}
         {!user && (
-          <div className="mx-5 mt-5 rounded-[3px] border border-white/10 bg-neutral-900 px-4 py-4">
+          <div className="mx-5 mt-5 rounded-[3px] border border-border bg-card px-4 py-4">
             <p className="text-sm font-bold">{t("me.guest")}</p>
-            <p className="text-[12px] text-white/55 mt-1 leading-snug">
+            <p className="text-[12px] text-muted-foreground mt-1 leading-snug">
               {t("me.guestDesc")}
             </p>
             <Button
@@ -240,7 +240,7 @@ const Me = () => {
         {/* ---- Menu ---- */}
         <div className="px-5">
           <SectionLabel>{t("me.library")}</SectionLabel>
-          <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
+          <div className="divide-y divide-border border-y border-border">
             <NetflixRow icon={ListChecks} label={t("me.myList")} value={watchlist.length} onClick={() => navigate("/browse?list=mine")} />
             <NetflixRow icon={History} label={t("me.watchHistory")} value={cw.length} onClick={() => navigate("/browse?list=history")} />
             <NetflixRow icon={Download} label={t("downloads.title")} onClick={() => navigate("/downloads")} />
@@ -248,14 +248,14 @@ const Me = () => {
           </div>
 
           <SectionLabel>{t("me.account")}</SectionLabel>
-          <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
+          <div className="divide-y divide-border border-y border-border">
             <NetflixRow icon={Gift} label="Rewards Center" onClick={() => navigate("/rewards")} />
             <NetflixRow icon={Crown} label="Membership & Billing" onClick={() => navigate("/premium")} />
             <NetflixRow icon={SettingsIcon} label="App Settings" onClick={() => navigate("/settings")} />
           </div>
 
           <SectionLabel>{t("settings.section.support")}</SectionLabel>
-          <div className="divide-y divide-white/[0.07] border-y border-white/[0.07]">
+          <div className="divide-y divide-border border-y border-border">
             <NetflixRow icon={HelpCircle} label="Help Centre" onClick={() => navigate("/about")} />
             <NetflixRow icon={MessageCircle} label="Send Feedback" onClick={() => navigate("/about")} />
           </div>
@@ -263,13 +263,13 @@ const Me = () => {
           {user && (
             <button
               onClick={signOut}
-              className="mt-8 w-full flex items-center justify-center gap-2 rounded-[3px] border border-white/20 py-3 text-[14px] font-bold text-white/85 active:bg-white/10"
+              className="mt-8 w-full flex items-center justify-center gap-2 rounded-[3px] border border-border py-3 text-[14px] font-bold text-foreground hover:bg-secondary transition-colors"
             >
               <LogOut className="h-4 w-4" /> Sign Out of iBlix
             </button>
           )}
 
-          <p className="mt-6 text-center text-[11px] text-white/25">iBlix</p>
+          <p className="mt-6 text-center text-[11px] text-muted-foreground/50">iBlix</p>
         </div>
       </div>
       <BottomNav />

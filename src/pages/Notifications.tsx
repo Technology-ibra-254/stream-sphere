@@ -147,7 +147,7 @@ const Notifications = () => {
 
   if (authLoading || subscriptionLoading || !user) {
     return (
-      <div className="min-h-screen bg-[#141414] flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <LoadingSpinner size="lg" variant="primary" />
       </div>
     );
@@ -168,7 +168,7 @@ const Notifications = () => {
           </button>
 
           <div className="flex items-center gap-2.5 flex-1 min-w-0">
-            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white truncate">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground truncate">
               Notifications
             </h1>
             {unreadCount > 0 && (
@@ -184,12 +184,12 @@ const Notifications = () => {
                 type="button"
                 onClick={() => markAllRead.mutate()}
                 disabled={markAllRead.isPending}
-                className="flex items-center gap-1.5 rounded bg-secondary hover:bg-accent border border-border px-3 py-1.5 text-xs font-semibold text-neutral-200 transition-colors disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded bg-secondary hover:bg-accent border border-border px-3 py-1.5 text-xs font-semibold text-foreground transition-colors disabled:opacity-50"
               >
                 {markAllRead.isPending ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <CheckCheck className="h-3.5 w-3.5 text-neutral-300" />
+                  <CheckCheck className="h-3.5 w-3.5 text-muted-foreground" />
                 )}
                 <span className="hidden sm:inline">Mark all read</span>
               </button>
@@ -199,7 +199,7 @@ const Notifications = () => {
               <button
                 type="button"
                 onClick={() => navigate("/admin")}
-                className="flex items-center gap-1.5 rounded bg-[#202020] hover:bg-[#2a2a2a] border border-[#333333] px-3 py-1.5 text-xs font-semibold text-[#e50914] transition-colors"
+                className="flex items-center gap-1.5 rounded bg-secondary hover:bg-accent border border-border px-3 py-1.5 text-xs font-semibold text-[#e50914] transition-colors"
               >
                 <Shield className="h-3.5 w-3.5" />
                 <span>Admin</span>
@@ -220,14 +220,14 @@ const Notifications = () => {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-sm sm:text-base font-bold text-white">Device Push Notifications</h2>
+                  <h2 className="text-sm sm:text-base font-bold text-foreground">Device Push Notifications</h2>
                   {pushConfigured && pushOptedIn && (
                     <span className="inline-flex items-center rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-400 border border-emerald-500/30">
                       Active
                     </span>
                   )}
                 </div>
-                <p className="mt-0.5 text-xs text-neutral-400">
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   {!pushConfigured
                     ? "Push alerts are not configured. Your in-app notifications still work."
                     : pushOptedIn
@@ -244,7 +244,7 @@ const Notifications = () => {
                 disabled={pushStatusLoading || pushPreference.isPending}
                 className={`flex h-9 shrink-0 items-center justify-center gap-2 rounded px-4 text-xs font-bold transition-colors disabled:opacity-50 ${
                   pushOptedIn
-                    ? "bg-[#252525] hover:bg-[#303030] text-neutral-300 border border-[#383838]"
+                    ? "bg-secondary hover:bg-accent text-foreground border border-border"
                     : "bg-[#e50914] hover:bg-[#b80710] text-white shadow-sm"
                 }`}
               >
@@ -263,7 +263,7 @@ const Notifications = () => {
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-24 gap-3">
             <LoadingSpinner size="lg" variant="primary" />
-            <p className="text-xs text-neutral-400 font-medium">Loading notifications...</p>
+            <p className="text-xs text-muted-foreground font-medium">Loading notifications...</p>
           </div>
         ) : error ? (
           <div className="rounded-md border border-red-900/50 bg-[#1f1515] p-6 text-center">
@@ -273,11 +273,11 @@ const Notifications = () => {
           </div>
         ) : notifications.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-md border border-border bg-card py-20 px-4 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#222222] border border-[#2f2f2f] text-neutral-500 mb-4">
-              <Bell className="h-8 w-8 text-neutral-400" />
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary border border-border text-muted-foreground mb-4">
+              <Bell className="h-8 w-8 text-muted-foreground" />
             </div>
-            <h2 className="text-base sm:text-lg font-bold text-white">You’re all caught up</h2>
-            <p className="mt-1 text-xs sm:text-sm text-neutral-400 max-w-sm">
+            <h2 className="text-base sm:text-lg font-bold text-foreground">You’re all caught up</h2>
+            <p className="mt-1 text-xs sm:text-sm text-muted-foreground max-w-sm">
               New updates, recommendations, and account notifications will appear here.
             </p>
           </div>
@@ -324,8 +324,8 @@ const Notifications = () => {
                         <h2
                           className={`text-sm sm:text-[15px] tracking-tight ${
                             notice.read
-                              ? "font-semibold text-neutral-300"
-                              : "font-bold text-white"
+                              ? "font-semibold text-muted-foreground"
+                              : "font-bold text-foreground"
                           }`}
                         >
                           {notice.title}
@@ -337,7 +337,7 @@ const Notifications = () => {
                         )}
                       </div>
                       <time
-                        className="mt-1 block text-xs text-neutral-400 font-medium"
+                        className="mt-1 block text-xs text-muted-foreground font-medium"
                         dateTime={notice.created_at}
                       >
                         {new Date(notice.created_at).toLocaleDateString(undefined, {
@@ -374,7 +374,7 @@ const Notifications = () => {
                         disabled={dismissNotification.isPending}
                         aria-label={`Delete "${notice.title}"`}
                         title="Delete notification"
-                        className="flex h-8 w-8 items-center justify-center rounded text-neutral-400 hover:bg-red-950/40 hover:text-red-400 disabled:opacity-50 transition-colors"
+                        className="flex h-8 w-8 items-center justify-center rounded text-muted-foreground hover:bg-red-950/40 hover:text-red-400 disabled:opacity-50 transition-colors"
                       >
                         {dismissNotification.isPending && dismissNotification.variables === notice.id ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -387,11 +387,11 @@ const Notifications = () => {
                         onClick={() => toggleNotification(notice.id, notice.read)}
                         aria-label={isExpanded ? "Collapse notification" : "Open full notification"}
                         title={isExpanded ? "Collapse" : "Open full notification"}
-                        className="flex h-8 w-8 items-center justify-center rounded text-neutral-400 hover:bg-[#2a2a2a] hover:text-white transition-colors"
+                        className="flex h-8 w-8 items-center justify-center rounded text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
                       >
                         <ChevronDown
                           className={`h-4 w-4 transition-transform duration-200 ${
-                            isExpanded ? "rotate-180 text-white" : ""
+                            isExpanded ? "rotate-180 text-foreground" : ""
                           }`}
                         />
                       </button>
@@ -400,11 +400,11 @@ const Notifications = () => {
 
                   {/* Expanded Full Message Drawer */}
                   {isExpanded && (
-                    <div className="border-t border-border bg-card/90 px-4 py-4 sm:px-5">
-                      <p className="whitespace-pre-wrap text-sm leading-relaxed text-neutral-200 font-normal">
+                    <div className="border-t border-border bg-card px-4 py-4 sm:px-5">
+                      <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground font-normal">
                         {notice.body}
                       </p>
-                      <div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs text-neutral-400">
+                      <div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs text-muted-foreground">
                         <span>
                           Delivered {new Date(notice.created_at).toLocaleString()}
                         </span>

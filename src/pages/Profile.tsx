@@ -187,12 +187,12 @@ const Profile = () => {
         </div>
 
         <div className="relative z-10 px-4 pt-8 pb-16 flex justify-center">
-          <div className="w-full max-w-[420px] rounded-[4px] bg-[#141414] border border-neutral-800 px-6 py-10 sm:px-14 sm:py-12 shadow-2xl">
+          <div className="w-full max-w-[420px] rounded-[4px] bg-card border border-border px-6 py-10 sm:px-14 sm:py-12 shadow-2xl text-card-foreground">
 
           <AnimatePresence mode="wait">
             {(view === "signin" || view === "signup") && (
               <motion.div key="auth" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                <h1 className="text-[32px] font-bold text-white mb-6">
+                <h1 className="text-[32px] font-bold text-foreground mb-6">
                   {isSignUp ? "Sign Up" : "Sign In"}
                 </h1>
 
@@ -204,7 +204,7 @@ const Profile = () => {
                       type="button"
                       onClick={() => handleOAuth("google")}
                       disabled={authLoading}
-                      className="flex w-full h-12 items-center justify-center gap-3 rounded-lg bg-white text-sm font-semibold text-black hover:bg-white/90 disabled:opacity-60"
+                      className="flex w-full h-12 items-center justify-center gap-3 rounded-lg bg-secondary border border-border text-sm font-semibold text-foreground hover:bg-accent disabled:opacity-60"
                     >
                       <GoogleIcon />
                       Continue with Google
@@ -214,11 +214,11 @@ const Profile = () => {
                       disabled
                       aria-disabled="true"
                       title="Coming soon"
-                      className="relative flex w-full h-12 items-center justify-center gap-3 rounded-lg bg-neutral-900 border border-neutral-700 text-sm font-semibold text-white opacity-40 cursor-not-allowed select-none"
+                      className="relative flex w-full h-12 items-center justify-center gap-3 rounded-lg bg-secondary border border-border text-sm font-semibold text-muted-foreground opacity-40 cursor-not-allowed select-none"
                     >
                       <Apple className="h-5 w-5 fill-current" />
                       Continue with Apple
-                      <span className="absolute right-3 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white/70">
+                      <span className="absolute right-3 rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
                         Coming soon
                       </span>
                     </button>
@@ -232,7 +232,7 @@ const Profile = () => {
 
                   <form onSubmit={handleEmailAuth} className="space-y-3">
                     <input type="email" placeholder="Email" required value={email} onChange={(e) => setEmail(e.target.value)}
-                      className="w-full h-12 rounded-lg bg-neutral-900 border border-neutral-800 px-4 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-red-600" />
+                      className="w-full h-12 rounded-lg bg-secondary border border-border px-4 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-red-600" />
 
                     <div className="relative">
                       <input
@@ -242,13 +242,13 @@ const Profile = () => {
                         minLength={7}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="w-full h-12 rounded-lg bg-neutral-900 border border-neutral-800 px-4 pr-12 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-red-600"
+                        className="w-full h-12 rounded-lg bg-secondary border border-border px-4 pr-12 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-red-600"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((v) => !v)}
                         aria-label={showPassword ? "Hide password" : "Show password"}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-md text-white/60 hover:text-white hover:bg-white/5"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-white/5"
                       >
                         {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
@@ -263,7 +263,7 @@ const Profile = () => {
                             required
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
-                            className="w-full h-12 rounded-lg bg-neutral-900 border border-neutral-800 px-4 pr-12 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-red-600"
+                            className="w-full h-12 rounded-lg bg-secondary border border-border px-4 pr-12 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-red-600"
                           />
                           <button
                             type="button"
@@ -275,8 +275,8 @@ const Profile = () => {
                           </button>
                         </div>
 
-                        <div className="rounded-lg bg-neutral-900/60 border border-neutral-800 p-3 space-y-1.5">
-                          <p className="text-[11px] font-bold text-white/70 uppercase">Password requirements</p>
+                        <div className="rounded-lg bg-secondary border border-border p-3 space-y-1.5">
+                          <p className="text-[11px] font-bold text-foreground/80 uppercase">Password requirements</p>
                           <div className="grid grid-cols-2 gap-x-2 gap-y-1">
                             {[
                               { label: "At least 7 characters", ok: passwordChecks.length },
@@ -285,9 +285,9 @@ const Profile = () => {
                               { label: "One number", ok: passwordChecks.number },
                               { label: "One special character", ok: passwordChecks.special },
                             ].map((req) => (
-                              <div key={req.label} className="flex items-center gap-1.5 text-[11px] text-white/60">
+                              <div key={req.label} className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                                 <span className={`h-1.5 w-1.5 rounded-full ${req.ok ? "bg-emerald-400" : "bg-white/30"}`} />
-                                <span className={req.ok ? "text-white/90" : ""}>{req.label}</span>
+                                <span className={req.ok ? "text-foreground" : ""}>{req.label}</span>
                               </div>
                             ))}
                           </div>
@@ -325,19 +325,19 @@ const Profile = () => {
 
             {view === "forgot-request" && (
               <motion.div key="forgot-request" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                <button onClick={() => { setView("signin"); setError(""); setInfo(""); }} className="inline-flex items-center gap-1.5 text-white/60 hover:text-white text-xs mb-4">
+                <button onClick={() => { setView("signin"); setError(""); setInfo(""); }} className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground text-xs mb-4">
                   <ArrowLeft className="h-3.5 w-3.5" /> Back to sign in
                 </button>
                 <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-600/15 ring-8 ring-red-600/5">
                   <Mail className="h-6 w-6 text-red-500" />
                 </div>
-                <h1 className="text-2xl font-extrabold text-white text-center">Reset your password</h1>
+                <h1 className="text-2xl font-extrabold text-foreground text-center">Reset your password</h1>
                 <p className="text-xs text-white/60 text-center mt-2 mb-6">
                   Enter your email and we'll send you a 6-digit code to reset your password.
                 </p>
                 <form onSubmit={handleForgotRequest} className="space-y-3">
                   <input type="email" placeholder="Email" required value={email} onChange={(e) => setEmail(e.target.value)}
-                    className="w-full h-12 rounded-lg bg-neutral-900 border border-neutral-800 px-4 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-red-600" />
+                    className="w-full h-12 rounded-lg bg-secondary border border-border px-4 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-red-600" />
                   {error && <p className="text-xs text-red-500">{error}</p>}
                   <Button type="submit" disabled={authLoading} className="w-full h-12 bg-red-600 hover:bg-red-700 text-white font-extrabold">
                     {authLoading ? "Sending..." : "SEND CODE"}
@@ -355,10 +355,10 @@ const Profile = () => {
                   <KeyRound className="h-6 w-6 text-red-500" />
                 </div>
                 <h1 className="text-2xl font-extrabold text-white text-center">Enter your code</h1>
-                <p className="text-xs text-white/60 text-center mt-2 mb-1">
+                <p className="text-xs text-muted-foreground text-center mt-2 mb-1">
                   Paste the 6-digit code we sent to
                 </p>
-                <p className="text-xs text-white text-center font-bold mb-5">{email}</p>
+                <p className="text-xs text-foreground text-center font-bold mb-5">{email}</p>
                 <form onSubmit={handleForgotVerify} className="space-y-3">
                   <input
                     type="text"
@@ -380,7 +380,7 @@ const Profile = () => {
                       minLength={6}
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      className="w-full h-12 rounded-lg bg-neutral-900 border border-neutral-800 px-4 pr-12 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-red-600"
+                      className="w-full h-12 rounded-lg bg-secondary border border-border px-4 pr-12 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-red-600"
                     />
                     <button
                       type="button"
@@ -401,7 +401,7 @@ const Profile = () => {
                   <button
                     type="button"
                     onClick={() => { setView("forgot-request"); setOtp(""); setNewPassword(""); }}
-                    className="w-full text-xs text-white/60 hover:text-white text-center"
+                    className="w-full text-xs text-muted-foreground hover:text-foreground text-center"
                   >
                     Didn't get a code? Send another
                   </button>

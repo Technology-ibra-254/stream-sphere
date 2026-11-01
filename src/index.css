@@ -6,7 +6,7 @@
 
 @layer base {
     :root {
-    --background: 0 0% 98%;
+    --background: 0 0% 100%;
     --foreground: 0 0% 9%;
 
     --card: 0 0% 100%;
@@ -18,10 +18,10 @@
     --primary: 357 74% 45%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 93%;
+    --secondary: 0 0% 96%;
     --secondary-foreground: 0 0% 12%;
 
-    --muted: 0 0% 93%;
+    --muted: 0 0% 96%;
     --muted-foreground: 0 0% 38%;
 
     --accent: 0 0% 90%;
@@ -30,11 +30,11 @@
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 86%;
-    --input: 0 0% 86%;
+    --border: 0 0% 89%;
+    --input: 0 0% 89%;
     --ring: 357 74% 45%;
 
-    --sidebar-background: 0 0% 98%;
+    --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 0 0% 9%;
     --sidebar-primary: 357 74% 45%;
     --sidebar-primary-foreground: 0 0% 100%;
@@ -365,37 +365,40 @@ svg[class*="lucide-"] {
 }
 
 /* ---------------------------------------------------------------
-   Page-level neutral backgrounds render the deep navy brand base. Cards, chips and images keep their own styling.
+   Theme-scoped page backgrounds:
+   - In dark mode: deep cinematic dark #141414 / hsl(0 0% 8%).
+   - In light mode: pure solid white #ffffff.
    --------------------------------------------------------------- */
-html, body, #root {
-  background-color: hsl(0 0% 9%) !important;
+.dark html, .dark body, html.dark, html.dark body, html.dark #root {
+  background-color: hsl(0 0% 8%) !important;
+  color: hsl(0 0% 96%) !important;
 }
 
-.page-surface,
-.min-h-screen.bg-neutral-900,
-.min-h-screen.bg-neutral-950,
-.min-h-screen.bg-black,
-.min-h-screen.bg-background {
-  background-color: hsl(0 0% 9%) !important;
+.dark .page-surface,
+.dark .min-h-screen.bg-neutral-900,
+.dark .min-h-screen.bg-neutral-950,
+.dark .min-h-screen.bg-black,
+.dark .min-h-screen.bg-background {
+  background-color: hsl(0 0% 8%) !important;
+  color: hsl(0 0% 96%) !important;
 }
 
-/* Opaque neutral surfaces (modals, dropdowns, sheets, empty states, inputs)
-   inherit the navy palette. Video surfaces and translucent scrims keep theirs. */
-:where(:not(video):not(.keep-black):not(.keep-black *)).bg-neutral-900,
-:where(:not(video):not(.keep-black):not(.keep-black *)).bg-neutral-950,
-:where(:not(video):not(.keep-black):not(.keep-black *)).bg-zinc-900,
-:where(:not(video):not(.keep-black):not(.keep-black *)).bg-zinc-950 {
-  background-color: hsl(0 0% 12%) !important;
+.dark :where(:not(video):not(.keep-black):not(.keep-black *)).bg-neutral-900,
+.dark :where(:not(video):not(.keep-black):not(.keep-black *)).bg-neutral-950,
+.dark :where(:not(video):not(.keep-black):not(.keep-black *)).bg-zinc-900,
+.dark :where(:not(video):not(.keep-black):not(.keep-black *)).bg-zinc-950 {
+  background-color: hsl(0 0% 10%) !important;
 }
 
-.bg-neutral-800 { background-color: hsl(0 0% 17%) !important; }
+.dark .bg-neutral-800 { background-color: hsl(0 0% 14%) !important; }
 
-/* Radix / shadcn overlay surfaces */
-[data-radix-popper-content-wrapper] > *,
-[role="dialog"] > [data-state],
-.bg-popover,
-.bg-card {
-  background-color: hsl(0 0% 12%) !important;
+/* Radix / shadcn overlay surfaces in dark mode */
+.dark [data-radix-popper-content-wrapper] > *,
+.dark [role="dialog"] > [data-state],
+.dark .bg-popover,
+.dark .bg-card {
+  background-color: hsl(0 0% 10%) !important;
+  color: hsl(0 0% 96%) !important;
 }
 
 
@@ -468,15 +471,16 @@ textarea,
   background-color: hsl(0 0% 6% / 0.75) !important;
 }
 
-[data-radix-dialog-content],
-[data-radix-alert-dialog-content],
-[data-radix-popover-content],
-[data-radix-dropdown-menu-content],
-[data-radix-select-content],
-[data-radix-menu-content],
-[data-vaul-drawer],
-[data-sonner-toast] {
-  background-color: hsl(0 0% 12%) !important;
+.dark [data-radix-dialog-content],
+.dark [data-radix-alert-dialog-content],
+.dark [data-radix-popover-content],
+.dark [data-radix-dropdown-menu-content],
+.dark [data-radix-select-content],
+.dark [data-radix-menu-content],
+.dark [data-vaul-drawer],
+.dark [data-sonner-toast] {
+  background-color: hsl(0 0% 10%) !important;
+  color: hsl(0 0% 96%) !important;
 }
 
 /* ===========================================================
@@ -610,4 +614,62 @@ body.iblix-pip-active header.fixed {
 }
 
 
-.light .page-gradient { display: none !important; }
+/* ===========================================================
+   LIGHT MODE: Pure Solid White (#ffffff) Everywhere
+   - Solid pure white page backgrounds, cards, sheets, drawers
+   - No glassmorphism, no card hover borders
+   - Crisp dark text (#141414) for maximum readability
+   =========================================================== */
+html.light,
+html.light body,
+html.light #root,
+.light .bg-background,
+.light .page-surface,
+.light .min-h-screen.bg-background,
+.light .min-h-screen.bg-neutral-900,
+.light .min-h-screen.bg-neutral-950,
+.light .min-h-screen.bg-black {
+  background-color: #ffffff !important;
+  color: #141414 !important;
+}
+
+.light .bg-card,
+.light .bg-popover,
+.light [data-radix-dialog-content],
+.light [data-radix-alert-dialog-content],
+.light [data-radix-popover-content],
+.light [data-radix-dropdown-menu-content],
+.light [data-radix-select-content],
+.light [data-radix-menu-content],
+.light [data-vaul-drawer],
+.light [data-sonner-toast],
+.light [role="dialog"] > [data-state],
+.light [data-radix-popper-content-wrapper] > * {
+  background-color: #ffffff !important;
+  color: #141414 !important;
+  border-color: #e5e5e5 !important;
+}
+
+.light [data-radix-dialog-overlay],
+.light [data-radix-alert-dialog-overlay],
+.light [data-vaul-overlay] {
+  background-color: rgba(0, 0, 0, 0.45) !important;
+}
+
+.light .border-border {
+  border-color: #e5e5e5 !important;
+}
+
+.light .page-gradient,
+.light .hero-ambient,
+.light .downloads-backdrop {
+  display: none !important;
+}
+
+/* Enforce NO card hover borders/rings in either theme */
+.card-hover-scale:hover,
+[data-card]:hover,
+.movie-card:hover {
+  outline: none !important;
+  box-shadow: none !important;
+}

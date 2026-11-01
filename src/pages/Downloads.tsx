@@ -125,11 +125,11 @@ const Downloads = () => {
     : 0;
 
   return (
-    <div className="relative page-surface min-h-screen bg-neutral-900 text-white overflow-hidden">
+    <div className="relative page-surface min-h-screen bg-background text-foreground overflow-hidden">
       {/* Hero backdrop: mosaic of movie/series cards as one blurred library wall */}
       <div
         ref={heroRef}
-        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] -z-0 overflow-hidden"
+        className="downloads-backdrop pointer-events-none absolute inset-x-0 top-0 h-[420px] -z-0 overflow-hidden"
       >
         <motion.div
           style={{ y: heroY, opacity: heroOpacity }}
@@ -173,7 +173,7 @@ const Downloads = () => {
         <div className="flex items-center justify-between mb-5">
           <div>
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight">{t("downloads.title")}</h1>
-            <p className="text-xs text-neutral-400 mt-1 font-bold">
+            <p className="text-xs text-muted-foreground mt-1 font-bold">
               {items.length === 0
                 ? "Nothing yet"
                 : `${completed.length} ready · ${inProgress.length} in progress`}
@@ -194,30 +194,30 @@ const Downloads = () => {
         {/* Smart Downloads banner */}
         <button
           onClick={() => navigate("/")}
-          className="w-full flex items-center gap-3 rounded-lg bg-neutral-900/80 hover:bg-neutral-800/90 transition-colors p-3 mb-6 text-left border border-white/5"
+          className="w-full flex items-center gap-3 rounded-lg bg-card hover:bg-secondary transition-colors p-3 mb-6 text-left border border-border shadow-sm"
         >
           <div className="w-10 h-10 rounded-lg bg-black flex items-center justify-center shrink-0 overflow-hidden">
             <img src={logoMark.url} alt="iBlix" className="w-full h-full object-cover" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-black text-sm">{t("downloads.findMore")}</p>
-            <p className="text-[11px] text-neutral-400 truncate font-semibold">
+            <p className="text-[11px] text-muted-foreground truncate font-semibold">
               Tap the download icon on any title
             </p>
           </div>
-          <ChevronRight className="h-5 w-5 text-neutral-500" />
+          <ChevronRight className="h-5 w-5 text-muted-foreground" />
         </button>
 
         {/* Suggestions to download — sliding cards */}
         {suggestions.length > 0 && (
           <div className="mb-6 -mx-4 sm:-mx-6">
             <div className="flex items-center justify-between px-4 sm:px-6 mb-2.5">
-              <h2 className="text-[11px] font-black uppercase tracking-[0.15em] text-neutral-300">
+              <h2 className="text-[11px] font-black uppercase tracking-[0.15em] text-muted-foreground">
                 Popular to download
               </h2>
               <button
                 onClick={() => navigate("/")}
-                className="text-[11px] font-bold text-neutral-400 hover:text-white"
+                className="text-[11px] font-bold text-muted-foreground hover:text-foreground"
               >
                 See all →
               </button>
@@ -231,7 +231,7 @@ const Downloads = () => {
                   <div key={s.detailPath} className="flex-shrink-0 w-[112px] group">
                     <button
                       onClick={() => navigate(to, { state: { item: s } })}
-                      className="relative w-full aspect-[2/3] rounded-lg overflow-hidden bg-neutral-900 ring-1 ring-white/5 transition-all"
+                      className="relative w-full aspect-[2/3] rounded-lg overflow-hidden bg-secondary border border-border transition-all"
                     >
                       {s.imageUrl && (
                         <img src={s.imageUrl} alt={s.title} loading="lazy" className="h-full w-full object-cover" />
@@ -242,7 +242,7 @@ const Downloads = () => {
                     </button>
                     <button
                       onClick={() => navigate(to, { state: { item: s } })}
-                      className="mt-1.5 w-full flex items-center justify-center gap-1 rounded-lg bg-white/10 hover:bg-red-600 active:bg-red-700 transition-colors py-1.5 text-[10px] font-black"
+                      className="mt-1.5 w-full flex items-center justify-center gap-1 rounded-lg bg-secondary hover:bg-primary text-foreground hover:text-white transition-colors py-1.5 text-[10px] font-black"
                     >
                       <Download className="h-3 w-3" /> Download
                     </button>
@@ -260,25 +260,25 @@ const Downloads = () => {
           <div className="mb-8">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <Smartphone className="h-3.5 w-3.5 text-neutral-400" />
-                <p className="text-[10px] font-black uppercase tracking-[0.15em] text-neutral-400">
+                <Smartphone className="h-3.5 w-3.5 text-muted-foreground" />
+                <p className="text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground">
                   Device Storage
                 </p>
               </div>
-              <span className="text-[10px] font-bold text-neutral-400">
+              <span className="text-[10px] font-bold text-muted-foreground">
                 {formatBytes(Math.max(0, info.quota - info.usage))} free
               </span>
             </div>
-            <div className="h-1.5 rounded-full bg-neutral-900 overflow-hidden flex">
-              <div className="h-full bg-neutral-700" style={{ width: `${Math.max(0, usagePct - downloadsPct)}%` }} />
+            <div className="h-1.5 rounded-full bg-secondary overflow-hidden flex">
+              <div className="h-full bg-muted-foreground/30" style={{ width: `${Math.max(0, usagePct - downloadsPct)}%` }} />
               <div className="h-full bg-red-600" style={{ width: `${downloadsPct}%` }} />
             </div>
-            <div className="flex gap-4 text-[10px] text-neutral-400 mt-1.5 font-bold">
+            <div className="flex gap-4 text-[10px] text-muted-foreground mt-1.5 font-bold">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-red-600" /> iBlix {formatBytes(totalUsedByDownloads)}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-neutral-700" /> Other apps
+                <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/40" /> Other apps
               </span>
             </div>
           </div>
@@ -286,16 +286,16 @@ const Downloads = () => {
 
         {items.length === 0 ? (
           <div className="text-center py-20">
-            <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-neutral-900 flex items-center justify-center">
+            <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-secondary flex items-center justify-center">
               <Download className="h-9 w-9 text-primary" />
             </div>
             <p className="font-black text-lg">{t("downloads.empty")}</p>
-            <p className="text-sm text-neutral-400 mt-1 max-w-xs mx-auto font-semibold">
+            <p className="text-sm text-muted-foreground mt-1 max-w-xs mx-auto font-semibold">
               Save titles to watch offline — perfect for flights and commutes.
             </p>
             <button
               onClick={() => navigate("/")}
-              className="mt-6 px-6 py-2.5 rounded-lg bg-white text-black font-black text-sm hover:bg-neutral-200 transition-colors"
+              className="mt-6 px-6 py-2.5 rounded-lg bg-primary text-white font-black text-sm hover:bg-primary/90 transition-colors"
             >
               Find Something to Download
             </button>
@@ -388,7 +388,7 @@ const Downloads = () => {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 8 }}
                 transition={{ type: "spring", stiffness: 320, damping: 28 }}
-                className="relative w-full max-w-[360px] overflow-hidden rounded-3xl bg-gradient-to-b from-neutral-800 to-neutral-900 border border-white/10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7)]"
+                className="relative w-full max-w-[360px] overflow-hidden rounded-3xl bg-card border border-border shadow-2xl"
               >
 
                 <div className="relative px-6 pt-7 pb-5 text-center">
@@ -398,19 +398,19 @@ const Downloads = () => {
 
                   <h3
                     id="delete-download-title"
-                    className="text-lg font-black tracking-tight text-white"
+                    className="text-lg font-black tracking-tight text-foreground"
                   >
                     Delete download?
                   </h3>
-                  <p className="mt-1.5 text-sm text-neutral-400 line-clamp-2 px-2">
-                    <span className="font-semibold text-neutral-200">{pendingDelete.title}</span>
+                  <p className="mt-1.5 text-sm text-muted-foreground line-clamp-2 px-2">
+                    <span className="font-semibold text-foreground">{pendingDelete.title}</span>
                   </p>
-                  <p className="mt-2 text-xs text-neutral-500 px-2">
+                  <p className="mt-2 text-xs text-muted-foreground px-2">
                     This removes the file from your device. You can download it again anytime.
                   </p>
 
                   {pendingDelete.received ? (
-                    <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-[11px] font-bold text-neutral-300">
+                    <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-[11px] font-bold text-foreground">
                       <Smartphone className="h-3 w-3" />
                       Frees {formatBytes(pendingDelete.received)}
                     </div>
@@ -420,7 +420,7 @@ const Downloads = () => {
                 <div className="relative flex gap-2.5 px-5 pb-5">
                   <button
                     onClick={cancelDelete}
-                    className="flex-1 py-3 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] active:bg-white/[0.15] text-white font-bold text-sm transition-colors"
+                    className="flex-1 py-3 rounded-2xl bg-secondary hover:bg-accent text-foreground font-bold text-sm transition-colors"
                   >
                     Cancel
                   </button>
@@ -449,7 +449,7 @@ const Section = ({
   children: React.ReactNode;
 }) => (
   <div>
-    <h2 className="text-[11px] font-black uppercase tracking-[0.15em] text-neutral-400 mb-3">
+    <h2 className="text-[11px] font-black uppercase tracking-[0.15em] text-muted-foreground mb-3">
       {title}
     </h2>
     {children}
@@ -516,12 +516,12 @@ const DownloadRow = ({
   const barPct = isDone ? watchedPct : pct;
 
   return (
-    <div className="relative flex items-center gap-3 rounded-2xl bg-neutral-900/60 border border-white/5 p-2 pr-3">
+    <div className="relative flex items-center gap-3 rounded-2xl bg-card border border-border p-2 pr-3 shadow-sm">
       {/* Thumbnail */}
       <button
         onClick={() => isDone && onPlay(item)}
         disabled={!isDone}
-        className={`relative flex-shrink-0 w-[112px] sm:w-[132px] aspect-video rounded-lg overflow-hidden bg-neutral-800 ring-1 ring-white/5 ${
+        className={`relative flex-shrink-0 w-[112px] sm:w-[132px] aspect-video rounded-lg overflow-hidden bg-secondary border border-border ${
           isDone ? "cursor-pointer active:scale-[0.98]" : "cursor-default"
         } transition-transform`}
       >
@@ -575,15 +575,15 @@ const DownloadRow = ({
 
       {/* Title + meta */}
       <div className="flex-1 min-w-0">
-        <p className="text-[13px] sm:text-sm font-black text-white truncate leading-tight">
+        <p className="text-[13px] sm:text-sm font-black text-foreground truncate leading-tight">
           {metaTitle}
         </p>
         {sizeMB && (
-          <p className="text-[11px] text-neutral-500 font-bold mt-1">
+          <p className="text-[11px] text-muted-foreground font-bold mt-1">
             {sizeMB}MB
           </p>
         )}
-        <p className="text-[12px] text-neutral-300 font-semibold mt-1 truncate">
+        <p className="text-[12px] text-muted-foreground font-semibold mt-1 truncate">
           {bottomLine}
         </p>
       </div>
@@ -591,20 +591,20 @@ const DownloadRow = ({
       {/* Kebab menu */}
       <button
         onClick={(e) => { e.stopPropagation(); onToggleMenu(); }}
-        className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors flex-shrink-0"
+        className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-secondary transition-colors flex-shrink-0"
         aria-label="Options"
       >
-        <MoreVertical className="h-5 w-5 text-neutral-300" />
+        <MoreVertical className="h-5 w-5 text-foreground" />
       </button>
 
       {/* Play pill — red gradient (iBlix) */}
       <button
         onClick={() => isDone && onPlay(item)}
         disabled={!isDone}
-        className={`flex-shrink-0 px-5 sm:px-6 py-2 rounded-full text-black text-sm font-black tracking-wide shadow-lg transition-all ${
+        className={`flex-shrink-0 px-5 sm:px-6 py-2 rounded-full text-white text-sm font-black tracking-wide shadow-lg transition-all ${
           isDone
             ? "bg-primary shadow-primary/40 hover:brightness-110 active:scale-95"
-            : "bg-neutral-700 text-neutral-400 shadow-none cursor-not-allowed"
+            : "bg-neutral-700 text-muted-foreground shadow-none cursor-not-allowed"
         }`}
       >
         Play
@@ -618,12 +618,12 @@ const DownloadRow = ({
               initial={{ opacity: 0, scale: 0.95, y: -4 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="absolute right-10 top-10 z-40 min-w-[170px] rounded-lg bg-neutral-800 border border-neutral-700 shadow-xl overflow-hidden"
+              className="absolute right-10 top-10 z-40 min-w-[170px] rounded-lg bg-card border border-border shadow-xl shadow-xl overflow-hidden"
             >
               {isDone && (
                 <button
                   onClick={(e) => { e.stopPropagation(); onToggleMenu(); onPlay(item); }}
-                  className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-white hover:bg-neutral-700"
+                  className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-foreground hover:bg-secondary"
                 >
                   <Play className="h-3.5 w-3.5" /> {t("common.play")}
                 </button>
@@ -638,7 +638,7 @@ const DownloadRow = ({
                     toast("Download paused", { description: item.title });
                   }}
                   disabled={busy === "pause"}
-                  className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-white hover:bg-neutral-700 disabled:opacity-60"
+                  className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-foreground hover:bg-secondary disabled:opacity-60"
                 >
                   {busy === "pause" ? (
                     <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -658,7 +658,7 @@ const DownloadRow = ({
                     toast("Resuming download", { description: item.title });
                   }}
                   disabled={busy === "resume"}
-                  className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-white hover:bg-neutral-700 disabled:opacity-60"
+                  className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-foreground hover:bg-secondary disabled:opacity-60"
                 >
                   {busy === "resume" ? (
                     <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -678,7 +678,7 @@ const DownloadRow = ({
                     toast("Retrying…", { description: item.title });
                   }}
                   disabled={busy === "retry"}
-                  className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-white hover:bg-neutral-700 disabled:opacity-60"
+                  className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-foreground hover:bg-secondary disabled:opacity-60"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${busy === "retry" ? "animate-spin" : ""}`} />
                   {busy === "retry" ? "Retrying…" : "Retry"}
@@ -686,14 +686,14 @@ const DownloadRow = ({
               )}
               <button
                 onClick={(e) => { e.stopPropagation(); onToggleMenu(); onOpenDetails(item); }}
-                className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-white hover:bg-neutral-700"
+                className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-foreground hover:bg-secondary"
               >
                 <ChevronRight className="h-3.5 w-3.5" /> Open details
               </button>
-              <div className="h-px bg-neutral-700/70" />
+              <div className="h-px bg-border" />
               <button
                 onClick={(e) => { e.stopPropagation(); onToggleMenu(); onRequestDelete(); }}
-                className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-primary hover:bg-neutral-700"
+                className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-left text-primary hover:bg-secondary"
               >
                 <Trash2 className="h-3.5 w-3.5" /> Delete
               </button>
@@ -721,8 +721,8 @@ const CloudDownloadRow = ({
       : `${item.title}${item.quality ? ` ${item.quality}P` : ""}`;
 
   return (
-    <div className="relative flex items-center gap-3 rounded-2xl bg-neutral-900/60 border border-white/5 p-2 pr-3">
-      <div className="relative flex-shrink-0 w-[112px] sm:w-[132px] aspect-video rounded-lg overflow-hidden bg-neutral-800 ring-1 ring-white/5">
+    <div className="relative flex items-center gap-3 rounded-2xl bg-card border border-border p-2 pr-3">
+      <div className="relative flex-shrink-0 w-[112px] sm:w-[132px] aspect-video rounded-lg overflow-hidden bg-secondary ring-1 ring-border">
         {item.posterUrl ? (
           <img src={item.posterUrl} alt={item.title} loading="lazy" className="w-full h-full object-cover opacity-70" />
         ) : (

@@ -134,14 +134,14 @@ const Search = () => {
   const hasQuery = query.trim().length >= 2;
 
   return (
-    <div className="keep-dark min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-background text-foreground">
       {/* Ambient glow */}
       <div className="pointer-events-none fixed inset-x-0 top-0 h-[45vh] bg-[radial-gradient(120%_70%_at_50%_0%,hsl(var(--primary)/0.28),transparent_70%)]" />
 
       {/* Header */}
       <header className="relative z-10 flex items-center justify-center px-4 pt-[calc(env(safe-area-inset-top)+14px)] pb-3">
         <div className="flex flex-col items-center gap-1">
-          <span className="rounded-[3px] border border-white/25 px-1.5 py-[1px] text-[9px] font-extrabold uppercase tracking-[0.14em] text-white/70">
+          <span className="rounded-[3px] border border-border px-1.5 py-[1px] text-[9px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
             Beta
           </span>
           <h1 className="text-[22px] font-bold leading-none">{t("search.title")}</h1>
@@ -149,7 +149,7 @@ const Search = () => {
         <button
           onClick={() => navigate(-1)}
           aria-label="Close search"
-          className="absolute right-4 top-[calc(env(safe-area-inset-top)+16px)] rounded-full p-1.5 text-white/85 hover:bg-white/10"
+          className="absolute right-4 top-[calc(env(safe-area-inset-top)+16px)] rounded-full p-1.5 text-foreground hover:bg-secondary"
         >
           <X className="h-6 w-6" />
         </button>
@@ -158,7 +158,7 @@ const Search = () => {
       <div ref={scrollRef} className="relative z-10 pb-40">
         {hasQuery && (
           <div className="flex justify-end px-4 pt-2">
-            <div className="max-w-[80%] rounded-[18px] bg-white/12 px-4 py-2.5 text-[15px] text-white">
+            <div className="max-w-[80%] rounded-[18px] bg-primary/10 border border-primary/25 px-4 py-2.5 text-[15px] text-primary font-bold">
               {query}
             </div>
           </div>
@@ -181,16 +181,16 @@ const Search = () => {
 
         {gate && (
           <div className="px-4 pt-10">
-            <div className="mx-auto max-w-md overflow-hidden rounded-[3px] border border-white/10 bg-neutral-900">
+            <div className="mx-auto max-w-md overflow-hidden rounded-[3px] border border-border bg-card">
               <div className="h-1.5 w-full bg-primary" />
               <div className="p-6 text-center">
                 <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary">
                   {gate.kind === "quota" ? <Crown className="h-7 w-7 text-white" /> : <Lock className="h-7 w-7 text-white" />}
                 </div>
-                <h2 className="mb-2 text-xl font-black text-white">
+                <h2 className="mb-2 text-xl font-black text-foreground">
                   {gate.kind === "quota" ? "You've used your free searches" : "Sign in to use iBlix Beta"}
                 </h2>
-                <p className="mb-5 text-[14px] leading-relaxed text-white/65">
+                <p className="mb-5 text-[14px] leading-relaxed text-muted-foreground">
                   {gate.kind === "quota"
                     ? `Free members get ${gate.limit} iBlix Beta searches each month. Go Premium for unlimited AI search, ad-free 1080p and downloads.`
                     : "Create a free account to try iBlix Beta search, or go Premium for unlimited searches."}
@@ -209,11 +209,11 @@ const Search = () => {
         {!isLoading && hasQuery && data && (
           <div className="pt-5">
             {data.answer && (
-              <p className="px-4 text-[15px] leading-relaxed text-white/85">{data.answer}</p>
+              <p className="px-4 text-[15px] leading-relaxed text-foreground">{data.answer}</p>
             )}
 
             {data.remaining !== null && (
-              <p className="px-4 pt-3 text-[12px] text-white/45">
+              <p className="px-4 pt-3 text-[12px] text-muted-foreground">
                 {data.remaining} of 2 free searches left this month ·{" "}
                 <button onClick={() => navigate("/premium")} className="font-bold text-primary">
                   Go Premium
@@ -244,7 +244,7 @@ const Search = () => {
             ))}
 
             {data.top.length === 0 && data.groups.length === 0 && (
-              <p className="px-4 pt-10 text-center text-white/60">
+              <p className="px-4 pt-10 text-center text-muted-foreground">
                 Nothing matched that search. Try describing it differently.
               </p>
             )}
@@ -254,10 +254,10 @@ const Search = () => {
 
         {!hasQuery && (
           <div className="px-4 pt-10">
-            <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-white/8">
-              <SearchIcon className="h-7 w-7 text-white" />
+            <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-secondary border border-border">
+              <SearchIcon className="h-7 w-7 text-foreground" />
             </div>
-            <p className="mb-6 text-center text-[15px] text-white/70">
+            <p className="mb-6 text-center text-[15px] text-muted-foreground">
               Describe what you're in the mood for &mdash; a vibe, a theme, or a story.
             </p>
             <div className="flex flex-wrap justify-center gap-2">
@@ -265,7 +265,7 @@ const Search = () => {
                 <button
                   key={s}
                   onClick={() => submit(s)}
-                  className="rounded-[3px] border border-white/15 bg-white/8 px-3.5 py-2 text-[13px] text-white/85 hover:bg-white/15"
+                  className="rounded-[3px] border border-border bg-secondary px-3.5 py-2 text-[13px] text-foreground hover:bg-accent"
                 >
                   {s}
                 </button>
@@ -275,14 +275,14 @@ const Search = () => {
         )}
 
         {isError && !gate && (
-          <p className="px-4 pt-8 text-center text-sm text-white/60">
+          <p className="px-4 pt-8 text-center text-sm text-muted-foreground">
             {t("search.unavailable")}
           </p>
         )}
       </div>
 
       {/* Bottom prompt bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black via-black/95 to-transparent px-4 pt-6" style={{ paddingBottom: "calc(var(--safe-bottom) + 110px)" }}>
+      <div className="fixed inset-x-0 bottom-0 z-30 bg-background border-t border-border px-4 pt-6" style={{ paddingBottom: "calc(var(--safe-bottom) + 110px)" }}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -294,7 +294,7 @@ const Search = () => {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={hasQuery ? t("search.placeholderMore") : t("search.placeholder")}
-            className="h-[52px] w-full rounded-full border border-primary/70 bg-black/80 pl-5 pr-14 text-[15px] text-white placeholder:text-white/45 focus:outline-none focus:ring-1 focus:ring-primary"
+            className="h-[52px] w-full rounded-full border border-border bg-card pl-5 pr-14 text-[15px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary shadow-sm"
           />
           <button
             type="submit"
@@ -304,7 +304,7 @@ const Search = () => {
             <SearchIcon className="h-[18px] w-[18px]" />
           </button>
         </form>
-        <p className="pt-2 text-center text-[10px] text-white/40">
+        <p className="pt-2 text-center text-[10px] text-muted-foreground">
           This feature is still in Beta and may make mistakes.
         </p>
       </div>
@@ -333,7 +333,7 @@ const TopMatchCard = ({ item }: { item: PlexHDSearchItem }) => {
   return (
     <button
       onClick={() => navigate(to, { state: { item } })}
-      className="w-[76vw] max-w-[290px] flex-shrink-0 overflow-hidden rounded-[10px] bg-neutral-900 text-left"
+      className="w-[76vw] max-w-[290px] flex-shrink-0 overflow-hidden rounded-[10px] bg-card border border-border text-left shadow-sm"
     >
       <div className="relative aspect-[16/10] w-full bg-neutral-800">
         {item.imageUrl && (
@@ -345,7 +345,7 @@ const TopMatchCard = ({ item }: { item: PlexHDSearchItem }) => {
         </h3>
       </div>
       <div className="space-y-1.5 p-3">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-white/65">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted-foreground">
           {year && <span>{year}</span>}
           {rating && (
             <span className="flex items-center gap-1">
@@ -353,11 +353,11 @@ const TopMatchCard = ({ item }: { item: PlexHDSearchItem }) => {
               {rating}
             </span>
           )}
-          <span className="rounded-[3px] border border-white/25 px-1 text-[10px] uppercase">{isTV ? "Series" : "Film"}</span>
+          <span className="rounded-[3px] border border-border px-1 text-[10px] uppercase text-muted-foreground">{isTV ? "Series" : "Film"}</span>
           {runtime && <span>{runtime}</span>}
         </div>
         {item.description && (
-          <p className="line-clamp-3 text-[13px] leading-snug text-white/80">{item.description}</p>
+          <p className="line-clamp-3 text-[13px] leading-snug text-foreground/90">{item.description}</p>
         )}
       </div>
     </button>

@@ -66,8 +66,8 @@ export default function NetflixGallery({
             <button
               key={e.key}
               onClick={() => (isActive ? e.onPlay() : setSelected(i))}
-              className={`relative flex-shrink-0 overflow-hidden rounded-[6px] bg-neutral-900 ${
-                isActive ? "w-[240px] ring-2 ring-white" : "w-[104px]"
+              className={`relative flex-shrink-0 overflow-hidden rounded-[6px] bg-secondary ${
+                isActive ? "w-[240px] ring-2 ring-foreground" : "w-[104px]"
               }`}
               style={{ aspectRatio: isActive ? "16 / 10" : "2 / 3" }}
               aria-label={e.title}
@@ -100,7 +100,7 @@ export default function NetflixGallery({
       </div>
 
       <div className="px-5 mt-3">
-        <p className="text-[13px] font-medium text-white/85">
+        <p className="text-[13px] font-medium text-foreground">
           {[active.title, ...active.meta].map((m, i) => (
             <span key={i}>
               {i > 0 && <span className="mx-1.5 text-primary">•</span>}
@@ -109,7 +109,7 @@ export default function NetflixGallery({
           ))}
         </p>
         {active.description && (
-          <p className="mt-1.5 text-[13px] leading-snug text-white/60 line-clamp-3">
+          <p className="mt-1.5 text-[13px] leading-snug text-muted-foreground line-clamp-3">
             {active.description}
           </p>
         )}

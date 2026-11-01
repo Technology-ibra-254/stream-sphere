@@ -290,7 +290,7 @@ const Admin = () => {
 
   if (authLoading || subLoading || !isAdmin) {
     return (
-      <div className="page-surface min-h-screen bg-neutral-950 flex items-center justify-center">
+      <div className="page-surface min-h-screen bg-background flex items-center justify-center">
         <LoadingSpinner size="lg" variant="white" />
       </div>
     );
@@ -304,7 +304,7 @@ const Admin = () => {
   });
 
   return (
-    <div className="page-surface min-h-screen bg-neutral-950 text-white">
+    <div className="page-surface min-h-screen bg-background text-foreground">
       <Navbar />
       <div className="pt-20 pb-16 px-4 sm:px-6 max-w-6xl mx-auto">
         <div className="flex items-center gap-2 mb-1">
