@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Plus, Check, Star, ChevronDown, Play, Subtitles, Download as DownloadIcon, Info, ListVideo, Loader2, ThumbsUp, Volume2 } from "lucide-react";
 import TitleSocial from "@/components/TitleSocial";
 import Navbar from "@/components/Navbar";
@@ -27,12 +27,13 @@ import { captionKey, readSubtitle, writeSubtitle } from "@/lib/subtitle-cache";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/use-subscription";
 import { useDownloadPermission } from "@/hooks/use-download-permission";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 interface Props {
   mediaType: "movie" | "tv";
 }
 
-const PlexWatch = ({ mediaType }: Props) => {
+const PlexWatchContent = ({ mediaType }: Props) => {
   const { detailPath: raw = "" } = useParams();
   const detailPath = decodeDetail(raw);
   const [params] = useSearchParams();
@@ -192,7 +193,7 @@ const PlexWatch = ({ mediaType }: Props) => {
       return;
     }
     if (!isPremiumUser) {
-      if (!trailerPreviewUrl) navigate("/premium");
+      navigate("/premium");
       return;
     }
     setPlayToken((t) => t + 1);
@@ -396,7 +397,7 @@ const PlexWatch = ({ mediaType }: Props) => {
             onClick={handlePlay}
           >
             <Play className="h-5 w-5 fill-current" />
-            {!user ? "Sign in to watch" : isPremiumUser ? (canResume ? "Resume" : "Play") : trailerPreviewUrl ? "Trailer Preview" : "Unlock to Watch"}
+            {!user ? "Sign in to watch" : isPremiumUser && canResume ? "Resume" : isPremiumUser ? "Play" : "Play Now"}
           </Button>
           <Button
             className="w-full h-12 gap-2 rounded-[3px] bg-secondary text-foreground hover:bg-secondary/80 font-black text-[17px]"
@@ -636,5 +637,21 @@ const TabButton = ({ active, onClick, icon, label, accent }: TabButtonProps) => 
     )}
   </button>
 );
+
+const PlexWatch = ({ mediaType }: Props) => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <LoadingSpinner size="lg" variant="primary" />
+      </div>
+    );
+  }
+
+  if (!user) return <Navigate to="/profile?view=signin" replace />;
+
+  return <PlexWatchContent mediaType={mediaType} />;
+};
 
 export default PlexWatch;
