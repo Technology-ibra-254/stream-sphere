@@ -269,9 +269,13 @@ html.perf-mode *::after {
   50% { opacity: 0.5; }
 }
 
+.animate-spin {
+  animation-duration: 0.45s;
+}
+
 html.perf-mode .animate-spin,
 html.perf-mode [class*="animate-spin"] {
-  animation: iblix-spin 0.9s linear infinite !important;
+  animation: iblix-spin 0.45s linear infinite !important;
 }
 
 html.perf-mode .animate-pulse {

@@ -51,7 +51,7 @@ export const LoadingSpinner = ({
         viewBox={`0 0 ${px} ${px}`}
         fill="none"
         className="animate-spin"
-        style={{ animationDuration: "0.9s" }}
+        style={{ animationDuration: "0.45s" }}
       >
         <defs>
           <linearGradient id="spinner-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
