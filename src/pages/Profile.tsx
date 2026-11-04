@@ -45,7 +45,7 @@ const Profile = () => {
 
   useEffect(() => {
     if (user) {
-      navigate("/me", { replace: true });
+      navigate("/", { replace: true });
     }
   }, [user, navigate]);
 
@@ -415,7 +415,7 @@ const Profile = () => {
     );
   }
 
-  // Authenticated users are redirected to the Me page; this page is only for auth forms.
+  // Authenticated users are redirected to the homepage; this page is only for auth forms.
   return (
     <div className="page-surface min-h-screen bg-black flex items-center justify-center">
       <LoadingSpinner size="lg" variant="white" />

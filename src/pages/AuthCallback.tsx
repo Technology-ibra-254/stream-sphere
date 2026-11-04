@@ -34,7 +34,7 @@ const AuthCallback = () => {
 
         if (cancelled) return;
         if (data.session?.user) {
-          window.location.replace("/me");
+          window.location.replace("/");
         } else {
           setFailed(true);
         }
