@@ -1,16 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { getSourcePriorityCandidates, getStartupStreamIndex } from "@/services/plexhd";
-import { directProxyUrl } from "@/services/plexhd-direct";
 
 describe("getSourcePriorityCandidates", () => {
-  it("selects only the dedicated media proxy on native Android", () => {
-    const directUrl = "https://direct.example/stream.m3u8";
+  it("selects the API-provided stream URL for MP4 playback", () => {
+    const apiUrl = "https://project.supabase.co/functions/v1/plexhd-proxy?action=stream";
     const candidates = getSourcePriorityCandidates(
-      { url: "https://project.supabase.co/functions/v1/plexhd-proxy?action=stream", directUrl },
-      true,
+      { url: apiUrl, directUrl: "https://direct.example/video.mp4" },
     );
 
-    expect(candidates).toEqual([directProxyUrl(directUrl)]);
+    expect(candidates).toEqual([apiUrl]);
   });
 
   describe("getStartupStreamIndex", () => {
@@ -41,19 +39,22 @@ describe("getSourcePriorityCandidates", () => {
     });
   });
 
-  it("selects only the raw source on web", () => {
-    const directUrl = "https://direct.example/stream.m3u8";
+  it("selects the API-provided stream URL on web for MP4 sources", () => {
+    const directUrl = "https://direct.example/video.mp4";
+    const apiUrl = "https://project.supabase.co/functions/v1/plexhd-proxy?action=stream";
     const candidates = getSourcePriorityCandidates(
-      { url: "https://project.supabase.co/functions/v1/plexhd-proxy?action=stream", directUrl },
-      false,
+      { url: apiUrl, directUrl },
     );
 
-    expect(candidates).toEqual([directUrl]);
+    expect(candidates).toEqual([apiUrl]);
   });
 
-  it("never uses a Supabase Edge Function as a binary media fallback", () => {
+  it("uses the raw HLS URL so its playlist segments resolve against the source host", () => {
+    const directUrl = "https://direct.example/stream.m3u8?signature=abc";
+    const apiUrl = "https://project.supabase.co/functions/v1/plexhd-proxy?action=stream";
     expect(getSourcePriorityCandidates({
-      url: "https://project.supabase.co/functions/v1/plexhd-proxy?action=stream",
-    }, true)).toEqual([]);
+      url: apiUrl,
+      directUrl,
+    })).toEqual([directUrl]);
   });
 });

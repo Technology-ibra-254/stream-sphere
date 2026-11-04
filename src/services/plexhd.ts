@@ -202,23 +202,10 @@ export function isFreshDirectUrl(raw: string | undefined, minimumLifetimeSeconds
 
 export function getSourcePriorityCandidates(
   stream: Pick<PlexHDStream, "url" | "directUrl">,
-  isNative: boolean,
 ): string[] {
   const direct = stream.directUrl;
-  const isSupabaseBinaryProxy = (value: string) => {
-    try {
-      return new URL(value).pathname.includes("/functions/v1/plexhd-proxy");
-    } catch {
-      return false;
-    }
-  };
-  const proxy = direct
-    ? directProxyUrl(direct)
-    : isSupabaseBinaryProxy(stream.url)
-      ? undefined
-      : stream.url;
-
-  const selected = isNative ? proxy ?? direct : direct ?? proxy;
+  const isHls = /\.m3u8(?:$|[?#])/i.test(direct ?? stream.url);
+  const selected = isHls ? direct ?? stream.url : stream.url;
   return selected ? [selected] : [];
 }
 

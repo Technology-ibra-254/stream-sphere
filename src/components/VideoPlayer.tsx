@@ -579,9 +579,8 @@ const VideoPlayer = ({
     return;
     }
 
-    // Android WebView uses the dedicated media proxy first; browsers try the
-    // raw source first and fall back to that proxy when CORS or host rules block it.
-    const candidates = getSourcePriorityCandidates(current, Capacitor.isNativePlatform());
+    // MP4 uses the signed API URL; HLS uses its raw URL so segment paths resolve.
+    const candidates = getSourcePriorityCandidates(current);
     if (candidates.length === 0) {
       setStatus("error");
       setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
@@ -606,7 +605,7 @@ const VideoPlayer = ({
     // Clean up any previous hls instance.
     if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
 
-    const isHls = /\.m3u8(\?|$)/i.test(current.url);
+    const isHls = /\.m3u8(?:$|[?#])/i.test(current.directUrl ?? current.url);
 
     const handleCanPlay = () => {
       setStatus("ready");
