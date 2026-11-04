@@ -20,7 +20,6 @@ const RewardsHowItWorks = () => (
 
       <ol className="mt-8">
         <li className="border-t border-border py-6 sm:grid sm:grid-cols-[3rem_1fr] sm:gap-4">
-        <li className="border-t border-border py-6 sm:grid sm:grid-cols-[3rem_1fr] sm:gap-4">
           <span className="text-sm font-black tabular-nums text-primary">01</span>
           <div>
             <h2 className="mt-1 text-lg font-black sm:mt-0">Share your personal invite link</h2>
