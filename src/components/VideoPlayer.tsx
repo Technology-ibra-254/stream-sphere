@@ -403,7 +403,7 @@ const VideoPlayer = ({
       const epsArg = type === "tv" ? episode : 0;
       const src = await plexhd.vidSource(dp, seaArg, epsArg, {
         forceRefresh: opts?.forceRefresh,
-        apiOnly: true,
+        skipStreamApi: true,
       });
       if (isStale()) return;
       if (!src.stream?.length) {
@@ -579,8 +579,9 @@ const VideoPlayer = ({
     return;
     }
 
-    // MP4 uses the signed API URL; HLS uses its raw URL so segment paths resolve.
-    const candidates = getSourcePriorityCandidates(current);
+    // Keep the established raw-source/proxy order and try the other route if
+    // the first URL is unavailable.
+    const candidates = getSourcePriorityCandidates(current, Capacitor.isNativePlatform());
     if (candidates.length === 0) {
       setStatus("error");
       setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
@@ -621,7 +622,49 @@ const VideoPlayer = ({
       }
     };
 
+    let activeCandidateIndex = 0;
+    const playCandidate = (index: number) => {
+      activeCandidateIndex = index;
+      const src = candidates[index];
+      if (!src) return false;
+      if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
+      if (isHls) {
+        if (video.canPlayType("application/vnd.apple.mpegurl")) {
+          video.src = resumeTime ? `${src}#t=${resumeTime}` : src;
+          try { video.load(); } catch { /* ignore */ }
+        } else if (Hls.isSupported()) {
+          const hls = new Hls({
+            maxBufferLength: 60,
+            maxMaxBufferLength: 120,
+            backBufferLength: 30,
+            startPosition: resumeTime || -1,
+            lowLatencyMode: false,
+          });
+          hlsRef.current = hls;
+          hls.loadSource(src);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, (_e, data) => {
+            if (data.fatal) handleError();
+          });
+        } else {
+          video.src = src;
+        }
+      } else {
+        video.src = withResume(src);
+        try { video.load(); } catch { /* ignore */ }
+      }
+      return true;
+    };
+
     const handleError = () => {
+      if (activeCandidateIndex + 1 < candidates.length) {
+        setStatus("loading");
+        setStarted(false);
+        setBuffering(true);
+        setErrorMsg("");
+        playCandidate(activeCandidateIndex + 1);
+        return;
+      }
       setStarted(false);
       setBuffering(false);
       setStatus("error");
@@ -655,42 +698,7 @@ const VideoPlayer = ({
     // Use Media Fragment for native, stutter-free start position (works for MP4 and native HLS).
     const withResume = (u: string) => (resumeTime && !isHls ? `${u}#t=${resumeTime}` : u);
 
-    if (isHls) {
-      // Direct upstream first: bytes then flow source -> viewer and never
-      // touch Supabase. The dedicated media proxy handles sources that refuse
-      // direct cross-origin playback.
-      const playHls = () => {
-        const src = candidates[0];
-        if (!src) return;
-        if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
-        if (video.canPlayType("application/vnd.apple.mpegurl")) {
-          video.src = resumeTime ? `${src}#t=${resumeTime}` : src;
-          try { video.load(); } catch { /* ignore */ }
-        } else if (Hls.isSupported()) {
-          // Larger buffer = fewer stalls on flaky mobile networks.
-          const hls = new Hls({
-            maxBufferLength: 60,
-            maxMaxBufferLength: 120,
-            backBufferLength: 30,
-            startPosition: resumeTime || -1,
-            lowLatencyMode: false,
-          });
-          hlsRef.current = hls;
-          hls.loadSource(src);
-          hls.attachMedia(video);
-          hls.on(Hls.Events.ERROR, (_e, data) => {
-            if (!data.fatal) return;
-            handleError();
-          });
-        } else {
-          video.src = src;
-        }
-      };
-      playHls();
-    } else {
-      video.src = withResume(candidates[0]);
-    }
-
+    playCandidate(0);
 
 
     return () => {

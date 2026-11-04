@@ -202,11 +202,13 @@ export function isFreshDirectUrl(raw: string | undefined, minimumLifetimeSeconds
 
 export function getSourcePriorityCandidates(
   stream: Pick<PlexHDStream, "url" | "directUrl">,
+  isNative: boolean,
 ): string[] {
   const direct = stream.directUrl;
-  const isHls = /\.m3u8(?:$|[?#])/i.test(direct ?? stream.url);
-  const selected = isHls ? direct ?? stream.url : stream.url;
-  return selected ? [selected] : [];
+  if (!direct) return [stream.url];
+
+  const proxy = directProxyUrl(direct);
+  return isNative ? [proxy, direct] : [direct, proxy];
 }
 
 export function getStartupStreamIndex(streams: Pick<PlexHDStream, "quality">[]): number {
@@ -348,7 +350,7 @@ export const plexhd = {
     detailPath: string,
     sea = 0,
     eps = 0,
-    opts?: { forceRefresh?: boolean; apiOnly?: boolean },
+    opts?: { forceRefresh?: boolean; apiOnly?: boolean; skipStreamApi?: boolean },
   ): Promise<PlexHDVidSource> {
     const baseKey = `plexhd:vid:${detailPath}:${sea}:${eps}`;
     const key = opts?.apiOnly ? `${baseKey}:api` : baseKey;
@@ -385,7 +387,7 @@ export const plexhd = {
     if (opts?.apiOnly && !session?.access_token) {
       throw new Error(SOURCE_UNAVAILABLE_MESSAGE);
     }
-    if (session?.access_token) {
+    if (!opts?.skipStreamApi && session?.access_token) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 5_000);
       try {
