@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeft, Check, X, Ban, Infinity as InfinityIcon,
+  ArrowLeft, Check, X,
   MonitorPlay, DownloadCloud, Smartphone, ShieldCheck, Download, Globe,
 } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
@@ -14,21 +14,21 @@ import { useCountry } from "@/hooks/use-country";
 import { PREMIUM_PLANS, formatMoney, COUNTRIES, currencyForCountry, type PlanId, type PremiumPlan } from "@/lib/pricing";
 
 const BENEFITS = [
-  { icon: Ban, label: "Ad-free" },
-  { icon: MonitorPlay, label: "4K Ultra HD" },
-  { icon: DownloadCloud, label: "Offline Play" },
-  { icon: InfinityIcon, label: "Unlimited" },
-  { icon: Smartphone, label: "Multi-device" },
-  { icon: ShieldCheck, label: "Easy Cancel" },
+  { icon: MonitorPlay, label: "Full movie & series playback" },
+  { icon: DownloadCloud, label: "Download in the iBlix app" },
+  { icon: Smartphone, label: "Watch downloaded videos offline" },
+  { icon: Check, label: "One-time payment" },
+  { icon: ShieldCheck, label: "No auto-renewal" },
+  { icon: Download, label: "Quality options when available" },
 ];
 
 const COMPARE_ROWS: { label: string; free: boolean; premium: boolean }[] = [
-  { label: "Watch movies & TV online", free: true, premium: true },
-  { label: "Search all content", free: true, premium: true },
-  { label: "Download to device", free: false, premium: true },
-  { label: "Watch offline", free: false, premium: true },
-  { label: "HD & Full HD downloads", free: false, premium: true },
-  { label: "4K when available", free: false, premium: true },
+  { label: "Browse and search movies & series", free: true, premium: true },
+  { label: "Watch trailer previews", free: true, premium: true },
+  { label: "Watch full movies & series", free: false, premium: true },
+  { label: "Download videos in the iBlix app", free: false, premium: true },
+  { label: "Watch downloaded videos offline", free: false, premium: true },
+  { label: "Choose available video quality", free: false, premium: true },
 ];
 
 const Premium = () => {
@@ -63,10 +63,10 @@ const Premium = () => {
             strokeWidth={2.6}
           />
           <h1 className="relative z-10 text-2xl sm:text-4xl font-black leading-[1.15] text-white keep-white">
-            Download once.<br />Watch anywhere,<br />offline.
+            Watch the trailer free.<br />Unlock the full title.
           </h1>
           <p className="relative z-10 mt-3 text-sm font-semibold text-white/95 keep-white max-w-md">
-            Streaming is free for everyone. Premium unlocks unlimited downloads and full offline playback.
+            Preview movies and series for free. Premium unlocks full playback and downloads in the iBlix app, so you can watch offline.
           </p>
 
           {active && (
@@ -103,7 +103,7 @@ const Premium = () => {
         <section className="mb-8 space-y-4">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
-              Choose your plan
+              Choose your access period
             </h2>
             <CountryPicker />
           </div>
@@ -119,7 +119,7 @@ const Premium = () => {
             />
           ))}
           <p className="text-[11px] text-muted-foreground pt-1 text-center">
-            Prices shown in your local currency — payment is securely processed in KES at the live exchange rate.
+            Pay once for your chosen access period. Plans do not renew automatically. Prices shown in your local currency; payment is processed in KES.
           </p>
         </section>
 
@@ -127,7 +127,7 @@ const Premium = () => {
         {/* Comparison */}
         <section className="mb-6">
           <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground mb-4">
-            Free vs Premium
+            What’s included
           </h2>
           <div className="rounded-2xl border border-border overflow-hidden">
             <div className="grid grid-cols-[1fr_70px_90px] text-[10px] uppercase tracking-widest text-muted-foreground font-black bg-secondary px-4 py-3 border-b border-border">
@@ -216,7 +216,7 @@ const PlanCard = ({ plan, onSelect, current }: {
           )}
         </p>
         <p className={`text-[11px] font-bold ${isMonthly ? "text-neutral-500" : highlight ? "text-white/90 keep-white" : "text-muted-foreground"}`}>
-          {plan.tagline} · {plan.durationDays}d
+          {plan.tagline} · {plan.durationDays} days
         </p>
 
 

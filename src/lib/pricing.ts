@@ -23,7 +23,7 @@ export const PREMIUM_PLANS: PremiumPlan[] = [
     priceKes: 60,
     durationDays: 14, // 2 weeks
     perMonthKes: 240,
-    tagline: "Try Premium risk-free",
+    tagline: "Short-term access",
   },
   {
     id: "premium_monthly",
@@ -32,7 +32,7 @@ export const PREMIUM_PLANS: PremiumPlan[] = [
     priceKes: 180,
     durationDays: 30,
     perMonthKes: 180,
-    tagline: "Most popular",
+    tagline: "One-time monthly access",
   },
   {
     id: "premium_yearly",
@@ -41,7 +41,7 @@ export const PREMIUM_PLANS: PremiumPlan[] = [
     priceKes: 499,
     durationDays: 150,
     perMonthKes: Math.round(499 / 5),
-    tagline: "Save 45% vs monthly",
+    tagline: "Save about 45% vs monthly",
     bestValue: true,
   },
 ];
