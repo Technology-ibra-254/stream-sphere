@@ -218,11 +218,8 @@ export function getSourcePriorityCandidates(
       ? undefined
       : stream.url;
 
-  if (isNative) {
-    return [proxy, direct].filter(Boolean) as string[];
-  }
-
-  return [direct, proxy].filter(Boolean) as string[];
+  const selected = isNative ? proxy ?? direct : direct ?? proxy;
+  return selected ? [selected] : [];
 }
 
 export function getStartupStreamIndex(streams: Pick<PlexHDStream, "quality">[]): number {
@@ -353,11 +350,21 @@ export const plexhd = {
   clearVidSource(detailPath: string, sea = 0, eps = 0) {
     const key = `plexhd:vid:${detailPath}:${sea}:${eps}`;
     VID_CACHE.delete(key);
-    try { localStorage.removeItem(key); } catch { /* ignore */ }
+    VID_CACHE.delete(`${key}:api`);
+    try {
+      localStorage.removeItem(key);
+      localStorage.removeItem(`${key}:api`);
+    } catch { /* ignore */ }
   },
 
-  async vidSource(detailPath: string, sea = 0, eps = 0, opts?: { forceRefresh?: boolean }): Promise<PlexHDVidSource> {
-    const key = `plexhd:vid:${detailPath}:${sea}:${eps}`;
+  async vidSource(
+    detailPath: string,
+    sea = 0,
+    eps = 0,
+    opts?: { forceRefresh?: boolean; apiOnly?: boolean },
+  ): Promise<PlexHDVidSource> {
+    const baseKey = `plexhd:vid:${detailPath}:${sea}:${eps}`;
+    const key = opts?.apiOnly ? `${baseKey}:api` : baseKey;
     if (opts?.forceRefresh) {
       VID_CACHE.delete(key);
       try { localStorage.removeItem(key); } catch { /* ignore */ }
@@ -388,6 +395,9 @@ export const plexhd = {
     // endpoint (API key injected server-side). Keep this fast so playback starts
     // immediately instead of waiting on a long cold edge-function retry loop.
     const { data: { session } } = await supabase.auth.getSession();
+    if (opts?.apiOnly && !session?.access_token) {
+      throw new Error(SOURCE_UNAVAILABLE_MESSAGE);
+    }
     if (session?.access_token) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 5_000);
@@ -407,9 +417,14 @@ export const plexhd = {
           const json = normalizeVidSource(await res.json());
           if (json.stream?.length) return remember(json);
         }
-      } catch { /* timeout / network — fall through quickly */ }
+      } catch (error) {
+        if (opts?.apiOnly) {
+          throw error instanceof Error ? error : new Error(SOURCE_UNAVAILABLE_MESSAGE);
+        }
+      }
       finally { clearTimeout(timer); }
     }
+    if (opts?.apiOnly) throw new Error(SOURCE_UNAVAILABLE_MESSAGE);
 
     let lastVidSourceError: unknown = null;
     try {

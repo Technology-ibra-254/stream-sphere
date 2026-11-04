@@ -3,17 +3,14 @@ import { getSourcePriorityCandidates, getStartupStreamIndex } from "@/services/p
 import { directProxyUrl } from "@/services/plexhd-direct";
 
 describe("getSourcePriorityCandidates", () => {
-  it("uses the dedicated media proxy before the raw source on native Android", () => {
+  it("selects only the dedicated media proxy on native Android", () => {
     const directUrl = "https://direct.example/stream.m3u8";
     const candidates = getSourcePriorityCandidates(
       { url: "https://project.supabase.co/functions/v1/plexhd-proxy?action=stream", directUrl },
       true,
     );
 
-    expect(candidates).toEqual([
-      directProxyUrl(directUrl),
-      directUrl,
-    ]);
+    expect(candidates).toEqual([directProxyUrl(directUrl)]);
   });
 
   describe("getStartupStreamIndex", () => {
@@ -44,17 +41,14 @@ describe("getSourcePriorityCandidates", () => {
     });
   });
 
-  it("keeps the raw source first on web and uses the dedicated media proxy as fallback", () => {
+  it("selects only the raw source on web", () => {
     const directUrl = "https://direct.example/stream.m3u8";
     const candidates = getSourcePriorityCandidates(
       { url: "https://project.supabase.co/functions/v1/plexhd-proxy?action=stream", directUrl },
       false,
     );
 
-    expect(candidates).toEqual([
-      directUrl,
-      directProxyUrl(directUrl),
-    ]);
+    expect(candidates).toEqual([directUrl]);
   });
 
   it("never uses a Supabase Edge Function as a binary media fallback", () => {

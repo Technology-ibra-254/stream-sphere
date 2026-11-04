@@ -90,13 +90,6 @@ const VideoPlayer = ({
   // resolutions from a previous title/episode can no-op instead of clobbering
   // state after navigation.
   const loadTokenRef = useRef(0);
-  const activeOnlineSourceRef = useRef<{ detailPath: string; season: number; episode: number } | null>(null);
-  const streamRefreshAttemptsRef = useRef(0);
-  // Backoff state for "source busy" (429/503) retries on the same stream.
-  const busyRetriesRef = useRef(0);
-  const srcIdxRef = useRef(0);
-  const retryTimerRef = useRef<number | null>(null);
-  const cancelledRef = useRef(false);
   // Track the currently-active offline blob URL so we can revoke it even if
   // the offline useEffect cleanup misses it (e.g. offline→online switch).
   const activeBlobUrlRef = useRef<string | null>(null);
@@ -342,7 +335,6 @@ const VideoPlayer = ({
     setStarted(false);
     setBuffering(false);
     setErrorMsg("");
-    if (!opts?.forceRefresh) streamRefreshAttemptsRef.current = 0;
     resumeAppliedRef.current = false;
     playAfterSeekRef.current = false;
 
@@ -409,8 +401,10 @@ const VideoPlayer = ({
       }
       const seaArg = type === "tv" ? season : 0;
       const epsArg = type === "tv" ? episode : 0;
-      activeOnlineSourceRef.current = { detailPath: dp, season: seaArg, episode: epsArg };
-      const src = await plexhd.vidSource(dp, seaArg, epsArg, { forceRefresh: opts?.forceRefresh });
+      const src = await plexhd.vidSource(dp, seaArg, epsArg, {
+        forceRefresh: opts?.forceRefresh,
+        apiOnly: true,
+      });
       if (isStale()) return;
       if (!src.stream?.length) {
         setStatus("error");
@@ -420,12 +414,13 @@ const VideoPlayer = ({
       // Keep qualities ordered for the selector, but start at a balanced
       // resolution so the first frame arrives sooner on typical connections.
       const sorted = [...src.stream].sort((a, b) => b.quality - a.quality);
-      setStreams(sorted);
+      const selectedStream = sorted[getStartupStreamIndex(sorted)];
+      setStreams([selectedStream]);
       setCaptions(src.caption ?? []);
       // Subtitles start OFF — user opts in from the Subtitles tab.
       setCaptionIdx(-1);
-      setQualityIdx(getStartupStreamIndex(sorted));
-      onSourcesResolved?.(sorted, src.caption ?? []);
+      setQualityIdx(0);
+      onSourcesResolved?.([selectedStream], src.caption ?? []);
     } catch (e) {
       if (isStale()) return;
       setStatus("error");
@@ -435,51 +430,28 @@ const VideoPlayer = ({
 
   useEffect(() => { void loadSources(); }, [loadSources]);
 
-  // ---- Stability watchdogs --------------------------------------------------
-  // Signed stream URLs occasionally resolve but never start (expired mirror,
-  // cold edge function). Instead of spinning forever, re-sign and retry, then
-  // fall back to the next quality before finally surfacing an error.
-  const loadWatchdogAttemptsRef = useRef(0);
-  useEffect(() => {
-    loadWatchdogAttemptsRef.current = 0;
-  }, [plexDetailPath, tmdbId, season, episode]);
-
+  // Stop waiting when the selected API source does not become playable.
   useEffect(() => {
     if (status !== "loading" || isOfflineMovie) return;
     const t = window.setTimeout(() => {
-      if (loadWatchdogAttemptsRef.current >= 2) {
-        setStatus("error");
-        setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
-        return;
-      }
-      loadWatchdogAttemptsRef.current += 1;
-      const active = activeOnlineSourceRef.current;
-      if (active) plexhd.clearVidSource(active.detailPath, active.season, active.episode);
-      void loadSources({ forceRefresh: true });
+      setStatus("error");
+      setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
     }, 20000);
     return () => window.clearTimeout(t);
   }, [status, isOfflineMovie, loadSources, streams]);
 
-  // Long mid-playback stalls: try the next quality (different mirror), then re-sign.
+  // Do not cycle through qualities when the selected source stalls.
   useEffect(() => {
     if (!buffering || isOfflineMovie) return;
     const t = window.setTimeout(() => {
       const v = videoRef.current;
-      if (!v || !v.paused) {
-        if (qualityIdx < streams.length - 1) {
-          setQualityIdx((i) => i + 1);
-          return;
-        }
-        const active = activeOnlineSourceRef.current;
-        if (active && loadWatchdogAttemptsRef.current < 2) {
-          loadWatchdogAttemptsRef.current += 1;
-          plexhd.clearVidSource(active.detailPath, active.season, active.episode);
-          void loadSources({ forceRefresh: true });
-        }
+      if (v && !v.paused && v.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
+        setStatus("error");
+        setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
       }
     }, 25000);
     return () => window.clearTimeout(t);
-  }, [buffering, isOfflineMovie, qualityIdx, streams.length, loadSources]);
+  }, [buffering, isOfflineMovie]);
 
 
   // Release any active blob URL on unmount.
@@ -602,22 +574,10 @@ const VideoPlayer = ({
     // Refresh before assigning a stale URL to the media element; otherwise it
     // fails direct playback and then reaches the proxy as a confusing 503.
     if (current.directUrl && !isFreshDirectUrl(current.directUrl, 30)) {
-      const active = activeOnlineSourceRef.current;
-      if (active && streamRefreshAttemptsRef.current < 2) {
-        streamRefreshAttemptsRef.current += 1;
-        plexhd.clearVidSource(active.detailPath, active.season, active.episode);
-        void loadSources({ forceRefresh: true });
-      } else {
-        setStatus("error");
-        setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
-      }
-      return;
+    setStatus("error");
+    setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
+    return;
     }
-
-    cancelledRef.current = false;
-    busyRetriesRef.current = 0;
-    srcIdxRef.current = 0;
-    if (retryTimerRef.current) { window.clearTimeout(retryTimerRef.current); retryTimerRef.current = null; }
 
     // Android WebView uses the dedicated media proxy first; browsers try the
     // raw source first and fall back to that proxy when CORS or host rules block it.
@@ -662,115 +622,11 @@ const VideoPlayer = ({
       }
     };
 
-    // Distinguishes "source busy / temporarily unavailable" (retry the SAME
-    // stream after a short backoff) from a genuinely broken URL (step quality).
-    // Probe the active candidate so error recovery never sends video bytes
-    // through Supabase.
-    const probeSource = async (): Promise<number | null> => {
-      try {
-        const probeUrl = candidates[srcIdxRef.current];
-        if (!probeUrl) return null;
-        const res = await fetch(probeUrl, { headers: { Range: "bytes=0-1" } });
-        return res.status;
-      } catch {
-        return null;
-      }
-    };
-
-    // Retry a transient media-proxy error before switching to the raw source.
-    let directRetries = 0;
-
     const handleError = () => {
-      void (async () => {
-        if (srcIdxRef.current === 0 && candidates.length > 1 && directRetries < 2) {
-          directRetries += 1;
-          setStatus("loading");
-          setStarted(false);
-          setErrorMsg("");
-          retryTimerRef.current = window.setTimeout(() => {
-            const v = videoRef.current;
-            if (!v) return;
-            v.src = withResume(candidates[0]);
-            try { v.load(); } catch { /* ignore */ }
-          }, 1200 * directRetries);
-          return;
-        }
-
-        // Signed source links are short-lived; refresh once before changing
-        // source when the active media URL fails.
-        const activeSrc = activeOnlineSourceRef.current;
-        if (srcIdxRef.current === 0 && activeSrc && streamRefreshAttemptsRef.current < 1) {
-          streamRefreshAttemptsRef.current += 1;
-          setStatus("loading");
-          setStarted(false);
-          setErrorMsg("");
-          plexhd.clearVidSource(activeSrc.detailPath, activeSrc.season, activeSrc.episode);
-          void loadSources({ forceRefresh: true });
-          return;
-        }
-
-        // Direct upstream URL still failing (blocked / CORS / expired) — retry
-        // the same quality through our proxy before touching anything else.
-        if (srcIdxRef.current < candidates.length - 1) {
-          srcIdxRef.current += 1;
-          const v = videoRef.current;
-          if (v) {
-            setStatus("loading");
-            setStarted(false);
-            v.src = withResume(candidates[srcIdxRef.current]);
-            try { v.load(); } catch { /* ignore */ }
-          }
-          return;
-        }
-
-
-
-        const code = await probeSource();
-        if (cancelledRef.current) return;
-
-        // Upstream is throttling or temporarily down — waiting works, switching
-        // quality does not (every mirror shares the same limit).
-        if ((code === 429 || code === 503) && busyRetriesRef.current < 3) {
-          busyRetriesRef.current += 1;
-          setStatus("loading");
-          setStarted(false);
-          setErrorMsg("");
-          const delay = 2000 * busyRetriesRef.current;
-          retryTimerRef.current = window.setTimeout(() => {
-            const v = videoRef.current;
-            if (!v) return;
-            // Retry from the direct source again — the throttle is per-IP and
-            // the viewer's own connection is usually not the one limited.
-            srcIdxRef.current = 0;
-            v.src = withResume(candidates[0]);
-            try { v.load(); } catch { /* ignore */ }
-          }, delay);
-          return;
-        }
-        if (code === 429 || code === 503) {
-          setStatus("error");
-          setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
-          return;
-        }
-
-
-        // First: try the next available quality (usually a different mirror URL).
-        if (qualityIdx < streams.length - 1) {
-          setQualityIdx((i) => i + 1);
-          return;
-        }
-        // All qualities exhausted — refresh the vid-source once in case URLs went stale.
-        const active = activeOnlineSourceRef.current;
-        if (active && streamRefreshAttemptsRef.current < 1) {
-          streamRefreshAttemptsRef.current += 1;
-          plexhd.clearVidSource(active.detailPath, active.season, active.episode);
-          void loadSources({ forceRefresh: true });
-          return;
-        }
-
-        setStatus("error");
-        setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
-      })();
+      setStarted(false);
+      setBuffering(false);
+      setStatus("error");
+      setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
     };
 
 
@@ -804,9 +660,8 @@ const VideoPlayer = ({
       // Direct upstream first: bytes then flow source -> viewer and never
       // touch Supabase. The dedicated media proxy handles sources that refuse
       // direct cross-origin playback.
-      const playHls = (idx: number) => {
-        srcIdxRef.current = idx;
-        const src = candidates[idx];
+      const playHls = () => {
+        const src = candidates[0];
         if (!src) return;
         if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
         if (video.canPlayType("application/vnd.apple.mpegurl")) {
@@ -826,14 +681,13 @@ const VideoPlayer = ({
           hls.attachMedia(video);
           hls.on(Hls.Events.ERROR, (_e, data) => {
             if (!data.fatal) return;
-            if (idx < candidates.length - 1) { playHls(idx + 1); return; }
             handleError();
           });
         } else {
           video.src = src;
         }
       };
-      playHls(0);
+      playHls();
     } else {
       video.src = withResume(candidates[0]);
     }
@@ -841,8 +695,6 @@ const VideoPlayer = ({
 
 
     return () => {
-      cancelledRef.current = true;
-      if (retryTimerRef.current) { window.clearTimeout(retryTimerRef.current); retryTimerRef.current = null; }
       persist();
       video.removeEventListener("canplay", handleCanPlay);
       video.removeEventListener("error", handleError);
