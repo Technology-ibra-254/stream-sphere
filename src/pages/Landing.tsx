@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { usePlexTrending } from "@/hooks/use-plexhd";
 import { useTmdbPoster } from "@/hooks/use-tmdb-poster";
 import iblixLogo from "@/assets/iblix-logo-new.png";
-import DailyQuizBanner from "@/components/DailyQuizBanner";
 
 const REASONS = [
   {
@@ -177,10 +176,6 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
 
         <div className="relative h-[2px] bg-[linear-gradient(to_right,transparent,hsl(357_74%_45%),transparent)]" />
       </section>
-
-      <div className="bg-black py-6 sm:py-8">
-        <DailyQuizBanner />
-      </div>
 
       {/* TRENDING NOW */}
       {top.length > 0 && (

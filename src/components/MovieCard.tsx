@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Star } from "lucide-react";
 import { posterUrl, type Movie } from "@/lib/tmdb";
 import { useNetworkLogo } from "@/hooks/use-network-logo";
+import { useAuth } from "@/contexts/AuthContext";
 
 
 interface MovieCardProps {
@@ -11,6 +12,7 @@ interface MovieCardProps {
 
 const MovieCard = ({ movie }: MovieCardProps) => {
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
   const [imgLoaded, setImgLoaded] = useState(false);
 
   const title = movie.title || movie.name || "";
@@ -19,11 +21,15 @@ const MovieCard = ({ movie }: MovieCardProps) => {
   const detailPath = isTV ? `/series/${movie.id}` : `/movie/${movie.id}`;
   const poster = posterUrl(movie.poster_path);
   const { logoUrl, fallback: network } = useNetworkLogo(title, isTV);
+  const openMovie = () => {
+    if (authLoading) return;
+    navigate(user ? detailPath : "/profile?view=signin");
+  };
 
   return (
     <>
       <div
-        onClick={() => navigate(detailPath)}
+        onClick={openMovie}
         className="group relative flex-shrink-0 w-[150px] sm:w-[170px] cursor-pointer [.grid_&]:w-full"
       >
         <div className="relative overflow-hidden rounded-[3px] aspect-[2/3] bg-secondary shadow-md transition-transform duration-200 ease-out">

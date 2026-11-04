@@ -48,8 +48,8 @@ export default function TvCatalog({
   const filterType: 1 | 2 = isGenre ? (genreType as 1 | 2) : kind === "series" ? 2 : 1;
 
   const infinite = useTvFilterInfinite(filterType, genreName, useFilter);
-  const trending = usePlexTrending();
-  const ranking = usePlexRanking("all");
+  const trending = usePlexTrending(kind === "trending");
+  const ranking = usePlexRanking("all", kind === "popular");
   const provider = PROVIDERS.find((p) => p.id === kind.split(":")[1]);
   const providerQ = usePlexProvider(isProvider ? provider?.titles : undefined, provider?.id ?? "");
   const { items: listed } = useWatchlist();

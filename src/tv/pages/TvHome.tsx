@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePlexHome, usePlexTrending, usePlexRanking, usePlexProvider } from "@/hooks/use-plexhd";
 import { PlexHDSearchItem } from "@/services/plexhd";
 import { useContinueWatching } from "@/hooks/use-watchlist";
@@ -31,15 +31,36 @@ function ProviderRow({
   provider: ProviderDef;
   onOpen: (item: PlexHDSearchItem) => void;
 }) {
-  const { data } = usePlexProvider(provider.titles, provider.id);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [nearViewport, setNearViewport] = useState(false);
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setNearViewport(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setNearViewport(true);
+      observer.disconnect();
+    }, { rootMargin: "200px 0px" });
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, []);
+
+  const { data, isLoading } = usePlexProvider(provider.titles, provider.id, nearViewport);
   const items = (data as PlexHDSearchItem[] | undefined) ?? [];
-  if (items.length === 0) return null;
   return (
-    <TvRow title={provider.name}>
-      {items.map((it, i) => (
-        <TvPoster key={it.detailPath + i} item={it} onSelect={onOpen} showDownload onDownload={onOpen} />
-      ))}
-    </TvRow>
+    <div ref={rowRef} style={{ minHeight: 1 }}>
+      {(items.length > 0 || isLoading) && (
+        <TvRow title={provider.name}>
+          {items.map((it, i) => (
+            <TvPoster key={it.detailPath + i} item={it} onSelect={onOpen} showDownload onDownload={onOpen} />
+          ))}
+        </TvRow>
+      )}
+    </div>
   );
 }
 

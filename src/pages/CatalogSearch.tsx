@@ -24,7 +24,12 @@ const CatalogSearch = () => {
     enabled: query.length >= 2,
     initialPageParam: 1,
     queryFn: ({ pageParam }) => plexhd.search(query, pageParam),
-    getNextPageParam: (last) => last.pager?.hasMore ? Number(last.pager.nextPage) || undefined : undefined,
+    getNextPageParam: (last, _allPages, lastPageParam) => {
+      if (!last.pager?.hasMore || !last.items?.length) return undefined;
+      const next = Number(last.pager.nextPage ?? lastPageParam + 1);
+      return Number.isInteger(next) && next > lastPageParam ? next : undefined;
+    },
+    retry: false,
     staleTime: 10 * 60 * 1000,
   });
 

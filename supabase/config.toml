@@ -5,7 +5,7 @@ project_id = "dikydyixxivxlfiuznfm"
     verify_jwt = false
   [functions.process-email-queue]
     verify_jwt = true
-  [functions.daily-quiz]
+  [functions.coin-rewards]
     verify_jwt = true
   [functions.paystack-webhook]
     verify_jwt = false

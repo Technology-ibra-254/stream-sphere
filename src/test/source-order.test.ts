@@ -1,28 +1,37 @@
 import { describe, expect, it } from "vitest";
 import { getSourcePriorityCandidates } from "@/services/plexhd";
+import { directProxyUrl } from "@/services/plexhd-direct";
 
 describe("getSourcePriorityCandidates", () => {
-  it("prefers the proxied URL on native Android so the Capacitor WebView does not hit the raw direct source first", () => {
+  it("uses the dedicated media proxy before the raw source on native Android", () => {
+    const directUrl = "https://direct.example/stream.m3u8";
     const candidates = getSourcePriorityCandidates(
-      { url: "https://proxy.example/stream.m3u8", directUrl: "https://direct.example/stream.m3u8" },
+      { url: "https://project.supabase.co/functions/v1/plexhd-proxy?action=stream", directUrl },
       true,
     );
 
     expect(candidates).toEqual([
-      "https://proxy.example/stream.m3u8",
-      "https://direct.example/stream.m3u8",
+      directProxyUrl(directUrl),
+      directUrl,
     ]);
   });
 
-  it("keeps the direct URL first on web where the browser can use it without the app WebView restrictions", () => {
+  it("keeps the raw source first on web and uses the dedicated media proxy as fallback", () => {
+    const directUrl = "https://direct.example/stream.m3u8";
     const candidates = getSourcePriorityCandidates(
-      { url: "https://proxy.example/stream.m3u8", directUrl: "https://direct.example/stream.m3u8" },
+      { url: "https://project.supabase.co/functions/v1/plexhd-proxy?action=stream", directUrl },
       false,
     );
 
     expect(candidates).toEqual([
-      "https://direct.example/stream.m3u8",
-      "https://proxy.example/stream.m3u8",
+      directUrl,
+      directProxyUrl(directUrl),
     ]);
+  });
+
+  it("never uses a Supabase Edge Function as a binary media fallback", () => {
+    expect(getSourcePriorityCandidates({
+      url: "https://project.supabase.co/functions/v1/plexhd-proxy?action=stream",
+    }, true)).toEqual([]);
   });
 });

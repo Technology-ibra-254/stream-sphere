@@ -105,7 +105,9 @@ export default function TvMe({
                 ? `${daysRemaining} day${daysRemaining === 1 ? "" : "s"} remaining${
                     expiry ? ` · renews ${new Date(expiry).toLocaleDateString()}` : ""
                   }`
-                : "Streaming is free. Premium unlocks offline downloads — upgrade from the iBlix phone app."}
+                : role === "guest"
+                  ? "Sign in or link your account from the iBlix app to continue."
+                  : "Trailer previews are free. Premium is required to watch full movies and series or download videos."}
             </div>
           </>
         )}

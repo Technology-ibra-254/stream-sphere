@@ -5,6 +5,7 @@ import {
   itemKey,
   CATALOG_STALE_MS,
   CATALOG_GC_MS,
+  isUnvisitedPageParam,
   type ProviderCursor,
 } from "@/lib/plex-paging";
 
@@ -58,11 +59,12 @@ export const usePlexDetails = (subjectId: string | undefined) =>
     retry: false,
   });
 
-export const usePlexHome = () =>
+export const usePlexHome = (enabled = true) =>
   useQuery({
     queryKey: ["plex-home"],
     queryFn: async () => (await plexhd.home()).data ?? [],
     staleTime: stale,
+    enabled,
   });
 
 export const usePlexTrending = (enabled = true) =>
@@ -123,12 +125,13 @@ export const usePlexByCountry = (
  */
 const nextFilterPage = (
   last: { items?: PlexHDSearchItem[]; pager?: PlexHDPager },
-  lastParam: number | string,
+  allPageParams: Array<number | string>,
 ): number | string | undefined => {
   if (!last?.pager?.hasMore) return undefined;
   if (!last.items?.length) return undefined;
+  const lastParam = allPageParams[allPageParams.length - 1];
   const next = last.pager.nextPage ?? Number(lastParam) + 1;
-  if (String(next) === String(lastParam)) return undefined;
+  if (!isUnvisitedPageParam(next, allPageParams)) return undefined;
   return next;
 };
 
@@ -143,8 +146,9 @@ export const usePlexByGenreInfinite = (type: 1 | 2, genre: string, enabled = tru
     getNextPageParam: (
       last: { items: PlexHDSearchItem[]; pager?: PlexHDPager },
       _all,
-      lastParam,
-    ) => nextFilterPage(last, lastParam),
+      _lastParam,
+      allPageParams,
+    ) => nextFilterPage(last, allPageParams),
     // Flatten + dedupe once, inside the cache, so every consumer sees the same
     // stable, repeat-free list.
     select: (data) => ({ ...data, items: dedupePages(data.pages) }),
@@ -165,8 +169,9 @@ export const usePlexByCountryInfinite = (type: 1 | 2, country: string, enabled =
     getNextPageParam: (
       last: { items: PlexHDSearchItem[]; pager?: PlexHDPager },
       _all,
-      lastParam,
-    ) => nextFilterPage(last, lastParam),
+      _lastParam,
+      allPageParams,
+    ) => nextFilterPage(last, allPageParams),
     select: (data) => ({ ...data, items: dedupePages(data.pages) }),
     retry: 1,
     staleTime: stale,
@@ -194,7 +199,7 @@ export const detailPathToId = (detailPath: string): number => {
  * curated set of signature titles for the network through search and keep the
  * best match for each — every returned item is therefore playable.
  */
-export const usePlexProvider = (titles: string[] | undefined, key: string) =>
+export const usePlexProvider = (titles: string[] | undefined, key: string, enabled = true) =>
   useQuery({
     queryKey: ["plex-provider", key],
     queryFn: async () => {
@@ -216,7 +221,7 @@ export const usePlexProvider = (titles: string[] | undefined, key: string) =>
       });
     },
     staleTime: stale,
-    enabled: !!titles?.length,
+    enabled: enabled && !!titles?.length,
   });
 
 /**
@@ -268,4 +273,3 @@ export const usePlexProviderInfinite = (titles: string[] | undefined, key: strin
     gcTime: CATALOG_GC_MS,
     enabled: !!titles?.length,
   });
-

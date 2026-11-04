@@ -3,6 +3,7 @@ import { Filesystem, Directory } from "@capacitor/filesystem";
 import { useCallback, useEffect, useState } from "react";
 import { putBlob, deleteBlob, OFFLINE_IDB_PREFIX } from "@/services/offline-storage";
 import { isFreshDirectUrl } from "@/services/plexhd";
+import { directProxyUrl } from "@/services/plexhd-direct";
 
 const isNative = Capacitor.isNativePlatform();
 
@@ -30,7 +31,7 @@ export interface DownloadItem {
 
   filename: string;
 
-  /** Signed proxy URL (goes through our backend — used only as a fallback). */
+  /** Signed URL retained as metadata; media bytes use directUrl or the media proxy. */
   url: string;
 
   /** Raw upstream URL — tried first so bytes never touch our backend. */
@@ -135,9 +136,8 @@ const partialChunks: Map<string, Uint8Array[]> = new Map();
 const abortControllers: Map<string, AbortController> = new Map();
 
 /**
- * Signed proxy URLs expire (6h for downloads). If a stored URL is stale the
- * proxy answers 403 invalid_or_expired_url — re-mint a fresh signed URL for the
- * same title/quality instead of failing the download.
+ * Re-mint a source URL for the same title/quality when its raw source is
+ * missing or expired.
  */
 async function resignUrl(
   item: DownloadItem,
@@ -163,11 +163,12 @@ async function resignUrl(
 }
 
 /**
- * Byte sources to try, cheapest first: the raw upstream URL (bytes go straight
- * from the source to the device) and only then our signed proxy URL.
+ * Video bytes must bypass Supabase; use the raw source and dedicated media proxy.
  */
 function byteSources(item: DownloadItem): string[] {
-  return [item.directUrl, item.url].filter(Boolean) as string[];
+  return item.directUrl
+    ? [item.directUrl, directProxyUrl(item.directUrl)]
+    : [];
 }
 
 async function startDownload(item: DownloadItem, resume = false) {
@@ -183,13 +184,12 @@ async function startDownload(item: DownloadItem, resume = false) {
   const resumeFrom = resume ? current.received || 0 : 0;
   if (!resume) partialChunks.delete(item.id);
 
-  // Refresh up-front when either the wrapper or the embedded host link is
-  // expiring. A valid wrapper around an expired `t` URL only produces a 503.
+  // Refresh missing/expiring direct sources before attempting a download.
   try {
     const exp = Number(new URL(item.url, window.location.origin).searchParams.get("exp"));
     const proxyIsStale = Number.isFinite(exp) && exp > 0 && exp * 1000 < Date.now() + 60_000;
     const sourceIsStale = !!item.directUrl && !isFreshDirectUrl(item.directUrl, 60);
-    if (proxyIsStale || sourceIsStale) {
+    if (!item.directUrl || proxyIsStale || sourceIsStale) {
       const fresh = await resignUrl(item);
       if (fresh) {
         item = { ...item, url: fresh.url, directUrl: fresh.directUrl ?? item.directUrl };
@@ -217,12 +217,13 @@ async function startDownload(item: DownloadItem, resume = false) {
         }
       };
 
+      let activeSource: string | null = null;
       const progressListener = await Filesystem.addListener(
         "progress",
         (event: { url: string; bytes: number; contentLength: number }) => {
           const cur = state.find((d) => d.id === item.id);
           if (!cur) return;
-          if (event.url && !sameUrl(event.url, cur.url) && !sameUrl(event.url, item.url)) return;
+          if (event.url && activeSource && !sameUrl(event.url, activeSource)) return;
           update(item.id, {
             status: cur.status === "paused" ? cur.status : "downloading",
             received: event.bytes,
@@ -235,13 +236,14 @@ async function startDownload(item: DownloadItem, resume = false) {
       );
 
       try {
-        // Try the raw source first; only fall back to our proxy if it fails,
-        // so movie bytes normally never pass through our backend.
+        // The dedicated media proxy is the fallback; never relay movie bytes
+        // through a Supabase Edge Function.
         const sources = byteSources(item);
         let result: { path?: string } | null = null;
         let lastErr: unknown = null;
         for (const src of sources) {
           try {
+            activeSource = src;
             result = await Filesystem.downloadFile({
               url: src,
               path: item.filename,
@@ -277,16 +279,16 @@ async function startDownload(item: DownloadItem, resume = false) {
     if (resumeFrom > 0) headers.Range = `bytes=${resumeFrom}-`;
     const controller = new AbortController();
     abortControllers.set(item.id, controller);
-    // Source order: raw upstream first (bytes bypass our backend entirely),
-    // signed proxy URL only as a fallback when the raw source refuses us
-    // (CORS / expired mirror). Retry on transient 429 / 5xx before giving up.
+    // Source order: raw upstream first, then the dedicated media proxy if CORS
+    // or an upstream restriction prevents a direct browser download.
     let response: Response | null = null;
     const maxAttempts = 3;
     let resigned = false;
-    const sources = byteSources(item);
+    let sources = byteSources(item);
     let srcIdx = 0;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      const src = sources[Math.min(srcIdx, sources.length - 1)] ?? item.url;
+      const src = sources[srcIdx];
+      if (!src) break;
       try {
         response = await fetch(src, { headers, signal: controller.signal });
       } catch (e) {
@@ -305,9 +307,11 @@ async function startDownload(item: DownloadItem, resume = false) {
       if (response.status === 403 && !resigned) {
         resigned = true;
         const fresh = await resignUrl(item);
-        if (fresh) {
+        if (fresh?.directUrl) {
           item = { ...item, url: fresh.url, directUrl: fresh.directUrl ?? item.directUrl };
           update(item.id, { url: fresh.url, directUrl: fresh.directUrl ?? item.directUrl });
+          sources = byteSources(item);
+          srcIdx = 0;
           continue;
         }
       }

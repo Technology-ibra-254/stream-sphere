@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Play, Info, ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { posterUrl, backdropUrl, type Movie } from "@/lib/tmdb";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface HeroSliderProps {
   movies: Movie[];
@@ -11,6 +12,7 @@ interface HeroSliderProps {
 const HeroSlider = ({ movies }: HeroSliderProps) => {
   const [current, setCurrent] = useState(0);
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
   const items = movies.slice(0, 10);
 
   useEffect(() => {
@@ -31,6 +33,10 @@ const HeroSlider = ({ movies }: HeroSliderProps) => {
 
   const go = (delta: number) =>
     setCurrent((p) => (p + delta + items.length) % items.length);
+  const openTarget = (path: string) => {
+    if (authLoading) return;
+    navigate(user ? path : "/profile?view=signin");
+  };
 
   return (
     <div className="relative z-0 w-full pt-20 pb-4 isolate overflow-hidden">
@@ -73,7 +79,7 @@ const HeroSlider = ({ movies }: HeroSliderProps) => {
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.button
             key={movie.id}
-            onClick={() => navigate(isTV ? `/series/${movie.id}` : `/movie/${movie.id}`)}
+            onClick={() => openTarget(isTV ? `/series/${movie.id}` : `/movie/${movie.id}`)}
             initial={{ opacity: 0, x: "70%", scale: 0.9 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={{ opacity: 0, x: "-70%", scale: 0.9 }}
@@ -143,7 +149,7 @@ const HeroSlider = ({ movies }: HeroSliderProps) => {
 
             <div className="mt-4 flex items-center justify-center gap-3">
               <button
-                onClick={() => navigate(isTV ? `/series/${movie.id}` : `/movie/${movie.id}`)}
+                onClick={() => openTarget(isTV ? `/series/${movie.id}` : `/movie/${movie.id}`)}
                 aria-label="Details"
                 className="flex flex-col items-center text-xs font-bold text-foreground/80 hover:text-foreground"
               >
@@ -154,14 +160,14 @@ const HeroSlider = ({ movies }: HeroSliderProps) => {
               </button>
 
               <button
-                onClick={() => navigate(isTV ? `/watch/tv/${movie.id}?s=1&e=1` : `/watch/movie/${movie.id}`)}
+                onClick={() => openTarget(isTV ? `/watch/tv/${movie.id}?s=1&e=1` : `/watch/movie/${movie.id}`)}
                 className="flex items-center gap-2 bg-primary text-primary-foreground font-extrabold uppercase tracking-wide px-8 py-3 rounded-full shadow-lg shadow-primary/30"
               >
                 <Play className="h-5 w-5 fill-current" /> Watch Now
               </button>
 
               <button
-                onClick={() => navigate(isTV ? `/series/${movie.id}` : `/movie/${movie.id}`)}
+                onClick={() => openTarget(isTV ? `/series/${movie.id}` : `/movie/${movie.id}`)}
                 aria-label="Add to list"
                 className="flex flex-col items-center text-xs font-bold text-foreground/80 hover:text-foreground"
               >

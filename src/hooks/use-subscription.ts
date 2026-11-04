@@ -33,7 +33,11 @@ interface SubscriptionQueryData {
   profile: ProfileRow | null;
   isAdmin: boolean;
   hasPendingPayment: boolean;
+  pendingPaymentCreatedAt: string | null;
 }
+
+const PENDING_PAYMENT_POLL_INTERVAL_MS = 30_000;
+const MAX_PENDING_PAYMENT_POLL_AGE_MS = 15 * 60_000;
 
 /**
  * Central role + subscription state for the app.
@@ -50,7 +54,11 @@ export const useSubscription = (): SubscriptionState => {
     staleTime: 60_000,
     refetchInterval: (query) => {
       const state = query.state.data as SubscriptionQueryData | undefined;
-      return state?.hasPendingPayment ? 5_000 : false;
+      if (!state?.hasPendingPayment || !state.pendingPaymentCreatedAt) return false;
+      const age = Date.now() - Date.parse(state.pendingPaymentCreatedAt);
+      return age >= 0 && age < MAX_PENDING_PAYMENT_POLL_AGE_MS
+        ? PENDING_PAYMENT_POLL_INTERVAL_MS
+        : false;
     },
     queryFn: async () => {
       if (!user) return null;
@@ -63,6 +71,7 @@ export const useSubscription = (): SubscriptionState => {
       let { data: profile } = await fetchProfile();
 
       let hasPendingPayment = false;
+      let pendingPaymentCreatedAt: string | null = null;
       const profileRow = (profile ?? null) as ProfileRow | null;
       const expiryMs = profileRow?.subscription_expiry ? Date.parse(profileRow.subscription_expiry) : 0;
       const activeNow = !!profileRow?.subscription_active && expiryMs > Date.now();
@@ -70,7 +79,7 @@ export const useSubscription = (): SubscriptionState => {
       if (!activeNow) {
         const { data: pendingPayment } = await supabase
           .from("subscription_payments")
-          .select("id")
+          .select("id, created_at")
           .eq("user_id", user.id)
           .eq("status", "pending")
           .order("created_at", { ascending: false })
@@ -78,14 +87,18 @@ export const useSubscription = (): SubscriptionState => {
           .maybeSingle();
 
         if (pendingPayment?.id) {
-          hasPendingPayment = true;
-          const { data: statusData } = await supabase.functions.invoke("check-payment-status", {
-            body: { paymentId: pendingPayment.id },
-          });
-          if ((statusData as { status?: string } | null)?.status === "success") {
-            const refreshed = await fetchProfile();
-            profile = refreshed.data;
-            hasPendingPayment = false;
+          pendingPaymentCreatedAt = pendingPayment.created_at;
+          const pendingAge = Date.now() - Date.parse(pendingPayment.created_at);
+          if (pendingAge >= 0 && pendingAge < MAX_PENDING_PAYMENT_POLL_AGE_MS) {
+            hasPendingPayment = true;
+            const { data: statusData } = await supabase.functions.invoke("check-payment-status", {
+              body: { paymentId: pendingPayment.id },
+            });
+            if ((statusData as { status?: string } | null)?.status === "success") {
+              const refreshed = await fetchProfile();
+              profile = refreshed.data;
+              hasPendingPayment = false;
+            }
           }
         }
       }
@@ -94,6 +107,7 @@ export const useSubscription = (): SubscriptionState => {
         profile: (profile ?? null) as ProfileRow | null,
         isAdmin: isDesignatedAdmin(user.email),
         hasPendingPayment,
+        pendingPaymentCreatedAt,
       };
     },
   });

@@ -50,7 +50,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (!inviteCode || referralClaimInFlight.current) return;
     referralClaimInFlight.current = true;
     window.setTimeout(() => {
-      void supabase.functions.invoke("daily-quiz", {
+      void supabase.functions.invoke("coin-rewards", {
         body: { action: "claim-referral", inviteCode },
       }).then(({ error }) => {
         if (!error) clearPendingReferralCode();
@@ -70,7 +70,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(session?.user ?? null);
       setLoading(false);
       if (session?.user) claimPendingReferral();
-      if (session?.user && (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED")) {
+      if (session?.user && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
         void import("@/services/progress-sync").then((m) => m.pullAllRemoteProgress());
         void import("@/services/downloads-sync").then(async (m) => {
           await m.pushAllLocalDownloads();

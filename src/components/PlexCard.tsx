@@ -6,6 +6,7 @@ import { encodeDetail, type PlexItem } from "@/hooks/use-plexhd";
 import { useNetworkLogo } from "@/hooks/use-network-logo";
 import { useTmdbPoster } from "@/hooks/use-tmdb-poster";
 import { useTmdbMeta } from "@/hooks/use-tmdb-meta";
+import { useAuth } from "@/contexts/AuthContext";
 
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
 
 const PlexCard = ({ item, showMeta = false }: Props) => {
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
   const cardRef = useRef<HTMLDivElement>(null);
   const [imgLoaded, setImgLoaded] = useState(false);
   const [nearViewport, setNearViewport] = useState(false);
@@ -29,6 +31,14 @@ const PlexCard = ({ item, showMeta = false }: Props) => {
   const meta = useTmdbMeta(showMeta && nearViewport ? item.title : undefined, isTV, year);
   const rating = meta?.rating ?? plexRating;
   const displayYear = meta?.year || year;
+  const openMovie = () => {
+    if (authLoading) return;
+    if (!user) {
+      navigate("/profile?view=signin");
+      return;
+    }
+    navigate(to, { state: { item } });
+  };
 
   useEffect(() => {
     if (!poster || poster === visiblePoster) return;
@@ -68,7 +78,7 @@ const PlexCard = ({ item, showMeta = false }: Props) => {
     <>
       <div
         ref={cardRef}
-        onClick={() => navigate(to, { state: { item } })}
+        onClick={openMovie}
         className="keep-dark group relative flex-shrink-0 w-[150px] sm:w-[170px] cursor-pointer [.grid_&]:w-full"
       >
         <div className="relative overflow-hidden rounded-[3px] aspect-[2/3] bg-secondary shadow-md transition-transform duration-200 ease-out">

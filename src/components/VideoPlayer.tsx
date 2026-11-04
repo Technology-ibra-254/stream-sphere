@@ -46,8 +46,11 @@ interface VideoPlayerProps {
   selectedCaptionUrl?: string | null;
   nextEpisode?: NextEpisodeInfo | null;
   onPlayNext?: () => void;
-  /** Trailer URL — played first inside the player, skipped as soon as the user taps Play. */
+  /** Trailer preview shown before the title for eligible signed-in users. */
   trailerUrl?: string | null;
+  /** Prevents full-stream resolution and playback for non-premium users. */
+  allowTitlePlayback?: boolean;
+  onTrailerEnded?: () => void;
   /** Bumped by the page's Play/Resume button — skips the trailer and starts/resumes the title. */
   playToken?: number;
   /** Reports live playback state so the page can show Play / Resume and progress. */
@@ -75,7 +78,7 @@ const VideoPlayer = ({
   originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved,
   selectedCaptionUrl,
   nextEpisode, onPlayNext,
-  trailerUrl, playToken = 0, onPlaybackState,
+  trailerUrl, allowTitlePlayback = true, onTrailerEnded, playToken = 0, onPlaybackState,
 
 }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -150,9 +153,8 @@ const VideoPlayer = ({
 
 
   // ---- Trailer-first playback ------------------------------------------------
-  // The trailer plays inside this same player (no standalone trailer page and no
-  // Skip button) — tapping Play on the page skips straight to the title, which has
-  // been buffering underneath the whole time.
+  // The trailer plays inside this same player. Premium users can skip it; free
+  // users are redirected after it ends and never resolve the full title stream.
   const trailerVideoRef = useRef<HTMLVideoElement>(null);
   const [trailerDone, setTrailerDone] = useState(false);
   const [trailerStarted, setTrailerStarted] = useState(false);
@@ -164,21 +166,21 @@ const VideoPlayer = ({
     if (trailerActive) {
       v.muted = true;
       v.pause();
-    } else if (trailerUrl) {
+    } else if (trailerUrl && allowTitlePlayback) {
       v.muted = false;
       v.play().catch(() => { /* user gesture may be required */ });
     }
-  }, [trailerActive, trailerUrl]);
+  }, [trailerActive, trailerUrl, allowTitlePlayback]);
 
   // Page Play/Resume button — skip any trailer, then play or resume the title.
   useEffect(() => {
-    if (!playToken) return;
+    if (!playToken || !allowTitlePlayback) return;
     setTrailerDone(true);
     const v = videoRef.current;
     if (!v) return;
     v.muted = false;
     v.play().catch(() => { /* ignore */ });
-  }, [playToken]);
+  }, [playToken, allowTitlePlayback]);
 
   // Report playback state upward (Play vs Resume, remaining time).
   useEffect(() => {
@@ -195,11 +197,11 @@ const VideoPlayer = ({
 
   const togglePlay = useCallback(() => {
     const v = videoRef.current;
-    if (!v) return;
+    if (!v || !allowTitlePlayback) return;
     if (v.paused) v.play().catch(() => {});
     else v.pause();
     revealControls();
-  }, [revealControls]);
+  }, [allowTitlePlayback, revealControls]);
 
   const skip = useCallback((delta: number) => {
     const v = videoRef.current;
@@ -326,6 +328,16 @@ const VideoPlayer = ({
     const token = ++loadTokenRef.current;
     const isStale = () => token !== loadTokenRef.current;
 
+    if (!allowTitlePlayback) {
+      setStreams([]);
+      setCaptions([]);
+      setStatus("ready");
+      setStarted(false);
+      setBuffering(false);
+      setErrorMsg("");
+      return;
+    }
+
     setStatus("loading");
     setStarted(false);
     setBuffering(false);
@@ -419,7 +431,7 @@ const VideoPlayer = ({
       setStatus("error");
       setErrorMsg(userErrorMessage(e));
     }
-  }, [title, year, type, season, episode, originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved]);
+  }, [title, year, type, season, episode, originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved, allowTitlePlayback]);
 
   useEffect(() => { void loadSources(); }, [loadSources]);
 
@@ -483,6 +495,15 @@ const VideoPlayer = ({
     const video = videoRef.current;
 
     if (!video) return;
+    if (!allowTitlePlayback) {
+      if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      setIsPlaying(false);
+      setStarted(false);
+      return;
+    }
 
     // Resolve the resume time once per source change.
     const saved = getSavedProgress(tmdbId, type, season, episode);
@@ -598,10 +619,14 @@ const VideoPlayer = ({
     srcIdxRef.current = 0;
     if (retryTimerRef.current) { window.clearTimeout(retryTimerRef.current); retryTimerRef.current = null; }
 
-    // Android WebView is much more reliable with the proxied edge URL first,
-    // while web keeps the raw direct URL first to avoid the shared proxy IP
-    // throttle when possible.
+    // Android WebView uses the dedicated media proxy first; browsers try the
+    // raw source first and fall back to that proxy when CORS or host rules block it.
     const candidates = getSourcePriorityCandidates(current, Capacitor.isNativePlatform());
+    if (candidates.length === 0) {
+      setStatus("error");
+      setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
+      return;
+    }
 
     // Tiny warm-up: ask the browser to establish a connection for the very
     // first stream URL in the background. This is intentionally limited to a
@@ -616,7 +641,7 @@ const VideoPlayer = ({
           .finally(() => window.clearTimeout(timer));
       } catch { /* ignore */ }
     };
-    warmFirstSource(candidates[0] ?? current.url);
+    warmFirstSource(candidates[0]);
 
     // Clean up any previous hls instance.
     if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
@@ -639,21 +664,20 @@ const VideoPlayer = ({
 
     // Distinguishes "source busy / temporarily unavailable" (retry the SAME
     // stream after a short backoff) from a genuinely broken URL (step quality).
-    // Probing the direct upstream cross-origin is blocked by CORS, so only the
-    // proxy URL yields a readable status code.
+    // Probe the active candidate so error recovery never sends video bytes
+    // through Supabase.
     const probeSource = async (): Promise<number | null> => {
       try {
-        const res = await fetch(current.url, { headers: { Range: "bytes=0-1" } });
+        const probeUrl = candidates[srcIdxRef.current];
+        if (!probeUrl) return null;
+        const res = await fetch(probeUrl, { headers: { Range: "bytes=0-1" } });
         return res.status;
       } catch {
         return null;
       }
     };
 
-    // The proxy shares one egress IP with every viewer and is frequently
-    // throttled by the source (429/503). Give the direct URL a couple of tries
-    // before falling back to it, so a single transient hiccup doesn't push the
-    // whole session onto the expensive, rate-limited path.
+    // Retry a transient media-proxy error before switching to the raw source.
     let directRetries = 0;
 
     const handleError = () => {
@@ -672,9 +696,8 @@ const VideoPlayer = ({
           return;
         }
 
-        // Signed source links are short-lived (a few minutes). Before falling
-        // back to the shared proxy — which the source throttles and which then
-        // answers 503 — mint a fresh link once and retry the direct path.
+        // Signed source links are short-lived; refresh once before changing
+        // source when the active media URL fails.
         const activeSrc = activeOnlineSourceRef.current;
         if (srcIdxRef.current === 0 && activeSrc && streamRefreshAttemptsRef.current < 1) {
           streamRefreshAttemptsRef.current += 1;
@@ -779,11 +802,12 @@ const VideoPlayer = ({
 
     if (isHls) {
       // Direct upstream first: bytes then flow source -> viewer and never
-      // touch our backend. The signed proxy URL stays as the fallback for
-      // sources that refuse cross-origin playback.
+      // touch Supabase. The dedicated media proxy handles sources that refuse
+      // direct cross-origin playback.
       const playHls = (idx: number) => {
         srcIdxRef.current = idx;
-        const src = candidates[idx] ?? current.url;
+        const src = candidates[idx];
+        if (!src) return;
         if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
         if (video.canPlayType("application/vnd.apple.mpegurl")) {
           video.src = resumeTime ? `${src}#t=${resumeTime}` : src;
@@ -828,7 +852,7 @@ const VideoPlayer = ({
       window.removeEventListener("beforeunload", persist);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [streams, qualityIdx, autoRotated, tmdbId, type, season, episode, isOfflineMovie, offlineWebPath, loadSources]);
+  }, [streams, qualityIdx, autoRotated, tmdbId, type, season, episode, isOfflineMovie, offlineWebPath, loadSources, allowTitlePlayback]);
 
 
   // Attach subtitle track. Prefer externally-controlled URL (parent-managed
@@ -1126,8 +1150,14 @@ const VideoPlayer = ({
             onPlaying={() => setTrailerStarted(true)}
             onLoadedData={(e) => { if (!e.currentTarget.paused) setTrailerStarted(true); }}
             onTimeUpdate={(e) => { if (e.currentTarget.currentTime > 0) setTrailerStarted(true); }}
-            onEnded={() => setTrailerDone(true)}
-            onError={() => setTrailerDone(true)}
+            onEnded={() => {
+              setTrailerDone(true);
+              onTrailerEnded?.();
+            }}
+            onError={() => {
+              setTrailerDone(true);
+              onTrailerEnded?.();
+            }}
           />
           {!trailerStarted && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black">

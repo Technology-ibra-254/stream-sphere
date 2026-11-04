@@ -44,7 +44,6 @@ const LinkTv = lazy(() => import("./pages/LinkTv"));
 const Categories = lazy(() => import("./pages/Categories"));
 const HelpCenter = lazy(() => import("./pages/HelpCenter"));
 const Notifications = lazy(() => import("./pages/Notifications"));
-const DailyQuiz = lazy(() => import("./pages/DailyQuiz"));
 const RewardsCenter = lazy(() => import("./pages/RewardsCenter"));
 const RewardsHowItWorks = lazy(() => import("./pages/RewardsHowItWorks"));
 
@@ -135,7 +134,6 @@ const App = () => {
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/settings" element={<Settings />} />
                   <Route path="/notifications" element={<Notifications />} />
-                  <Route path="/daily-quiz" element={<DailyQuiz />} />
                   <Route path="/rewards" element={<RewardsCenter />} />
                   <Route path="/rewards/how-it-works" element={<RewardsHowItWorks />} />
                   <Route path="/about" element={<About />} />

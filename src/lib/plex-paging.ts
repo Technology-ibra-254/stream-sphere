@@ -36,6 +36,13 @@ export interface ProviderCursor {
   titles: string[];
 }
 
+export function isUnvisitedPageParam(
+  next: number | string,
+  pageParams: Array<number | string>,
+): boolean {
+  return !pageParams.some((param) => String(param) === String(next));
+}
+
 /** Cache lifetimes shared by all catalogue queries. */
 export const CATALOG_STALE_MS = 10 * 60 * 1000;
 export const CATALOG_GC_MS = 60 * 60 * 1000;

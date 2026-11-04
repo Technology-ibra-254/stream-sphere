@@ -37,11 +37,15 @@ const fmt = (s: number) => {
 export default function TvPlayer({
   item,
   onExit,
+  canWatchTitle = true,
+  onPreviewEnded,
   season,
   episode,
 }: {
   item: PlexHDSearchItem;
   onExit: () => void;
+  canWatchTitle?: boolean;
+  onPreviewEnded?: () => void;
   season?: number;
   episode?: number;
 }) {
@@ -78,6 +82,14 @@ export default function TvPlayer({
   /* ---------- Source loading ---------- */
   useEffect(() => {
     let cancelled = false;
+    if (!canWatchTitle) {
+      setStreams([]);
+      setCaptions([]);
+      setLoading(false);
+      return () => {
+        cancelled = true;
+      };
+    }
     setLoading(true);
     (async () => {
       try {
@@ -98,7 +110,7 @@ export default function TvPlayer({
     return () => {
       cancelled = true;
     };
-  }, [item.detailPath, s, e]);
+  }, [item.detailPath, s, e, canWatchTitle]);
 
   /* ---------- Details (seasons + trailer) ---------- */
   useEffect(() => {
@@ -111,9 +123,11 @@ export default function TvPlayer({
         const url = d?.subject?.trailer?.videoAddress?.url;
         const saved = getSavedProgress(mediaId, mediaType, s, e);
         // Trailer plays first only when starting fresh.
-        if (url && !(saved?.time && saved.time > 5)) {
+        if (url && (!canWatchTitle || !(saved?.time && saved.time > 5))) {
           setTrailerUrl(url);
           setPlayingTrailer(true);
+        } else if (!canWatchTitle) {
+          onPreviewEnded?.();
         }
       })
       .catch(() => undefined);
@@ -121,7 +135,7 @@ export default function TvPlayer({
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [item.subjectId]);
+  }, [item.subjectId, canWatchTitle, onPreviewEnded]);
 
   /* ---------- Continue Watching registration ---------- */
   useEffect(() => {
@@ -270,6 +284,7 @@ export default function TvPlayer({
           onEnded={() => {
             if (playingTrailer) {
               setPlayingTrailer(false);
+              if (!canWatchTitle) onPreviewEnded?.();
               return;
             }
             if (hasNextEpisode) goNextEpisode();
@@ -278,6 +293,7 @@ export default function TvPlayer({
           onError={() => {
             if (playingTrailer) {
               setPlayingTrailer(false);
+              if (!canWatchTitle) onPreviewEnded?.();
               return;
             }
             // Step down a quality level automatically before giving up.
@@ -310,7 +326,7 @@ export default function TvPlayer({
 
       {toastMsg && <div className="tv-player-toast">{toastMsg}</div>}
 
-      {playingTrailer && (
+      {playingTrailer && canWatchTitle && (
         <div className="tv-trailer-bar">
           <span className="tv-trailer-tag">Playing trailer</span>
           <TvFocusable
@@ -333,7 +349,7 @@ export default function TvPlayer({
         >
           <ArrowLeft size={26} />
         </TvFocusable>
-        {showControls && (
+        {showControls && canWatchTitle && (
           <div className="tv-player-title">
             {item.title}
             {isSeries ? ` · S${s} E${e}` : ""}

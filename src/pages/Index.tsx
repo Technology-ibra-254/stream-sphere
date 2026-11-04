@@ -11,7 +11,6 @@ import PlexRow from "@/components/PlexRow";
 import PlexCard from "@/components/PlexCard";
 import ContinueWatchingRow from "@/components/ContinueWatchingRow";
 import GoPremiumBanner from "@/components/GoPremiumBanner";
-import DailyQuizBanner from "@/components/DailyQuizBanner";
 import ProvidersRow from "@/components/ProvidersRow";
 import BottomNav from "@/components/BottomNav";
 import { useInstalledApp, detectInstalledApp } from "@/hooks/use-installed-app";
@@ -48,6 +47,8 @@ const Index = () => {
   const [showLanding, setShowLanding] = useState(
     () => !detectInstalledApp() && !sessionStorage.getItem(LANDING_SEEN_KEY),
   );
+  const catalogEnabled = isInstalledApp || !showLanding || !!user;
+  const showPublicLanding = !isInstalledApp && showLanding && !authLoading && !user;
   const INITIAL_ROWS = 4;
   const STEP = 3;
   const [visibleCount, setVisibleCount] = useState(INITIAL_ROWS);
@@ -65,32 +66,32 @@ const Index = () => {
   };
 
 
-  const home = usePlexHome();
+  const home = usePlexHome(catalogEnabled);
   const trending = usePlexTrending();
-  const topMovies = usePlexRanking("movie");
-  const topSeries = usePlexRanking("tv");
+  const topMovies = usePlexRanking("movie", catalogEnabled);
+  const topSeries = usePlexRanking("tv", catalogEnabled);
 
-  const action = usePlexByGenreInfinite(1, "Action", true);
-  const comedy = usePlexByGenreInfinite(1, "Comedy", rowVisible(13));
-  const horror = usePlexByGenreInfinite(1, "Horror", rowVisible(8));
-  const romance = usePlexByGenreInfinite(1, "Romance", rowVisible(15));
-  const thriller = usePlexByGenreInfinite(1, "Thriller", true);
-  const sciFi = usePlexByGenreInfinite(1, "Sci-Fi", rowVisible(7));
-  const animation = usePlexByGenreInfinite(1, "Animation", rowVisible(14));
-  const adventure = usePlexByGenreInfinite(1, "Adventure", rowVisible(9));
-  const crime = usePlexByGenreInfinite(1, "Crime", rowVisible(10));
-  const mystery = usePlexByGenreInfinite(1, "Mystery", rowVisible(11));
-  const fantasy = usePlexByGenreInfinite(1, "Fantasy", rowVisible(12));
+  const action = usePlexByGenreInfinite(1, "Action", catalogEnabled);
+  const comedy = usePlexByGenreInfinite(1, "Comedy", catalogEnabled && rowVisible(13));
+  const horror = usePlexByGenreInfinite(1, "Horror", catalogEnabled && rowVisible(8));
+  const romance = usePlexByGenreInfinite(1, "Romance", catalogEnabled && rowVisible(15));
+  const thriller = usePlexByGenreInfinite(1, "Thriller", catalogEnabled);
+  const sciFi = usePlexByGenreInfinite(1, "Sci-Fi", catalogEnabled && rowVisible(7));
+  const animation = usePlexByGenreInfinite(1, "Animation", catalogEnabled && rowVisible(14));
+  const adventure = usePlexByGenreInfinite(1, "Adventure", catalogEnabled && rowVisible(9));
+  const crime = usePlexByGenreInfinite(1, "Crime", catalogEnabled && rowVisible(10));
+  const mystery = usePlexByGenreInfinite(1, "Mystery", catalogEnabled && rowVisible(11));
+  const fantasy = usePlexByGenreInfinite(1, "Fantasy", catalogEnabled && rowVisible(12));
 
-  const seriesDrama = usePlexByGenreInfinite(2, "Drama", rowVisible(16));
-  const seriesComedy = usePlexByGenreInfinite(2, "Comedy", rowVisible(19));
-  const seriesAction = usePlexByGenreInfinite(2, "Action", rowVisible(17));
-  const seriesMystery = usePlexByGenreInfinite(2, "Mystery", rowVisible(18));
+  const seriesDrama = usePlexByGenreInfinite(2, "Drama", catalogEnabled && rowVisible(16));
+  const seriesComedy = usePlexByGenreInfinite(2, "Comedy", catalogEnabled && rowVisible(19));
+  const seriesAction = usePlexByGenreInfinite(2, "Action", catalogEnabled && rowVisible(17));
+  const seriesMystery = usePlexByGenreInfinite(2, "Mystery", catalogEnabled && rowVisible(18));
 
-  const fromUS = usePlexByCountryInfinite(1, "United States", rowVisible(20));
-  const fromIndia = usePlexByCountryInfinite(1, "India", rowVisible(21));
-  const fromKorea = usePlexByCountryInfinite(2, "Korea", rowVisible(22));
-  const fromNigeria = usePlexByCountryInfinite(1, "Nigeria", rowVisible(23));
+  const fromUS = usePlexByCountryInfinite(1, "United States", catalogEnabled && rowVisible(20));
+  const fromIndia = usePlexByCountryInfinite(1, "India", catalogEnabled && rowVisible(21));
+  const fromKorea = usePlexByCountryInfinite(2, "Korea", catalogEnabled && rowVisible(22));
+  const fromNigeria = usePlexByCountryInfinite(1, "Nigeria", catalogEnabled && rowVisible(23));
 
   // Deduped, order-stable list produced by the query's `select`. Falls back to
   // a local flatten+dedupe for any query that doesn't provide it.
@@ -220,6 +221,8 @@ const Index = () => {
     seriesDrama, seriesComedy, seriesAction, seriesMystery,
     fromUS, fromIndia, fromKorea, fromNigeria,
   ];
+  const allInfiniteRef = useRef(allInfinite);
+  allInfiniteRef.current = allInfinite;
 
   const gridPool = useMemo(() => {
     const seen = new Set<string>();
@@ -242,7 +245,6 @@ const Index = () => {
   const gridSentinelRef = useRef<HTMLDivElement | null>(null);
   const gridActive = visibleCount >= rows.length;
   const anyHasMore = allInfinite.some((q) => q.hasNextPage);
-  const anyFetching = allInfinite.some((q) => q.isFetchingNextPage);
 
   useEffect(() => {
     if (!gridActive) return;
@@ -252,10 +254,10 @@ const Index = () => {
     const io = new IntersectionObserver(
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
-        // Trigger fetchNextPage on a few queries at a time to keep the grid growing
-        // without hammering the proxy.
+        // Load one small batch per sentinel entry; don't recreate this observer
+        // after each response or it will drain every feed while the sentinel stays visible.
         let fired = 0;
-        for (const q of allInfinite) {
+        for (const q of allInfiniteRef.current) {
           if (fired >= 4) break;
           if (q.hasNextPage && !q.isFetchingNextPage) {
             q.fetchNextPage();
@@ -267,8 +269,7 @@ const Index = () => {
     );
     io.observe(el);
     return () => io.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gridActive, anyHasMore, anyFetching, gridPool.length]);
+  }, [gridActive, anyHasMore]);
 
   // Splash waits until initial featured/trending data is in cache so the
   // home screen appears fully populated rather than skeletons behind the fade.
@@ -277,7 +278,7 @@ const Index = () => {
     ((home.data?.length ?? 0) > 0 || (trending.data?.length ?? 0) > 0);
 
   // Website mode: signed-out visitors see the Netflix-style landing page first.
-  if (!isInstalledApp && showLanding && !authLoading && !user) {
+  if (showPublicLanding) {
     return <Landing onEnter={dismissLanding} />;
   }
 
@@ -300,7 +301,6 @@ const Index = () => {
         <div className="relative z-10 mt-4 space-y-2 pb-24">
           <ProvidersRow />
           <GoPremiumBanner />
-          <DailyQuizBanner />
           <ContinueWatchingRow />
 
           {rows.slice(0, visibleCount).map((r) => (

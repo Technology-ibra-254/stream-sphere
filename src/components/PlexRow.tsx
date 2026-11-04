@@ -45,16 +45,6 @@ const PlexRow = ({ title, icon, iconImage, items, isLoading, onLoadMore, hasMore
     return () => io.disconnect();
   }, [onLoadMore, hasMore, isFetchingMore, items?.length]);
 
-  // Eager prefetch: if we only have one small page loaded, pull a couple more
-  // upfront so the row has depth even before the user scrolls horizontally.
-  useEffect(() => {
-    if (!onLoadMore || !hasMore || isFetchingMore) return;
-    if ((items?.length ?? 0) > 0 && (items?.length ?? 0) < 24) {
-      const t = setTimeout(() => onLoadMore(), 150);
-      return () => clearTimeout(t);
-    }
-  }, [onLoadMore, hasMore, isFetchingMore, items?.length]);
-
   // While scrolling this row horizontally, prefetch posters that are still
   // off to the right so they are already cached when they slide into view.
   const handleScroll = () => {

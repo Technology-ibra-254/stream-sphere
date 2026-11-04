@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { plexhd, type PlexHDPager, type PlexHDSearchItem } from "@/services/plexhd";
-import { dedupePages, CATALOG_STALE_MS, CATALOG_GC_MS } from "@/lib/plex-paging";
+import { dedupePages, CATALOG_STALE_MS, CATALOG_GC_MS, isUnvisitedPageParam } from "@/lib/plex-paging";
 
 /**
  * Infinite catalogue feed for the TV shell.
@@ -19,11 +19,13 @@ export function useTvFilterInfinite(type: 1 | 2, genre?: string, enabled = true)
     getNextPageParam: (
       last: { items: PlexHDSearchItem[]; pager?: PlexHDPager },
       _all,
-      lastParam,
+      _lastParam,
+      allPageParams,
     ) => {
       if (!last?.pager?.hasMore || !last.items?.length) return undefined;
+      const lastParam = allPageParams[allPageParams.length - 1];
       const next = last.pager.nextPage ?? Number(lastParam) + 1;
-      return String(next) === String(lastParam) ? undefined : next;
+      return isUnvisitedPageParam(next, allPageParams) ? next : undefined;
     },
     select: (data) => ({ ...data, items: dedupePages(data.pages) }),
     staleTime: CATALOG_STALE_MS,

@@ -1,7 +1,7 @@
-// PlexHD client service. All requests go through the Supabase edge function
-// `plexhd-proxy` so PLEXHD_API_KEY and PLEXHD_TOKEN never touch the browser.
+// PlexHD metadata requests go through Supabase Edge Functions; playback bytes
+// use the raw source or the dedicated media proxy.
 import { supabase } from "@/integrations/supabase/client";
-import { directVidSource } from "@/services/plexhd-direct";
+import { directProxyUrl, directVidSource } from "@/services/plexhd-direct";
 import { GENERIC_ERROR_MESSAGE, NETWORK_ERROR_MESSAGE, SOURCE_UNAVAILABLE_MESSAGE } from "@/lib/user-error";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
@@ -35,9 +35,9 @@ export interface PlexHDStream {
   sizeBytes?: number;
   sizeMB?: number;
   sizeGB?: string;
-  url: string;           // proxied stream URL (already routed through edge fn)
+  url: string;           // signed Supabase proxy URL retained for metadata compatibility
   directUrl?: string;    // raw upstream URL — played first (viewer's own IP avoids proxy-IP throttling)
-  downloadUrl: string;   // proxied download URL with filename attachment
+  downloadUrl: string;   // signed download URL retained for metadata compatibility
 }
 
 export interface PlexHDCaption {
@@ -196,14 +196,25 @@ export function getSourcePriorityCandidates(
   stream: Pick<PlexHDStream, "url" | "directUrl">,
   isNative: boolean,
 ): string[] {
-  const proxied = stream.url;
   const direct = stream.directUrl;
+  const isSupabaseBinaryProxy = (value: string) => {
+    try {
+      return new URL(value).pathname.includes("/functions/v1/plexhd-proxy");
+    } catch {
+      return false;
+    }
+  };
+  const proxy = direct
+    ? directProxyUrl(direct)
+    : isSupabaseBinaryProxy(stream.url)
+      ? undefined
+      : stream.url;
 
   if (isNative) {
-    return [proxied, direct].filter(Boolean) as string[];
+    return [proxy, direct].filter(Boolean) as string[];
   }
 
-  return [direct, proxied].filter(Boolean) as string[];
+  return [direct, proxy].filter(Boolean) as string[];
 }
 
 function hasFreshPlaybackUrl(value: PlexHDVidSource | null | undefined): value is PlexHDVidSource {
@@ -254,8 +265,8 @@ function lsSet(key: string, value: unknown, ttl = CACHE_TTL_MS) {
 function normalizeVidSource(source: PlexHDVidSource): PlexHDVidSource {
   return {
     ...source,
-    // Keep the proxied stream URLs as-is — playing through the edge function
-    // avoids CORS/expired-mirror failures and gives us Range + retries.
+    // Keep signed URLs intact as metadata; byte delivery selects the dedicated
+    // media proxy or raw source in getSourcePriorityCandidates.
     stream: source.stream ?? [],
     caption: source.caption ?? [],
   };

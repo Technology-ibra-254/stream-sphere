@@ -16,7 +16,7 @@ export const useCoinAccount = () => {
     enabled: !!user,
     staleTime: 30_000,
     queryFn: async () => {
-      const { data, error } = await supabase.functions.invoke("daily-quiz", {
+      const { data, error } = await supabase.functions.invoke("coin-rewards", {
         body: { action: "account" },
       });
       if (error) throw error;

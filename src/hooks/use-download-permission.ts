@@ -6,15 +6,15 @@ import { detectInstalledApp } from "./use-installed-app";
 /**
  * Gate download actions.
  *
- * Browser mode (not installed): ALWAYS blocked — surface an "install the
- * app" dialog. Downloads are an app‑only feature regardless of role.
+ * Browser mode (not installed): ALWAYS blocked — redirect to the app page.
+ * Downloads are an app-only feature regardless of role.
  * Installed app:
- *   - Guest → "Premium members only" dialog.
+ *   - Guest → redirect to sign-in.
  *   - Registered non-premium → redirect to /premium.
  *   - Premium → run the download.
  */
 export const useDownloadPermission = () => {
-  const { role, isAdmin, coinPassActive, loading } = useSubscription();
+  const { role, coinPassActive, loading } = useSubscription();
   const navigate = useNavigate();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [appDialogOpen, setAppDialogOpen] = useState(false);
@@ -26,25 +26,23 @@ export const useDownloadPermission = () => {
         navigate("/get-app");
         return;
       }
-      if (isAdmin || role === "premium" || coinPassActive) {
+      if (role === "premium" || coinPassActive) {
         onAllowed();
         return;
       }
       if (role === "guest") {
-        navigate("/profile?view=signup");
+        navigate("/profile?view=signin");
         return;
       }
 
       navigate("/premium");
     },
-    [role, isAdmin, coinPassActive, loading, navigate],
+    [role, coinPassActive, loading, navigate],
   );
 
   return {
     role,
-    isAdmin,
-    coinPassActive,
-    canDownload: (isAdmin || role === "premium" || coinPassActive) && detectInstalledApp(),
+    canDownload: (role === "premium" || coinPassActive) && detectInstalledApp(),
     requestDownload,
     dialogOpen,
     closeDialog: () => setDialogOpen(false),

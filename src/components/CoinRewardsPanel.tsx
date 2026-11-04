@@ -13,7 +13,7 @@ const CoinRewardsPanel = ({ className = "" }: { className?: string }) => {
   const [copied, setCopied] = useState(false);
   const redeem = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.functions.invoke("daily-quiz", {
+      const { data, error } = await supabase.functions.invoke("coin-rewards", {
         body: { action: "redeem", requestId: crypto.randomUUID() },
       });
       if (error) throw error;
@@ -21,13 +21,12 @@ const CoinRewardsPanel = ({ className = "" }: { className?: string }) => {
     },
     onSuccess: async (result) => {
       if (!result.redeemed) {
-        toast({ title: "You need 400 coins to redeem this pass" });
+        toast({ title: "You need 1,000 coins to redeem this pass" });
         return;
       }
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["coin-account"] }),
         queryClient.invalidateQueries({ queryKey: ["subscription"] }),
-        queryClient.invalidateQueries({ queryKey: ["daily-quiz"] }),
       ]);
       toast({ title: "3-day access pass added", description: "Your pass starts after any active Premium or coin-pass time." });
     },
@@ -55,7 +54,7 @@ const CoinRewardsPanel = ({ className = "" }: { className?: string }) => {
   };
 
   const balance = account?.balance ?? 0;
-  const progress = Math.min(100, Math.round((balance / 400) * 100));
+  const progress = Math.min(100, Math.round((balance / 1000) * 100));
   const activePass = !!account?.passExpiresAt && Date.parse(account.passExpiresAt) > Date.now();
 
   if (!user) {
@@ -65,8 +64,8 @@ const CoinRewardsPanel = ({ className = "" }: { className?: string }) => {
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#12100B] via-[#12100B]/95 to-[#12100B]/50" />
         <div className="relative max-w-xl p-5 sm:p-7">
           <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">iBlix rewards club</p>
-          <h2 id="coin-invite-title" className="mt-2 text-xl font-black sm:text-2xl">Play. Share. Earn together.</h2>
-          <p className="mt-2 text-sm leading-relaxed text-white/75">Answer the daily movie quiz and invite a friend. You can both earn 100 coins when an eligible new member makes their first successful Premium payment.</p>
+          <h2 id="coin-invite-title" className="mt-2 text-xl font-black sm:text-2xl">Share. Earn together.</h2>
+          <p className="mt-2 text-sm leading-relaxed text-white/75">Invite a friend. You can both earn 100 coins when an eligible new member makes their first successful Premium payment.</p>
           <Link to="/profile?view=signin" className="mt-5 inline-flex min-h-11 items-center justify-center bg-[#E1262F] px-5 text-sm font-black text-white hover:bg-[#c91f28]">
             Sign in to start earning <span aria-hidden="true" className="ml-2 text-lg">→</span>
           </Link>
@@ -85,7 +84,7 @@ const CoinRewardsPanel = ({ className = "" }: { className?: string }) => {
           <div className="min-w-0">
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">Your iBlix rewards</p>
             <h2 id="coin-rewards-title" className="mt-1 text-2xl font-black sm:text-3xl">Coins &amp; invites</h2>
-            <p className="mt-1 max-w-lg text-sm leading-relaxed text-white/70">Play the daily quiz, bring a friend, and build your balance toward a download pass.</p>
+            <p className="mt-1 max-w-lg text-sm leading-relaxed text-white/70">Invite a friend and build your balance toward a 3-day download pass.</p>
           </div>
           <div className="min-w-[112px] border-l-2 border-amber-400 pl-3" aria-live="polite">
             <p className="text-[10px] font-bold uppercase tracking-widest text-white/55">Coin balance</p>
@@ -93,10 +92,10 @@ const CoinRewardsPanel = ({ className = "" }: { className?: string }) => {
           </div>
         </div>
 
-        <div className="mt-5" role="progressbar" aria-label="Progress toward a 400-coin download pass" aria-valuemin={0} aria-valuemax={400} aria-valuenow={Math.min(balance, 400)}>
+        <div className="mt-5" role="progressbar" aria-label="Progress toward a 1,000-coin download pass" aria-valuemin={0} aria-valuemax={1000} aria-valuenow={Math.min(balance, 1000)}>
           <div className="mb-2 flex flex-wrap justify-between gap-2 text-[11px] font-bold text-white/65">
-            <span>{isError ? "Balance unavailable" : `${balance} / 400 coins toward 3 days of downloads`}</span>
-            <span>{Math.max(0, 400 - balance)} to go</span>
+            <span>{isError ? "Balance unavailable" : `${balance} / 1,000 coins toward 3 days of downloads`}</span>
+            <span>{Math.max(0, 1000 - balance)} to go</span>
           </div>
           <div className="h-2 overflow-hidden bg-black/70">
             <div className="h-full bg-amber-400 transition-[width]" style={{ width: `${progress}%` }} />
@@ -109,18 +108,15 @@ const CoinRewardsPanel = ({ className = "" }: { className?: string }) => {
           </p>
         )}
 
-        <div className="mt-5 grid gap-2 sm:grid-cols-3">
+        <div className="mt-5 grid gap-2 sm:grid-cols-2">
           <button
             type="button"
             onClick={() => redeem.mutate()}
-            disabled={balance < 400 || redeem.isPending || isError}
+            disabled={balance < 1000 || redeem.isPending || isError}
             className="flex min-h-11 items-center justify-center bg-[#E1262F] px-3 text-sm font-black text-white hover:bg-[#c91f28] disabled:cursor-not-allowed disabled:opacity-45"
           >
-            {redeem.isPending ? "Adding your pass..." : "Redeem 400 coins"}
+            {redeem.isPending ? "Adding your pass..." : "Redeem 1,000 coins"}
           </button>
-          <Link to="/daily-quiz" className="flex min-h-11 items-center justify-center border border-amber-400/50 bg-[#241B0C] px-3 text-sm font-bold text-amber-200 hover:bg-[#34250E]">
-            Play today&apos;s quiz
-          </Link>
           <button
             type="button"
             onClick={() => void shareInvite()}

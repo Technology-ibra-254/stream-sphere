@@ -122,39 +122,6 @@ export type Database = {
         }
         Relationships: []
       }
-      daily_quiz_attempts: {
-        Row: {
-          coins_awarded: number
-          created_at: string
-          id: string
-          is_correct: boolean
-          question_id: string
-          quiz_date: string
-          selected_option: number
-          user_id: string
-        }
-        Insert: {
-          coins_awarded?: number
-          created_at?: string
-          id?: string
-          is_correct: boolean
-          question_id: string
-          quiz_date: string
-          selected_option: number
-          user_id: string
-        }
-        Update: {
-          coins_awarded?: number
-          created_at?: string
-          id?: string
-          is_correct?: boolean
-          question_id?: string
-          quiz_date?: string
-          selected_option?: number
-          user_id?: string
-        }
-        Relationships: []
-      }
       email_send_log: {
         Row: {
           created_at: string
@@ -632,22 +599,6 @@ export type Database = {
         Returns: boolean
       }
       is_subscription_active: { Args: { _user_id: string }; Returns: boolean }
-      submit_daily_quiz_answer: {
-        Args: {
-          _correct_option: number
-          _question_id: string
-          _quiz_date: string
-          _reward: number
-          _selected_option: number
-          _user_id: string
-        }
-        Returns: {
-          already_answered: boolean
-          balance: number
-          coins_awarded: number
-          is_correct: boolean
-        }[]
-      }
       move_to_dlq: {
         Args: {
           dlq_name: string

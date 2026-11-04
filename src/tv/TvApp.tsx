@@ -21,6 +21,8 @@ import TvCategories from "./pages/TvCategories";
 import TvMe from "./pages/TvMe";
 import TvSync from "./pages/TvSync";
 import TvSplash from "./components/TvSplash";
+import { useAuth } from "@/contexts/AuthContext";
+import { useSubscription } from "@/hooks/use-subscription";
 import "./tv.css";
 
 type Screen =
@@ -32,7 +34,8 @@ type Screen =
   | { name: "categories" }
   | { name: "catalog"; kind: CatalogKind }
   | { name: "detail"; item: PlexHDSearchItem }
-  | { name: "player"; item: PlexHDSearchItem; season?: number; episode?: number };
+  | { name: "player"; item: PlexHDSearchItem; season?: number; episode?: number; canWatchTitle: boolean }
+  | { name: "premium" };
 
 const RAIL = [
   { key: "home", label: "Home", Icon: Home },
@@ -62,6 +65,8 @@ export default function TvApp() {
   const [booting, setBooting] = useState(true);
   const [screen, setScreen] = useState<Screen>({ name: "home" });
   const [history, setHistory] = useState<Screen[]>([]);
+  const { user } = useAuth();
+  const { role, loading: subscriptionLoading } = useSubscription();
 
   // Global D-Pad spatial navigation for every TV screen.
   useSpatialNavigation(screen.name !== "player");
@@ -112,8 +117,18 @@ export default function TvApp() {
 
 
   const openDetail = (item: PlexHDSearchItem) => goto({ name: "detail", item });
-  const openPlayer = (item: PlexHDSearchItem, season?: number, episode?: number) =>
-    goto({ name: "player", item, season, episode });
+  const openPlayer = (item: PlexHDSearchItem, season?: number, episode?: number) => {
+    if (!user) {
+      goto({ name: "me" });
+      return;
+    }
+    if (subscriptionLoading) return;
+    goto({ name: "player", item, season, episode, canWatchTitle: role === "premium" });
+  };
+
+  const showPremiumRequired = useCallback(() => {
+    setScreen({ name: "premium" });
+  }, []);
 
   const navTo = (key: string) => {
     setHistory([]);
@@ -146,8 +161,26 @@ export default function TvApp() {
           item={screen.item}
           season={screen.season}
           episode={screen.episode}
+          canWatchTitle={screen.canWatchTitle}
+          onPreviewEnded={showPremiumRequired}
           onExit={back}
         />
+      </div>
+    );
+  }
+
+  if (screen.name === "premium") {
+    return (
+      <div className="tv-root" style={{ display: "grid", placeItems: "center", padding: 48 }}>
+        <section className="tv-panel" style={{ maxWidth: 720 }}>
+          <h1 style={{ fontSize: 44, fontWeight: 900, marginBottom: 16 }}>Premium required</h1>
+          <p className="tv-panel-text" style={{ marginBottom: 24 }}>
+            Your trailer preview has ended. Subscribe to Premium in the iBlix app to watch full movies and series.
+          </p>
+          <TvFocusable autoFocus className="tv-btn tv-btn-primary" onClick={back}>
+            Back to titles
+          </TvFocusable>
+        </section>
       </div>
     );
   }

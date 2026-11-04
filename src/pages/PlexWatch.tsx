@@ -24,6 +24,9 @@ import { InlineDownloadPicker } from "@/components/InlineDownloadPicker";
 import AppPromoDialog from "@/components/AppPromoDialog";
 import { scrollBehavior } from "@/lib/scroll";
 import { captionKey, readSubtitle, writeSubtitle } from "@/lib/subtitle-cache";
+import { useAuth } from "@/contexts/AuthContext";
+import { useSubscription } from "@/hooks/use-subscription";
+import { useDownloadPermission } from "@/hooks/use-download-permission";
 
 interface Props {
   mediaType: "movie" | "tv";
@@ -36,6 +39,10 @@ const PlexWatch = ({ mediaType }: Props) => {
   const season = mediaType === "tv" ? Number(params.get("s") || "1") : 0;
   const episode = mediaType === "tv" ? Number(params.get("e") || "1") : 0;
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
+  const { role, loading: subscriptionLoading } = useSubscription();
+  const { requestDownload } = useDownloadPermission();
+  const isPremiumUser = !!user && !subscriptionLoading && role === "premium";
   const location = useLocation() as { state?: { item?: PlexItem } };
   const [item, setItem] = useState<PlexItem | null>(location.state?.item ?? null);
 
@@ -170,6 +177,36 @@ const PlexWatch = ({ mediaType }: Props) => {
   const genres = (subj?.genre || item?.genre || "").split(",").map((g) => g.trim()).filter(Boolean);
   const inList = isInWatchlist(tmdbLikeId, mediaType);
   const trailerUrl = subj?.trailer?.videoAddress?.url;
+  const trailerPreviewUrl = user && !authLoading && !subscriptionLoading ? trailerUrl : null;
+
+  const handleTrailerEnded = useCallback(() => {
+    if (user && !subscriptionLoading && role !== "premium") {
+      navigate("/premium", { replace: true });
+    }
+  }, [user, subscriptionLoading, role, navigate]);
+
+  const handlePlay = () => {
+    if (authLoading || (user && subscriptionLoading)) return;
+    if (!user) {
+      navigate("/profile?view=signin");
+      return;
+    }
+    if (!isPremiumUser) {
+      if (!trailerPreviewUrl) navigate("/premium");
+      return;
+    }
+    setPlayToken((t) => t + 1);
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
+  };
+
+  const openDownloads = () => {
+    requestDownload(() => {
+      setTab("downloads");
+      requestAnimationFrame(() =>
+        tabsRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" })
+      );
+    });
+  };
 
   // Recommendations via first genre — paginated and accumulated for endless scroll.
   const firstGenre = useMemo(() => genres[0] || "", [genres]);
@@ -291,7 +328,9 @@ const PlexWatch = ({ mediaType }: Props) => {
           selectedCaptionUrl={selectedCaptionUrl}
           nextEpisode={nextEpisodeInfo}
           onPlayNext={handlePlayNext}
-          trailerUrl={trailerUrl}
+          trailerUrl={trailerPreviewUrl}
+          allowTitlePlayback={isPremiumUser}
+          onTrailerEnded={handleTrailerEnded}
           playToken={playToken}
           onPlaybackState={setPlayback}
         />
@@ -354,21 +393,14 @@ const PlexWatch = ({ mediaType }: Props) => {
         <div className="space-y-2.5 mb-4">
           <Button
             className="w-full h-12 gap-2 rounded-[3px] bg-foreground text-background hover:bg-foreground/90 font-black text-[17px]"
-            onClick={() => {
-              setPlayToken((t) => t + 1);
-              window.scrollTo({ top: 0, behavior: scrollBehavior() });
-            }}
+            onClick={handlePlay}
           >
-            <Play className="h-5 w-5 fill-current" /> {canResume ? "Resume" : "Play"}
+            <Play className="h-5 w-5 fill-current" />
+            {!user ? "Sign in to watch" : isPremiumUser ? (canResume ? "Resume" : "Play") : trailerPreviewUrl ? "Trailer Preview" : "Unlock to Watch"}
           </Button>
           <Button
             className="w-full h-12 gap-2 rounded-[3px] bg-secondary text-foreground hover:bg-secondary/80 font-black text-[17px]"
-            onClick={() => {
-              setTab("downloads");
-              requestAnimationFrame(() =>
-                tabsRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" })
-              );
-            }}
+            onClick={openDownloads}
           >
             <DownloadIcon className="h-5 w-5" /> Download
           </Button>
@@ -432,7 +464,7 @@ const PlexWatch = ({ mediaType }: Props) => {
         {/* Tabs — Netflix-style row: Episodes (TV only) · Subtitles · Details */}
         <div ref={tabsRef} className="flex items-center gap-1 sm:gap-2 border-b border-border/60 mb-6 overflow-x-auto">
           <TabButton active={tab === "subtitles"} onClick={() => setTab("subtitles")} icon={<Subtitles className="h-4 w-4" />} label={`Subtitles${captions.length ? ` (${captions.length})` : ""}`} />
-          <TabButton active={tab === "downloads"} onClick={() => setTab("downloads")} icon={<DownloadIcon className="h-4 w-4" />} label="Download" accent />
+          <TabButton active={tab === "downloads"} onClick={openDownloads} icon={<DownloadIcon className="h-4 w-4" />} label="Download" accent />
           <TabButton active={tab === "details"} onClick={() => setTab("details")} icon={<Info className="h-4 w-4" />} label="Details" />
         </div>
 
