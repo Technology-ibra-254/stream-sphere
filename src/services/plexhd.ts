@@ -145,7 +145,11 @@ export async function fetchJsonWithRetry<T>(
   throw lastErr instanceof Error ? lastErr : new Error(GENERIC_ERROR_MESSAGE);
 }
 
-async function callJson<T>(action: string, params: Record<string, string | number>): Promise<T> {
+async function callJson<T>(
+  action: string,
+  params: Record<string, string | number>,
+  retryOptions: { maxAttempts?: number; timeoutMs?: number } = {},
+): Promise<T> {
   const q = new URLSearchParams({ action });
   for (const [k, v] of Object.entries(params)) q.set(k, String(v));
   const { data: { session } } = await supabase.auth.getSession();
@@ -159,7 +163,11 @@ async function callJson<T>(action: string, params: Record<string, string | numbe
   // Keep startup fast: cold edge-function calls should fail quickly and fall
   // back to the next source instead of sitting in a long retry loop.
   const url = `${FN_URL}?${q.toString()}`;
-  return fetchJsonWithRetry<T>(url, headers, { maxAttempts: 2, timeoutMs: 8_000, retryDelayMs: 250 });
+  return fetchJsonWithRetry<T>(url, headers, {
+    maxAttempts: retryOptions.maxAttempts ?? 2,
+    timeoutMs: retryOptions.timeoutMs ?? 8_000,
+    retryDelayMs: 250,
+  });
 }
 
 // In-memory + persistent localStorage caches (24h TTL) so revisiting a title
@@ -215,6 +223,20 @@ export function getSourcePriorityCandidates(
   }
 
   return [direct, proxy].filter(Boolean) as string[];
+}
+
+export function getStartupStreamIndex(streams: Pick<PlexHDStream, "quality">[]): number {
+  if (!streams.length) return 0;
+  const maxStartupQuality = 720;
+  const eligible = streams
+    .map((stream, index) => ({ index, quality: stream.quality }))
+    .filter((stream) => stream.quality <= maxStartupQuality);
+  if (!eligible.length) {
+    return streams.reduce((lowestIndex, stream, index) =>
+      stream.quality < streams[lowestIndex].quality ? index : lowestIndex, 0);
+  }
+  return eligible.reduce((best, stream) =>
+    stream.quality > best.quality ? stream : best).index;
 }
 
 function hasFreshPlaybackUrl(value: PlexHDVidSource | null | undefined): value is PlexHDVidSource {
@@ -368,7 +390,7 @@ export const plexhd = {
     const { data: { session } } = await supabase.auth.getSession();
     if (session?.access_token) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 8_000);
+      const timer = setTimeout(() => controller.abort(), 5_000);
       try {
         const res = await fetch(`${SUPABASE_URL}/functions/v1/plexhd-stream-url`, {
           method: "POST",
@@ -396,7 +418,7 @@ export const plexhd = {
         sea,
         eps,
         ...(opts?.forceRefresh ? { _ts: Date.now() } : {}),
-      }));
+      }, { maxAttempts: 1, timeoutMs: 6_000 }));
       if (res.stream?.length) return remember(res);
     } catch (err) {
       // fall through to the direct source below

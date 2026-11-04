@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getSourcePriorityCandidates } from "@/services/plexhd";
+import { getSourcePriorityCandidates, getStartupStreamIndex } from "@/services/plexhd";
 import { directProxyUrl } from "@/services/plexhd-direct";
 
 describe("getSourcePriorityCandidates", () => {
@@ -14,6 +14,34 @@ describe("getSourcePriorityCandidates", () => {
       directProxyUrl(directUrl),
       directUrl,
     ]);
+  });
+
+  describe("getStartupStreamIndex", () => {
+    it("starts at the highest stream at or below 720p", () => {
+      expect(getStartupStreamIndex([
+        { quality: 1080 },
+        { quality: 720 },
+        { quality: 480 },
+      ])).toBe(1);
+    });
+
+    it("starts with the lowest available quality when all streams exceed 720p", () => {
+      expect(getStartupStreamIndex([
+        { quality: 2160 },
+        { quality: 1080 },
+      ])).toBe(1);
+    });
+
+    it("starts with the best available quality when every stream is below 720p", () => {
+      expect(getStartupStreamIndex([
+        { quality: 480 },
+        { quality: 360 },
+      ])).toBe(0);
+    });
+
+    it("returns the default index when no streams are available", () => {
+      expect(getStartupStreamIndex([])).toBe(0);
+    });
   });
 
   it("keeps the raw source first on web and uses the dedicated media proxy as fallback", () => {

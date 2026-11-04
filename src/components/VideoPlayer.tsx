@@ -14,7 +14,7 @@ const PILL = "flex flex-shrink-0 items-center gap-1.5 px-1.5 py-1.5 text-white/9
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { getSourcePriorityCandidates, isFreshDirectUrl, plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
+import { getSourcePriorityCandidates, getStartupStreamIndex, isFreshDirectUrl, plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
 import { getSavedProgress, saveProgressToStore } from "@/hooks/use-watchlist";
 import { fetchRemoteProgress } from "@/services/progress-sync";
 import { GENERIC_ERROR_MESSAGE, SOURCE_UNAVAILABLE_MESSAGE, userErrorMessage } from "@/lib/user-error";
@@ -417,14 +417,14 @@ const VideoPlayer = ({
         setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
         return;
       }
-      // Sort highest quality first so users on fast connections get the best
-      // stream by default. They can still switch quality manually.
+      // Keep qualities ordered for the selector, but start at a balanced
+      // resolution so the first frame arrives sooner on typical connections.
       const sorted = [...src.stream].sort((a, b) => b.quality - a.quality);
       setStreams(sorted);
       setCaptions(src.caption ?? []);
       // Subtitles start OFF — user opts in from the Subtitles tab.
       setCaptionIdx(-1);
-      setQualityIdx(0);
+      setQualityIdx(getStartupStreamIndex(sorted));
       onSourcesResolved?.(sorted, src.caption ?? []);
     } catch (e) {
       if (isStale()) return;
@@ -1121,7 +1121,7 @@ const VideoPlayer = ({
         className={`absolute inset-0 h-full w-full bg-black ${fit.cls}`}
         style={{ accentColor: "hsl(var(--primary))", colorScheme: "dark" }}
         playsInline
-        preload="metadata"
+        preload="auto"
         controlsList="nodownload noremoteplayback noplaybackrate"
         disablePictureInPicture={false}
         onClick={(e) => { e.stopPropagation(); revealControls(); }}
