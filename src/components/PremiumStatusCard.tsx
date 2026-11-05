@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useSubscription } from "@/hooks/use-subscription";
-import { planLabel, getPlan, formatMoney, type PlanId } from "@/lib/pricing";
+import { planLabel, getPlan, type PlanId } from "@/lib/pricing";
+import { useLocalPrice } from "@/hooks/use-local-price";
 
 const fmtDate = (iso: string | null) => {
   if (!iso) return "—";
@@ -16,18 +17,20 @@ interface Props {
 }
 
 /**
- * Premium status card. Shows plan, amount charged, renewal (expiry) date
+ * Premium status card. Shows plan, localized reference price, expiry date
  * and ad status. Used on /me (full) and /premium (banner).
  */
 export const PremiumStatusCard = ({ variant = "full" }: Props) => {
   const { role, plan, active, startedAt, expiry, daysRemaining, loading } = useSubscription();
   const navigate = useNavigate();
-
-  if (loading || role === "guest") return null;
-
   const isPremium = active;
   const planId = (isPremium ? plan : "free") as PlanId | "free";
   const planData = isPremium && planId !== "free" ? getPlan(planId as PlanId) : null;
+  const planPrice = useLocalPrice(planData?.priceKes ?? 0);
+  const startingPrice = useLocalPrice(35);
+
+  if (loading || role === "guest") return null;
+
   const totalDays = planData?.durationDays ?? 0;
   const pct = totalDays > 0 ? Math.min(100, Math.max(0, ((totalDays - daysRemaining) / totalDays) * 100)) : 0;
 
@@ -44,7 +47,7 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
           <span className="bg-green-500/20 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-green-300">Active</span>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs sm:grid-cols-4">
-          <Chip label="Amount" value={planData ? formatMoney(planData.priceKes, "KES") : "—"} />
+          <Chip label="Est. plan price" value={planData && planPrice.ready ? planPrice.display : "—"} />
           <Chip label="Ends" value={fmtDate(expiry)} />
           <Chip label="Days left" value={String(daysRemaining)} />
           <Chip label="Ads" value="Disabled" />
@@ -85,15 +88,18 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
             </div>
             <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-white/15 py-3 text-xs sm:grid-cols-3">
               <div><p className="text-[9px] font-bold uppercase tracking-wider text-white/45">Started</p><p className="mt-0.5 font-semibold">{fmtDate(startedAt)}</p></div>
-              <div><p className="text-[9px] font-bold uppercase tracking-wider text-white/45">Plan value</p><p className="mt-0.5 font-semibold">{planData ? `${formatMoney(planData.priceKes, "KES")} · ${planData.durationDays} days` : "—"}</p></div>
+              <div><p className="text-[9px] font-bold uppercase tracking-wider text-white/45">Est. plan price</p><p className="mt-0.5 font-semibold">{planData ? `${planPrice.ready ? planPrice.display : "—"} · ${planData.durationDays} days` : "—"}</p></div>
               <div><p className="text-[9px] font-bold uppercase tracking-wider text-white/45">Ads</p><p className="mt-0.5 font-semibold">Disabled</p></div>
             </div>
+            <p className="mt-2 text-[10px] text-white/45">Local-currency prices are estimates based on current exchange rates.</p>
             <p className="mt-3 text-[11px] text-white/55">No auto-renew. We&apos;ll remind you before your access ends.</p>
           </div>
         ) : (
           <div className="mt-4 max-w-lg">
             <p className="text-sm leading-relaxed text-white/75">Make movie night yours with Premium: download titles for offline viewing, watch in Full HD, and enjoy fewer interruptions.</p>
-            <p className="mt-2 text-xs font-semibold text-white/55">Plans start at KES 60. Your plan does not auto-renew.</p>
+            <p className="mt-2 text-xs font-semibold text-white/55">
+              Plans start at {startingPrice.ready ? `${startingPrice.display} per week` : "a low weekly price"}. Your plan does not auto-renew.
+            </p>
           </div>
         )}
 
@@ -127,4 +133,3 @@ const Chip = ({ label, value }: { label: string; value: string }) => (
 );
 
 export default PremiumStatusCard;
-

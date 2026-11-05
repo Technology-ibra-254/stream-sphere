@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Loader2, AlertTriangle, ShieldCheck, ChevronRight } from "lucide-react";
-import { getPlan, formatMoney, type PlanId } from "@/lib/pricing";
+import { getPlan, type PlanId } from "@/lib/pricing";
 import { getStoredCountry } from "@/hooks/use-country";
 import { useLocalPrice } from "@/hooks/use-local-price";
 import { getPaymentProvider, type PaymentMethod } from "@/services/payments";
@@ -150,15 +150,13 @@ export const CheckoutSheet = ({ open, onClose, planId }: Props) => {
                   </div>
                   <div className="text-right">
                     <p className="text-2xl font-black text-[hsl(357_95%_47%)] leading-none">
-                      {formatMoney(plan.priceKes, "KES")}
+                      {price.ready ? price.display : "Price unavailable"}
                     </p>
-                    {price.isConverted && price.ready && (
-                      <p className="text-[11px] text-neutral-500 mt-1.5">
-                        ≈ {price.display}
-                      </p>
-                    )}
                   </div>
                 </div>
+                <p className="mt-3 text-[11px] leading-relaxed text-neutral-500">
+                  This is an estimate in your selected country&apos;s currency. Your payment provider or bank may apply its own exchange rate at checkout.
+                </p>
               </div>
 
               {/* Payment methods list — Netflix style */}

@@ -3,6 +3,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 
 // Plan catalog (mirrors src/lib/pricing.ts — server is authoritative)
 const PLANS: Record<string, { priceKes: number; durationDays: number; label: string }> = {
+  premium_weekly: { priceKes: 35, durationDays: 7, label: 'iBlix Premium 1 Week' },
   premium_2weeks: { priceKes: 60, durationDays: 14, label: 'iBlix Premium 2 Weeks' },
   premium_monthly: { priceKes: 180, durationDays: 30, label: 'iBlix Premium Monthly' },
   premium_yearly: { priceKes: 499, durationDays: 150, label: 'iBlix Premium 5 Months' },

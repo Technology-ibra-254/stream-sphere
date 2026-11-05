@@ -2,7 +2,7 @@
 // Base prices are stored in KES — backend always charges KES.
 // International display prices are derived from a live FX rate (see use-local-price.ts).
 
-export type PlanId = "premium_2weeks" | "premium_monthly" | "premium_yearly";
+export type PlanId = "premium_weekly" | "premium_2weeks" | "premium_monthly" | "premium_yearly";
 
 export interface PremiumPlan {
   id: PlanId;
@@ -16,6 +16,15 @@ export interface PremiumPlan {
 }
 
 export const PREMIUM_PLANS: PremiumPlan[] = [
+  {
+    id: "premium_weekly",
+    label: "1 Week",
+    short: "1wk",
+    priceKes: 35,
+    durationDays: 7,
+    perMonthKes: 150,
+    tagline: "A week of full Premium access",
+  },
   {
     id: "premium_2weeks",
     label: "2 Weeks",
@@ -54,6 +63,7 @@ export const getPlan = (id: PlanId): PremiumPlan => {
 
 export const planLabel = (id: string): string => {
   switch (id) {
+    case "premium_weekly": return "Premium 1 Week";
     case "premium_2weeks": return "Premium 2 Weeks";
     case "premium_monthly": return "Premium Monthly";
     case "premium_yearly": return "Premium Yearly";

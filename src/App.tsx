@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Outlet, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -22,6 +22,7 @@ import { createIBlixFolder } from "@/services/native/filesystem";
 import UpdateChecker from "@/components/UpdateChecker";
 import { useTv } from "@/hooks/use-tv";
 import { MotionConfig } from "framer-motion";
+import { useAuth } from "@/contexts/AuthContext";
 const TvApp = lazy(() => import("./tv/TvApp"));
 const Browse = lazy(() => import("./pages/Browse"));
 const PlexWatch = lazy(() => import("./pages/PlexWatch"));
@@ -46,6 +47,7 @@ const HelpCenter = lazy(() => import("./pages/HelpCenter"));
 const Notifications = lazy(() => import("./pages/Notifications"));
 const RewardsCenter = lazy(() => import("./pages/RewardsCenter"));
 const RewardsHowItWorks = lazy(() => import("./pages/RewardsHowItWorks"));
+const ChooseCountry = lazy(() => import("./pages/ChooseCountry"));
 
 
 const queryClient = new QueryClient({
@@ -59,6 +61,13 @@ const Loading = () => (
     <LoadingSpinner size="lg" variant="primary" />
   </div>
 );
+
+const CountrySelectionGate = () => {
+  const { user, loading } = useAuth();
+  if (loading) return <Loading />;
+  if (user && user.user_metadata?.country_selected !== true) return <ChooseCountry />;
+  return <Outlet />;
+};
 
 const App = () => {
   const isTv = useTv();
@@ -120,6 +129,8 @@ const App = () => {
               <Suspense fallback={<Loading />}>
                 <PageTransition>
                 <Routes>
+                  <Route path="/auth/callback" element={<AuthCallback />} />
+                  <Route element={<CountrySelectionGate />}>
                   <Route path="/" element={<Index />} />
                   <Route path="/browse" element={<Browse />} />
                   <Route path="/categories" element={<Categories />} />
@@ -130,7 +141,6 @@ const App = () => {
                   <Route path="/p/watch/tv/:detailPath" element={<PlexWatch mediaType="tv" />} />
                   <Route path="/search" element={<Search />} />
                   <Route path="/catalog-search" element={<CatalogSearch />} />
-                  <Route path="/auth/callback" element={<AuthCallback />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/settings" element={<Settings />} />
                   <Route path="/notifications" element={<Notifications />} />
@@ -148,6 +158,7 @@ const App = () => {
                   <Route path="/link" element={<LinkTv />} />
                   <Route path="/help" element={<HelpCenter />} />
                   <Route path="*" element={<NotFound />} />
+                  </Route>
                 </Routes>
                 </PageTransition>
               </Suspense>

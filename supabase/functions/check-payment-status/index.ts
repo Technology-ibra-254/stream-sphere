@@ -8,6 +8,7 @@ import { dispatchEmailQueue } from '../_shared/email-queue.ts';
  * Idempotent: only activates Premium the first time Paystack reports success.
  */
 const PLAN_DURATION_DAYS: Record<string, number> = {
+  premium_weekly: 7,
   premium_2weeks: 14,
   premium_monthly: 30,
   premium_yearly: 150,

@@ -4,6 +4,7 @@ import { createHmac } from 'node:crypto';
 import { dispatchEmailQueue } from '../_shared/email-queue.ts';
 
 const PLAN_DURATION_DAYS: Record<string, number> = {
+  premium_weekly: 7,
   premium_2weeks: 14,
   premium_monthly: 30,
   premium_yearly: 150,

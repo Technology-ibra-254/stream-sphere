@@ -629,6 +629,7 @@ export type Database = {
       app_role: "admin" | "user"
       subscription_plan:
         | "free"
+        | "premium_weekly"
         | "premium_2weeks"
         | "premium_monthly"
         | "premium_yearly"
@@ -762,6 +763,7 @@ export const Constants = {
       app_role: ["admin", "user"],
       subscription_plan: [
         "free",
+        "premium_weekly",
         "premium_2weeks",
         "premium_monthly",
         "premium_yearly",

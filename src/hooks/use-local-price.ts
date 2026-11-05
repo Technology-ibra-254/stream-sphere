@@ -79,7 +79,7 @@ export const useLocalPrice = (amountKes: number) => {
       if (cancelled) return;
       if (c && c.rates[target]) setRate(c.rates[target]);
       else if (FALLBACK[target]) setRate(FALLBACK[target]);
-      else { setCurrency("USD"); setRate(FALLBACK.USD); }
+      else { setRate(0); setReady(false); return; }
       setReady(true);
     });
     return () => { cancelled = true; };

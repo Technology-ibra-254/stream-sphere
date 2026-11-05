@@ -46,9 +46,6 @@ export const useCountry = () => {
         try { localStorage.setItem(KEY, stored); } catch { /* ignore */ }
         setCountryState(stored);
         window.dispatchEvent(new CustomEvent(EVENT, { detail: stored }));
-      } else {
-        // backfill the profile with the detected country
-        await supabase.from("profiles").update({ country_code: getStoredCountry() }).eq("id", user.id);
       }
       setLoading(false);
     })();
@@ -57,10 +54,19 @@ export const useCountry = () => {
 
   const setCountry = async (code: string) => {
     const c = code.toUpperCase();
+    if (user) {
+      const { data, error } = await supabase
+        .from("profiles")
+        .update({ country_code: c })
+        .eq("id", user.id)
+        .select("id")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("Could not save your country. Please try again.");
+    }
     try { localStorage.setItem(KEY, c); } catch { /* ignore */ }
     setCountryState(c);
     window.dispatchEvent(new CustomEvent(EVENT, { detail: c }));
-    if (user) await supabase.from("profiles").update({ country_code: c }).eq("id", user.id);
   };
 
   return { country, setCountry, loading };

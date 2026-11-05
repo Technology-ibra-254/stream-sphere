@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import {
   ArrowLeft, Check, X,
   MonitorPlay, DownloadCloud, Smartphone, ShieldCheck, Download, Globe,
@@ -11,7 +12,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/use-subscription";
 import { useLocalPrice } from "@/hooks/use-local-price";
 import { useCountry } from "@/hooks/use-country";
-import { PREMIUM_PLANS, formatMoney, COUNTRIES, currencyForCountry, type PlanId, type PremiumPlan } from "@/lib/pricing";
+import { PREMIUM_PLANS, COUNTRIES, currencyForCountry, type PlanId, type PremiumPlan } from "@/lib/pricing";
 
 const BENEFITS = [
   { icon: MonitorPlay, label: "Full movie & series playback" },
@@ -119,7 +120,7 @@ const Premium = () => {
             />
           ))}
           <p className="text-[11px] text-muted-foreground pt-1 text-center">
-            Pay once for your chosen access period. Plans do not renew automatically. Prices shown in your local currency; payment is processed in KES.
+            Pay once for your chosen access period. Plans do not renew automatically. Prices are estimates in your selected country&apos;s currency; your provider may apply its own exchange rate.
           </p>
         </section>
 
@@ -164,7 +165,11 @@ const CountryPicker = () => {
       <select
         aria-label="Billing country"
         value={country}
-        onChange={(e) => setCountry(e.target.value)}
+        onChange={(e) => {
+          void setCountry(e.target.value).catch(() => {
+            toast.error("We couldn't save your country. Please try again.");
+          });
+        }}
         className="bg-secondary border border-border rounded-[3px] px-2 py-1 text-[11px] font-bold text-foreground outline-none max-w-[150px]"
       >
         {COUNTRIES.map((c) => (
@@ -184,8 +189,6 @@ const PlanCard = ({ plan, onSelect, current }: {
 }) => {
   const price = useLocalPrice(plan.priceKes);
   const highlight = plan.bestValue;
-  const showLocal = price.isConverted && price.ready;
-
   const isMonthly = plan.id === "premium_monthly";
 
   return (
@@ -208,12 +211,7 @@ const PlanCard = ({ plan, onSelect, current }: {
           {plan.label}
         </p>
         <p className={`text-lg font-black ${isMonthly ? "text-neutral-900" : highlight ? "text-white keep-white" : "text-foreground"}`}>
-          {showLocal ? price.display : formatMoney(plan.priceKes, "KES")}
-          {showLocal && (
-            <span className={`text-xs font-bold ml-1.5 ${isMonthly ? "text-neutral-500" : highlight ? "text-white/90 keep-white" : "text-muted-foreground"}`}>
-              ≈ {price.kesDisplay}
-            </span>
-          )}
+          {price.ready ? price.display : "Price unavailable"}
         </p>
         <p className={`text-[11px] font-bold ${isMonthly ? "text-neutral-500" : highlight ? "text-white/90 keep-white" : "text-muted-foreground"}`}>
           {plan.tagline} · {plan.durationDays} days

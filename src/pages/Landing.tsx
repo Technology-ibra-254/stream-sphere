@@ -39,7 +39,7 @@ const FAQS = [
   },
   {
     q: "How much does iBlix cost?",
-    a: "Browsing and streaming is free. Premium unlocks downloads, unlimited iBlix Beta AI search and an ad-light experience from KES 60 for two weeks.",
+    a: "Browsing and trailer previews are free. Premium unlocks full playback, downloads and offline viewing, with flexible plans starting from one week.",
   },
   {
     q: "Where can I watch?",

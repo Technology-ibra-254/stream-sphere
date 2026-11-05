@@ -28,6 +28,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/hooks/use-subscription";
 import { useDownloadPermission } from "@/hooks/use-download-permission";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useLocalPrice } from "@/hooks/use-local-price";
 
 interface Props {
   mediaType: "movie" | "tv";
@@ -42,6 +44,8 @@ const PlexWatchContent = ({ mediaType }: Props) => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const { role, loading: subscriptionLoading } = useSubscription();
+  const [premiumOfferOpen, setPremiumOfferOpen] = useState(false);
+  const weeklyPrice = useLocalPrice(35);
   const { requestDownload } = useDownloadPermission();
   const isPremiumUser = !!user && !subscriptionLoading && role === "premium";
   const location = useLocation() as { state?: { item?: PlexItem } };
@@ -193,7 +197,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
       return;
     }
     if (!isPremiumUser) {
-      navigate("/premium");
+      setPremiumOfferOpen(true);
       return;
     }
     setPlayToken((t) => t + 1);
@@ -314,6 +318,30 @@ const PlexWatchContent = ({ mediaType }: Props) => {
     <div className="relative min-h-screen bg-background">
       <AppPromoDialog />
       <Navbar />
+      <Dialog open={premiumOfferOpen} onOpenChange={setPremiumOfferOpen}>
+        <DialogContent className="max-w-md border-white/10 bg-[#151515] text-white">
+          <DialogHeader>
+            <DialogTitle className="text-center text-2xl font-black">Make every movie night yours</DialogTitle>
+            <DialogDescription className="text-center text-sm leading-relaxed text-white/70">
+              iBlix is ad-free. Unlock full movies and series, download titles, and watch offline with Premium.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-center">
+            <p className="text-xs font-bold uppercase tracking-wider text-white/60">Start with one week</p>
+            <p className="mt-1 text-2xl font-black text-white">
+              {weeklyPrice.ready ? weeklyPrice.display : "…"}<span className="ml-1 text-sm font-bold text-white/60">/ week</span>
+            </p>
+            <p className="mt-2 text-xs text-white/60">Or choose from our other flexible Premium packages.</p>
+            <p className="mt-2 text-[10px] text-white/45">Estimated local price; your payment provider may apply its own exchange rate.</p>
+          </div>
+          <Button
+            className="h-12 w-full rounded-md font-black"
+            onClick={() => { setPremiumOfferOpen(false); navigate("/premium"); }}
+          >
+            Explore Premium plans
+          </Button>
+        </DialogContent>
+      </Dialog>
       <div className="sticky top-14 z-40">
         <VideoPlayer
           tmdbId={tmdbLikeId}
