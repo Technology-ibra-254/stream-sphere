@@ -206,8 +206,9 @@ const Navbar = () => {
       <nav
         className={`fixed left-0 right-0 top-0 z-50 border-b border-foreground/10 backdrop-blur-xl transition-all duration-300 ${scrolled ? "shadow-lg shadow-black/10" : ""}`}
         style={{
-          background: scrolled
-            ? "linear-gradient(90deg, rgba(var(--hero-ambient), 0.38) 0%, hsl(var(--background) / 0.94) 58%)"
+          backgroundColor: scrolled ? "hsl(var(--background))" : "transparent",
+          backgroundImage: scrolled
+            ? "linear-gradient(90deg, rgba(var(--hero-ambient), 0.38) 0%, transparent 75%)"
             : "linear-gradient(180deg, rgba(var(--hero-ambient), 0.32) 0%, transparent 100%)",
         }}
       >
