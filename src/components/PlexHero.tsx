@@ -74,7 +74,7 @@ const PlexHero = ({ items: allItems }: Props) => {
 
   if (!allItems.length) {
     return (
-      <div className="relative z-0 w-full px-4 pt-[104px]">
+      <div className="relative z-0 w-full px-4 pt-[132px] sm:pt-[112px]">
         <div className="w-full aspect-[3/4] sm:aspect-[16/9] max-h-[72vh] rounded-2xl overflow-hidden bg-black">
           <div className="shimmer absolute inset-0" />
         </div>
@@ -103,7 +103,7 @@ const PlexHero = ({ items: allItems }: Props) => {
       : `/p/watch/movie/${encodeDetail(i.detailPath)}`;
 
   return (
-    <div className="relative z-0 w-full px-4 pt-[104px]">
+    <div className="relative z-0 w-full px-4 pt-[132px] sm:pt-[112px]">
       <div className="keep-dark relative w-full aspect-[3/4] sm:aspect-[16/9] max-h-[72vh] overflow-hidden rounded-[22px] border border-white/10 bg-black">
 
         {items.map((s, i) => (
