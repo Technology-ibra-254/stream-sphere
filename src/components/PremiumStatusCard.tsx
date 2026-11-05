@@ -60,9 +60,9 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
   }
 
   return (
-    <div className="relative mb-6 isolate overflow-hidden border border-white/10 bg-[#101113] text-white">
-      <img src="/iblix-premium-card.svg" alt="" aria-hidden="true" className="absolute inset-0 -z-20 h-full w-full object-cover object-[68%_center]" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#101113] via-[#101113]/95 to-[#101113]/50" />
+    <div className="me-account-card relative mb-6 isolate overflow-hidden border border-white/10 bg-[#101113] text-white">
+      <img src="/iblix-premium-card.svg" alt="" aria-hidden="true" className="me-account-art absolute inset-0 -z-20 h-full w-full object-cover object-[68%_center]" />
+      <div className="me-account-overlay absolute inset-0 -z-10 bg-gradient-to-r from-[#101113] via-[#101113]/95 to-[#101113]/50" />
       <div className="relative p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">

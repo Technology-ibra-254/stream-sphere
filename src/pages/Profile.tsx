@@ -164,7 +164,7 @@ const Profile = () => {
 
 
     return (
-      <div className="relative page-surface min-h-screen bg-black text-foreground overflow-hidden">
+      <div className="auth-page keep-dark relative min-h-screen overflow-hidden text-white">
         {/* Cinematic backdrop, Netflix sign-in style */}
         <div
           className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-45"
@@ -175,7 +175,7 @@ const Profile = () => {
 
         {/* Top bar */}
         <div className="relative z-10 flex items-center justify-between px-5 sm:px-12 pt-5">
-          <button onClick={() => navigate("/")} className="logo-red text-3xl sm:text-4xl font-black tracking-tight leading-none">
+          <button onClick={() => navigate("/")} className="logo-red text-3xl sm:text-4xl font-black tracking-tight leading-none" aria-label="iBlix home">
             iBlix
           </button>
           <button
@@ -186,15 +186,19 @@ const Profile = () => {
           </button>
         </div>
 
-        <div className="relative z-10 px-4 pt-8 pb-16 flex justify-center">
-          <div className="w-full max-w-[420px] rounded-[4px] bg-card border border-border px-6 py-10 sm:px-14 sm:py-12 shadow-2xl text-card-foreground">
+        <div className="relative z-10 flex min-h-[calc(100dvh-5rem)] items-start justify-center px-4 pb-12 pt-8 sm:items-center sm:pb-16">
+          <div className="auth-card w-full max-w-[440px] rounded-xl border border-white/10 bg-[#111111]/95 px-6 py-8 shadow-2xl shadow-black/40 backdrop-blur-md sm:px-12 sm:py-10">
 
           <AnimatePresence mode="wait">
             {(view === "signin" || view === "signup") && (
               <motion.div key="auth" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                <h1 className="text-[32px] font-bold text-foreground mb-6">
-                  {isSignUp ? "Sign Up" : "Sign In"}
+                <p className="mb-2 text-xs font-black uppercase tracking-[0.2em] text-red-400">Welcome to iBlix</p>
+                <h1 className="mb-2 text-3xl font-black tracking-tight text-white">
+                  {isSignUp ? "Create your account" : "Sign in"}
                 </h1>
+                <p className="mb-6 text-sm leading-relaxed text-white/65">
+                  {isSignUp ? "Create an account to start your next movie night." : "Sign in to continue watching on iBlix."}
+                </p>
 
                 <div className="space-y-3">
 
@@ -214,7 +218,7 @@ const Profile = () => {
                       disabled
                       aria-disabled="true"
                       title="Coming soon"
-                      className="relative flex w-full h-12 items-center justify-center gap-3 rounded-lg bg-secondary border border-border text-sm font-semibold text-muted-foreground opacity-40 cursor-not-allowed select-none"
+                      className="relative flex w-full h-12 items-center justify-center gap-3 rounded-lg bg-secondary border border-border text-sm font-semibold text-muted-foreground opacity-60 cursor-not-allowed select-none"
                     >
                       <Apple className="h-5 w-5 fill-current" />
                       Continue with Apple
@@ -226,7 +230,7 @@ const Profile = () => {
 
                   <div className="flex items-center gap-3 py-1">
                     <div className="h-px flex-1 bg-white/15" />
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-white/40">or</span>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-white/50">or continue with email</span>
                     <div className="h-px flex-1 bg-white/15" />
                   </div>
 

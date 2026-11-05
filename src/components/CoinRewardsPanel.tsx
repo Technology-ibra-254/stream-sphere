@@ -59,9 +59,9 @@ const CoinRewardsPanel = ({ className = "" }: { className?: string }) => {
 
   if (!user) {
     return (
-      <section className={`relative mx-5 mt-5 isolate overflow-hidden border border-[#5D4315] bg-[#12100B] text-white ${className}`} aria-labelledby="coin-invite-title">
-        <img src="/iblix-coin-invite-card.svg" alt="" aria-hidden="true" className="absolute inset-0 -z-20 h-full w-full object-cover object-[65%_center]" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#12100B] via-[#12100B]/95 to-[#12100B]/50" />
+      <section className={`me-account-card relative mx-5 mt-5 isolate overflow-hidden border border-[#5D4315] bg-[#12100B] text-white ${className}`} aria-labelledby="coin-invite-title">
+        <img src="/iblix-coin-invite-card.svg" alt="" aria-hidden="true" className="me-account-art absolute inset-0 -z-20 h-full w-full object-cover object-[65%_center]" />
+        <div className="me-account-overlay absolute inset-0 -z-10 bg-gradient-to-r from-[#12100B] via-[#12100B]/95 to-[#12100B]/50" />
         <div className="relative max-w-xl p-5 sm:p-7">
           <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">iBlix rewards club</p>
           <h2 id="coin-invite-title" className="mt-2 text-xl font-black sm:text-2xl">Share. Earn together.</h2>
@@ -75,9 +75,9 @@ const CoinRewardsPanel = ({ className = "" }: { className?: string }) => {
   }
 
   return (
-    <section className={`relative mx-5 mt-5 isolate overflow-hidden border border-[#5D4315] bg-[#12100B] text-white ${className}`} aria-labelledby="coin-rewards-title">
-      <img src="/iblix-coin-invite-card.svg" alt="" aria-hidden="true" className="absolute inset-0 -z-20 h-full w-full object-cover object-[65%_top]" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#12100B] via-[#12100B]/95 to-[#12100B]/55" />
+    <section className={`me-account-card relative mx-5 mt-5 isolate overflow-hidden border border-[#5D4315] bg-[#12100B] text-white ${className}`} aria-labelledby="coin-rewards-title">
+      <img src="/iblix-coin-invite-card.svg" alt="" aria-hidden="true" className="me-account-art absolute inset-0 -z-20 h-full w-full object-cover object-[65%_top]" />
+      <div className="me-account-overlay absolute inset-0 -z-10 bg-gradient-to-r from-[#12100B] via-[#12100B]/95 to-[#12100B]/55" />
 
       <div className="relative p-5 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">

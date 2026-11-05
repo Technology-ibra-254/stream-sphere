@@ -94,13 +94,13 @@ const Me = () => {
   const cw = history.filter((h) => !!h.plexDetailPath);
 
   return (
-    <div className="page-surface min-h-screen bg-background text-foreground">
+    <div className="me-page page-surface min-h-screen bg-background text-foreground">
       <Navbar />
       <div className="pt-16 pb-32 max-w-3xl mx-auto">
         {/* ---- Netflix profile header with background card ---- */}
         <div className="relative px-5 pt-6 pb-2 overflow-hidden">
           {/* Background card: people watching movies on TV */}
-          <div className="absolute inset-x-4 -top-10 bottom-0 rounded-[3px] overflow-hidden bg-card border border-border pointer-events-none" aria-hidden="true">
+          <div className="me-profile-card absolute inset-x-4 -top-10 bottom-0 rounded-[3px] overflow-hidden bg-card border border-border pointer-events-none" aria-hidden="true">
             <img
               src={meBackdrop}
               alt=""
@@ -108,11 +108,11 @@ const Me = () => {
               loading="lazy"
               width={1024}
               height={1024}
-              className="absolute inset-0 h-full w-full object-cover opacity-60"
+              className="me-profile-art absolute inset-0 h-full w-full object-cover opacity-60"
             />
             {/* Cinematic overlays to keep the profile readable */}
-            <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-neutral-900/55 to-black/90" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+            <div className="me-profile-overlay absolute inset-0 bg-gradient-to-b from-black/40 via-neutral-900/55 to-black/90" />
+            <div className="me-profile-overlay absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
             <div className="absolute -top-16 left-1/2 -translate-x-1/2 h-48 w-72 rounded-full bg-primary/10 blur-3xl" />
           </div>
 
