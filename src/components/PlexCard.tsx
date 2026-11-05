@@ -79,9 +79,18 @@ const PlexCard = ({ item, showMeta = false }: Props) => {
       <div
         ref={cardRef}
         onClick={openMovie}
-        className="keep-dark group relative flex-shrink-0 w-[150px] sm:w-[170px] cursor-pointer [.grid_&]:w-full"
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openMovie();
+          }
+        }}
+        role="button"
+        tabIndex={0}
+        aria-label={`Open ${item.title}`}
+        className="keep-dark group relative w-[154px] flex-shrink-0 cursor-pointer transition-transform duration-300 ease-out hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:w-[184px] xl:w-[200px] [.grid_&]:w-full"
       >
-        <div className="relative overflow-hidden rounded-[3px] aspect-[2/3] bg-secondary shadow-md transition-transform duration-200 ease-out">
+        <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-secondary shadow-md ring-1 ring-black/5 transition-shadow duration-300 group-hover:shadow-xl group-hover:shadow-black/25 group-hover:ring-primary/35">
 
           {/* Shimmer skeleton shown until poster paints */}
           {(!visiblePoster || !imgLoaded) && (

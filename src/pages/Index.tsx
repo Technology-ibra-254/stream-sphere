@@ -31,6 +31,7 @@ import {
   type PlexItem,
 } from "@/hooks/use-plexhd";
 import { getCachedThumb, setCachedThumb } from "@/lib/category-thumb-cache";
+import { isSafeForHomepage } from "@/lib/homepage-content";
 
 const SPLASH_SHOWN_KEY = "iblix_splash_shown";
 const LANDING_SEEN_KEY = "iblix_landing_seen";
@@ -97,7 +98,8 @@ const Index = () => {
   // a local flatten+dedupe for any query that doesn't provide it.
   const flat = (q: {
     data?: { items?: PlexItem[]; pages?: { items?: PlexItem[] }[] };
-  }): PlexItem[] => q.data?.items ?? dedupePages(q.data?.pages);
+  }): PlexItem[] => (q.data?.items ?? dedupePages(q.data?.pages)).filter(isSafeForHomepage);
+  const safeItems = (items: PlexItem[] | undefined) => (items ?? []).filter(isSafeForHomepage);
 
 
   // Build a diversified "Mixed Picks" pool by interleaving across genres so no
@@ -129,9 +131,9 @@ const Index = () => {
     const seen = new Set<string>();
     const out: { item: PlexItem; badge: "Latest" | "Trending" | "Popular" }[] = [];
     const pools: { pool: PlexItem[]; badge: "Latest" | "Trending" | "Popular" }[] = [
-      { pool: home.data ?? [], badge: "Latest" },
-      { pool: trending.data ?? [], badge: "Trending" },
-      { pool: [...(topMovies.data ?? []), ...(topSeries.data ?? [])], badge: "Popular" },
+      { pool: safeItems(home.data), badge: "Latest" },
+      { pool: safeItems(trending.data), badge: "Trending" },
+      { pool: [...safeItems(topMovies.data), ...safeItems(topSeries.data)], badge: "Popular" },
     ];
     const max = Math.max(0, ...pools.map((p) => p.pool.length));
     for (let i = 0; i < max; i++) {
@@ -168,11 +170,11 @@ const Index = () => {
   // Progressive vertical endless scroll: render an initial batch of rows and
   // reveal more as the sentinel enters the viewport.
   const rows: { key: string; node: ReactNode }[] = [
-    { key: "trending", node: <PlexRow title={t("rows.trending")} icon={<Flame className="h-5 w-5 text-primary" />} iconImage={firstImage("trending", trending.data)} items={trending.data} isLoading={trending.isLoading} /> },
+    { key: "trending", node: <PlexRow title={t("rows.trending")} icon={<Flame className="h-5 w-5 text-primary" />} iconImage={firstImage("trending", safeItems(trending.data))} items={safeItems(trending.data)} isLoading={trending.isLoading} /> },
     { key: "mixed", node: <PlexRow title={t("rows.mixed")} icon={<Shuffle className="h-5 w-5 text-primary" />} iconImage={firstImage("mixed", mixedPicks)} items={mixedPicks} isLoading={action.isLoading && thriller.isLoading} /> },
-    { key: "featured", node: <PlexRow title={t("rows.featured")} icon={<Star className="h-5 w-5 text-primary" />} iconImage={firstImage("featured", home.data)} items={home.data} isLoading={home.isLoading} /> },
-    { key: "top-movies", node: <PlexRow title={t("rows.topMovies")} icon={<Crown className="h-5 w-5 text-primary" />} iconImage={firstImage("top-movies", topMovies.data)} items={topMovies.data} isLoading={topMovies.isLoading} /> },
-    { key: "top-series", node: <PlexRow title={t("rows.topSeries")} icon={<MonitorPlay className="h-5 w-5 text-primary" />} iconImage={firstImage("top-series", topSeries.data)} items={topSeries.data} isLoading={topSeries.isLoading} /> },
+    { key: "featured", node: <PlexRow title={t("rows.featured")} icon={<Star className="h-5 w-5 text-primary" />} iconImage={firstImage("featured", safeItems(home.data))} items={safeItems(home.data)} isLoading={home.isLoading} /> },
+    { key: "top-movies", node: <PlexRow title={t("rows.topMovies")} icon={<Crown className="h-5 w-5 text-primary" />} iconImage={firstImage("top-movies", safeItems(topMovies.data))} items={safeItems(topMovies.data)} isLoading={topMovies.isLoading} /> },
+    { key: "top-series", node: <PlexRow title={t("rows.topSeries")} icon={<MonitorPlay className="h-5 w-5 text-primary" />} iconImage={firstImage("top-series", safeItems(topSeries.data))} items={safeItems(topSeries.data)} isLoading={topSeries.isLoading} /> },
     { key: "action", node: <PlexRow title={t("rows.action")} icon={<Swords className="h-5 w-5 text-primary" />} iconImage={firstImage("action", flat(action))} {...rowProps(action)} /> },
     { key: "thriller", node: <PlexRow title={t("rows.thriller")} icon={<Skull className="h-5 w-5 text-primary" />} iconImage={firstImage("thriller", flat(thriller))} {...rowProps(thriller)} /> },
     { key: "sci-fi", node: <PlexRow title={t("rows.sciFi")} icon={<Rocket className="h-5 w-5 text-primary" />} iconImage={firstImage("sci-fi", flat(sciFi))} {...rowProps(sciFi)} /> },
@@ -298,7 +300,7 @@ const Index = () => {
 
         <PlexHero items={heroItems ?? []} />
 
-        <div className="relative z-10 mt-4 space-y-2 pb-24">
+        <div className="home-feed relative z-10 mt-4 space-y-2 pb-24 sm:mt-6 sm:space-y-3">
           <ProvidersRow />
           <GoPremiumBanner />
           <ContinueWatchingRow />
@@ -314,12 +316,17 @@ const Index = () => {
           )}
 
           {gridActive && gridPool.length > 0 && (
-            <section className="px-4 sm:px-6 max-w-7xl mx-auto pt-8">
-              <div className="flex items-center gap-2 mb-4">
-                <Layers className="h-5 w-5 text-primary" />
-                <h2 className="text-xl font-extrabold text-foreground">More to Explore</h2>
+            <section className="home-shelf mx-auto max-w-[1600px] px-4 pt-8 sm:px-7 sm:pt-10">
+              <div className="mb-5 flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15">
+                  <Layers className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-[0.18em] text-primary">Find your next favorite</p>
+                  <h2 className="text-xl font-black tracking-tight text-foreground sm:text-2xl">More to Explore</h2>
+                </div>
               </div>
-              <div className="grid grid-cols-2 gap-4 sm:gap-5">
+              <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-9 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                 {gridPool.map((item) => (
                   <PlexCard key={item.detailPath} item={item} />
                 ))}

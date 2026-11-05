@@ -203,9 +203,16 @@ const Navbar = () => {
 
   return (
     <>
-      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-background/95" : "bg-transparent"}`}>
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="relative flex h-14 items-center gap-3">
+      <nav
+        className={`fixed left-0 right-0 top-0 z-50 border-b border-foreground/10 backdrop-blur-xl transition-all duration-300 ${scrolled ? "shadow-lg shadow-black/10" : ""}`}
+        style={{
+          background: scrolled
+            ? "linear-gradient(90deg, rgba(var(--hero-ambient), 0.38) 0%, hsl(var(--background) / 0.94) 58%)"
+            : "linear-gradient(180deg, rgba(var(--hero-ambient), 0.32) 0%, transparent 100%)",
+        }}
+      >
+        <div className="mx-auto max-w-[1600px] px-4 sm:px-7">
+          <div className="relative flex h-16 items-center gap-4">
             {/* Mobile hamburger */}
             <button
               onClick={() => setMenuOpen(true)}
@@ -218,9 +225,29 @@ const Navbar = () => {
             {/* iBlix wordmark */}
             {!isPlayer && (
               <Link to="/" aria-label="iBlix home" className="flex-shrink-0">
-                <img src={iblixLogo} alt="iBlix" className="h-8 w-auto" />
+                <img src={iblixLogo} alt="iBlix" className="h-8 w-auto sm:h-9" />
               </Link>
             )}
+
+            <div className="hidden items-center gap-5 md:flex lg:gap-7">
+              {NAV_LINKS.map((link) => {
+                const active = link.match(location.pathname, location.search);
+                return (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    aria-current={active ? "page" : undefined}
+                    className={`relative whitespace-nowrap py-2 text-[13px] transition-colors after:absolute after:bottom-0 after:left-0 after:h-0.5 after:bg-primary after:transition-all ${
+                      active
+                        ? "font-extrabold text-foreground after:w-full"
+                        : "font-semibold text-foreground/70 after:w-0 hover:text-foreground hover:after:w-full"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </div>
 
             <div className="flex-1" />
 
@@ -244,14 +271,6 @@ const Navbar = () => {
                 )}
               </button>
             )}
-
-            <div className="hidden md:flex items-center gap-6">
-              {NAV_LINKS.map((link) => (
-                <Link key={link.to} to={link.to} className="text-sm font-bold text-muted-foreground hover:text-foreground transition-colors">
-                  {link.label}
-                </Link>
-              ))}
-            </div>
 
             <button
               onClick={() => navigate("/link")}
@@ -388,7 +407,7 @@ const Navbar = () => {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -24, scale: 0.97 }}
                         transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-                        className="fixed left-0 right-0 top-14 z-[55] mx-auto max-w-md overflow-hidden rounded-b-[3px] bg-card text-card-foreground shadow-2xl border border-border"
+                        className="fixed left-0 right-0 top-16 z-[55] mx-auto max-w-md overflow-hidden rounded-b-[3px] bg-card text-card-foreground shadow-2xl border border-border"
                       >
                         <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
                           <div className="flex items-center gap-2">

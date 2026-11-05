@@ -19,6 +19,14 @@ export interface PlexHDSearchItem {
   duration?: number | string;
   detailPath: string;
   countryName?: string;
+  adult?: boolean | string | number;
+  isAdult?: boolean | string | number;
+  is_adult?: boolean | string | number;
+  containsNudity?: boolean | string | number;
+  contains_nudity?: boolean | string | number;
+  explicit?: boolean | string | number;
+  contentRating?: string;
+  tags?: string[];
 }
 
 export interface PlexHDPager {

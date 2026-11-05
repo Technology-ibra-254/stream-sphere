@@ -58,39 +58,50 @@ const PlexRow = ({ title, icon, iconImage, items, isLoading, onLoadMore, hasMore
   if (!isLoading && (!items || items.length === 0)) return null;
 
   return (
-    <section ref={sectionRef as React.RefObject<HTMLElement>} className="relative py-4">
-      <h2 className="text-lg sm:text-xl font-bold text-foreground mb-3 px-4 sm:px-6 flex items-center gap-2">
+    <section ref={sectionRef as React.RefObject<HTMLElement>} className="home-shelf relative py-5 sm:py-6">
+      <div className="mx-auto mb-3 flex max-w-[1600px] items-center gap-3 px-4 sm:px-7">
         {iconImage ? (
           <img
             src={iconImage}
             alt=""
-            className="h-6 w-6 rounded-md object-cover shadow-sm"
+            className="h-9 w-9 rounded-lg object-cover ring-1 ring-border shadow-sm"
             loading="lazy"
           />
         ) : (
-          icon
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15">
+            {icon}
+          </span>
         )}
-        {title}
-      </h2>
-      <div className="group relative">
+        <h2 className="text-lg font-black tracking-tight text-foreground sm:text-[22px]">
+          {title}
+        </h2>
+        <span className="ml-auto hidden h-px flex-1 bg-gradient-to-r from-border/80 to-transparent sm:block" />
+      </div>
+      <div className="group relative mx-auto max-w-[1600px]">
         <button
           onClick={() => scroll("left")}
-          className="absolute left-0 top-0 bottom-0 z-10 w-10 hidden md:flex items-center justify-center bg-gradient-to-r from-background/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
+          aria-label={`Scroll ${title} left`}
+          className="pointer-events-none absolute left-0 top-0 bottom-0 z-10 hidden w-16 items-center justify-center bg-gradient-to-r from-background via-background/80 to-transparent text-foreground opacity-0 transition-opacity duration-200 hover:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none md:flex md:group-hover:pointer-events-auto md:group-hover:opacity-100"
         >
-          <ChevronLeft className="h-6 w-6 text-foreground" />
+          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background/90 shadow-lg backdrop-blur">
+            <ChevronLeft className="h-5 w-5" />
+          </span>
         </button>
         <button
           onClick={() => scroll("right")}
-          className="absolute right-0 top-0 bottom-0 z-10 w-10 hidden md:flex items-center justify-center bg-gradient-to-l from-background/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
+          aria-label={`Scroll ${title} right`}
+          className="pointer-events-none absolute right-0 top-0 bottom-0 z-10 hidden w-16 items-center justify-center bg-gradient-to-l from-background via-background/80 to-transparent text-foreground opacity-0 transition-opacity duration-200 hover:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none md:flex md:group-hover:pointer-events-auto md:group-hover:opacity-100"
         >
-          <ChevronRight className="h-6 w-6 text-foreground" />
+          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background/90 shadow-lg backdrop-blur">
+            <ChevronRight className="h-5 w-5" />
+          </span>
         </button>
 
-        <div ref={scrollRef} onScroll={handleScroll} className="flex gap-3 overflow-x-auto scrollbar-hide px-4 sm:px-6 [scroll-behavior:smooth] [-webkit-overflow-scrolling:touch] [transform:translateZ(0)]">
+        <div ref={scrollRef} onScroll={handleScroll} className="flex gap-3 overflow-x-auto scrollbar-hide px-4 pb-2 sm:gap-4 sm:px-7 [scroll-behavior:smooth] [-webkit-overflow-scrolling:touch] [transform:translateZ(0)]">
           {isLoading
             ? Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="flex-shrink-0 w-[150px] sm:w-[170px]">
-                  <Skeleton className="aspect-[2/3] rounded-[3px]" />
+                <div key={i} className="w-[154px] flex-shrink-0 sm:w-[184px] xl:w-[200px]">
+                  <Skeleton className="aspect-[2/3] rounded-lg" />
                 </div>
               ))
             : items?.map((it, idx) => (
@@ -101,18 +112,18 @@ const PlexRow = ({ title, icon, iconImage, items, isLoading, onLoadMore, hasMore
             <>
               {isFetchingMore &&
                 Array.from({ length: 4 }).map((_, i) => (
-                  <div key={`sk-${i}`} className="flex-shrink-0 w-[150px] sm:w-[170px]">
-                    <Skeleton className="aspect-[2/3] rounded-[3px]" />
+                  <div key={`sk-${i}`} className="w-[154px] flex-shrink-0 sm:w-[184px] xl:w-[200px]">
+                    <Skeleton className="aspect-[2/3] rounded-lg" />
                   </div>
                 ))}
               <div
                 ref={sentinelRef}
-                className="flex-shrink-0 w-[150px] sm:w-[170px] flex items-center justify-center"
+                className="flex w-[154px] flex-shrink-0 items-center justify-center sm:w-[184px] xl:w-[200px]"
               >
                 {isFetchingMore ? (
                   <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                 ) : (
-                  <Skeleton className="w-full aspect-[2/3] rounded-[3px]" />
+                  <Skeleton className="aspect-[2/3] w-full rounded-lg" />
                 )}
               </div>
             </>

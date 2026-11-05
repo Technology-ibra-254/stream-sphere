@@ -38,10 +38,10 @@ const GoPremiumBanner = () => {
   if (loading || active) return null;
 
   return (
-    <div className="px-4 sm:px-6 max-w-7xl mx-auto pt-4">
+    <section className="home-shelf mx-auto max-w-[1600px] px-4 pt-5 sm:px-7 sm:pt-7">
       <Link
         to="/premium"
-        className="relative block overflow-hidden rounded-[3px] ring-1 ring-black/10 bg-white"
+        className="group relative block overflow-hidden rounded-xl bg-white shadow-lg shadow-black/10 ring-1 ring-border transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         aria-label="Go Premium"
       >
         <div
@@ -65,18 +65,18 @@ const GoPremiumBanner = () => {
         </div>
 
         {/* Dots */}
-        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5">
+        <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/35 px-2.5 py-1.5 backdrop-blur-sm">
           {SLIDES.map((s, i) => (
             <span
               key={s.alt}
-              className={`h-1 rounded-full transition-all ${
-                i === index ? "w-5 bg-primary" : "w-1.5 bg-neutral-300"
+              className={`h-1.5 rounded-full transition-all ${
+                i === index ? "w-6 bg-primary" : "w-1.5 bg-white/70"
               }`}
             />
           ))}
         </div>
       </Link>
-    </div>
+    </section>
   );
 };
 
