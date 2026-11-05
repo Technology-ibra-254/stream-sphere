@@ -664,8 +664,16 @@ html.light #root,
   border-color: #e5e5e5 !important;
 }
 
+.light :where([class~="text-white"], [class*="text-white/"]):not(.keep-dark):not(.keep-dark *):not(.keep-white):not(.bg-primary):not(.bg-primary *):not(.bg-destructive):not(.bg-destructive *):not(.bg-red-600):not(.bg-red-600 *):not(.bg-red-700):not(.bg-red-700 *):not(.bg-black):not(.bg-black *):not([class*="bg-black/"]):not([class*="bg-black/"] *):not(.bg-neutral-700):not(.bg-neutral-700 *):not(.bg-neutral-800):not(.bg-neutral-800 *):not([class*="bg-gradient"]):not([class*="bg-gradient"] *):not([class*="bg-[#"]):not([class*="bg-[#"] *) {
+  color: #141414 !important;
+}
+
+.light .hero-ambient {
+  display: block !important;
+  opacity: 0.22;
+}
+
 .light .page-gradient,
-.light .hero-ambient,
 .light .downloads-backdrop {
   display: none !important;
 }

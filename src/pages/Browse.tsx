@@ -84,7 +84,9 @@ const Browse = () => {
     ? providerQ.isLoading
     : isTrending
       ? trending.isLoading
-      : feed.isLoading && rankedItems.length === 0;
+      : showGenre
+        ? feed.isLoading
+        : feed.isLoading && rankedItems.length === 0;
 
   // Infinite scroll sentinel — only active for the paged feed.
   const sentinelRef = useRef<HTMLDivElement>(null);

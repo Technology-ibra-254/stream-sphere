@@ -31,7 +31,7 @@ const CategoryTile = ({ cat, index }: { cat: CategoryDef; index: number }) => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: (index % 12) * 0.03, duration: 0.3 }}
       onClick={() => navigate(categoryHref(cat))}
-      className={`group relative h-28 sm:h-36 overflow-hidden rounded-2xl bg-gradient-to-br ${cat.accent} text-left ring-1 ring-white/10 transition-all duration-300 active:scale-[0.97]`}
+      className={`keep-dark group relative h-28 sm:h-36 overflow-hidden rounded-2xl bg-gradient-to-br ${cat.accent} text-left ring-1 ring-white/10 transition-all duration-300 active:scale-[0.97]`}
     >
       {art && (
         <img
