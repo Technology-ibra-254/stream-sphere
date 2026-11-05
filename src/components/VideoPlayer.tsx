@@ -86,6 +86,7 @@ const VideoPlayer = ({
   const hlsRef = useRef<Hls | null>(null);
   const resumeAppliedRef = useRef(false);
   const playAfterSeekRef = useRef(false);
+  const failoverRef = useRef<(() => boolean) | null>(null);
   // Monotonic counter — bumped on every loadSources() call so stale async
   // resolutions from a previous title/episode can no-op instead of clobbering
   // state after navigation.
@@ -99,16 +100,17 @@ const VideoPlayer = ({
   const [qualityIdx, setQualityIdx] = useState(0);
   const [captionIdx, setCaptionIdx] = useState<number>(-1);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [sourceAttempt, setSourceAttempt] = useState(0);
   // True once the media element has actually rendered its first frames.
   const [started, setStarted] = useState(false);
   const [buffering, setBuffering] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string>("");
 
-  // Failures also surface as a toast; the on-screen overlay owns retry.
+  // Only surface a failure after every available source has failed.
   useEffect(() => {
     if (status !== "error") return;
     toast.error(errorMsg || GENERIC_ERROR_MESSAGE, {
-      description: "Tap Retry on the player to try again.",
+      description: "All available video sources failed. You can try again.",
       duration: 4000,
     });
   }, [status, errorMsg]);
@@ -328,6 +330,8 @@ const VideoPlayer = ({
       setStarted(false);
       setBuffering(false);
       setErrorMsg("");
+      setSourceAttempt(0);
+      failoverRef.current = null;
       return;
     }
 
@@ -414,13 +418,13 @@ const VideoPlayer = ({
       // Keep qualities ordered for the selector, but start at a balanced
       // resolution so the first frame arrives sooner on typical connections.
       const sorted = [...src.stream].sort((a, b) => b.quality - a.quality);
-      const selectedStream = sorted[getStartupStreamIndex(sorted)];
-      setStreams([selectedStream]);
+      const startupIndex = getStartupStreamIndex(sorted);
+      setStreams(sorted);
       setCaptions(src.caption ?? []);
       // Subtitles start OFF — user opts in from the Subtitles tab.
       setCaptionIdx(-1);
-      setQualityIdx(0);
-      onSourcesResolved?.([selectedStream], src.caption ?? []);
+      setQualityIdx(startupIndex);
+      onSourcesResolved?.(sorted, src.caption ?? []);
     } catch (e) {
       if (isStale()) return;
       setStatus("error");
@@ -430,28 +434,32 @@ const VideoPlayer = ({
 
   useEffect(() => { void loadSources(); }, [loadSources]);
 
-  // Stop waiting when the selected API source does not become playable.
+  // Automatically move to the next source if this one never becomes playable.
   useEffect(() => {
-    if (status !== "loading" || isOfflineMovie) return;
+    if (status !== "loading" || isOfflineMovie || !streams.length) return;
     const t = window.setTimeout(() => {
-      setStatus("error");
-      setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
-    }, 20000);
+      if (!failoverRef.current?.()) {
+        setStatus("error");
+        setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
+      }
+    }, 12000);
     return () => window.clearTimeout(t);
-  }, [status, isOfflineMovie, loadSources, streams]);
+  }, [status, isOfflineMovie, streams, sourceAttempt]);
 
-  // Do not cycle through qualities when the selected source stalls.
+  // Treat a prolonged stall as a failed source and try another automatically.
   useEffect(() => {
     if (!buffering || isOfflineMovie) return;
     const t = window.setTimeout(() => {
       const v = videoRef.current;
       if (v && !v.paused && v.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
-        setStatus("error");
-        setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
+        if (!failoverRef.current?.()) {
+          setStatus("error");
+          setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
+        }
       }
-    }, 25000);
+    }, 12000);
     return () => window.clearTimeout(t);
-  }, [buffering, isOfflineMovie]);
+  }, [buffering, isOfflineMovie, sourceAttempt]);
 
 
   // Release any active blob URL on unmount.
@@ -567,22 +575,25 @@ const VideoPlayer = ({
       };
     }
 
-    const current = streams[qualityIdx];
-    if (!current) return;
+    if (!streams.length) return;
 
-    // A page may stay open until the host's short-lived `t` signature expires.
-    // Refresh before assigning a stale URL to the media element; otherwise it
-    // fails direct playback and then reaches the proxy as a confusing 503.
-    if (current.directUrl && !isFreshDirectUrl(current.directUrl, 30)) {
-    setStatus("error");
-    setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
-    return;
-    }
-
-    // Keep the established raw-source/proxy order and try the other route if
-    // the first URL is unavailable.
-    const candidates = getSourcePriorityCandidates(current, Capacitor.isNativePlatform());
-    if (candidates.length === 0) {
+    // Try the selected quality first, then lower qualities, then higher ones.
+    // Each quality retains both its raw and proxy route as automatic fallbacks.
+    const startupIndex = Math.min(qualityIdx, streams.length - 1);
+    const streamOrder = [
+      startupIndex,
+      ...streams.map((_, index) => index).filter((index) => index > startupIndex),
+      ...streams.map((_, index) => index).filter((index) => index < startupIndex),
+    ];
+    const candidates = streamOrder.flatMap((streamIndex) =>
+      getSourcePriorityCandidates(streams[streamIndex], Capacitor.isNativePlatform())
+        .filter(() => {
+          const directUrl = streams[streamIndex].directUrl;
+          return !directUrl || isFreshDirectUrl(directUrl, 30);
+        })
+        .map((url) => ({ url, streamIndex })),
+    );
+    if (!candidates.length) {
       setStatus("error");
       setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
       return;
@@ -601,15 +612,14 @@ const VideoPlayer = ({
           .finally(() => window.clearTimeout(timer));
       } catch { /* ignore */ }
     };
-    warmFirstSource(candidates[0]);
+    warmFirstSource(candidates[0].url);
 
     // Clean up any previous hls instance.
     if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
 
-    const isHls = /\.m3u8(?:$|[?#])/i.test(current.directUrl ?? current.url);
-
     const handleCanPlay = () => {
       setStatus("ready");
+      setBuffering(false);
       video.play().catch(() => {});
       if (!autoRotated) {
         setAutoRotated(true);
@@ -622,11 +632,15 @@ const VideoPlayer = ({
       }
     };
 
-    let activeCandidateIndex = 0;
-    const playCandidate = (index: number) => {
+    let activeCandidateIndex = -1;
+    function playCandidate(index: number) {
       activeCandidateIndex = index;
-      const src = candidates[index];
-      if (!src) return false;
+      const candidate = candidates[index];
+      if (!candidate) return false;
+      const { url: src, streamIndex } = candidate;
+      const activeStream = streams[streamIndex];
+      const isHls = /\.m3u8(?:$|[?#])/i.test(activeStream.directUrl ?? activeStream.url);
+      const withResume = (url: string) => resumeTime && !isHls ? `${url}#t=${resumeTime}` : url;
       if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
       if (isHls) {
         if (video.canPlayType("application/vnd.apple.mpegurl")) {
@@ -654,22 +668,29 @@ const VideoPlayer = ({
         try { video.load(); } catch { /* ignore */ }
       }
       return true;
-    };
+    }
 
-    const handleError = () => {
-      if (activeCandidateIndex + 1 < candidates.length) {
+    function advanceCandidate() {
+      const nextIndex = activeCandidateIndex + 1;
+      if (nextIndex < candidates.length) {
         setStatus("loading");
-        setStarted(false);
         setBuffering(true);
         setErrorMsg("");
-        playCandidate(activeCandidateIndex + 1);
-        return;
+        setSourceAttempt((attempt) => attempt + 1);
+        return playCandidate(nextIndex);
       }
       setStarted(false);
       setBuffering(false);
       setStatus("error");
       setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
+      return false;
+    }
+
+    const handleError = () => {
+      if (video.error?.code === MediaError.MEDIA_ERR_ABORTED) return;
+      advanceCandidate();
     };
+    failoverRef.current = advanceCandidate;
 
 
     video.addEventListener("canplay", handleCanPlay);
@@ -695,9 +716,6 @@ const VideoPlayer = ({
     window.addEventListener("beforeunload", persist);
     document.addEventListener("visibilitychange", handleVisibility);
 
-    // Use Media Fragment for native, stutter-free start position (works for MP4 and native HLS).
-    const withResume = (u: string) => (resumeTime && !isHls ? `${u}#t=${resumeTime}` : u);
-
     playCandidate(0);
 
 
@@ -710,6 +728,7 @@ const VideoPlayer = ({
       window.removeEventListener("pagehide", persist);
       window.removeEventListener("beforeunload", persist);
       document.removeEventListener("visibilitychange", handleVisibility);
+      if (failoverRef.current === advanceCandidate) failoverRef.current = null;
     };
   }, [streams, qualityIdx, autoRotated, tmdbId, type, season, episode, isOfflineMovie, offlineWebPath, loadSources, allowTitlePlayback]);
 
