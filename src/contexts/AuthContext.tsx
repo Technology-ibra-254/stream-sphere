@@ -100,31 +100,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => subscription.unsubscribe();
   }, []);
 
-  useEffect(() => {
-    if (!user?.id) return;
-
-    let active = true;
-    const recordPresence = async () => {
-      if (!active || document.visibilityState !== "visible") return;
-      const { error } = await supabase.rpc("record_user_presence");
-      if (error && active) {
-        console.warn("[Presence] Unable to update last-seen timestamp", error);
-      }
-    };
-    const onVisibilityChange = () => {
-      if (document.visibilityState === "visible") void recordPresence();
-    };
-
-    void recordPresence();
-    const interval = window.setInterval(recordPresence, 60_000);
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    return () => {
-      active = false;
-      window.clearInterval(interval);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-    };
-  }, [user?.id]);
-
   /**
    * Validate the iblix.app proxy + callback wiring before handing off to
    * Google. Returns the client to issue the authorize request with, or throws

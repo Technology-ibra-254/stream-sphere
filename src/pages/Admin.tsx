@@ -22,11 +22,6 @@ interface ProfileRow {
   created_at: string;
 }
 
-interface PresenceRow {
-  user_id: string;
-  last_seen_at: string;
-}
-
 interface NotificationRow {
   id: string;
   title: string;
@@ -48,16 +43,6 @@ interface PaymentRow {
 }
 
 const fmt = (iso: string | null) => iso ? new Date(iso).toLocaleDateString() : "—";
-const ONLINE_WINDOW_MS = 2 * 60 * 1000;
-const isUserOnline = (lastSeenAt?: string) => {
-  if (!lastSeenAt) return false;
-  const timestamp = Date.parse(lastSeenAt);
-  const age = Date.now() - timestamp;
-  return Number.isFinite(timestamp) && age >= 0 && age <= ONLINE_WINDOW_MS;
-};
-const fmtLastSeen = (iso: string) =>
-  new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-
 const Admin = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
@@ -120,27 +105,6 @@ const Admin = () => {
   const profilesError = profilesLoading ? null : profiles === undefined
     ? "Could not load user accounts. Refresh the page or check the admin-communications Edge Function logs."
     : null;
-
-  const { data: presenceRows, isError: presenceError, isLoading: presenceLoading } = useQuery({
-    queryKey: ["admin", "presence"],
-    enabled: !!user && isAdmin,
-    queryFn: async () => {
-      const rows: PresenceRow[] = [];
-      for (let offset = 0; ; offset += 1000) {
-        const { data, error } = await supabase
-          .from("user_presence")
-          .select("user_id, last_seen_at")
-          .range(offset, offset + 999);
-        if (error) throw error;
-        rows.push(...(data ?? []) as PresenceRow[]);
-        if ((data?.length ?? 0) < 1000) break;
-      }
-      return rows;
-    },
-    refetchInterval: 30_000,
-  });
-  const presenceByUser = new Map((presenceRows ?? []).map((presence) => [presence.user_id, presence.last_seen_at]));
-  const onlineCount = (profiles ?? []).filter((profile) => isUserOnline(presenceByUser.get(profile.id))).length;
 
   const { data: notifications } = useQuery({
     queryKey: ["admin", "notifications"],
@@ -350,9 +314,8 @@ const Admin = () => {
         <p className="text-sm text-white/60 mb-6">Manage users, subscriptions, and payments.</p>
 
         {/* Stats */}
-        <div className="grid grid-cols-2 gap-3 mb-6 sm:grid-cols-4">
+        <div className="grid grid-cols-3 gap-3 mb-6">
           <Stat label="Users" value={profilesError ? "—" : profiles?.length ?? 0} />
-          <Stat label="Online now" value={presenceError || presenceLoading ? "—" : onlineCount} />
           <Stat label="Active Premium" value={profilesError ? "—" : (profiles ?? []).filter((p) => p.subscription_active).length} />
           <Stat label="Payments (100)" value={payments?.length ?? 0} />
         </div>
@@ -394,7 +357,7 @@ const Admin = () => {
               maxLength={120}
               required
               placeholder="Notification title"
-              className="h-10 w-full border border-white/10 bg-black/20 px-3 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-1 focus:ring-primary"
+              className="h-10 w-full border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
             />
             <textarea
               value={notificationBody}
@@ -403,7 +366,7 @@ const Admin = () => {
               required
               rows={4}
               placeholder="Write an update for signed-in users"
-              className="w-full resize-y border border-white/10 bg-black/20 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-1 focus:ring-primary"
+              className="w-full resize-y border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
             />
             <div className="flex items-center justify-between gap-3">
               <label className="flex min-w-0 items-center gap-2 text-xs text-white/65">
@@ -453,7 +416,7 @@ const Admin = () => {
                 maxLength={120}
                 required
                 placeholder="Notification title"
-                className="h-10 w-full border border-white/10 bg-white/5 px-3 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-1 focus:ring-primary"
+                className="h-10 w-full border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
               />
               <textarea
                 value={draftNotificationBody}
@@ -462,7 +425,7 @@ const Admin = () => {
                 required
                 rows={4}
                 placeholder="Notification body"
-                className="w-full resize-y border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/35 focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full resize-y border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
               />
               <div className="flex justify-end gap-2">
                 <button
@@ -544,8 +507,8 @@ const Admin = () => {
             </div>
           </div>
           <div className="overflow-x-auto rounded-2xl border border-white/10">
-            <div className="grid min-w-[760px] grid-cols-[minmax(0,1fr)_160px_100px_130px_180px] text-[10px] uppercase tracking-widest text-white/50 font-bold bg-white/[0.03] px-3 py-2 border-b border-white/10">
-              <span>User</span><span>Activity</span><span>Plan</span><span>Status</span><span>Actions</span>
+            <div className="grid min-w-[640px] grid-cols-[minmax(0,1fr)_100px_130px_180px] text-[10px] uppercase tracking-widest text-white/50 font-bold bg-white/[0.03] px-3 py-2 border-b border-white/10">
+              <span>User</span><span>Plan</span><span>Status</span><span>Actions</span>
             </div>
             {profilesLoading && (
               <div className="p-6 text-center text-white/50 text-sm">Loading...</div>
@@ -556,27 +519,11 @@ const Admin = () => {
               </div>
             )}
             {filtered.map((p) => {
-              const lastSeenAt = presenceByUser.get(p.id);
-              const online = isUserOnline(lastSeenAt);
               return (
-              <div key={p.id} className="grid min-w-[760px] grid-cols-[minmax(0,1fr)_160px_100px_130px_180px] items-center px-3 py-3 border-b border-white/5 text-xs">
+              <div key={p.id} className="grid min-w-[640px] grid-cols-[minmax(0,1fr)_100px_130px_180px] items-center px-3 py-3 border-b border-white/5 text-xs">
                 <div className="min-w-0">
                   <p className="text-white font-bold truncate">{p.display_name || "—"}</p>
                   <p className="text-white/55 text-[10px] truncate">{p.email}</p>
-                </div>
-                <div className="flex min-w-0 items-center gap-2" title={lastSeenAt ? fmtLastSeen(lastSeenAt) : undefined}>
-                  <span className={`h-2 w-2 flex-shrink-0 rounded-full ${online ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.65)]" : "bg-white/25"}`} />
-                  <span className={`truncate text-[10px] ${online ? "font-bold text-emerald-300" : "text-white/50"}`}>
-                    {presenceError
-                      ? "Unavailable"
-                      : presenceLoading
-                        ? "Checking..."
-                        : online
-                          ? "Online now"
-                          : lastSeenAt
-                            ? `Last seen ${fmtLastSeen(lastSeenAt)}`
-                            : "Never seen"}
-                  </span>
                 </div>
                 <span className="text-white/80">{planLabel(p.subscription_type)}</span>
                 <span className={p.subscription_active ? "text-green-400 font-bold" : "text-white/40"}>

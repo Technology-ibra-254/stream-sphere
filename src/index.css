@@ -504,6 +504,25 @@ html, body, #root {
   min-height: 100%;
 }
 
+@keyframes country-picker-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.country-picker-track {
+  animation: country-picker-drift 70s linear infinite;
+}
+
+.country-picker-track-reverse {
+  animation-direction: reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .country-picker-track {
+    animation: none;
+  }
+}
+
 /* App content spans the full display side-to-side; only the notch/nav
    areas get padding so nothing is hidden behind them. */
 #root {

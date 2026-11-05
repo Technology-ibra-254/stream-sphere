@@ -505,21 +505,6 @@ export type Database = {
         }
         Relationships: []
       }
-      user_presence: {
-        Row: {
-          last_seen_at: string
-          user_id: string
-        }
-        Insert: {
-          last_seen_at?: string
-          user_id: string
-        }
-        Update: {
-          last_seen_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       watch_progress: {
         Row: {
           backdrop_path: string | null
@@ -579,10 +564,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      record_user_presence: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
       claim_user_referral: {
         Args: { _invite_code: string; _referred_user_id: string }
         Returns: boolean
