@@ -599,21 +599,6 @@ const VideoPlayer = ({
       return;
     }
 
-    // Tiny warm-up: ask the browser to establish a connection for the very
-    // first stream URL in the background. This is intentionally limited to a
-    // 1-byte range request and ignored on failure so it does not block playback.
-    const warmFirstSource = (src: string) => {
-      if (!src || src.startsWith("blob:")) return;
-      try {
-        const controller = new AbortController();
-        const timer = window.setTimeout(() => controller.abort(), 1200);
-        void fetch(src, { headers: { Range: "bytes=0-1" }, signal: controller.signal, cache: "force-cache" })
-          .catch(() => {})
-          .finally(() => window.clearTimeout(timer));
-      } catch { /* ignore */ }
-    };
-    warmFirstSource(candidates[0].url);
-
     // Clean up any previous hls instance.
     if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
 
