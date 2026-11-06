@@ -18,6 +18,7 @@ import { getSourcePriorityCandidates, getStartupStreamIndex, isFreshDirectUrl, p
 import { getSavedProgress, saveProgressToStore } from "@/hooks/use-watchlist";
 import { fetchRemoteProgress } from "@/services/progress-sync";
 import { GENERIC_ERROR_MESSAGE, SOURCE_UNAVAILABLE_MESSAGE, userErrorMessage } from "@/lib/user-error";
+import { advanceFreePlayback } from "@/lib/free-playback";
 
 
 interface NextEpisodeInfo {
@@ -51,7 +52,10 @@ interface VideoPlayerProps {
   /** Prevents full-stream resolution and playback for non-premium users. */
   allowTitlePlayback?: boolean;
   onTrailerEnded?: () => void;
-  /** Bumped by the page's Play/Resume button — skips the trailer and starts/resumes the title. */
+  freePlaybackLimitKey?: string;
+  freePlaybackLimitSeconds?: number;
+  onFreePlaybackLimit?: () => void;
+  /** Bumped by the page's Play/Resume button to start or resume title playback. */
   playToken?: number;
   /** Reports live playback state so the page can show Play / Resume and progress. */
   onPlaybackState?: (s: { playing: boolean; currentTime: number; duration: number }) => void;
@@ -64,6 +68,15 @@ const FIT_MODES = [
   { label: "Stretch", cls: "object-fill" },
 ] as const;
 
+const readStoredFreePlayback = (key?: string) => {
+  if (!key) return 0;
+  try {
+    const saved = Number(sessionStorage.getItem(key));
+    return Number.isFinite(saved) ? Math.max(0, saved) : 0;
+  } catch {
+    return 0;
+  }
+};
 
 /**
  * Native HLS/MP4 player backed by PlexHD via the plexhd-proxy edge function.
@@ -79,8 +92,15 @@ const VideoPlayer = ({
   selectedCaptionUrl,
   nextEpisode, onPlayNext,
   trailerUrl, allowTitlePlayback = true, onTrailerEnded, playToken = 0, onPlaybackState,
+  freePlaybackLimitKey, freePlaybackLimitSeconds, onFreePlaybackLimit,
 
 }: VideoPlayerProps) => {
+  const isFreePlaybackLimited = !!freePlaybackLimitKey && !!freePlaybackLimitSeconds;
+  const [freePlaybackLimitReached, setFreePlaybackLimitReached] = useState(
+    () => isFreePlaybackLimited && readStoredFreePlayback(freePlaybackLimitKey) >= (freePlaybackLimitSeconds || 0),
+  );
+  const watchedFreePlaybackRef = useRef(readStoredFreePlayback(freePlaybackLimitKey));
+  const lastWatchedPositionRef = useRef(0);
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const hlsRef = useRef<Hls | null>(null);
@@ -136,6 +156,15 @@ const VideoPlayer = ({
   const [isLandscapeLocked, setIsLandscapeLocked] = useState(false);
   const [speedIdx, setSpeedIdx] = useState(1);
 
+  useEffect(() => {
+    const saved = readStoredFreePlayback(freePlaybackLimitKey);
+    watchedFreePlaybackRef.current = saved;
+    lastWatchedPositionRef.current = 0;
+    setFreePlaybackLimitReached(
+      isFreePlaybackLimited && saved >= (freePlaybackLimitSeconds || 0),
+    );
+  }, [freePlaybackLimitKey, freePlaybackLimitSeconds, isFreePlaybackLimited]);
+
   // Release any native orientation lock when the player unmounts.
   useEffect(() => {
     return () => {
@@ -148,8 +177,7 @@ const VideoPlayer = ({
 
 
   // ---- Trailer-first playback ------------------------------------------------
-  // The trailer plays inside this same player. Premium users can skip it; free
-  // users are redirected after it ends and never resolve the full title stream.
+  // Trailer playback remains available to callers that explicitly provide one.
   const trailerVideoRef = useRef<HTMLVideoElement>(null);
   const [trailerDone, setTrailerDone] = useState(false);
   const [trailerStarted, setTrailerStarted] = useState(false);
@@ -169,13 +197,17 @@ const VideoPlayer = ({
 
   // Page Play/Resume button — skip any trailer, then play or resume the title.
   useEffect(() => {
-    if (!playToken || !allowTitlePlayback) return;
+    if (!playToken || !allowTitlePlayback || (isFreePlaybackLimited && freePlaybackLimitReached)) return;
     setTrailerDone(true);
     const v = videoRef.current;
     if (!v) return;
     v.muted = false;
     v.play().catch(() => { /* ignore */ });
-  }, [playToken, allowTitlePlayback]);
+  }, [playToken, allowTitlePlayback, isFreePlaybackLimited, freePlaybackLimitReached]);
+
+  useEffect(() => {
+    if (isFreePlaybackLimited && freePlaybackLimitReached) onFreePlaybackLimit?.();
+  }, [isFreePlaybackLimited, freePlaybackLimitReached, onFreePlaybackLimit]);
 
   // Report playback state upward (Play vs Resume, remaining time).
   useEffect(() => {
@@ -192,18 +224,18 @@ const VideoPlayer = ({
 
   const togglePlay = useCallback(() => {
     const v = videoRef.current;
-    if (!v || !allowTitlePlayback) return;
+    if (!v || !allowTitlePlayback || (isFreePlaybackLimited && freePlaybackLimitReached)) return;
     if (v.paused) v.play().catch(() => {});
     else v.pause();
     revealControls();
-  }, [allowTitlePlayback, revealControls]);
+  }, [allowTitlePlayback, isFreePlaybackLimited, freePlaybackLimitReached, revealControls]);
 
   const skip = useCallback((delta: number) => {
     const v = videoRef.current;
-    if (!v) return;
+    if (!v || (isFreePlaybackLimited && delta > 0)) return;
     v.currentTime = Math.max(0, Math.min((v.duration || 0), v.currentTime + delta));
     revealControls();
-  }, [revealControls]);
+  }, [isFreePlaybackLimited, revealControls]);
 
   const toggleRotate = useCallback(async () => {
     const el = containerRef.current as (HTMLElement & { requestFullscreen?: () => Promise<void> }) | null;
@@ -323,7 +355,7 @@ const VideoPlayer = ({
     const token = ++loadTokenRef.current;
     const isStale = () => token !== loadTokenRef.current;
 
-    if (!allowTitlePlayback) {
+    if (!allowTitlePlayback || (isFreePlaybackLimited && freePlaybackLimitReached)) {
       setStreams([]);
       setCaptions([]);
       setStatus("ready");
@@ -430,7 +462,7 @@ const VideoPlayer = ({
       setStatus("error");
       setErrorMsg(userErrorMessage(e));
     }
-  }, [title, year, type, season, episode, originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved, allowTitlePlayback]);
+  }, [title, year, type, season, episode, originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved, allowTitlePlayback, isFreePlaybackLimited, freePlaybackLimitReached]);
 
   useEffect(() => { void loadSources(); }, [loadSources]);
 
@@ -475,7 +507,7 @@ const VideoPlayer = ({
     const video = videoRef.current;
 
     if (!video) return;
-    if (!allowTitlePlayback) {
+    if (!allowTitlePlayback || (isFreePlaybackLimited && freePlaybackLimitReached)) {
       if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
       video.pause();
       video.removeAttribute("src");
@@ -488,7 +520,7 @@ const VideoPlayer = ({
     // Resolve the resume time once per source change.
     const saved = getSavedProgress(tmdbId, type, season, episode);
     const resumeTime =
-      saved?.time && saved.time > 5 && (!saved.duration || saved.time < saved.duration - 15)
+      !isFreePlaybackLimited && saved?.time && saved.time > 5 && (!saved.duration || saved.time < saved.duration - 15)
         ? Math.floor(saved.time)
         : 0;
 
@@ -715,7 +747,7 @@ const VideoPlayer = ({
       document.removeEventListener("visibilitychange", handleVisibility);
       if (failoverRef.current === advanceCandidate) failoverRef.current = null;
     };
-  }, [streams, qualityIdx, autoRotated, tmdbId, type, season, episode, isOfflineMovie, offlineWebPath, loadSources, allowTitlePlayback]);
+  }, [streams, qualityIdx, autoRotated, tmdbId, type, season, episode, isOfflineMovie, offlineWebPath, loadSources, allowTitlePlayback, isFreePlaybackLimited, freePlaybackLimitReached]);
 
 
   // Attach subtitle track. Prefer externally-controlled URL (parent-managed
@@ -988,12 +1020,56 @@ const VideoPlayer = ({
         controlsList="nodownload noremoteplayback noplaybackrate"
         disablePictureInPicture={false}
         onClick={(e) => { e.stopPropagation(); revealControls(); }}
-        onPlaying={() => { setStarted(true); setBuffering(false); }}
-        onTimeUpdate={(e) => { if (e.currentTarget.currentTime > 0) setStarted(true); }}
+        onPlaying={(e) => {
+          lastWatchedPositionRef.current = e.currentTarget.currentTime;
+          setStarted(true);
+          setBuffering(false);
+        }}
+        onTimeUpdate={(e) => {
+          const video = e.currentTarget;
+          if (video.currentTime > 0) setStarted(true);
+          if (!isFreePlaybackLimited || freePlaybackLimitReached) {
+            lastWatchedPositionRef.current = video.currentTime;
+            return;
+          }
+          if (video.paused) {
+            lastWatchedPositionRef.current = video.currentTime;
+            return;
+          }
+          const progress = advanceFreePlayback(
+            video.currentTime,
+            lastWatchedPositionRef.current,
+            watchedFreePlaybackRef.current,
+            freePlaybackLimitSeconds || 0,
+            video.playbackRate,
+          );
+          watchedFreePlaybackRef.current = progress.watchedSeconds;
+          if (freePlaybackLimitKey) {
+            try { sessionStorage.setItem(freePlaybackLimitKey, String(progress.watchedSeconds)); } catch { /* storage may be unavailable */ }
+          }
+          if (progress.reachedLimit && progress.stopAt !== null) {
+            lastWatchedPositionRef.current = progress.stopAt;
+            setCurrentTime(progress.stopAt);
+            video.currentTime = progress.stopAt;
+            video.pause();
+            setFreePlaybackLimitReached(true);
+            return;
+          }
+          lastWatchedPositionRef.current = video.currentTime;
+        }}
         onWaiting={() => setBuffering(true)}
         onCanPlay={() => setBuffering(false)}
-        onSeeking={() => setBuffering(true)}
-        onSeeked={() => setBuffering(false)}
+        onSeeking={(e) => {
+          const video = e.currentTarget;
+          if (isFreePlaybackLimited && video.currentTime > lastWatchedPositionRef.current + 0.25) {
+            video.currentTime = lastWatchedPositionRef.current;
+          }
+          setBuffering(true);
+        }}
+        onSeeked={(e) => {
+          lastWatchedPositionRef.current = e.currentTarget.currentTime;
+          setBuffering(false);
+        }}
       />
 
       {/* Trailer layer — plays until the user taps Play on the page. */}
@@ -1085,6 +1161,20 @@ const VideoPlayer = ({
         </div>
       )}
 
+      {isFreePlaybackLimited && freePlaybackLimitReached && (
+        <div className="absolute inset-0 z-[45] flex flex-col items-center justify-center gap-3 bg-black/85 px-6 text-center">
+          <Lock className="h-9 w-9 text-primary" />
+          <p className="max-w-sm text-lg font-black text-white">Keep watching without interruptions</p>
+          <p className="max-w-sm text-sm text-white/70">Explore iBlix Premium for uninterrupted playback, downloads, and offline viewing.</p>
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); onFreePlaybackLimit?.(); }}
+            className="mt-1 rounded-md bg-primary px-5 py-2.5 text-sm font-bold text-white"
+          >
+            Explore Premium
+          </button>
+        </div>
+      )}
 
       {/* Lock overlay: blocks taps but never pauses playback. */}
       {locked && (
@@ -1262,34 +1352,36 @@ const VideoPlayer = ({
               style={{ left: `${progressPct}%` }}
             />
             {/* Range input over the top for input handling */}
-            <input
-              type="range"
-              min={0}
-              max={duration || 0}
-              step={0.1}
-              value={currentTime}
-              onChange={(e) => {
-                const t = Number(e.target.value);
-                setCurrentTime(t);
-                if (!scrubbing) setScrubbing(true);
-              }}
-              onPointerDown={() => setScrubbing(true)}
-              onPointerUp={(e) => {
-                const t = Number((e.target as HTMLInputElement).value);
-                const v = videoRef.current;
-                if (v) v.currentTime = t;
-                setScrubbing(false);
-                revealControls();
-              }}
-              onTouchEnd={(e) => {
-                const t = Number((e.target as HTMLInputElement).value);
-                const v = videoRef.current;
-                if (v) v.currentTime = t;
-                setScrubbing(false);
-              }}
-              className="absolute inset-x-0 h-6 w-full cursor-pointer opacity-0"
-              aria-label="Seek"
-            />
+            {!isFreePlaybackLimited && (
+              <input
+                type="range"
+                min={0}
+                max={duration || 0}
+                step={0.1}
+                value={currentTime}
+                onChange={(e) => {
+                  const t = Number(e.target.value);
+                  setCurrentTime(t);
+                  if (!scrubbing) setScrubbing(true);
+                }}
+                onPointerDown={() => setScrubbing(true)}
+                onPointerUp={(e) => {
+                  const t = Number((e.target as HTMLInputElement).value);
+                  const v = videoRef.current;
+                  if (v) v.currentTime = t;
+                  setScrubbing(false);
+                  revealControls();
+                }}
+                onTouchEnd={(e) => {
+                  const t = Number((e.target as HTMLInputElement).value);
+                  const v = videoRef.current;
+                  if (v) v.currentTime = t;
+                  setScrubbing(false);
+                }}
+                className="absolute inset-x-0 h-6 w-full cursor-pointer opacity-0"
+                aria-label="Seek"
+              />
+            )}
           </div>
           <div className="mt-1.5 flex items-center justify-between text-[11px] sm:text-xs font-semibold text-white/90 tabular-nums">
             <span>{fmt(currentTime)}</span>
@@ -1316,14 +1408,14 @@ const VideoPlayer = ({
             >
               <RotateCcw className="h-[18px] w-[18px]" />
             </button>
-            <button
+            {!isFreePlaybackLimited && <button
               type="button"
               onClick={(e) => { e.stopPropagation(); skip(10); }}
               className={`${PILL} !px-2.5`}
               aria-label="Forward 10 seconds"
             >
               <RotateCw className="h-[18px] w-[18px]" />
-            </button>
+            </button>}
             {streams.length > 0 && (
               <button
                 type="button"

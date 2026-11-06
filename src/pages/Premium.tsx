@@ -25,8 +25,8 @@ const BENEFITS = [
 
 const COMPARE_ROWS: { label: string; free: boolean; premium: boolean }[] = [
   { label: "Browse and search movies & series", free: true, premium: true },
-  { label: "Watch trailer previews", free: true, premium: true },
-  { label: "Watch full movies & series", free: false, premium: true },
+  { label: "Explore the full iBlix library", free: true, premium: true },
+  { label: "Uninterrupted movie & series playback", free: false, premium: true },
   { label: "Download videos in the iBlix app", free: false, premium: true },
   { label: "Watch downloaded videos offline", free: false, premium: true },
   { label: "Choose available video quality", free: false, premium: true },
@@ -64,10 +64,10 @@ const Premium = () => {
             strokeWidth={2.6}
           />
           <h1 className="relative z-10 text-2xl sm:text-4xl font-black leading-[1.15] text-white keep-white">
-            Watch the trailer free.<br />Unlock the full title.
+            Every story.<br />All the way through.
           </h1>
           <p className="relative z-10 mt-3 text-sm font-semibold text-white/95 keep-white max-w-md">
-            Preview movies and series for free. Premium unlocks full playback and downloads in the iBlix app, so you can watch offline.
+            Make movie night yours with uninterrupted streaming, downloads, and offline viewing in the iBlix app.
           </p>
 
           {active && (

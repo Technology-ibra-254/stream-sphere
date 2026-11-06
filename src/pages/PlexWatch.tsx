@@ -45,9 +45,12 @@ const PlexWatchContent = ({ mediaType }: Props) => {
   const { user, loading: authLoading } = useAuth();
   const { role, loading: subscriptionLoading } = useSubscription();
   const [premiumOfferOpen, setPremiumOfferOpen] = useState(false);
+  const [freePlaybackLimitReached, setFreePlaybackLimitReached] = useState(false);
   const weeklyPrice = useLocalPrice(35);
   const { requestDownload } = useDownloadPermission();
   const isPremiumUser = !!user && !subscriptionLoading && role === "premium";
+  const playerKey = `${mediaType}:${detailPath}:${season}:${episode}`;
+  const [playIntentKey, setPlayIntentKey] = useState("");
   const location = useLocation() as { state?: { item?: PlexItem } };
   const [item, setItem] = useState<PlexItem | null>(location.state?.item ?? null);
 
@@ -57,8 +60,9 @@ const PlexWatchContent = ({ mediaType }: Props) => {
   useEffect(() => {
     setItem(location.state?.item ?? null);
     setTab("details");
+    setFreePlaybackLimitReached(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [detailPath]);
+  }, [detailPath, season, episode]);
   const { toggle, isInWatchlist } = useWatchlist();
   const { upsert } = useContinueWatching();
 
@@ -181,14 +185,13 @@ const PlexWatchContent = ({ mediaType }: Props) => {
   const rating = rawRating && Number(rawRating) > 0 ? Number(rawRating).toFixed(1) : null;
   const genres = (subj?.genre || item?.genre || "").split(",").map((g) => g.trim()).filter(Boolean);
   const inList = isInWatchlist(tmdbLikeId, mediaType);
-  const trailerUrl = subj?.trailer?.videoAddress?.url;
-  const trailerPreviewUrl = user && !authLoading && !subscriptionLoading ? trailerUrl : null;
-
-  const handleTrailerEnded = useCallback(() => {
-    if (user && !subscriptionLoading && role !== "premium") {
-      navigate("/premium", { replace: true });
-    }
-  }, [user, subscriptionLoading, role, navigate]);
+  const freePlaybackLimitKey = user && !authLoading && !subscriptionLoading && !isPremiumUser
+    ? `iblix-free-playback:${user.id}:${playerKey}`
+    : undefined;
+  const handleFreePlaybackLimit = useCallback(() => {
+    setFreePlaybackLimitReached(true);
+    setPremiumOfferOpen(true);
+  }, []);
 
   const handlePlay = () => {
     if (authLoading || (user && subscriptionLoading)) return;
@@ -196,15 +199,20 @@ const PlexWatchContent = ({ mediaType }: Props) => {
       navigate("/profile?view=signin");
       return;
     }
-    if (!isPremiumUser) {
+    if (!isPremiumUser && freePlaybackLimitReached) {
       setPremiumOfferOpen(true);
       return;
     }
+    if (!isPremiumUser) setPlayIntentKey(playerKey);
     setPlayToken((t) => t + 1);
     window.scrollTo({ top: 0, behavior: scrollBehavior() });
   };
 
   const openDownloads = () => {
+    if (!isPremiumUser) {
+      setPremiumOfferOpen(true);
+      return;
+    }
     requestDownload(() => {
       setTab("downloads");
       requestAnimationFrame(() =>
@@ -323,7 +331,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
           <DialogHeader>
             <DialogTitle className="text-center text-2xl font-black">Make every movie night yours</DialogTitle>
             <DialogDescription className="text-center text-sm leading-relaxed text-white/70">
-              iBlix is ad-free. Unlock full movies and series, download titles, and watch offline with Premium.
+              Enjoy every story from its opening scene to the final moment with uninterrupted streaming, downloads, and offline viewing on Premium.
             </DialogDescription>
           </DialogHeader>
           <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-center">
@@ -344,6 +352,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
       </Dialog>
       <div className="sticky top-14 z-40">
         <VideoPlayer
+          key={playerKey}
           tmdbId={tmdbLikeId}
           type={mediaType}
           title={title}
@@ -357,9 +366,10 @@ const PlexWatchContent = ({ mediaType }: Props) => {
           selectedCaptionUrl={selectedCaptionUrl}
           nextEpisode={nextEpisodeInfo}
           onPlayNext={handlePlayNext}
-          trailerUrl={trailerPreviewUrl}
-          allowTitlePlayback={isPremiumUser}
-          onTrailerEnded={handleTrailerEnded}
+          allowTitlePlayback={isPremiumUser || (playIntentKey === playerKey && playToken > 0)}
+          freePlaybackLimitKey={freePlaybackLimitKey}
+          freePlaybackLimitSeconds={300}
+          onFreePlaybackLimit={handleFreePlaybackLimit}
           playToken={playToken}
           onPlaybackState={setPlayback}
         />
@@ -425,7 +435,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
             onClick={handlePlay}
           >
             <Play className="h-5 w-5 fill-current" />
-            {!user ? "Sign in to watch" : isPremiumUser && canResume ? "Resume" : isPremiumUser ? "Play" : "Play Now"}
+            {!user ? "Sign in to watch" : freePlaybackLimitReached && !isPremiumUser ? "Explore Premium" : isPremiumUser && canResume ? "Resume" : isPremiumUser ? "Play" : "Play Now"}
           </Button>
           <Button
             className="w-full h-12 gap-2 rounded-[3px] bg-secondary text-foreground hover:bg-secondary/80 font-black text-[17px]"

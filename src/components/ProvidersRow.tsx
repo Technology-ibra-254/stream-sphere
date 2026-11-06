@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, MonitorPlay } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { PROVIDERS } from "@/lib/providers";
 
 /**
@@ -12,9 +12,6 @@ const ProvidersRow = () => {
   return (
     <section className="home-shelf mx-auto max-w-[1600px] px-4 pt-5 sm:px-7 sm:pt-7">
       <div className="mb-4 flex items-center gap-3">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15">
-          <MonitorPlay className="h-5 w-5" />
-        </span>
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.18em] text-primary">Explore collections</p>
           <h2 className="text-lg font-black tracking-tight text-foreground sm:text-[22px]">
