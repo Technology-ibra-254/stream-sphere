@@ -1,6 +1,7 @@
 /**
- * IndexedDB-backed blob storage for offline downloads (web/PWA mode).
- * Native (Android/iOS) uses Capacitor Filesystem instead — see use-downloads.ts.
+ * IndexedDB-backed storage for web/PWA video files and subtitle tracks.
+ * Native video files use Capacitor Filesystem; subtitle tracks stay in IndexedDB
+ * so the in-app player can load them alongside the native video download.
  */
 
 const DB_NAME = "iblix_offline";

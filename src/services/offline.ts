@@ -51,3 +51,8 @@ export async function resolveOfflineSrc(item: DownloadItem): Promise<string | nu
   return Capacitor.convertFileSrc(item.localPath);
 }
 
+export async function resolveOfflineSubtitle(item: DownloadItem): Promise<string | null> {
+  if (!item.subtitleBlobId) return null;
+  const blob = await getBlob(item.subtitleBlobId);
+  return blob ? URL.createObjectURL(blob) : null;
+}

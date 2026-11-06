@@ -30,6 +30,7 @@ import { useDownloadPermission } from "@/hooks/use-download-permission";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useLocalPrice } from "@/hooks/use-local-price";
+import { toast } from "sonner";
 
 interface Props {
   mediaType: "movie" | "tv";
@@ -72,9 +73,11 @@ const PlexWatchContent = ({ mediaType }: Props) => {
   // often fail due to CORS or unsupported format).
   const [captions, setCaptions] = useState<PlexHDCaption[]>([]);
   const [selectedCaptionUrl, setSelectedCaptionUrl] = useState<string | null>(null);
+  const [selectedSubtitle, setSelectedSubtitle] = useState<{ text: string; language: string } | null>(null);
   const [loadingCaptionId, setLoadingCaptionId] = useState<string | number | null>(null);
   // Map original caption id → resolved blob URL, so re-selecting a language is instant.
   const captionBlobRef = useRef<Map<string | number, string>>(new Map());
+  const captionTextRef = useRef<Map<string | number, string>>(new Map());
   const [tab, setTab] = useState<"details" | "episodes" | "subtitles" | "downloads">("details");
   const tabsRef = useRef<HTMLDivElement>(null);
 
@@ -107,6 +110,10 @@ const PlexWatchContent = ({ mediaType }: Props) => {
       const cached = captionBlobRef.current.get(c.id);
       if (cached && !alsoSaveToDisk) {
         setSelectedCaptionUrl(cached);
+        setSelectedSubtitle({
+          text: captionTextRef.current.get(c.id) ?? "",
+          language: c.lan || "en",
+        });
         return;
       }
       setLoadingCaptionId(c.id);
@@ -118,6 +125,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
         vtt = toVtt(await res.text());
         void writeSubtitle(storeKey, vtt);
       }
+      captionTextRef.current.set(c.id, vtt);
 
       const blob = new Blob([vtt], { type: "text/vtt" });
       const blobUrl = URL.createObjectURL(blob);
@@ -126,6 +134,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
       // can locate this caption by url and attach a working <track>.
       setCaptions((prev) => prev.map((x) => (x.id === c.id ? { ...x, url: blobUrl } : x)));
       setSelectedCaptionUrl(blobUrl);
+      setSelectedSubtitle({ text: vtt, language: c.lan || "en" });
       if (alsoSaveToDisk) {
         const a = document.createElement("a");
         a.href = blobUrl;
@@ -135,7 +144,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
         a.remove();
       }
     } catch {
-      /* ignore — user can retry */
+      toast.error("Could not load subtitles. Please try again.");
     } finally {
       setLoadingCaptionId(null);
     }
@@ -145,13 +154,16 @@ const PlexWatchContent = ({ mediaType }: Props) => {
   // captions, and revoke any blob URLs to avoid leaks.
   useEffect(() => {
     setSelectedCaptionUrl(null);
+    setSelectedSubtitle(null);
     setCaptions([]);
     const cache = captionBlobRef.current;
+    const textCache = captionTextRef.current;
     return () => {
       cache.forEach((url) => {
         try { URL.revokeObjectURL(url); } catch { /* ignore */ }
       });
       cache.clear();
+      textCache.clear();
     };
   }, [detailPath, season, episode]);
 
@@ -519,7 +531,10 @@ const PlexWatchContent = ({ mediaType }: Props) => {
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-3xl">
               <button
-                onClick={() => setSelectedCaptionUrl(null)}
+                onClick={() => {
+                  setSelectedCaptionUrl(null);
+                  setSelectedSubtitle(null);
+                }}
                 className={`flex items-center justify-between gap-3 rounded-lg p-3 text-left border transition ${
                   selectedCaptionUrl === null
                     ? "bg-primary/15 border-primary/60 text-primary"
@@ -637,6 +652,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
                 season={mediaType === "tv" ? season : undefined}
                 episode={mediaType === "tv" ? episode : undefined}
                 plexDetailPath={detailPath}
+                subtitle={selectedSubtitle ?? undefined}
               />
             </div>
           </section>

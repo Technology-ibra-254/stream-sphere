@@ -1,7 +1,7 @@
 import { Capacitor } from "@capacitor/core";
 import { enterImmersive, exitImmersive } from "@/lib/immersive";
 import { nativePipSupported, enterNativePip, exitNativePip, watchNativePip } from "@/lib/pip";
-import { getOfflineMovie, resolveOfflineSrc } from "@/services/offline";
+import { getOfflineMovie, resolveOfflineSrc, resolveOfflineSubtitle } from "@/services/offline";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
 import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, Loader2, Ratio } from "lucide-react";
@@ -114,6 +114,7 @@ const VideoPlayer = ({
   // Track the currently-active offline blob URL so we can revoke it even if
   // the offline useEffect cleanup misses it (e.g. offline→online switch).
   const activeBlobUrlRef = useRef<string | null>(null);
+  const activeSubtitleBlobUrlRef = useRef<string | null>(null);
 
   const [streams, setStreams] = useState<PlexHDStream[]>([]);
   const [captions, setCaptions] = useState<PlexHDCaption[]>([]);
@@ -143,6 +144,8 @@ const VideoPlayer = ({
   const [controlsVisible, setControlsVisible] = useState(true);
   const hideTimerRef = useRef<number | null>(null);
   const [offlineWebPath, setOfflineWebPath] = useState<string | null>(null);
+  const [offlineSubtitleUrl, setOfflineSubtitleUrl] = useState<string | null>(null);
+  const [offlineSubtitleLanguage, setOfflineSubtitleLanguage] = useState("en");
   const [isOfflineMovie, setIsOfflineMovie] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -393,11 +396,23 @@ const VideoPlayer = ({
 
     if (offlineMovie?.localPath) {
       const src = await resolveOfflineSrc(offlineMovie);
+      let subtitleLoadFailed = false;
+      const subtitleSrc = await resolveOfflineSubtitle(offlineMovie).catch(() => {
+        subtitleLoadFailed = true;
+        toast.error("The saved subtitle could not be loaded.");
+        return null;
+      });
+      if (offlineMovie.subtitleBlobId && !subtitleSrc && !subtitleLoadFailed) {
+        toast.error("The saved subtitle is unavailable. Remove and download the title again.");
+      }
       if (isStale()) {
         // A newer load started while we were resolving — throw away the
         // freshly-created blob URL so it doesn't leak.
         if (src && src.startsWith("blob:")) {
           try { URL.revokeObjectURL(src); } catch { /* ignore */ }
+        }
+        if (subtitleSrc) {
+          try { URL.revokeObjectURL(subtitleSrc); } catch { /* ignore */ }
         }
         return;
       }
@@ -408,6 +423,12 @@ const VideoPlayer = ({
         }
         activeBlobUrlRef.current = src.startsWith("blob:") ? src : null;
         setOfflineWebPath(src);
+        if (activeSubtitleBlobUrlRef.current) {
+          try { URL.revokeObjectURL(activeSubtitleBlobUrlRef.current); } catch { /* ignore */ }
+        }
+        activeSubtitleBlobUrlRef.current = subtitleSrc;
+        setOfflineSubtitleUrl(subtitleSrc);
+        setOfflineSubtitleLanguage(offlineMovie.subtitleLanguage ?? "en");
         setIsOfflineMovie(true);
         setStatus("ready");
         return;
@@ -419,7 +440,16 @@ const VideoPlayer = ({
       try { URL.revokeObjectURL(activeBlobUrlRef.current); } catch { /* ignore */ }
       activeBlobUrlRef.current = null;
     }
+    if (activeSubtitleBlobUrlRef.current) {
+      try { URL.revokeObjectURL(activeSubtitleBlobUrlRef.current); } catch { /* ignore */ }
+      activeSubtitleBlobUrlRef.current = null;
+    }
     setOfflineWebPath(null);
+    if (activeSubtitleBlobUrlRef.current) {
+      try { URL.revokeObjectURL(activeSubtitleBlobUrlRef.current); } catch { /* ignore */ }
+      activeSubtitleBlobUrlRef.current = null;
+    }
+    setOfflineSubtitleUrl(null);
     setIsOfflineMovie(false);
 
     // ---------- Online playback ----------
@@ -763,13 +793,17 @@ const VideoPlayer = ({
     let label = "Subtitles";
     let srclang = "en";
 
-    if (externalUrl !== undefined) {
-      if (externalUrl === null) return;
+    if (externalUrl !== undefined && externalUrl !== null) {
       url = externalUrl;
       const match = captions.find((c) => c.url === externalUrl);
       if (match) { label = match.lanName || match.lan; srclang = match.lan || "en"; }
+    } else if (isOfflineMovie && offlineSubtitleUrl) {
+      url = offlineSubtitleUrl;
+      label = offlineSubtitleLanguage;
+      srclang = offlineSubtitleLanguage;
+    } else if (externalUrl !== undefined || captionIdx < 0 || !captions[captionIdx]) {
+      return;
     } else {
-      if (captionIdx < 0 || !captions[captionIdx]) return;
       const c = captions[captionIdx];
       url = c.url;
       label = c.lanName || c.lan;
@@ -832,7 +866,7 @@ const VideoPlayer = ({
       if (track) track.remove();
       if (blobUrl) URL.revokeObjectURL(blobUrl);
     };
-  }, [captionIdx, captions, qualityIdx, selectedCaptionUrl]);
+  }, [captionIdx, captions, qualityIdx, selectedCaptionUrl, isOfflineMovie, offlineSubtitleUrl, offlineSubtitleLanguage]);
 
 
   // ---- Native Picture-in-Picture (Android WebView) ----

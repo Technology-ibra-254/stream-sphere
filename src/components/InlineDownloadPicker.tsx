@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Download, AlertTriangle, Lock, CheckCircle2 } from "lucide-react";
 import { plexhd, type PlexHDStream } from "@/services/plexhd";
 import { downloadsManager } from "@/hooks/use-downloads";
+import { putBlob } from "@/services/offline-storage";
 import { useAuth } from "@/contexts/AuthContext";
 import { useDownloadPermission } from "@/hooks/use-download-permission";
 import PremiumLockedDialog from "@/components/PremiumLockedDialog";
@@ -23,6 +24,7 @@ interface Props {
   runtimeMinutes?: number;
   /** When set, skip resolution and use this PlexHD detailPath directly. */
   plexDetailPath?: string;
+  subtitle?: { text: string; language: string };
 }
 
 /**
@@ -31,7 +33,7 @@ interface Props {
  * quality they want and the download starts.
  */
 export const InlineDownloadPicker = ({
-  tmdbId, title, posterUrl, year, season, episode, originalTitle, runtimeMinutes, plexDetailPath,
+  tmdbId, title, posterUrl, year, season, episode, originalTitle, runtimeMinutes, plexDetailPath, subtitle,
 }: Props) => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -40,6 +42,7 @@ export const InlineDownloadPicker = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [startedId, setStartedId] = useState<string | null>(null);
+  const [preparingId, setPreparingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -83,20 +86,32 @@ export const InlineDownloadPicker = ({
       // changing it makes the proxy reject the request with 403.
       const url = new URL(s.downloadUrl, window.location.origin);
       const id = `${safe}${epSeg}_${s.quality}`;
-      downloadsManager.enqueue({
-        id,
-        tmdbId,
-        title: title + epSeg.replace("_", " "),
-        posterUrl,
-        type: typeof season === "number" && season > 0 ? "tv" : "movie",
-        season, episode, quality: s.quality,
-        filename,
-        url: url.toString(),
-        directUrl: s.directUrl,
-        sizeMB: s.sizeMB,
-        plexDetailPath,
-      });
-      setStartedId(id);
+      setPreparingId(id);
+      void (async () => {
+        const subtitleBlobId = subtitle?.text ? `${id}:subtitle` : undefined;
+        if (subtitleBlobId && subtitle) {
+          await putBlob(subtitleBlobId, new Blob([subtitle.text], { type: "text/vtt" }));
+        }
+        downloadsManager.enqueue({
+          id,
+          tmdbId,
+          title: title + epSeg.replace("_", " "),
+          posterUrl,
+          type: typeof season === "number" && season > 0 ? "tv" : "movie",
+          season, episode, quality: s.quality,
+          filename,
+          url: url.toString(),
+          directUrl: s.directUrl,
+          sizeMB: s.sizeMB,
+          plexDetailPath,
+          subtitleBlobId,
+          subtitleFilename: subtitleBlobId ? filename.replace(/\.mp4$/i, ".vtt") : undefined,
+          subtitleLanguage: subtitleBlobId ? subtitle?.language : undefined,
+        });
+        setStartedId(id);
+      })().catch(() => {
+        setError("Could not save the selected subtitle with this download. Please try again.");
+      }).finally(() => setPreparingId(null));
     });
   };
 
@@ -165,6 +180,7 @@ export const InlineDownloadPicker = ({
                   ? `_S${season}E${episode}` : "";
                 const id = `${safe}${epSeg}_${s.quality}`;
                 const started = startedId === id;
+                const preparing = preparingId === id;
                 const isTop = idx === 0;
                 return (
                   <motion.button
@@ -175,7 +191,7 @@ export const InlineDownloadPicker = ({
                     transition={{ delay: idx * 0.04 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={() => handleDownload(s)}
-                    disabled={started}
+                    disabled={started || preparing}
                     className={`relative flex flex-col items-center justify-center rounded-xl py-4 px-2 overflow-hidden transition-all ${
                       started
                         ? "bg-gradient-to-br from-primary via-primary to-primary text-primary-foreground shadow-lg shadow-primary/40"
@@ -195,9 +211,9 @@ export const InlineDownloadPicker = ({
                         {s.sizeMB} MB
                       </span>
                     ) : null}
-                    {started && (
+                    {(started || preparing) && (
                       <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider">
-                        <CheckCircle2 className="h-3 w-3" /> Started
+                        {preparing ? "Preparing subtitle…" : <><CheckCircle2 className="h-3 w-3" /> Started</>}
                       </span>
                     )}
                   </motion.button>

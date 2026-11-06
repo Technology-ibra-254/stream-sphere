@@ -1,7 +1,7 @@
 import { Capacitor } from "@capacitor/core";
-import { Filesystem, Directory } from "@capacitor/filesystem";
+import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
 import { useCallback, useEffect, useState } from "react";
-import { putBlob, deleteBlob, OFFLINE_IDB_PREFIX } from "@/services/offline-storage";
+import { putBlob, getBlob, deleteBlob, OFFLINE_IDB_PREFIX } from "@/services/offline-storage";
 import { isFreshDirectUrl } from "@/services/plexhd";
 import { directProxyUrl } from "@/services/plexhd-direct";
 
@@ -36,6 +36,12 @@ export interface DownloadItem {
 
   /** Raw upstream URL — tried first so bytes never touch our backend. */
   directUrl?: string;
+
+  subtitleBlobId?: string;
+
+  subtitleFilename?: string;
+
+  subtitleLanguage?: string;
 
   localPath?: string;
 
@@ -171,6 +177,31 @@ function byteSources(item: DownloadItem): string[] {
     : [];
 }
 
+async function saveSubtitleSidecar(item: DownloadItem) {
+  if (!item.subtitleBlobId || !item.subtitleFilename) return;
+  const subtitleBlob = await getBlob(item.subtitleBlobId);
+  if (!subtitleBlob) throw new Error("The selected subtitle is no longer available.");
+
+  if (isNative) {
+    await Filesystem.writeFile({
+      path: item.subtitleFilename,
+      data: await subtitleBlob.text(),
+      directory: Directory.Documents,
+      encoding: Encoding.UTF8,
+    });
+    return;
+  }
+
+  const subtitleUrl = URL.createObjectURL(subtitleBlob);
+  const subtitleLink = document.createElement("a");
+  subtitleLink.href = subtitleUrl;
+  subtitleLink.download = item.subtitleFilename;
+  document.body.appendChild(subtitleLink);
+  subtitleLink.click();
+  subtitleLink.remove();
+  setTimeout(() => URL.revokeObjectURL(subtitleUrl), 60_000);
+}
+
 async function startDownload(item: DownloadItem, resume = false) {
 
 
@@ -256,6 +287,9 @@ async function startDownload(item: DownloadItem, resume = false) {
           }
         }
         if (!result) throw lastErr ?? new Error("Unable to download movie.");
+        update(item.id, { localPath: result.path ?? "" });
+
+        await saveSubtitleSidecar(state.find((d) => d.id === item.id) ?? item);
 
         const finished = state.find((d) => d.id === item.id);
         update(item.id, {
@@ -386,6 +420,8 @@ async function startDownload(item: DownloadItem, resume = false) {
     // through the iBlix VideoPlayer even after the tab is closed.
     await putBlob(item.id, blob);
 
+    await saveSubtitleSidecar(state.find((d) => d.id === item.id) ?? item);
+
     // Also trigger a browser "Save As" so the user has a copy in their
     // OS downloads folder (best-effort — some in-app browsers block this).
     try {
@@ -488,7 +524,32 @@ export const downloadsManager = {
     >
   ) {
 
-    if (state.some((d) => d.id === meta.id)) {
+    const existing = state.find((d) => d.id === meta.id);
+    if (existing) {
+      if (meta.subtitleBlobId && meta.subtitleFilename) {
+        const subtitleUpdate = {
+          ...existing,
+          subtitleBlobId: meta.subtitleBlobId,
+          subtitleFilename: meta.subtitleFilename,
+          subtitleLanguage: meta.subtitleLanguage,
+        };
+        if (existing.status === "done") {
+          update(existing.id, { ...subtitleUpdate, status: "downloading", error: undefined });
+          void saveSubtitleSidecar(subtitleUpdate).then(
+            () => update(existing.id, { status: "done", error: undefined }),
+            (error: unknown) => update(existing.id, {
+              status: "error",
+              error: error instanceof Error ? error.message : "Could not save the selected subtitle.",
+            }),
+          );
+        } else {
+          update(existing.id, {
+            subtitleBlobId: meta.subtitleBlobId,
+            subtitleFilename: meta.subtitleFilename,
+            subtitleLanguage: meta.subtitleLanguage,
+          });
+        }
+      }
       return;
     }
 
@@ -571,6 +632,10 @@ export const downloadsManager = {
       } else {
         void deleteBlob(id);
       }
+      if (item.subtitleFilename && isNative) {
+        Filesystem.deleteFile({ path: item.subtitleFilename, directory: Directory.Documents }).catch(() => {});
+      }
+      if (item.subtitleBlobId) void deleteBlob(item.subtitleBlobId);
     }
 
   },
