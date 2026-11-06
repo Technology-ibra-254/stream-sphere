@@ -6,7 +6,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 
-const CoinRewardsPanel = ({ className = "" }: { className?: string }) => {
+type RewardsView = "all" | "coins" | "invites";
+
+const CoinRewardsPanel = ({ className = "", view = "all" }: { className?: string; view?: RewardsView }) => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const { data: account, isLoading, isError } = useCoinAccount();
@@ -34,7 +36,12 @@ const CoinRewardsPanel = ({ className = "" }: { className?: string }) => {
   });
 
   const inviteUrl = account?.inviteCode
-    ? `https://www.iblix.app/profile?view=signup&ref=${account.inviteCode}`
+    ? (() => {
+        const url = new URL("/profile", window.location.origin);
+        url.searchParams.set("view", "signup");
+        url.searchParams.set("ref", account.inviteCode);
+        return url.toString();
+      })()
     : "";
 
   const shareInvite = async () => {
@@ -43,7 +50,20 @@ const CoinRewardsPanel = ({ className = "" }: { className?: string }) => {
       if (navigator.share) {
         await navigator.share({ title: "Join me on iBlix", text: "Sign up for iBlix using my invite link. After your first paid plan, we both get 100 coins.", url: inviteUrl });
       } else {
-        await navigator.clipboard.writeText(inviteUrl);
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(inviteUrl);
+        } else {
+          const input = document.createElement("textarea");
+          input.value = inviteUrl;
+          input.setAttribute("readonly", "");
+          input.style.position = "fixed";
+          input.style.opacity = "0";
+          document.body.appendChild(input);
+          input.select();
+          const copied = document.execCommand("copy");
+          input.remove();
+          if (!copied) throw new Error("Clipboard copy was not permitted.");
+        }
         setCopied(true);
         window.setTimeout(() => setCopied(false), 1800);
       }
@@ -56,6 +76,8 @@ const CoinRewardsPanel = ({ className = "" }: { className?: string }) => {
   const balance = account?.balance ?? 0;
   const progress = Math.min(100, Math.round((balance / 1000) * 100));
   const activePass = !!account?.passExpiresAt && Date.parse(account.passExpiresAt) > Date.now();
+  const showCoins = view !== "invites";
+  const showInvites = view !== "coins";
 
   if (!user) {
     return (
@@ -83,53 +105,65 @@ const CoinRewardsPanel = ({ className = "" }: { className?: string }) => {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">Your iBlix rewards</p>
-            <h2 id="coin-rewards-title" className="mt-1 text-2xl font-black sm:text-3xl">Coins &amp; invites</h2>
-            <p className="mt-1 max-w-lg text-sm leading-relaxed text-white/70">Invite a friend and build your balance toward a 3-day download pass.</p>
+            <h2 id="coin-rewards-title" className="mt-1 text-2xl font-black sm:text-3xl">
+              {view === "coins" ? "Your coin balance" : view === "invites" ? "Invite friends" : "Coins & invites"}
+            </h2>
+            <p className="mt-1 max-w-lg text-sm leading-relaxed text-white/70">
+              {view === "coins"
+                ? "Track your coins and redeem them for download access."
+                : view === "invites"
+                  ? "Share your personal invite link and earn coins together."
+                  : "Invite a friend and build your balance toward a 3-day download pass."}
+            </p>
           </div>
-          <div className="min-w-[112px] border-l-2 border-amber-400 pl-3" aria-live="polite">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-white/55">Coin balance</p>
-            <p className="mt-0.5 text-3xl font-black tabular-nums text-amber-300">{isLoading ? "..." : isError ? "—" : balance}</p>
-          </div>
+          {showCoins && (
+            <div className="min-w-[112px] border-l-2 border-amber-400 pl-3" aria-live="polite">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-white/70">Coin balance</p>
+              <p className="mt-0.5 text-3xl font-black tabular-nums text-amber-300">{isLoading ? "..." : isError ? "—" : balance}</p>
+            </div>
+          )}
         </div>
 
-        <div className="mt-5" role="progressbar" aria-label="Progress toward a 1,000-coin download pass" aria-valuemin={0} aria-valuemax={1000} aria-valuenow={Math.min(balance, 1000)}>
-          <div className="mb-2 flex flex-wrap justify-between gap-2 text-[11px] font-bold text-white/65">
-            <span>{isError ? "Balance unavailable" : `${balance} / 1,000 coins toward 3 days of downloads`}</span>
-            <span>{Math.max(0, 1000 - balance)} to go</span>
+        {showCoins && (
+          <div className="mt-5" role="progressbar" aria-label="Progress toward a 1,000-coin download pass" aria-valuemin={0} aria-valuemax={1000} aria-valuenow={Math.min(balance, 1000)}>
+            <div className="mb-2 flex flex-wrap justify-between gap-2 text-[11px] font-bold text-white/75">
+              <span>{isError ? "Balance unavailable" : `${balance} / 1,000 coins toward 3 days of downloads`}</span>
+              <span>{Math.max(0, 1000 - balance)} to go</span>
+            </div>
+            <div className="h-2 overflow-hidden bg-black/70">
+              <div className="h-full bg-amber-400 transition-[width]" style={{ width: `${progress}%` }} />
+            </div>
           </div>
-          <div className="h-2 overflow-hidden bg-black/70">
-            <div className="h-full bg-amber-400 transition-[width]" style={{ width: `${progress}%` }} />
-          </div>
-        </div>
+        )}
 
-        {activePass && (
+        {showCoins && activePass && (
           <p className="mt-3 border-l-2 border-emerald-400 bg-[#102018] px-3 py-2 text-xs font-bold text-emerald-200">
             Download pass active until {new Date(account!.passExpiresAt!).toLocaleString()}.
           </p>
         )}
 
-        <div className="mt-5 grid gap-2 sm:grid-cols-2">
-          <button
+        <div className={`mt-5 grid gap-2 ${showCoins && showInvites ? "sm:grid-cols-2" : ""}`}>
+          {showCoins && <button
             type="button"
             onClick={() => redeem.mutate()}
             disabled={balance < 1000 || redeem.isPending || isError}
             className="flex min-h-11 items-center justify-center bg-[#E1262F] px-3 text-sm font-black text-white hover:bg-[#c91f28] disabled:cursor-not-allowed disabled:opacity-45"
           >
             {redeem.isPending ? "Adding your pass..." : "Redeem 1,000 coins"}
-          </button>
-          <button
+          </button>}
+          {showInvites && <button
             type="button"
             onClick={() => void shareInvite()}
-            disabled={!inviteUrl || isError}
+            disabled={!inviteUrl || isLoading || isError}
             aria-label={copied ? "Invite link copied" : "Share invite link"}
             className="flex min-h-11 items-center justify-center border border-white/25 bg-[#191919] px-3 text-sm font-bold text-white hover:bg-[#252525] disabled:opacity-45"
           >
-            {copied ? "Invite link copied" : "Share invite link"}
-          </button>
+            {copied ? "Invite link copied" : isLoading ? "Loading invite link…" : "Share invite link"}
+          </button>}
         </div>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4">
-          <p className="text-xs text-white/55">Successful invites: {isLoading ? "..." : isError ? "—" : account?.rewardedReferrals ?? 0}</p>
+          {showInvites && <p className="text-xs text-white/70">Successful invites: {isLoading ? "..." : isError ? "—" : account?.rewardedReferrals ?? 0}</p>}
           <Link to="/rewards/how-it-works" className="inline-flex min-h-10 items-center border-b border-amber-300 px-1 text-sm font-bold text-amber-200 hover:text-white">
             How rewards work <span aria-hidden="true" className="ml-2 text-lg leading-none">→</span>
           </Link>

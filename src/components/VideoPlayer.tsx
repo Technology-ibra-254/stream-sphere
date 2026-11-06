@@ -4,7 +4,7 @@ import { nativePipSupported, enterNativePip, exitNativePip, watchNativePip } fro
 import { getOfflineMovie, resolveOfflineSrc, resolveOfflineSubtitle } from "@/services/offline";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
-import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, Loader2, Ratio, Share2 } from "lucide-react";
+import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, Loader2, Ratio } from "lucide-react";
 
 const SPEEDS = [0.5, 1, 1.25, 1.5, 2];
 const INTRO_SKIP_SECONDS = 85;
@@ -904,28 +904,6 @@ const VideoPlayer = ({
     }
   }, [nativePipActive]);
 
-  const copyVideoLink = useCallback(async () => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(window.location.href);
-      } else {
-        const input = document.createElement("textarea");
-        input.value = window.location.href;
-        input.setAttribute("readonly", "");
-        input.style.position = "fixed";
-        input.style.opacity = "0";
-        document.body.appendChild(input);
-        input.select();
-        const copied = document.execCommand("copy");
-        input.remove();
-        if (!copied) throw new Error("Clipboard copy was not permitted.");
-      }
-      toast.success("Video link copied");
-    } catch {
-      toast.error("Could not copy the video link. Please copy the page URL manually.");
-    }
-  }, []);
-
   // Auto-Picture-in-Picture: when the tab is hidden while playing (user
   // switches apps or navigates away), request PiP so playback continues in
   // a floating window. Uses native PiP on Android, HTML5 elsewhere.
@@ -1530,15 +1508,6 @@ const VideoPlayer = ({
             >
               {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
               <span className="text-xs font-bold">{isFullscreen ? "Exit" : "Full"}</span>
-            </button>
-            <button
-              type="button"
-              onClick={(e) => { e.stopPropagation(); void copyVideoLink(); }}
-              aria-label="Copy video link"
-              className={PILL}
-            >
-              <Share2 className="h-4 w-4" />
-              <span className="text-xs font-bold">Share</span>
             </button>
           </div>
 

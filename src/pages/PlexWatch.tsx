@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Plus, Check, Star, ChevronDown, Play, Subtitles, Download as DownloadIcon, Info, ListVideo, Loader2, ThumbsUp, Volume2 } from "lucide-react";
+import { ArrowLeft, Plus, Check, Star, ChevronDown, Play, Subtitles, Download as DownloadIcon, Info, ListVideo, Loader2, ThumbsUp, Volume2, Forward } from "lucide-react";
 import TitleSocial from "@/components/TitleSocial";
 import Navbar from "@/components/Navbar";
 import SeasonEpisodes from "@/components/SeasonEpisodes";
@@ -292,6 +292,27 @@ const PlexWatchContent = ({ mediaType }: Props) => {
     setTab("details");
     tabsRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   };
+  const shareVideo = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(window.location.href);
+      } else {
+        const input = document.createElement("textarea");
+        input.value = window.location.href;
+        input.setAttribute("readonly", "");
+        input.style.position = "fixed";
+        input.style.opacity = "0";
+        document.body.appendChild(input);
+        input.select();
+        const copied = document.execCommand("copy");
+        input.remove();
+        if (!copied) throw new Error("Clipboard copy was not permitted.");
+      }
+      toast.success("Video link copied");
+    } catch {
+      toast.error("Could not copy the video link. Please copy the page URL manually.");
+    }
+  };
 
   // Compute the next episode for TV auto-advance.
   const nextEpisodeInfo = useMemo(() => {
@@ -492,6 +513,14 @@ const PlexWatchContent = ({ mediaType }: Props) => {
             className="flex flex-col items-center gap-1 text-[11px] font-bold text-muted-foreground hover:text-foreground transition-colors"
           >
             <Info className="h-6 w-6" /> Details
+          </button>
+          <button
+            type="button"
+            onClick={() => void shareVideo()}
+            className="flex flex-col items-center gap-1 text-[11px] font-bold text-muted-foreground hover:text-foreground transition-colors"
+            aria-label="Copy video link"
+          >
+            <Forward className="h-6 w-6" /> Share
           </button>
         </div>
 
