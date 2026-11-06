@@ -203,7 +203,7 @@ const Navbar = () => {
   return (
     <>
       <nav
-        className={`fixed left-0 right-0 top-0 z-50 border-b border-foreground/10 backdrop-blur-xl transition-all duration-300 ${scrolled ? "shadow-lg shadow-black/10" : ""}`}
+        className={`fixed left-0 right-0 top-0 z-50 ${isHome ? "border-b-0" : "border-b border-foreground/10"} backdrop-blur-xl transition-all duration-300 ${scrolled ? "shadow-lg shadow-black/10" : ""}`}
         style={{
           backgroundColor: scrolled ? "hsl(var(--background))" : "transparent",
           backgroundImage: scrolled
