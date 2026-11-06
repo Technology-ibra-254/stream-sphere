@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" fill="none">
+  <defs>
+    <linearGradient id="shade" x1="0" y1="0" x2="1600" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#111827"/>
+      <stop offset="1" stop-color="#090B12"/>
+    </linearGradient>
+    <clipPath id="tile"><rect width="380" height="285" rx="26"/></clipPath>
+  </defs>
+  <path fill="url(#shade)" d="M0 0h1600v1000H0z"/>
+  <g opacity=".95">
+    <g transform="translate(24 22)" clip-path="url(#tile)">
+      <rect width="380" height="285" fill="#006600"/>
+      <path fill="#fff" d="M0 65h380v10H0zm0 145h380v10H0z"/>
+      <path fill="#bb0000" d="M0 75h380v135H0z"/>
+      <path fill="#111" d="M0 75h380v14H0zm0 121h380v14H0z"/>
+      <path fill="#fff" d="M190 103c-17 19-17 59 0 78 17-19 17-59 0-78z"/>
+      <path fill="#111" d="m190 109 13 32-13 34-13-34z"/>
+    </g>
+    <g transform="translate(424 22)" clip-path="url(#tile)">
+      <rect width="380" height="285" fill="#1eb53a"/>
+      <path fill="#00a3dd" d="M0 285V0l380 285z"/>
+      <path fill="#fcd116" d="M0 285 380 0v285z"/>
+      <path stroke="#111" stroke-width="37" d="M-20 305 400-20"/>
+      <path stroke="#fcd116" stroke-width="22" d="M-20 305 400-20"/>
+    </g>
+    <g transform="translate(824 22)" clip-path="url(#tile)">
+      <rect width="380" height="285" fill="#ed2939"/>
+      <rect width="126.7" height="285" fill="#002395"/>
+      <rect x="253.3" width="126.7" height="285" fill="#fff"/>
+    </g>
+    <g transform="translate(1224 22)" clip-path="url(#tile)">
+      <rect width="380" height="285" fill="#fff"/>
+      <circle cx="190" cy="142.5" r="67" fill="#bc002d"/>
+    </g>
+
+    <g transform="translate(24 357)" clip-path="url(#tile)">
+      <rect width="380" height="95" fill="#de2910"/>
+      <rect y="95" width="380" height="95" fill="#fff"/>
+      <rect y="190" width="380" height="95" fill="#de2910"/>
+      <circle cx="190" cy="142" r="37" stroke="#1b4b9b" stroke-width="8"/>
+      <path stroke="#1b4b9b" stroke-width="4" d="M153 142h74m-37-37v74m-26-63 52 52m0-52-52 52"/>
+    </g>
+    <g transform="translate(424 357)" clip-path="url(#tile)">
+      <rect width="380" height="285" fill="#009739"/>
+      <rect x="127" width="126" height="285" fill="#fff"/>
+    </g>
+    <g transform="translate(824 357)" clip-path="url(#tile)">
+      <rect width="380" height="95" fill="#ff9933"/>
+      <rect y="95" width="380" height="95" fill="#fff"/>
+      <rect y="190" width="380" height="95" fill="#138808"/>
+      <circle cx="190" cy="142" r="31" stroke="#000080" stroke-width="7"/>
+      <circle cx="190" cy="142" r="5" fill="#000080"/>
+      <path stroke="#000080" stroke-width="2" d="M190 111v62m-31-31h62m-53-22 44 44m0-44-44 44"/>
+    </g>
+    <g transform="translate(1224 357)" clip-path="url(#tile)">
+      <rect width="380" height="285" fill="#009b3a"/>
+      <path fill="#ffdf00" d="m190 36 151 106-151 107L39 142z"/>
+      <circle cx="190" cy="142" r="54" fill="#002776"/>
+    </g>
+
+    <g transform="translate(24 692)" clip-path="url(#tile)">
+      <rect width="380" height="285" fill="#b22234"/>
+      <path fill="#fff" d="M0 22h380v22H0zm0 44h380v22H0zm0 44h380v22H0zm0 44h380v22H0zm0 44h380v22H0zm0 44h380v22H0z"/>
+      <rect width="168" height="154" fill="#3c3b6e"/>
+      <g fill="#fff">
+        <circle cx="22" cy="24" r="5"/><circle cx="58" cy="24" r="5"/><circle cx="94" cy="24" r="5"/><circle cx="130" cy="24" r="5"/>
+        <circle cx="40" cy="54" r="5"/><circle cx="76" cy="54" r="5"/><circle cx="112" cy="54" r="5"/><circle cx="148" cy="54" r="5"/>
+        <circle cx="22" cy="84" r="5"/><circle cx="58" cy="84" r="5"/><circle cx="94" cy="84" r="5"/><circle cx="130" cy="84" r="5"/>
+        <circle cx="40" cy="114" r="5"/><circle cx="76" cy="114" r="5"/><circle cx="112" cy="114" r="5"/><circle cx="148" cy="114" r="5"/>
+      </g>
+    </g>
+    <g transform="translate(424 692)" clip-path="url(#tile)">
+      <rect width="380" height="285" fill="#012169"/>
+      <path stroke="#fff" stroke-width="75" d="m-20-20 420 325m0-325L-20 305"/>
+      <path stroke="#c8102e" stroke-width="34" d="m-20-20 420 325m0-325L-20 305"/>
+      <path stroke="#fff" stroke-width="108" d="M190-20v325M-20 142h420"/>
+      <path stroke="#c8102e" stroke-width="60" d="M190-20v325M-20 142h420"/>
+    </g>
+    <g transform="translate(824 692)" clip-path="url(#tile)">
+      <rect width="380" height="95" fill="#ce1126"/>
+      <rect y="95" width="380" height="95" fill="#fcd116"/>
+      <rect y="190" width="380" height="95" fill="#006b3f"/>
+      <path fill="#111" d="m190 83 14 42h44l-36 26 14 43-36-27-36 27 14-43-36-26h44z"/>
+    </g>
+    <g transform="translate(1224 692)" clip-path="url(#tile)">
+      <rect width="380" height="285" fill="#006aa7"/>
+      <path fill="#fecc00" d="M125 0h43v285h-43z"/>
+      <path fill="#fecc00" d="M0 121h380v43H0z"/>
+    </g>
+  </g>
+</svg>

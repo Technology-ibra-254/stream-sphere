@@ -42,7 +42,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
       root.style.colorScheme = "light";
       document
         .querySelector('meta[name="theme-color"]')
-        ?.setAttribute("content", "#ffffff");
+        ?.setAttribute("content", "#dc2626");
     }
 
     try {

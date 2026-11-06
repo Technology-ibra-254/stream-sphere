@@ -504,21 +504,22 @@ html, body, #root {
   min-height: 100%;
 }
 
-@keyframes country-picker-drift {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+@keyframes country-picker-collage-drift {
+  0% { transform: scale(1.05) translate3d(-1.5%, 0, 0); }
+  50% { transform: scale(1.12) translate3d(1%, -1.5%, 0); }
+  100% { transform: scale(1.05) translate3d(-1.5%, 0, 0); }
 }
 
-.country-picker-track {
-  animation: country-picker-drift 70s linear infinite;
-}
-
-.country-picker-track-reverse {
-  animation-direction: reverse;
+.country-picker-collage {
+  background-image: url("/country-flag-collage.svg");
+  background-position: center;
+  background-size: cover;
+  animation: country-picker-collage-drift 36s ease-in-out infinite;
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .country-picker-track {
+  .country-picker-collage {
     animation: none;
   }
 }
