@@ -5,13 +5,14 @@ import { useCoinAccount } from "@/hooks/use-coin-account";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { buildInviteUrl } from "@/lib/referral";
 
 type RewardsView = "all" | "coins" | "invites";
 
 const CoinRewardsPanel = ({ className = "", view = "all" }: { className?: string; view?: RewardsView }) => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const { data: account, isLoading, isError } = useCoinAccount();
+  const { data: account, isLoading, isError, refetch } = useCoinAccount();
   const [copied, setCopied] = useState(false);
   const redeem = useMutation({
     mutationFn: async () => {
@@ -35,40 +36,31 @@ const CoinRewardsPanel = ({ className = "", view = "all" }: { className?: string
     onError: () => toast({ title: "Could not redeem coins", description: "Please try again in a moment.", variant: "destructive" }),
   });
 
-  const inviteUrl = account?.inviteCode
-    ? (() => {
-        const url = new URL("/profile", window.location.origin);
-        url.searchParams.set("view", "signup");
-        url.searchParams.set("ref", account.inviteCode);
-        return url.toString();
-      })()
-    : "";
+  const inviteUrl = account?.inviteCode ? buildInviteUrl(account.inviteCode) : "";
 
-  const shareInvite = async () => {
+  const copyInvite = async () => {
     if (!inviteUrl) return;
     try {
-      if (navigator.share) {
-        await navigator.share({ title: "Join me on iBlix", text: "Sign up for iBlix using my invite link. After your first paid plan, we both get 100 coins.", url: inviteUrl });
-      } else {
-        if (navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(inviteUrl);
-        } else {
-          const input = document.createElement("textarea");
-          input.value = inviteUrl;
-          input.setAttribute("readonly", "");
-          input.style.position = "fixed";
-          input.style.opacity = "0";
-          document.body.appendChild(input);
-          input.select();
-          const copied = document.execCommand("copy");
-          input.remove();
-          if (!copied) throw new Error("Clipboard copy was not permitted.");
-        }
-        setCopied(true);
-        window.setTimeout(() => setCopied(false), 1800);
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable.");
+        await navigator.clipboard.writeText(inviteUrl);
+      } catch {
+        const input = document.createElement("textarea");
+        input.value = inviteUrl;
+        input.setAttribute("readonly", "");
+        input.style.position = "fixed";
+        input.style.left = "-9999px";
+        document.body.appendChild(input);
+        input.focus();
+        input.select();
+        const copied = document.execCommand("copy");
+        input.remove();
+        if (!copied) throw new Error("Clipboard copy was not permitted.");
       }
-    } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") return;
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+      toast({ title: "Invite link copied" });
+    } catch {
       toast({ title: "Could not share invite link", description: "Please try again.", variant: "destructive" });
     }
   };
@@ -142,7 +134,7 @@ const CoinRewardsPanel = ({ className = "", view = "all" }: { className?: string
           </p>
         )}
 
-        <div className={`mt-5 grid gap-2 ${showCoins && showInvites ? "sm:grid-cols-2" : ""}`}>
+        {showCoins && <div className="mt-5 grid gap-2">
           {showCoins && <button
             type="button"
             onClick={() => redeem.mutate()}
@@ -151,16 +143,52 @@ const CoinRewardsPanel = ({ className = "", view = "all" }: { className?: string
           >
             {redeem.isPending ? "Adding your pass..." : "Redeem 1,000 coins"}
           </button>}
-          {showInvites && <button
-            type="button"
-            onClick={() => void shareInvite()}
-            disabled={!inviteUrl || isLoading || isError}
-            aria-label={copied ? "Invite link copied" : "Share invite link"}
-            className="flex min-h-11 items-center justify-center border border-white/25 bg-[#191919] px-3 text-sm font-bold text-white hover:bg-[#252525] disabled:opacity-45"
-          >
-            {copied ? "Invite link copied" : isLoading ? "Loading invite link…" : "Share invite link"}
-          </button>}
-        </div>
+        </div>}
+
+        {showInvites && (
+          <div className={`${showCoins ? "mt-3" : "mt-5"} space-y-2`}>
+            <label htmlFor="personal-invite-link" className="block text-xs font-bold text-white/75">
+              Your personal invite link
+            </label>
+            <div className="flex gap-2">
+              <input
+                id="personal-invite-link"
+                type="text"
+                readOnly
+                value={inviteUrl}
+                placeholder={isLoading ? "Loading your invite link…" : isError ? "Invite link unavailable" : "Invite link not available"}
+                onFocus={(event) => event.currentTarget.select()}
+                className="min-w-0 flex-1 border border-white/25 bg-black/40 px-3 text-xs text-white placeholder:text-white/55"
+                aria-describedby="invite-link-status"
+              />
+              <button
+                type="button"
+                onClick={() => void copyInvite()}
+                disabled={!inviteUrl}
+                aria-label={copied ? "Invite link copied" : "Copy invite link"}
+                className="min-h-11 shrink-0 border border-white/25 bg-[#191919] px-4 text-sm font-bold text-white hover:bg-[#252525] disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                {copied ? "Copied" : "Copy link"}
+              </button>
+            </div>
+            <div id="invite-link-status" className="flex items-center justify-between gap-3 text-xs text-white/70" aria-live="polite">
+              <span>
+                {isLoading
+                  ? "Loading your invite code with your coin balance…"
+                  : isError
+                    ? "Could not load your invite link."
+                    : inviteUrl
+                      ? "Copy this link and send it to a friend."
+                      : "Your invite link is not available yet."}
+              </span>
+              {isError && (
+                <button type="button" onClick={() => void refetch()} className="shrink-0 font-bold text-amber-300 underline underline-offset-2">
+                  Retry
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4">
           {showInvites && <p className="text-xs text-white/70">Successful invites: {isLoading ? "..." : isError ? "—" : account?.rewardedReferrals ?? 0}</p>}

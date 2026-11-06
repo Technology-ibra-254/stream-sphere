@@ -3,6 +3,17 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3
 
 export const isValidReferralCode = (code: string) => UUID_PATTERN.test(code);
 
+export const buildInviteUrl = (
+  code: string,
+  origin = "https://www.iblix.app",
+) => {
+  if (!isValidReferralCode(code)) return "";
+  const url = new URL("/profile", origin);
+  url.searchParams.set("view", "signup");
+  url.searchParams.set("ref", code);
+  return url.toString();
+};
+
 export const storePendingReferralCode = (code?: string | null) => {
   if (!code || !isValidReferralCode(code)) return;
   try {

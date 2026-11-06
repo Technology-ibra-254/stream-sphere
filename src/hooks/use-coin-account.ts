@@ -14,7 +14,8 @@ export const useCoinAccount = () => {
   return useQuery({
     queryKey: ["coin-account", user?.id],
     enabled: !!user,
-    staleTime: 30_000,
+    staleTime: 5 * 60_000,
+    retry: false,
     queryFn: async () => {
       const { data, error } = await supabase.functions.invoke("coin-rewards", {
         body: { action: "account" },
