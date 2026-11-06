@@ -27,7 +27,7 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
   const planId = (isPremium ? plan : "free") as PlanId | "free";
   const planData = isPremium && planId !== "free" ? getPlan(planId as PlanId) : null;
   const planPrice = useLocalPrice(planData?.priceKes ?? 0);
-  const startingPrice = useLocalPrice(35);
+  const startingPrice = useLocalPrice(60);
 
   if (loading || role === "guest") return null;
 
@@ -40,11 +40,11 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="mb-5 border border-green-500/40 bg-[#111611] p-4 sm:p-5"
+        className="mb-5 border border-green-600/30 bg-white p-4 text-foreground sm:p-5 dark:border-green-500/40 dark:bg-[#111611] dark:text-white"
       >
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <p className="text-base font-black text-white">You're on {planLabel(planId)}</p>
-          <span className="bg-green-500/20 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-green-300">Active</span>
+          <p className="text-base font-black text-foreground dark:text-white">You're on {planLabel(planId)}</p>
+          <span className="bg-green-500/15 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-green-800 dark:bg-green-500/20 dark:text-green-300">Active</span>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs sm:grid-cols-4">
           <Chip label="Est. plan price" value={planData && planPrice.ready ? planPrice.display : "—"} />
@@ -52,7 +52,7 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
           <Chip label="Days left" value={String(daysRemaining)} />
           <Chip label="Ads" value="Disabled" />
         </div>
-        <p className="mt-2 text-[11px] text-white/50">
+        <p className="mt-2 text-[11px] text-muted-foreground dark:text-white/50">
           No auto-renew; you'll get a reminder before {fmtDate(expiry)}.
         </p>
       </motion.div>
@@ -98,7 +98,7 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
           <div className="mt-4 max-w-lg">
             <p className="text-sm leading-relaxed text-white/75">Make movie night yours with Premium: download titles for offline viewing, watch in Full HD, and enjoy fewer interruptions.</p>
             <p className="mt-2 text-xs font-semibold text-white/55">
-              Plans start at {startingPrice.ready ? `${startingPrice.display} per week` : "a low weekly price"}. Your plan does not auto-renew.
+              Plans start at {startingPrice.ready ? startingPrice.display : "KES 60"}. Your plan does not auto-renew.
             </p>
           </div>
         )}
@@ -127,8 +127,8 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
 
 const Chip = ({ label, value }: { label: string; value: string }) => (
   <div className="border-l border-white/20 pl-2">
-    <p className="text-[9px] font-bold uppercase tracking-wider text-white/45">{label}</p>
-    <p className="truncate text-xs font-bold text-white">{value}</p>
+    <p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground dark:text-white/45">{label}</p>
+    <p className="truncate text-xs font-bold text-foreground dark:text-white">{value}</p>
   </div>
 );
 

@@ -47,7 +47,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
   const { role, loading: subscriptionLoading } = useSubscription();
   const [premiumOfferOpen, setPremiumOfferOpen] = useState(false);
   const [freePlaybackLimitReached, setFreePlaybackLimitReached] = useState(false);
-  const weeklyPrice = useLocalPrice(35);
+  const startingPrice = useLocalPrice(60);
   const { requestDownload } = useDownloadPermission();
   const isPremiumUser = !!user && !subscriptionLoading && role === "premium";
   const playerKey = `${mediaType}:${detailPath}:${season}:${episode}`;
@@ -370,9 +370,9 @@ const PlexWatchContent = ({ mediaType }: Props) => {
             </DialogDescription>
           </DialogHeader>
           <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-center">
-            <p className="text-xs font-bold uppercase tracking-wider text-white/60">Start with one week</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-white/60">Plans start at</p>
             <p className="mt-1 text-2xl font-black text-white">
-              {weeklyPrice.ready ? weeklyPrice.display : "…"}<span className="ml-1 text-sm font-bold text-white/60">/ week</span>
+              {startingPrice.ready ? startingPrice.display : "KES 60"}
             </p>
             <p className="mt-2 text-xs text-white/60">Or choose from our other flexible Premium packages.</p>
             <p className="mt-2 text-[10px] text-white/45">Estimated local price; your payment provider may apply its own exchange rate.</p>
@@ -385,7 +385,8 @@ const PlexWatchContent = ({ mediaType }: Props) => {
           </Button>
         </DialogContent>
       </Dialog>
-      <div className="sticky top-0 z-40 w-full bg-black">
+      <div aria-hidden="true" className="w-full aspect-[4/3] bg-black sm:aspect-video" />
+      <div className="fixed inset-x-0 top-0 z-[60] w-full bg-black">
         <VideoPlayer
           key={playerKey}
           tmdbId={tmdbLikeId}

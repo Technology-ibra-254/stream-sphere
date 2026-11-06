@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { getPlan, planLabel } from "@/lib/pricing";
+import { getPlan, planLabel, PREMIUM_PLANS } from "@/lib/pricing";
 
-describe("weekly Premium plan", () => {
-  it("offers seven days of access for 35 KES", () => {
+describe("Premium plans", () => {
+  it("starts at 60 KES and no longer offers the 35 KES weekly plan", () => {
+    expect(Math.min(...PREMIUM_PLANS.map((plan) => plan.priceKes))).toBe(60);
+    expect(PREMIUM_PLANS.some((plan) => plan.id === "premium_weekly")).toBe(false);
+  });
+
+  it("retains lookup support for existing weekly subscriptions", () => {
     expect(getPlan("premium_weekly")).toMatchObject({
       priceKes: 35,
       durationDays: 7,

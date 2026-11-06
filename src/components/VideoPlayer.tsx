@@ -103,6 +103,7 @@ const VideoPlayer = ({
   const lastWatchedPositionRef = useRef(0);
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const playRequestedRef = useRef(false);
   const hlsRef = useRef<Hls | null>(null);
   const resumeAppliedRef = useRef(false);
   const playAfterSeekRef = useRef(false);
@@ -159,6 +160,17 @@ const VideoPlayer = ({
   const [isLandscapeLocked, setIsLandscapeLocked] = useState(false);
   const [speedIdx, setSpeedIdx] = useState(1);
 
+  const startRequestedPlayback = useCallback((video: HTMLVideoElement) => {
+    const startMuted = isFreePlaybackLimited;
+    video.muted = startMuted;
+    void video.play().then(() => {
+      if (startMuted) video.muted = false;
+      playRequestedRef.current = false;
+    }).catch(() => {
+      // Keep the request pending; canplay or the visible play control can retry.
+    });
+  }, [isFreePlaybackLimited]);
+
   useEffect(() => {
     const saved = readStoredFreePlayback(freePlaybackLimitKey);
     watchedFreePlaybackRef.current = saved;
@@ -202,11 +214,11 @@ const VideoPlayer = ({
   useEffect(() => {
     if (!playToken || !allowTitlePlayback || (isFreePlaybackLimited && freePlaybackLimitReached)) return;
     setTrailerDone(true);
+    playRequestedRef.current = true;
     const v = videoRef.current;
     if (!v) return;
-    v.muted = false;
-    v.play().catch(() => { /* ignore */ });
-  }, [playToken, allowTitlePlayback, isFreePlaybackLimited, freePlaybackLimitReached]);
+    startRequestedPlayback(v);
+  }, [playToken, allowTitlePlayback, isFreePlaybackLimited, freePlaybackLimitReached, startRequestedPlayback]);
 
   useEffect(() => {
     if (isFreePlaybackLimited && freePlaybackLimitReached) onFreePlaybackLimit?.();
@@ -667,7 +679,11 @@ const VideoPlayer = ({
     const handleCanPlay = () => {
       setStatus("ready");
       setBuffering(false);
-      video.play().catch(() => {});
+      if (playRequestedRef.current) {
+        startRequestedPlayback(video);
+      } else if (!isFreePlaybackLimited) {
+        video.play().catch(() => {});
+      }
       if (!autoRotated) {
         setAutoRotated(true);
         const el = containerRef.current as HTMLElement & { requestFullscreen?: () => Promise<void> } | null;
@@ -777,7 +793,7 @@ const VideoPlayer = ({
       document.removeEventListener("visibilitychange", handleVisibility);
       if (failoverRef.current === advanceCandidate) failoverRef.current = null;
     };
-  }, [streams, qualityIdx, autoRotated, tmdbId, type, season, episode, isOfflineMovie, offlineWebPath, loadSources, allowTitlePlayback, isFreePlaybackLimited, freePlaybackLimitReached]);
+  }, [streams, qualityIdx, autoRotated, tmdbId, type, season, episode, isOfflineMovie, offlineWebPath, loadSources, allowTitlePlayback, isFreePlaybackLimited, freePlaybackLimitReached, startRequestedPlayback]);
 
 
   // Attach subtitle track. Prefer externally-controlled URL (parent-managed
@@ -1057,6 +1073,10 @@ const VideoPlayer = ({
           lastWatchedPositionRef.current = e.currentTarget.currentTime;
           setStarted(true);
           setBuffering(false);
+          if (playRequestedRef.current && isFreePlaybackLimited) {
+            e.currentTarget.muted = false;
+            playRequestedRef.current = false;
+          }
         }}
         onTimeUpdate={(e) => {
           const video = e.currentTarget;
@@ -1176,6 +1196,22 @@ const VideoPlayer = ({
         <div className="pointer-events-none absolute inset-0 z-[35] flex items-center justify-center">
           <span className="block h-16 w-16 rounded-full border-[5px] border-white/15 border-t-primary animate-spin" />
         </div>
+      )}
+
+      {status === "ready" && !isPlaying && allowTitlePlayback && !freePlaybackLimitReached && !trailerActive && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            playRequestedRef.current = true;
+            const video = videoRef.current;
+            if (video) startRequestedPlayback(video);
+          }}
+          aria-label="Start playback"
+          className="absolute left-1/2 top-1/2 z-[45] flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-white shadow-xl"
+        >
+          <Play className="ml-1 h-7 w-7 fill-current" />
+        </button>
       )}
 
 

@@ -17,15 +17,6 @@ export interface PremiumPlan {
 
 export const PREMIUM_PLANS: PremiumPlan[] = [
   {
-    id: "premium_weekly",
-    label: "1 Week",
-    short: "1wk",
-    priceKes: 35,
-    durationDays: 7,
-    perMonthKes: 150,
-    tagline: "A week of full Premium access",
-  },
-  {
     id: "premium_2weeks",
     label: "2 Weeks",
     short: "2wk",
@@ -57,8 +48,19 @@ export const PREMIUM_PLANS: PremiumPlan[] = [
 
 export const getPlan = (id: PlanId): PremiumPlan => {
   const p = PREMIUM_PLANS.find((x) => x.id === id);
-  if (!p) throw new Error(`Unknown plan: ${id}`);
-  return p;
+  if (p) return p;
+  if (id === "premium_weekly") {
+    return {
+      id,
+      label: "1 Week",
+      short: "1wk",
+      priceKes: 35,
+      durationDays: 7,
+      perMonthKes: 150,
+      tagline: "A week of full Premium access",
+    };
+  }
+  throw new Error(`Unknown plan: ${id}`);
 };
 
 export const planLabel = (id: string): string => {

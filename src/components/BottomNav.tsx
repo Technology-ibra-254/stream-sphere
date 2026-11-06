@@ -24,12 +24,15 @@ const BottomNav = () => {
   const downloadCount = downloads.filter((d) => d.status === "done").length;
   const isInstalledApp = useInstalledApp();
   const { t } = useLanguage();
+  const isWatchPage = location.pathname.startsWith("/p/watch");
 
   const isActive = (path: string) => {
     if (path === "/") return location.pathname === "/";
     const base = path.split("?")[0];
     return location.pathname === base || location.pathname.startsWith(base + "/");
   };
+
+  if (isWatchPage) return null;
 
   // Website (browser) mode: no mobile bottom navigation — installed apps only.
   if (!isInstalledApp) return <DesktopSidebar />;
@@ -79,4 +82,3 @@ const BottomNav = () => {
 };
 
 export default BottomNav;
-
