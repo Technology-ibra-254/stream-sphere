@@ -1,17 +1,13 @@
 import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSubscription } from "./use-subscription";
-import { detectInstalledApp } from "./use-installed-app";
+import { detectInstalledApp, isMobileDevice } from "./use-installed-app";
 
 /**
  * Gate download actions.
  *
- * Browser mode (not installed): ALWAYS blocked — redirect to the app page.
- * Downloads are an app-only feature regardless of role.
- * Installed app:
- *   - Guest → redirect to sign-in.
- *   - Registered non-premium → redirect to /premium.
- *   - Premium → run the download.
+ * Mobile browsers must use the installed app. Desktop browsers can download
+ * directly, with the same subscription entitlement required in either case.
  */
 export const useDownloadPermission = () => {
   const { role, coinPassActive, loading } = useSubscription();
@@ -22,7 +18,8 @@ export const useDownloadPermission = () => {
   const requestDownload = useCallback(
     (onAllowed: () => void) => {
       if (loading) return;
-      if (!detectInstalledApp()) {
+      const installedApp = detectInstalledApp();
+      if (!installedApp && isMobileDevice()) {
         navigate("/get-app");
         return;
       }
@@ -42,7 +39,9 @@ export const useDownloadPermission = () => {
 
   return {
     role,
-    canDownload: (role === "premium" || coinPassActive) && detectInstalledApp(),
+    canDownload:
+      (role === "premium" || coinPassActive) &&
+      (detectInstalledApp() || !isMobileDevice()),
     requestDownload,
     dialogOpen,
     closeDialog: () => setDialogOpen(false),

@@ -1,12 +1,26 @@
 import { useMemo } from "react";
 
-type StandaloneNavigator = Navigator & {
-  standalone?: boolean;
-};
-
 type RuntimeWindow = Window & {
   Median?: unknown;
   ReactNativeWebView?: unknown;
+};
+
+type NavigatorWithDeviceInfo = Navigator & {
+  standalone?: boolean;
+  userAgentData?: { mobile?: boolean };
+};
+
+export const isMobileDevice = (
+  userAgent = typeof navigator === "undefined" ? "" : navigator.userAgent,
+  platform = typeof navigator === "undefined" ? "" : navigator.platform,
+  maxTouchPoints = typeof navigator === "undefined" ? 0 : navigator.maxTouchPoints,
+  userAgentDataMobile = (typeof navigator === "undefined"
+    ? undefined
+    : (navigator as NavigatorWithDeviceInfo).userAgentData?.mobile),
+) => {
+  if (userAgentDataMobile !== undefined) return userAgentDataMobile;
+  if (/(android|iphone|ipod|ipad|mobile|windows phone)/i.test(userAgent)) return true;
+  return /macintosh/i.test(userAgent) && /mac/i.test(platform) && maxTouchPoints > 1;
 };
 
 export const detectInstalledApp = () => {
@@ -15,7 +29,7 @@ export const detectInstalledApp = () => {
   }
 
   const runtimeWindow = window as RuntimeWindow;
-  const browserNavigator = window.navigator as StandaloneNavigator;
+  const browserNavigator = window.navigator as NavigatorWithDeviceInfo;
   const userAgent = browserNavigator.userAgent ?? "";
   const referrer = document.referrer ?? "";
 
