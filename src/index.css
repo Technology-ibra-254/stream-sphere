@@ -6,6 +6,7 @@
 
 @layer base {
     :root {
+    --radius: 0.75rem;
     --background: 0 0% 100%;
     --foreground: 0 0% 9%;
 
@@ -118,19 +119,19 @@
   body {
     @apply text-foreground;
     font-family: 'Inter', sans-serif;
-    font-weight: 700;
+    font-weight: 400;
     letter-spacing: -0.005em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
   p, span, a, li, label, input, textarea, select, button, div {
-    font-weight: 700;
+    font-weight: 500;
   }
-  strong, b { font-weight: 900; }
+  strong, b { font-weight: 700; }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 800;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
     letter-spacing: -0.02em;
   }
 
@@ -713,7 +714,7 @@ html.light #root,
 }
 
 .light .auth-page .auth-card {
-  background-color: rgba(17, 17, 17, 0.96) !important;
+  background-color: #111111 !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
   color: #fff !important;
 }

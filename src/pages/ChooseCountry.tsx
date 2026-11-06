@@ -34,7 +34,7 @@ const ChooseCountry = () => {
         <div className="country-picker-collage absolute -inset-[5%]" />
         <div className="absolute inset-0 bg-[linear-gradient(120deg,hsl(var(--background)/0.58),hsl(var(--background)/0.34)),radial-gradient(ellipse_at_50%_45%,hsl(var(--primary)/0.18),transparent_70%)]" />
       </div>
-      <section className="relative z-10 w-full max-w-md rounded-2xl border border-border/80 bg-card/95 p-6 shadow-2xl backdrop-blur-xl sm:p-8">
+      <section className="relative z-10 w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-lg sm:p-8">
         <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
           <Globe2 className="h-6 w-6" />
         </div>
