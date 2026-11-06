@@ -185,6 +185,8 @@ const PlexWatchContent = ({ mediaType }: Props) => {
   const rating = rawRating && Number(rawRating) > 0 ? Number(rawRating).toFixed(1) : null;
   const genres = (subj?.genre || item?.genre || "").split(",").map((g) => g.trim()).filter(Boolean);
   const inList = isInWatchlist(tmdbLikeId, mediaType);
+  const trailerUrl = subj?.trailer?.videoAddress?.url;
+  const trailerPreviewUrl = user && !authLoading && !subscriptionLoading ? trailerUrl : null;
   const freePlaybackLimitKey = user && !authLoading && !subscriptionLoading && !isPremiumUser
     ? `iblix-free-playback:${user.id}:${playerKey}`
     : undefined;
@@ -363,6 +365,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
           posterUrl={item?.imageUrl}
           plexDetailPath={detailPath}
           onSourcesResolved={handleSourcesResolved}
+          trailerUrl={trailerPreviewUrl}
           selectedCaptionUrl={selectedCaptionUrl}
           nextEpisode={nextEpisodeInfo}
           onPlayNext={handlePlayNext}
