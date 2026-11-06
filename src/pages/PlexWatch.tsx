@@ -362,7 +362,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
       <AppPromoDialog />
       <Navbar />
       <Dialog open={premiumOfferOpen} onOpenChange={setPremiumOfferOpen}>
-        <DialogContent className="max-w-md border-white/10 bg-[#151515] text-white">
+        <DialogContent className="top-[calc(min(75vw,100vh)+1rem)] z-[70] max-h-[calc(100dvh-min(75vw,100vh)-2rem)] translate-y-0 overflow-y-auto border-white/10 bg-[#151515] text-white sm:top-[calc(min(56.25vw,100vh)+1rem)] sm:max-h-[calc(100dvh-min(56.25vw,100vh)-2rem)]">
           <DialogHeader>
             <DialogTitle className="text-center text-2xl font-black">Make every movie night yours</DialogTitle>
             <DialogDescription className="text-center text-sm leading-relaxed text-white/70">
@@ -372,7 +372,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
           <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-center">
             <p className="text-xs font-bold uppercase tracking-wider text-white/60">Plans start at</p>
             <p className="mt-1 text-2xl font-black text-white">
-              {startingPrice.ready ? startingPrice.display : "KES 60"}
+              {startingPrice.ready ? startingPrice.display : "KES 60"} <span className="text-sm font-bold text-white/70">for 2 weeks</span>
             </p>
             <p className="mt-2 text-xs text-white/60">Or choose from our other flexible Premium packages.</p>
             <p className="mt-2 text-[10px] text-white/45">Estimated local price; your payment provider may apply its own exchange rate.</p>

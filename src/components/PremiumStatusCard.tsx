@@ -98,7 +98,7 @@ export const PremiumStatusCard = ({ variant = "full" }: Props) => {
           <div className="mt-4 max-w-lg">
             <p className="text-sm leading-relaxed text-white/75">Make movie night yours with Premium: download titles for offline viewing, watch in Full HD, and enjoy fewer interruptions.</p>
             <p className="mt-2 text-xs font-semibold text-white/55">
-              Plans start at {startingPrice.ready ? startingPrice.display : "KES 60"}. Your plan does not auto-renew.
+              Plans start at {startingPrice.ready ? startingPrice.display : "KES 60"} for 2 weeks. Your plan does not auto-renew.
             </p>
           </div>
         )}
