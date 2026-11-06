@@ -152,6 +152,13 @@
   color: hsl(var(--primary)) !important;
 }
 
+.hero-ambient {
+  background-image:
+    radial-gradient(ellipse 42% 72% at 8% 0%, rgba(var(--hero-ambient), 0.42) 0%, transparent 100%),
+    radial-gradient(ellipse 48% 78% at 50% 0%, rgba(var(--hero-ambient), 0.34) 0%, transparent 100%),
+    radial-gradient(ellipse 42% 72% at 92% 0%, rgba(var(--hero-ambient), 0.42) 0%, transparent 100%);
+}
+
 /* Global primary overrides — solid Netflix red everywhere.
  * Tailwind's bg-primary/text-primary/etc emit solid red via --primary.
  * Opacity variants (bg-primary/20, etc.) remain HSL-based tints. */
@@ -694,13 +701,10 @@ html.light #root,
   top: calc(-1 * var(--safe-top)) !important;
   height: calc(88vh + var(--safe-top)) !important;
   opacity: 1 !important;
-  background-image: radial-gradient(
-    ellipse at top right,
-    rgba(var(--hero-ambient), 0.48) 0%,
-    rgba(var(--hero-ambient), 0.3) 38%,
-    rgba(var(--hero-ambient), 0.1) 68%,
-    transparent 88%
-  ) !important;
+  background-image:
+    radial-gradient(ellipse 42% 72% at 8% 0%, rgba(var(--hero-ambient), 0.48) 0%, transparent 100%),
+    radial-gradient(ellipse 48% 78% at 50% 0%, rgba(var(--hero-ambient), 0.38) 0%, transparent 100%),
+    radial-gradient(ellipse 42% 72% at 92% 0%, rgba(var(--hero-ambient), 0.48) 0%, transparent 100%) !important;
 }
 
 .light .page-gradient,

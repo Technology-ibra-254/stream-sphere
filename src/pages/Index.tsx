@@ -291,8 +291,8 @@ const Index = () => {
       
       {showOnboarding && <OnboardingScreen onComplete={() => setShowOnboarding(false)} />}
       <div className="relative min-h-screen bg-background">
-        {/* Ambient glow from the active hero poster, top-right fading toward center */}
-        <div className="hero-ambient pointer-events-none fixed inset-x-0 top-0 z-0 h-[65vh] bg-[radial-gradient(ellipse_at_top_right,rgba(var(--hero-ambient),0.5)_0%,rgba(var(--hero-ambient),0.22)_45%,transparent_75%)]" />
+        {/* Active hero poster color softly spans the full top edge. */}
+        <div className="hero-ambient pointer-events-none fixed inset-x-0 top-0 z-0 h-[65vh]" />
         {/* Left-side dark gradient fading toward center — dark mode only */}
         <div className="page-gradient pointer-events-none fixed inset-y-0 left-0 z-0 w-[45vw] bg-[radial-gradient(ellipse_at_left,rgba(0,0,0,0.82)_0%,rgba(0,0,0,0.38)_45%,transparent_72%)]" />
 
