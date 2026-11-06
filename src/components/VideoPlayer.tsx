@@ -154,10 +154,7 @@ const VideoPlayer = ({
   const startRequestedPlayback = useCallback((video: HTMLVideoElement) => {
     const startMuted = isFreePlaybackLimited;
     video.muted = startMuted;
-    void video.play().then(() => {
-      if (startMuted) video.muted = false;
-      playRequestedRef.current = false;
-    }).catch(() => {
+    void video.play().catch(() => {
       // Keep the request pending; canplay or the visible play control can retry.
     });
   }, [isFreePlaybackLimited]);
@@ -701,6 +698,9 @@ const VideoPlayer = ({
         else tryLock();
       }
     };
+    const handleLoadedData = () => {
+      if (playRequestedRef.current && video.paused) startRequestedPlayback(video);
+    };
 
     let activeCandidateIndex = -1;
     function playCandidate(index: number) {
@@ -764,6 +764,7 @@ const VideoPlayer = ({
 
 
     video.addEventListener("canplay", handleCanPlay);
+    video.addEventListener("loadeddata", handleLoadedData);
     video.addEventListener("error", handleError);
 
     // Frequent + resilient progress persistence so an app-exit resumes cleanly.
@@ -792,6 +793,7 @@ const VideoPlayer = ({
     return () => {
       persist();
       video.removeEventListener("canplay", handleCanPlay);
+      video.removeEventListener("loadeddata", handleLoadedData);
       video.removeEventListener("error", handleError);
       video.removeEventListener("timeupdate", handleTimeUpdate);
       video.removeEventListener("pause", handlePause);
