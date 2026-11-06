@@ -6,8 +6,9 @@
   "minSupportedVersionCode": 11,
   "releaseDate": "2026-11-05",
   "notes": [
-    "Keep the video player visible while browsing the watch page",
     "Added light mode",
+    "Added share feature and subtitles on offline videos",
+    "Improved UI and UX for smooth user experience",
     "Added invites, and coin redemption",
     "Improved movie poster styling and general usability"
   ]
