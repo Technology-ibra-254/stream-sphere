@@ -385,7 +385,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
           </Button>
         </DialogContent>
       </Dialog>
-      <div className="sticky top-14 z-40">
+      <div className="sticky top-0 z-40 w-full bg-black">
         <VideoPlayer
           key={playerKey}
           tmdbId={tmdbLikeId}

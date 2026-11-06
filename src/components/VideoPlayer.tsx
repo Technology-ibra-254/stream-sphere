@@ -1042,7 +1042,7 @@ const VideoPlayer = ({
     <div
       ref={containerRef}
       onClick={revealControls}
-      className="keep-dark group relative w-full aspect-video overflow-hidden bg-black select-none"
+      className="keep-dark group relative w-full aspect-[4/3] overflow-hidden bg-black select-none sm:aspect-video"
     >
       <video
         ref={videoRef}
