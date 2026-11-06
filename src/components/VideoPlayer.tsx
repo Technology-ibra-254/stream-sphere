@@ -4,7 +4,7 @@ import { nativePipSupported, enterNativePip, exitNativePip, watchNativePip } fro
 import { getOfflineMovie, resolveOfflineSrc, resolveOfflineSubtitle } from "@/services/offline";
 import { useEffect, useRef, useState, useCallback } from "react";
 import Hls from "hls.js";
-import { AlertTriangle, Lock, Unlock, RefreshCw, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, Loader2, Ratio } from "lucide-react";
+import { Lock, Unlock, Settings2, Subtitles, PictureInPicture2, Play, Pause, RotateCcw, RotateCw, Smartphone, Download as DownloadIcon, Maximize, Minimize, ChevronDown, Loader2, Ratio } from "lucide-react";
 
 const SPEEDS = [0.5, 1, 1.25, 1.5, 2];
 const INTRO_SKIP_SECONDS = 85;
@@ -17,7 +17,7 @@ import { toast } from "sonner";
 import { getSourcePriorityCandidates, getStartupStreamIndex, isFreshDirectUrl, plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
 import { getSavedProgress, saveProgressToStore } from "@/hooks/use-watchlist";
 import { fetchRemoteProgress } from "@/services/progress-sync";
-import { GENERIC_ERROR_MESSAGE, SOURCE_UNAVAILABLE_MESSAGE, userErrorMessage } from "@/lib/user-error";
+import { SOURCE_UNAVAILABLE_MESSAGE, userErrorMessage } from "@/lib/user-error";
 import { advanceFreePlayback } from "@/lib/free-playback";
 
 
@@ -123,20 +123,11 @@ const VideoPlayer = ({
   const [captionIdx, setCaptionIdx] = useState<number>(-1);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [sourceAttempt, setSourceAttempt] = useState(0);
+  const retryCountRef = useRef(0);
   // True once the media element has actually rendered its first frames.
   const [started, setStarted] = useState(false);
   const [buffering, setBuffering] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string>("");
-
-  // Only surface a failure after every available source has failed.
-  useEffect(() => {
-    if (status !== "error") return;
-    toast.error(errorMsg || GENERIC_ERROR_MESSAGE, {
-      description: "All available video sources failed. You can try again.",
-      duration: 4000,
-    });
-  }, [status, errorMsg]);
-
 
   const [locked, setLocked] = useState(false);
   const [fitIdx, setFitIdx] = useState(0);
@@ -507,6 +498,22 @@ const VideoPlayer = ({
   }, [title, year, type, season, episode, originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved, allowTitlePlayback, isFreePlaybackLimited, freePlaybackLimitReached]);
 
   useEffect(() => { void loadSources(); }, [loadSources]);
+
+  // Keep searching quietly when all current streams fail. Exponential backoff
+  // avoids hammering the source API while still recovering when a source returns.
+  useEffect(() => {
+    if (status !== "error" || !allowTitlePlayback) return;
+    const delay = Math.min(5_000 * (2 ** retryCountRef.current), 30_000);
+    const timer = window.setTimeout(() => {
+      retryCountRef.current += 1;
+      void loadSources({ forceRefresh: true });
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [status, allowTitlePlayback, loadSources]);
+
+  useEffect(() => {
+    if (status === "ready") retryCountRef.current = 0;
+  }, [status]);
 
   // Automatically move to the next source if this one never becomes playable.
   useEffect(() => {
@@ -1179,7 +1186,7 @@ const VideoPlayer = ({
 
       {/* Solid cover until the movie actually starts rendering frames — hides
           the WebView's default play placeholder. */}
-      {status !== "error" && !started && !trailerActive && (
+      {!started && !trailerActive && (
         <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden bg-black">
           {posterUrl && (
             <>
@@ -1192,11 +1199,17 @@ const VideoPlayer = ({
 
       {/* Spinner — visible while sources load, while the first frames are
           still coming in, and on any mid-playback buffering stall. */}
-      {status !== "error" && !trailerActive && (status === "loading" || !started || buffering) && (
-        <div className="pointer-events-none absolute inset-0 z-[35] flex items-center justify-center">
+      {!trailerActive && (status === "loading" || status === "error" || !started || buffering) && (
+        <div className="pointer-events-none absolute inset-0 z-[35] flex flex-col items-center justify-center gap-3">
           <span className="block h-16 w-16 rounded-full border-[5px] border-white/15 border-t-primary animate-spin" />
+          {status === "error" && (
+            <span className="text-xs font-semibold text-white/75">Finding a working stream…</span>
+          )}
         </div>
       )}
+      <span className="sr-only" aria-live="polite">
+        {status === "error" ? errorMsg || "Searching for a working stream." : ""}
+      </span>
 
       {status === "ready" && !isPlaying && allowTitlePlayback && !freePlaybackLimitReached && !trailerActive && (
         <button
@@ -1214,21 +1227,6 @@ const VideoPlayer = ({
         </button>
       )}
 
-
-      {/* Playback failure — persistent, dismissable retry surface. */}
-      {status === "error" && (
-        <div className="absolute inset-0 z-[45] flex flex-col items-center justify-center gap-3 bg-black/80 px-6 text-center">
-          <AlertTriangle className="h-10 w-10 text-primary" />
-          <p className="text-sm text-white/90">{errorMsg || GENERIC_ERROR_MESSAGE}</p>
-          <button
-            type="button"
-            onClick={(e) => { e.stopPropagation(); void loadSources({ forceRefresh: true }); }}
-            className="mt-1 inline-flex items-center gap-2 rounded-[3px] bg-primary px-5 py-2.5 text-sm font-semibold text-white"
-          >
-            <RefreshCw className="h-4 w-4" /> Retry
-          </button>
-        </div>
-      )}
 
       {isFreePlaybackLimited && freePlaybackLimitReached && (
         <div className="absolute inset-0 z-[45] flex flex-col items-center justify-center gap-3 bg-black/85 px-6 text-center">
