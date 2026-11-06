@@ -97,8 +97,7 @@ const Navbar = () => {
   const isHome = location.pathname === "/";
   const isPlayer =
     location.pathname.startsWith("/p/movie") ||
-    location.pathname.startsWith("/p/tv") ||
-    location.pathname.startsWith("/p/watch");
+    location.pathname.startsWith("/p/tv");
   const isInstalledApp = useInstalledApp();
   const { user } = useAuth();
   const { theme, toggleTheme } = useTheme();
