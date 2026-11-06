@@ -11,6 +11,7 @@ import { authErrorMessage, userErrorMessage } from "@/lib/user-error";
 import { useInstalledApp, detectInstalledApp } from "@/hooks/use-installed-app";
 import { OnboardingScreen, shouldShowOnboarding } from "@/components/OnboardingScreen";
 import authBackdrop from "@/assets/me-backdrop.jpg";
+import iblixLogo from "@/assets/iblix-logo-full.png";
 import { storePendingReferralCode } from "@/lib/referral";
 
 
@@ -165,29 +166,32 @@ const Profile = () => {
 
     return (
       <div className="auth-page keep-dark relative min-h-screen overflow-hidden text-white">
-        {/* Cinematic backdrop, Netflix sign-in style */}
+        {/* Movie-poster backdrop */}
         <div
-          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-45"
+          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-75"
           style={{ backgroundImage: `url(${authBackdrop})` }}
         />
-        <div className="pointer-events-none absolute inset-0 bg-black/60" />
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.95),rgba(0,0,0,0.5)_45%,rgba(0,0,0,0.9))]" />
+        <div className="pointer-events-none absolute inset-0 bg-black/35" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.48)_0%,rgba(0,0,0,0.26)_45%,rgba(0,0,0,0.7)_100%)]" />
 
-        {/* Top bar */}
-        <div className="relative z-10 flex items-center justify-between px-5 sm:px-12 pt-5">
-          <button onClick={() => navigate("/")} className="logo-red text-3xl sm:text-4xl font-black tracking-tight leading-none" aria-label="iBlix home">
-            iBlix
-          </button>
-          <button
-            onClick={() => { setView(isSignUp ? "signin" : "signup"); setError(""); setPassword(""); setConfirmPassword(""); }}
-            className="rounded-[3px] bg-primary px-4 py-1.5 text-sm font-semibold text-white hover:bg-primary/90"
-          >
-            {isSignUp ? "Sign In" : "Sign Up"}
-          </button>
-        </div>
+        <button
+          onClick={() => { setView(isSignUp ? "signin" : "signup"); setError(""); setPassword(""); setConfirmPassword(""); }}
+          className="safe-top absolute right-5 z-20 mt-3 rounded-full border border-white/25 bg-black/45 px-4 py-2 text-sm font-semibold text-white hover:bg-black/65"
+        >
+          {isSignUp ? "Sign In" : "Sign Up"}
+        </button>
 
-        <div className="relative z-10 flex min-h-[calc(100dvh-5rem)] items-start justify-center px-4 pb-12 pt-8 sm:items-center sm:pb-16">
-          <div className="auth-card w-full max-w-[440px] rounded-xl border border-white/10 bg-[#111111] px-6 py-8 shadow-lg shadow-black/30 sm:px-12 sm:py-10">
+        <main
+          className="relative z-10 flex min-h-[100dvh] flex-col items-center justify-center gap-5 px-5 py-8 text-white"
+          style={{
+            paddingTop: "max(2rem, calc(env(safe-area-inset-top, 0px) + 1.5rem))",
+            paddingBottom: "max(2rem, calc(env(safe-area-inset-bottom, 0px) + 1.5rem))",
+          }}
+        >
+          <button onClick={() => navigate("/")} aria-label="iBlix home" className="mb-1 shrink-0">
+            <img src={iblixLogo} alt="iBlix movie streams" className="h-auto w-36 drop-shadow-lg sm:w-40" />
+          </button>
+          <section className="w-full max-w-[440px]">
 
           <AnimatePresence mode="wait">
             {(view === "signin" || view === "signup") && (
@@ -413,8 +417,8 @@ const Profile = () => {
               </motion.div>
             )}
           </AnimatePresence>
-          </div>
-        </div>
+          </section>
+        </main>
       </div>
     );
   }
