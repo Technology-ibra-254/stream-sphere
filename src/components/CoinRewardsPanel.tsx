@@ -5,15 +5,16 @@ import { useCoinAccount } from "@/hooks/use-coin-account";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
-import { buildInviteUrl } from "@/lib/referral";
+import { buildEmailInviteUrl, buildInviteUrl } from "@/lib/referral";
 
 type RewardsView = "all" | "coins" | "invites";
 
 const CoinRewardsPanel = ({ className = "", view = "all" }: { className?: string; view?: RewardsView }) => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const { data: account, isLoading, isError, refetch } = useCoinAccount();
+  const { data: account, isLoading, isError } = useCoinAccount();
   const [copied, setCopied] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState("");
   const redeem = useMutation({
     mutationFn: async () => {
       const { data, error } = await supabase.functions.invoke("coin-rewards", {
@@ -36,7 +37,16 @@ const CoinRewardsPanel = ({ className = "", view = "all" }: { className?: string
     onError: () => toast({ title: "Could not redeem coins", description: "Please try again in a moment.", variant: "destructive" }),
   });
 
-  const inviteUrl = account?.inviteCode ? buildInviteUrl(account.inviteCode) : "";
+  const inviteUrl = user?.id ? buildInviteUrl(user.id) : "";
+  const emailInviteUrl = buildEmailInviteUrl(inviteEmail.trim(), inviteUrl);
+
+  const sendEmailInvite = () => {
+    if (!emailInviteUrl) {
+      toast({ title: "Enter a valid email address", variant: "destructive" });
+      return;
+    }
+    window.location.href = emailInviteUrl;
+  };
 
   const copyInvite = async () => {
     if (!inviteUrl) return;
@@ -148,7 +158,7 @@ const CoinRewardsPanel = ({ className = "", view = "all" }: { className?: string
         {showInvites && (
           <div className={`${showCoins ? "mt-3" : "mt-5"} space-y-2`}>
             <label htmlFor="personal-invite-link" className="block text-xs font-bold text-white/75">
-              Your personal invite link
+              Invite link
             </label>
             <div className="flex gap-2">
               <input
@@ -173,20 +183,36 @@ const CoinRewardsPanel = ({ className = "", view = "all" }: { className?: string
             </div>
             <div id="invite-link-status" className="flex items-center justify-between gap-3 text-xs text-white/70" aria-live="polite">
               <span>
-                {isLoading
-                  ? "Loading your invite code with your coin balance…"
-                  : isError
-                    ? "Could not load your invite link."
-                    : inviteUrl
-                      ? "Copy this link and send it to a friend."
-                      : "Your invite link is not available yet."}
+                {inviteUrl
+                  ? "Your invite link is ready. Creating it uses no extra API call."
+                  : "Sign in to get your personal invite link."}
               </span>
-              {isError && (
-                <button type="button" onClick={() => void refetch()} className="shrink-0 font-bold text-amber-300 underline underline-offset-2">
-                  Retry
-                </button>
-              )}
             </div>
+            <label htmlFor="invite-email" className="block pt-2 text-xs font-bold text-white/75">
+              Friend&apos;s email
+            </label>
+            <div className="flex gap-2">
+              <input
+                id="invite-email"
+                type="email"
+                autoComplete="email"
+                value={inviteEmail}
+                onChange={(event) => setInviteEmail(event.target.value)}
+                placeholder="name@example.com"
+                className="min-w-0 flex-1 border border-white/25 bg-black/40 px-3 text-sm text-white placeholder:text-white/55"
+              />
+              <button
+                type="button"
+                onClick={sendEmailInvite}
+                disabled={!emailInviteUrl}
+                className="min-h-11 shrink-0 border border-white/25 bg-[#191919] px-4 text-sm font-bold text-white hover:bg-[#252525] disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                Invite by email
+              </button>
+            </div>
+            <p className="text-xs text-white/65">
+              Opens your email app with the invite ready to send. iBlix does not send or store your friend&apos;s email.
+            </p>
           </div>
         )}
 

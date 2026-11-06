@@ -14,6 +14,17 @@ export const buildInviteUrl = (
   return url.toString();
 };
 
+export const buildEmailInviteUrl = (
+  email: string,
+  inviteUrl: string,
+) => {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !inviteUrl) return "";
+  const subject = "Join me on iBlix";
+  const body = `Hi,\n\nJoin me on iBlix to discover movies and series: ${inviteUrl}\n\nSign up with this link so your invitation can be counted.`;
+  const recipient = encodeURIComponent(email).replace(/%40/i, "@");
+  return `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+};
+
 export const storePendingReferralCode = (code?: string | null) => {
   if (!code || !isValidReferralCode(code)) return;
   try {
