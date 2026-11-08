@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { ArrowLeft, Loader2, Search, X } from "lucide-react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import BottomNav from "@/components/BottomNav";
 import PlexCard from "@/components/PlexCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { plexhd, type PlexHDPager, type PlexHDSearchItem } from "@/services/plexhd";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface SearchPage {
   items: PlexHDSearchItem[];
@@ -14,6 +15,7 @@ interface SearchPage {
 
 const CatalogSearch = () => {
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
   const [params, setParams] = useSearchParams();
   const query = (params.get("q") ?? "").trim();
   const [input, setInput] = useState(query);
@@ -21,7 +23,7 @@ const CatalogSearch = () => {
 
   const results = useInfiniteQuery<SearchPage, Error, { pages: SearchPage[]; pageParams: number[] }, string[], number>({
     queryKey: ["catalog-search", query],
-    enabled: query.length >= 2,
+    enabled: !!user && !authLoading && query.length >= 2,
     initialPageParam: 1,
     queryFn: ({ pageParam }) => plexhd.search(query, pageParam),
     getNextPageParam: (last, _allPages, lastPageParam) => {
@@ -61,8 +63,14 @@ const CatalogSearch = () => {
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     const value = input.trim();
+    if (!user) {
+      navigate("/profile?view=signin");
+      return;
+    }
     if (value.length >= 2) setParams({ q: value });
   };
+
+  if (!authLoading && !user) return <Navigate to="/profile?view=signin" replace />;
 
   return (
     <div className="min-h-screen bg-background text-foreground">

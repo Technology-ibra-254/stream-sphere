@@ -208,7 +208,7 @@ const Profile = () => {
           }}
         >
           <button onClick={() => navigate("/")} aria-label="iBlix home" className="mb-1 shrink-0">
-            <img src={iblixLogo} alt="iBlix" className="h-9 w-auto drop-shadow-lg sm:h-10" />
+            <img src={iblixLogo} alt="iBlix" className="h-16 w-auto drop-shadow-lg sm:h-20" />
           </button>
           <section className="w-full max-w-[440px]">
 

@@ -105,7 +105,7 @@ const Navbar = () => {
     location.pathname.startsWith("/p/movie") ||
     location.pathname.startsWith("/p/tv");
   const isInstalledApp = useInstalledApp();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { unreadCount } = useNotificationInbox();
   const { profile } = useProfile();
@@ -118,7 +118,7 @@ const Navbar = () => {
   const suggestionsQuery = useQuery({
     queryKey: ["navbar-catalog-suggestions", normalizedSuggestionQuery],
     queryFn: () => plexhd.search(normalizedSuggestionQuery, 1),
-    enabled: isHome && searchOpen && normalizedSuggestionQuery.length >= 2,
+    enabled: isHome && searchOpen && !!user && !authLoading && normalizedSuggestionQuery.length >= 2,
     staleTime: 30 * 60 * 1000,
     gcTime: 24 * 60 * 60 * 1000,
     retry: false,
@@ -141,6 +141,13 @@ const Navbar = () => {
     setMenuOpen(false);
     setCatOpen(false);
   }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (!user && searchOpen) {
+      setSearchOpen(false);
+      setSearchQuery("");
+    }
+  }, [user, searchOpen]);
 
   // Close the categories dropdown on outside click or Escape key.
   useEffect(() => {
@@ -199,6 +206,13 @@ const Navbar = () => {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    if (authLoading) return;
+    if (!user) {
+      navigate("/profile?view=signin");
+      setSearchQuery("");
+      setSearchOpen(false);
+      return;
+    }
     if (searchQuery.trim()) {
       navigate(`/catalog-search?q=${encodeURIComponent(searchQuery.trim())}`);
       setSearchQuery("");
@@ -207,6 +221,13 @@ const Navbar = () => {
   };
 
   const openSuggestion = (item: PlexHDSearchItem) => {
+    if (authLoading) return;
+    if (!user) {
+      navigate("/profile?view=signin");
+      setSearchQuery("");
+      setSearchOpen(false);
+      return;
+    }
     const mediaType = item.type === 2 ? "tv" : "movie";
     navigate(`/p/watch/${mediaType}/${encodeDetail(item.detailPath)}`);
     setSearchQuery("");
@@ -376,7 +397,7 @@ const Navbar = () => {
                     >
                       <X className="h-4 w-4" />
                     </button>
-                    {isHome && searchQuery.trim().length >= 2 && (
+                    {isHome && !!user && searchQuery.trim().length >= 2 && (
                       <div
                         id="navbar-search-suggestions"
                         role="listbox"
@@ -446,7 +467,11 @@ const Navbar = () => {
                 ) : (
                   <motion.button
                     key="search-btn"
-                    onClick={() => setSearchOpen(true)}
+                    onClick={() => {
+                      if (authLoading) return;
+                      if (user) setSearchOpen(true);
+                      else navigate("/profile?view=signin");
+                    }}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
@@ -578,7 +603,10 @@ const Navbar = () => {
 
               {/* iBlix Beta search */}
               <button
-                onClick={() => navigate("/search")}
+                onClick={() => {
+                  if (authLoading) return;
+                  navigate(user ? "/search" : "/profile?view=signin");
+                }}
                 aria-label="iBlix beta search"
                 className="flex flex-shrink-0 items-center gap-1.5 rounded-full border border-foreground/30 px-5 py-1.5 text-[15px] font-semibold text-foreground hover:bg-foreground/5"
               >

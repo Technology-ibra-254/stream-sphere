@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { Navigate, useSearchParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Search as SearchIcon, X, Star, Crown, Lock } from "lucide-react";
 import BottomNav from "@/components/BottomNav";
@@ -9,6 +9,7 @@ import { plexhd, type PlexHDSearchItem } from "@/services/plexhd";
 import { encodeDetail } from "@/hooks/use-plexhd";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface AiResponse {
   answer: string;
@@ -67,6 +68,7 @@ const Search = () => {
   const { t } = useLanguage();
 
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get("q") || "";
   const [input, setInput] = useState("");
@@ -79,7 +81,7 @@ const Search = () => {
 
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["ai-search", query],
-    enabled: query.trim().length >= 2,
+    enabled: !!user && !authLoading && query.trim().length >= 2,
     staleTime: 10 * 60 * 1000,
     retry: false,
     queryFn: async (): Promise<{ answer: string; top: PlexHDSearchItem[]; groups: ResolvedGroup[]; remaining: number | null }> => {
@@ -126,12 +128,18 @@ const Search = () => {
   const submit = (value: string) => {
     const v = value.trim();
     if (v.length < 2) return;
+    if (!user) {
+      navigate("/profile?view=signin");
+      return;
+    }
     setQuery(v);
     setInput("");
     scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const hasQuery = query.trim().length >= 2;
+
+  if (!authLoading && !user) return <Navigate to="/profile?view=signin" replace />;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
