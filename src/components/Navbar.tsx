@@ -381,7 +381,7 @@ const Navbar = () => {
                         id="navbar-search-suggestions"
                         role="listbox"
                         aria-label="Movie and series suggestions"
-                        className="absolute right-0 top-full z-[70] mt-2 max-h-[min(70vh,560px)] w-[min(90vw,420px)] overflow-y-auto rounded-xl border border-border bg-card text-card-foreground shadow-2xl sm:w-[min(36rem,calc(100vw-2rem))]"
+                        className="fixed left-1/2 right-auto top-[calc(var(--safe-top)+4.5rem)] z-[70] mt-2 max-h-[min(70vh,560px)] w-[calc(100vw-2rem)] max-w-[420px] -translate-x-1/2 overflow-y-auto rounded-xl border border-border bg-card text-card-foreground shadow-2xl sm:max-w-[36rem]"
                       >
                         {!suggestionsMatchInput || (suggestionsQuery.isFetching && suggestions.length === 0) ? (
                           <div className="flex items-center gap-2 px-4 py-5 text-sm text-muted-foreground">

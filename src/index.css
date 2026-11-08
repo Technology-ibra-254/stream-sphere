@@ -787,6 +787,15 @@ html.light #root,
   background-color: #242424 !important;
 }
 
+.light .auth-page .auth-google-button {
+  background-color: #242424 !important;
+  color: #fff !important;
+}
+
+.light .auth-page .auth-google-button:hover {
+  background-color: #333 !important;
+}
+
 .light .me-page .me-profile-card {
   background-color: #fff !important;
   border-color: #e5e5e5 !important;

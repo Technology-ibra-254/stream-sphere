@@ -231,7 +231,7 @@ const Profile = () => {
                       type="button"
                       onClick={() => handleOAuth("google")}
                       disabled={authLoading}
-                      className="flex w-full h-12 items-center justify-center gap-3 rounded-lg bg-secondary border border-border text-sm font-semibold text-foreground hover:bg-accent disabled:opacity-60"
+                      className="auth-google-button flex w-full h-12 items-center justify-center gap-3 rounded-lg bg-secondary border border-border text-sm font-semibold text-white hover:bg-accent disabled:opacity-60"
                     >
                       <GoogleIcon />
                       Continue with Google
