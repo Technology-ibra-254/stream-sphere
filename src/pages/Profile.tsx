@@ -11,8 +11,9 @@ import { authErrorMessage, userErrorMessage } from "@/lib/user-error";
 import { useInstalledApp, detectInstalledApp } from "@/hooks/use-installed-app";
 import { OnboardingScreen, shouldShowOnboarding } from "@/components/OnboardingScreen";
 import authBackdrop from "@/assets/me-backdrop.jpg";
-import iblixLogo from "@/assets/iblix-logo-full.png";
+import iblixLogo from "@/assets/iblix-logo-new.png";
 import { storePendingReferralCode } from "@/lib/referral";
+import { usePlexTrending } from "@/hooks/use-plexhd";
 
 
 const GoogleIcon = () => (
@@ -40,6 +41,7 @@ const Profile = () => {
   // Website mode shows the onboarding slides here — right before sign-up —
   // instead of on the home page (installed apps keep it at launch).
   const isInstalledApp = useInstalledApp();
+  const { data: trendingItems = [] } = usePlexTrending(!user && !loading);
   const [showOnboarding, setShowOnboarding] = useState(
     () => !detectInstalledApp() && shouldShowOnboarding(),
   );
@@ -80,6 +82,10 @@ const Profile = () => {
   const passwordValid = Object.values(passwordChecks).every(Boolean);
 
   const isSignUp = view === "signup";
+  const collageItems = trendingItems.filter((item) => item.imageUrl).slice(0, 32);
+  const collageTiles = collageItems.length
+    ? Array.from({ length: 48 }, (_, index) => collageItems[index % collageItems.length])
+    : [];
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -166,13 +172,26 @@ const Profile = () => {
 
     return (
       <div className="auth-page keep-dark relative min-h-screen overflow-hidden text-white">
-        {/* Movie-poster backdrop */}
         <div
-          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-75"
+          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-45"
           style={{ backgroundImage: `url(${authBackdrop})` }}
         />
-        <div className="pointer-events-none absolute inset-0 bg-black/35" />
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.48)_0%,rgba(0,0,0,0.26)_45%,rgba(0,0,0,0.7)_100%)]" />
+        {collageTiles.length > 0 && (
+          <div className="auth-poster-collage" aria-hidden="true">
+            <div className="auth-poster-collage__wall">
+              {collageTiles.map((item, index) => (
+                <img
+                  key={`${item.subjectId}-${index}`}
+                  src={item.imageUrl}
+                  alt=""
+                  loading={index < 16 ? "eager" : "lazy"}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+        <div className="pointer-events-none absolute inset-0 bg-black/55" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.55)_0%,rgba(0,0,0,0.36)_45%,rgba(0,0,0,0.78)_100%)]" />
 
         <button
           onClick={() => { setView(isSignUp ? "signin" : "signup"); setError(""); setPassword(""); setConfirmPassword(""); }}
@@ -189,7 +208,7 @@ const Profile = () => {
           }}
         >
           <button onClick={() => navigate("/")} aria-label="iBlix home" className="mb-1 shrink-0">
-            <img src={iblixLogo} alt="iBlix movie streams" className="h-auto w-36 drop-shadow-lg sm:w-40" />
+            <img src={iblixLogo} alt="iBlix" className="h-9 w-auto drop-shadow-lg sm:h-10" />
           </button>
           <section className="w-full max-w-[440px]">
 

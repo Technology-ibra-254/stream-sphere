@@ -114,7 +114,7 @@ const PlexHero = ({ items: allItems }: Props) => {
             aria-hidden={i !== current}
             initial={false}
             animate={{ opacity: i === current ? 1 : 0 }}
-            transition={{ opacity: { duration: 1.2, ease: "linear" } }}
+            transition={{ opacity: { duration: 1.4, ease: "easeInOut" } }}
             className="absolute inset-0 h-full w-full object-cover object-center"
             style={{ zIndex: i === current ? 1 : 0 }}
           />
@@ -131,10 +131,10 @@ const PlexHero = ({ items: allItems }: Props) => {
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.div
               key={`info-${item.detailPath}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.6, ease: "easeInOut" }}
+              initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             >
               {/* Trending / New Release / Popular tag */}
               <div className="mb-2 flex items-center justify-center gap-2">
@@ -146,9 +146,14 @@ const PlexHero = ({ items: allItems }: Props) => {
                 </span>
               </div>
 
-              <h1 className="text-center text-2xl sm:text-3xl font-black text-white leading-tight">
+              <motion.h1
+                initial={{ y: 10, letterSpacing: "0.02em" }}
+                animate={{ y: 0, letterSpacing: "-0.02em" }}
+                transition={{ duration: 0.55, delay: 0.08, ease: "easeOut" }}
+                className="text-center text-2xl sm:text-3xl font-black text-white leading-tight"
+              >
                 {item.title}
-              </h1>
+              </motion.h1>
 
               {/* Year • rating • network */}
               <div className="mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px] font-semibold text-white">
