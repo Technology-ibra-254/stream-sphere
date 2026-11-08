@@ -13,6 +13,7 @@ import PrivacyShieldIcon from "@/components/icons/PrivacyShieldIcon";
 import TermsClipboardIcon from "@/components/icons/TermsClipboardIcon";
 const Settings = SettingsGearIcon;
 import { motion, AnimatePresence } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import { useAuth } from "@/contexts/AuthContext";
 import { useProfile } from "@/hooks/use-profile";
@@ -22,6 +23,8 @@ import UpdateDialog from "@/components/UpdateDialog";
 import { canCheckForNativeUpdates, checkForUpdate, type UpdateManifest } from "@/services/app-updater";
 import { toast } from "sonner";
 import { CATEGORIES, categoryHref } from "@/lib/categories";
+import { plexhd, type PlexHDSearchItem } from "@/services/plexhd";
+import { encodeDetail } from "@/hooks/use-plexhd";
 import iblixLogo from "@/assets/iblix-logo-new.png";
 
 const SEARCH_PLACEHOLDERS = [
@@ -84,6 +87,8 @@ const MENU_SECTIONS: MenuSection[] = [
 const Navbar = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
+  const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -91,6 +96,7 @@ const Navbar = () => {
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [updateManifest, setUpdateManifest] = useState<UpdateManifest>();
   const catRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLDivElement>(null);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -106,6 +112,20 @@ const Navbar = () => {
   const { t } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
   const canCheckAndroidUpdate = canCheckForNativeUpdates();
+  const normalizedSuggestionQuery = debouncedSearchQuery.trim().toLowerCase();
+  const currentSuggestionQuery = searchQuery.trim().toLowerCase();
+  const suggestionsMatchInput = normalizedSuggestionQuery === currentSuggestionQuery;
+  const suggestionsQuery = useQuery({
+    queryKey: ["navbar-catalog-suggestions", normalizedSuggestionQuery],
+    queryFn: () => plexhd.search(normalizedSuggestionQuery, 1),
+    enabled: isHome && searchOpen && normalizedSuggestionQuery.length >= 2,
+    staleTime: 30 * 60 * 1000,
+    gcTime: 24 * 60 * 60 * 1000,
+    retry: false,
+  });
+  const suggestions = (suggestionsQuery.data?.items ?? [])
+    .filter((item) => (item.type === 1 || item.type === 2) && !!item.detailPath)
+    .slice(0, 6);
 
   const displayName = profile?.display_name || (user ? (user.email?.split("@")[0] || "User") : "Guest");
   const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url || "";
@@ -127,6 +147,9 @@ const Navbar = () => {
     const onPointer = (e: MouseEvent) => {
       if (catRef.current && !catRef.current.contains(e.target as Node)) {
         setCatOpen(false);
+      }
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setSearchOpen(false);
       }
     };
     const onKey = (e: KeyboardEvent) => {
@@ -150,6 +173,17 @@ const Navbar = () => {
     return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    const query = searchQuery.trim();
+    setActiveSuggestionIndex(0);
+    if (query.length < 2) {
+      setDebouncedSearchQuery("");
+      return;
+    }
+    const timeout = window.setTimeout(() => setDebouncedSearchQuery(query), 300);
+    return () => window.clearTimeout(timeout);
+  }, [searchQuery]);
+
   // Lock background page scroll while the categories dropdown is open.
   useEffect(() => {
     if (catOpen) {
@@ -169,6 +203,33 @@ const Navbar = () => {
       navigate(`/catalog-search?q=${encodeURIComponent(searchQuery.trim())}`);
       setSearchQuery("");
       inputRef.current?.blur();
+    }
+  };
+
+  const openSuggestion = (item: PlexHDSearchItem) => {
+    const mediaType = item.type === 2 ? "tv" : "movie";
+    navigate(`/p/watch/${mediaType}/${encodeDetail(item.detailPath)}`);
+    setSearchQuery("");
+    setSearchOpen(false);
+    setActiveSuggestionIndex(0);
+  };
+
+  const handleSuggestionKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Escape") {
+      setSearchQuery("");
+      setSearchOpen(false);
+      return;
+    }
+    if (!suggestions.length) return;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActiveSuggestionIndex((index) => (index + 1) % suggestions.length);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActiveSuggestionIndex((index) => (index - 1 + suggestions.length) % suggestions.length);
+    } else if (event.key === "Enter" && activeSuggestionIndex >= 0) {
+      event.preventDefault();
+      openSuggestion(suggestions[activeSuggestionIndex]);
     }
   };
 
@@ -280,7 +341,7 @@ const Navbar = () => {
               <Cast className="h-[22px] w-[22px]" strokeWidth={2.2} />
             </button>
 
-            <div className="flex items-center flex-shrink-0">
+            <div ref={searchRef} className="flex items-center flex-shrink-0">
               <AnimatePresence initial={false} mode="wait">
                 {searchOpen ? (
                   <motion.form
@@ -290,7 +351,7 @@ const Navbar = () => {
                     animate={{ width: 200, opacity: 1 }}
                     exit={{ width: 40, opacity: 0 }}
                     transition={{ duration: 0.25, ease: "easeOut" }}
-                    className="relative overflow-hidden"
+                    className="relative"
                   >
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <input
@@ -298,7 +359,12 @@ const Navbar = () => {
                       autoFocus
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
+                      onKeyDown={handleSuggestionKeyDown}
                       onBlur={() => { if (!searchQuery) setSearchOpen(false); }}
+                      aria-autocomplete="list"
+                      aria-expanded={isHome && searchOpen && searchQuery.trim().length >= 2}
+                      aria-controls="navbar-search-suggestions"
+                      aria-activedescendant={suggestions.length ? `navbar-search-option-${activeSuggestionIndex}` : undefined}
                       placeholder={SEARCH_PLACEHOLDERS[placeholderIndex]}
                       className="w-full h-9 bg-card border border-border pl-9 pr-9 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary rounded-[3px]"
                     />
@@ -310,6 +376,72 @@ const Navbar = () => {
                     >
                       <X className="h-4 w-4" />
                     </button>
+                    {isHome && searchQuery.trim().length >= 2 && (
+                      <div
+                        id="navbar-search-suggestions"
+                        role="listbox"
+                        aria-label="Movie and series suggestions"
+                        className="absolute right-0 top-full z-[70] mt-2 max-h-[min(70vh,560px)] w-[min(90vw,420px)] overflow-y-auto rounded-xl border border-border bg-card text-card-foreground shadow-2xl sm:w-[min(36rem,calc(100vw-2rem))]"
+                      >
+                        {!suggestionsMatchInput || (suggestionsQuery.isFetching && suggestions.length === 0) ? (
+                          <div className="flex items-center gap-2 px-4 py-5 text-sm text-muted-foreground">
+                            <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                            Finding titles…
+                          </div>
+                        ) : suggestionsQuery.isError ? (
+                          <p className="px-4 py-5 text-sm text-muted-foreground">
+                            Suggestions couldn&apos;t load. Press Enter to search the catalog.
+                          </p>
+                        ) : suggestions.length > 0 ? (
+                          <div className="p-1.5">
+                            {suggestions.map((item, index) => (
+                              <button
+                                key={item.detailPath}
+                                id={`navbar-search-option-${index}`}
+                                type="button"
+                                role="option"
+                                aria-selected={index === activeSuggestionIndex}
+                                onMouseEnter={() => setActiveSuggestionIndex(index)}
+                                onClick={() => openSuggestion(item)}
+                                className={`flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors ${
+                                  index === activeSuggestionIndex ? "bg-secondary" : "hover:bg-secondary/70"
+                                }`}
+                              >
+                                <img
+                                  src={item.imageUrl || "/placeholder.svg"}
+                                  alt=""
+                                  className="h-[66px] w-11 shrink-0 rounded object-cover"
+                                  loading="lazy"
+                                />
+                                <span className="min-w-0 flex-1">
+                                  <span className="block truncate text-sm font-bold text-foreground">{item.title}</span>
+                                  <span className="mt-1 block text-xs text-muted-foreground">
+                                    {item.type === 2 ? "Series" : "Movie"}
+                                    {item.releaseDate ? ` · ${item.releaseDate.slice(0, 4)}` : ""}
+                                  </span>
+                                </span>
+                                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                              </button>
+                            ))}
+                          </div>
+                        ) : !suggestionsQuery.isFetching ? (
+                          <p className="px-4 py-5 text-sm text-muted-foreground">No matching titles found.</p>
+                        ) : null}
+                        {suggestions.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigate(`/catalog-search?q=${encodeURIComponent(searchQuery.trim())}`);
+                              setSearchQuery("");
+                              setSearchOpen(false);
+                            }}
+                            className="w-full border-t border-border px-4 py-3 text-left text-xs font-bold text-primary hover:bg-secondary/70"
+                          >
+                            Search all results for “{searchQuery.trim()}”
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </motion.form>
                 ) : (
                   <motion.button

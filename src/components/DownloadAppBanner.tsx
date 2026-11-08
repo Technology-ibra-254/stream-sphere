@@ -29,7 +29,7 @@ const DownloadAppBanner = () => {
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-black/90 px-0 sm:px-4">
-      <div className="page-surface relative w-full sm:max-w-md max-h-[92vh] overflow-y-auto border-t border-white/10 bg-neutral-950 px-6 pt-8 pb-7 sm:rounded-[3px] sm:border">
+      <div className="page-surface keep-dark relative w-full sm:max-w-md max-h-[92vh] overflow-y-auto border-t border-white/10 bg-neutral-950 px-6 pt-8 pb-7 sm:rounded-[3px] sm:border">
         <p className="text-[11px] font-black uppercase tracking-[0.42em] text-primary">
           iBlix
         </p>

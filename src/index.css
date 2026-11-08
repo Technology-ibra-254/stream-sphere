@@ -764,13 +764,22 @@ html.light #root,
 }
 
 .light .auth-page input {
-  background-color: #242424 !important;
-  border-color: #4a4a4a !important;
-  color: #fff !important;
+  background-color: #fff !important;
+  border-color: #b8b8b8 !important;
+  color: #141414 !important;
+  caret-color: #141414 !important;
+  color-scheme: light;
 }
 
 .light .auth-page input::placeholder {
-  color: #a3a3a3 !important;
+  color: #686868 !important;
+}
+
+.light .auth-page input:-webkit-autofill,
+.light .auth-page input:-webkit-autofill:hover,
+.light .auth-page input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #141414 !important;
+  box-shadow: 0 0 0 1000px #fff inset !important;
 }
 
 .light .auth-page .bg-secondary,

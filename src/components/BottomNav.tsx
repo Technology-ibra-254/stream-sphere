@@ -40,7 +40,15 @@ const BottomNav = () => {
   return (
     <>
       <DesktopSidebar />
-      <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-background border-t border-border text-foreground">
+      <nav
+        className="fixed bottom-0 left-0 right-0 z-50 border-t text-foreground transition-[background-color,border-color,box-shadow] duration-500 md:hidden"
+        style={{
+          backgroundColor: "hsl(var(--background))",
+          backgroundImage: "linear-gradient(0deg, hsl(var(--background)) 0%, rgba(var(--hero-ambient), 0.18) 100%)",
+          borderColor: "rgba(var(--hero-ambient), 0.32)",
+          boxShadow: "0 -8px 28px rgba(var(--hero-ambient), 0.12)",
+        }}
+      >
         <div className="flex items-end justify-around h-[72px] pb-2 pt-2.5">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.path);
@@ -57,6 +65,7 @@ const BottomNav = () => {
                     className={`transition-all duration-200 ${
                       item.label === "Series" ? "h-[32px] w-[32px]" : "h-[26px] w-[26px]"
                     } ${active ? "text-foreground scale-[1.08]" : "text-muted-foreground"}`}
+                    style={active ? { color: "rgb(var(--hero-ambient))" } : undefined}
                   />
                   {showBadge && (
                     <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-black flex items-center justify-center border border-background">
@@ -68,6 +77,7 @@ const BottomNav = () => {
                   className={`text-[10.5px] leading-none tracking-[0.01em] transition-colors ${
                     active ? "text-foreground font-black" : "text-muted-foreground font-extrabold"
                   }`}
+                  style={active ? { color: "rgb(var(--hero-ambient))" } : undefined}
                 >
                   {t(item.labelKey)}
                 </span>
