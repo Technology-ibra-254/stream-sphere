@@ -9,6 +9,31 @@ import { useTmdbMeta } from "@/hooks/use-tmdb-meta";
 import { useAuth } from "@/contexts/AuthContext";
 
 
+// Shared singleton intersection observer to avoid creating hundreds of instances in memory
+const cardListeners = new WeakMap<Element, () => void>();
+let sharedCardObserver: IntersectionObserver | null = null;
+
+function getSharedCardObserver() {
+  if (!sharedCardObserver && typeof IntersectionObserver !== "undefined") {
+    sharedCardObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const cb = cardListeners.get(entry.target);
+            if (cb) {
+              cb();
+              cardListeners.delete(entry.target);
+              sharedCardObserver?.unobserve(entry.target);
+            }
+          }
+        }
+      },
+      { rootMargin: "350px" },
+    );
+  }
+  return sharedCardObserver;
+}
+
 interface Props {
   item: PlexItem;
   /** Show enriched TMDB metadata (rating, year, runtime, genres) under the card. */
@@ -57,19 +82,18 @@ const PlexCard = ({ item, showMeta = false }: Props) => {
   useEffect(() => {
     const card = cardRef.current;
     if (!card) return;
-    if (typeof IntersectionObserver === "undefined") {
+    const observer = getSharedCardObserver();
+    if (!observer) {
       setNearViewport(true);
       return;
     }
 
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setNearViewport(true);
-        observer.disconnect();
-      }
-    }, { rootMargin: "300px" });
+    cardListeners.set(card, () => setNearViewport(true));
     observer.observe(card);
-    return () => observer.disconnect();
+    return () => {
+      cardListeners.delete(card);
+      observer.unobserve(card);
+    };
   }, []);
 
 
@@ -88,7 +112,7 @@ const PlexCard = ({ item, showMeta = false }: Props) => {
         role="button"
         tabIndex={0}
         aria-label={`Open ${item.title}`}
-        className="keep-dark group relative w-[154px] flex-shrink-0 cursor-pointer transition-transform duration-300 ease-out hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:w-[184px] xl:w-[200px] [.grid_&]:w-full"
+        className="keep-dark card-cinematic-lift group relative w-[154px] flex-shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:w-[184px] xl:w-[200px] [.grid_&]:w-full"
       >
         <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-secondary shadow-md ring-1 ring-black/5 transition-shadow duration-300 group-hover:shadow-xl group-hover:shadow-black/25 group-hover:ring-primary/35">
 

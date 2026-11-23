@@ -30,7 +30,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
     <>
       <div
         onClick={openMovie}
-        className="group relative flex-shrink-0 w-[150px] sm:w-[170px] cursor-pointer [.grid_&]:w-full"
+        className="card-cinematic-lift group relative flex-shrink-0 w-[150px] sm:w-[170px] cursor-pointer [.grid_&]:w-full"
       >
         <div className="relative overflow-hidden rounded-[3px] aspect-[2/3] bg-secondary shadow-md transition-transform duration-200 ease-out">
           {!imgLoaded && <div className="shimmer absolute inset-0 z-0" />}

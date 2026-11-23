@@ -45,20 +45,24 @@ const PlexRow = ({ title, icon, iconImage, items, isLoading, onLoadMore, hasMore
     return () => io.disconnect();
   }, [onLoadMore, hasMore, isFetchingMore, items?.length]);
 
-  // While scrolling this row horizontally, prefetch posters that are still
-  // off to the right so they are already cached when they slide into view.
+  // Throttled scroll listener to prevent continuous layout reflow during horizontal swipe
+  const scrollRaf = useRef<number | null>(null);
   const handleScroll = () => {
-    const el = scrollRef.current;
-    if (!el || !items?.length) return;
-    const cardWidth = el.scrollWidth / items.length || 1;
-    const lastVisible = Math.ceil((el.scrollLeft + el.clientWidth) / cardWidth);
-    prefetchImages(items.slice(lastVisible, lastVisible + 10).map((i) => i.imageUrl), 10);
+    if (scrollRaf.current !== null) return;
+    scrollRaf.current = requestAnimationFrame(() => {
+      scrollRaf.current = null;
+      const el = scrollRef.current;
+      if (!el || !items?.length) return;
+      const cardWidth = el.scrollWidth / items.length || 1;
+      const lastVisible = Math.ceil((el.scrollLeft + el.clientWidth) / cardWidth);
+      prefetchImages(items.slice(lastVisible, lastVisible + 10).map((i) => i.imageUrl), 10);
+    });
   };
 
   if (!isLoading && (!items || items.length === 0)) return null;
 
   return (
-    <section ref={sectionRef as React.RefObject<HTMLElement>} className="home-shelf relative py-5 sm:py-6">
+    <section ref={sectionRef as React.RefObject<HTMLElement>} className="home-shelf section-reveal-enter relative py-5 sm:py-6">
       <div className="mx-auto mb-3 flex max-w-[1600px] items-center gap-3 px-4 sm:px-7">
         {iconImage ? (
           <img
@@ -72,7 +76,7 @@ const PlexRow = ({ title, icon, iconImage, items, isLoading, onLoadMore, hasMore
             {icon}
           </span>
         )}
-        <h2 className="text-lg font-black tracking-tight text-foreground sm:text-[22px]">
+        <h2 className="text-reveal-wipe text-lg font-black tracking-tight text-foreground sm:text-[22px]">
           {title}
         </h2>
         <span className="ml-auto hidden h-px flex-1 bg-gradient-to-r from-border/80 to-transparent sm:block" />

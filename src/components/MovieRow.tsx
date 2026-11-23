@@ -20,12 +20,18 @@ const MovieRow = ({ title, icon, movies, isLoading }: MovieRowProps) => {
   // Warm poster images for this row once it approaches the viewport.
   const sectionRef = usePrefetchRowImages((movies ?? []).map((m) => posterUrl(m.poster_path)));
 
+  // Throttled scroll listener
+  const scrollRaf = useRef<number | null>(null);
   const handleScroll = () => {
-    const el = scrollRef.current;
-    if (!el || !movies?.length) return;
-    const cardWidth = el.scrollWidth / movies.length || 1;
-    const lastVisible = Math.ceil((el.scrollLeft + el.clientWidth) / cardWidth);
-    prefetchImages(movies.slice(lastVisible, lastVisible + 10).map((m) => posterUrl(m.poster_path)), 10);
+    if (scrollRaf.current !== null) return;
+    scrollRaf.current = requestAnimationFrame(() => {
+      scrollRaf.current = null;
+      const el = scrollRef.current;
+      if (!el || !movies?.length) return;
+      const cardWidth = el.scrollWidth / movies.length || 1;
+      const lastVisible = Math.ceil((el.scrollLeft + el.clientWidth) / cardWidth);
+      prefetchImages(movies.slice(lastVisible, lastVisible + 10).map((m) => posterUrl(m.poster_path)), 10);
+    });
   };
 
   const scroll = (dir: "left" | "right") => {
@@ -35,8 +41,8 @@ const MovieRow = ({ title, icon, movies, isLoading }: MovieRowProps) => {
   };
 
   return (
-    <section ref={sectionRef as React.RefObject<HTMLElement>} className="relative py-4">
-      <h2 className="text-lg sm:text-xl font-bold text-foreground mb-3 px-4 sm:px-6 flex items-center gap-2">
+    <section ref={sectionRef as React.RefObject<HTMLElement>} className="home-shelf section-reveal-enter relative py-4">
+      <h2 className="text-reveal-wipe text-lg sm:text-xl font-bold text-foreground mb-3 px-4 sm:px-6 flex items-center gap-2">
         {icon}
         {title}
       </h2>

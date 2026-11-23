@@ -49,7 +49,7 @@ const NetflixRow = ({
 );
 
 const SectionLabel = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground mb-1 mt-7 px-1">
+  <p className="text-reveal-wipe text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground mb-1 mt-7 px-1">
     {children}
   </p>
 );
@@ -187,7 +187,7 @@ const Me = () => {
         {user && (
           <button
             onClick={() => navigate("/rewards")}
-            className="mx-5 mt-5 w-[calc(100%-2.5rem)] flex items-center gap-3 rounded-[3px] border border-amber-400/30 bg-amber-400/10 px-4 py-3.5 text-left active:opacity-90 transition-colors hover:bg-amber-400/15"
+            className="card-cinematic-lift mx-5 mt-5 w-[calc(100%-2.5rem)] flex items-center gap-3 rounded-[3px] border border-amber-400/30 bg-amber-400/10 px-4 py-3.5 text-left active:opacity-90 transition-colors hover:bg-amber-400/15"
           >
             <Coins className="h-5 w-5 text-amber-500 flex-shrink-0" />
             <div className="flex-1">

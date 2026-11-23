@@ -878,3 +878,107 @@ html.light #root,
   outline: none !important;
   box-shadow: none !important;
 }
+
+/* ===========================================================
+   SMOOTH SCROLLING & HARDWARE-ACCELERATED PERFORMANCE
+   =========================================================== */
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Off-screen shelf rendering containment:
+   Dramatically speeds up page load and eliminates scroll jank by skipping
+   layout & paint for rows that are offscreen until they approach the viewport. */
+.home-shelf,
+[data-shelf],
+.plex-row-container {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+}
+
+/* Horizontal scroll performance */
+.scrollbar-hide {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  transform: translateZ(0);
+}
+
+/* ===========================================================
+   4 HARDWARE-ACCELERATED TRANSITIONS ACROSS THE PLATFORM
+   =========================================================== */
+
+/* 1. Page Cinematic Entrance Transition */
+@keyframes pageCinematicEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale3d(0.995, 0.995, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+.page-transition-wrapper {
+  animation: pageCinematicEnter 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+/* 2. Section & Shelf Stagger Reveal Transition */
+@keyframes sectionRevealEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.section-reveal-enter {
+  animation: sectionRevealEnter 440ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  will-change: opacity, transform;
+}
+
+/* 3. Text & Heading Reveal Wipe Transition */
+@keyframes textRevealWipe {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    letter-spacing: 0.015em;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    letter-spacing: normal;
+  }
+}
+
+.text-reveal-wipe {
+  animation: textRevealWipe 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+/* 4. Poster & Card Cinematic Lift & Tap Transition */
+.card-cinematic-lift {
+  transition: transform 260ms cubic-bezier(0.2, 0, 0, 1), box-shadow 260ms cubic-bezier(0.2, 0, 0, 1);
+  will-change: transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-cinematic-lift:hover {
+    transform: translate3d(0, -6px, 0) scale3d(1.025, 1.025, 1);
+  }
+}
+
+.card-cinematic-lift:active {
+  transform: translate3d(0, -2px, 0) scale3d(0.985, 0.985, 1);
+  transition-duration: 120ms;
+}

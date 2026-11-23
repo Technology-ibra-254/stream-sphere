@@ -2,14 +2,13 @@ import { useLocation } from "react-router-dom";
 import type { ReactNode } from "react";
 
 /**
- * Lightweight page transition: a keyed fade/slide wrapper that re-mounts on
- * every route change. Uses a CSS animation so it costs nothing on Android/TV
- * (perf-mode disables all animations globally).
+ * Hardware-accelerated cinematic page transition:
+ * Smoothly glides and fades pages into place on route changes with zero layout thrash.
  */
 const PageTransition = ({ children }: { children: ReactNode }) => {
   const location = useLocation();
   return (
-    <div key={location.pathname} className="animate-fade-in">
+    <div key={location.pathname} className="page-transition-wrapper">
       {children}
     </div>
   );

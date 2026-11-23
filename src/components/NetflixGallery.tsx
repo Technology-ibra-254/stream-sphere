@@ -56,8 +56,8 @@ export default function NetflixGallery({
   const active = entries[selected] ?? entries[0];
 
   return (
-    <section className="mt-8">
-      <h2 className="px-5 mb-2.5 text-[17px] font-bold">{title}</h2>
+    <section className="section-reveal-enter mt-8">
+      <h2 className="text-reveal-wipe px-5 mb-2.5 text-[17px] font-bold text-foreground">{title}</h2>
 
       <div className="flex gap-2 overflow-x-auto scrollbar-hide px-5 pb-1">
         {entries.map((e, i) => {
@@ -66,7 +66,7 @@ export default function NetflixGallery({
             <button
               key={e.key}
               onClick={() => (isActive ? e.onPlay() : setSelected(i))}
-              className={`relative flex-shrink-0 overflow-hidden rounded-[6px] bg-secondary ${
+              className={`card-cinematic-lift relative flex-shrink-0 overflow-hidden rounded-[6px] bg-secondary ${
                 isActive ? "w-[240px] ring-2 ring-foreground" : "w-[104px]"
               }`}
               style={{ aspectRatio: isActive ? "16 / 10" : "2 / 3" }}

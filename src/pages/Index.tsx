@@ -104,7 +104,8 @@ const Index = () => {
 
   // Build a diversified "Mixed Picks" pool by interleaving across genres so no
   // single genre (e.g. Romance) dominates the visible cards.
-  const mixedPicks = (() => {
+  // Memoized so heavy array flattening/deduping doesn't run on every scroll frame.
+  const mixedPicks = useMemo(() => {
     const seen = new Set<string>();
     const pools: PlexItem[][] = [
       flat(action), flat(thriller), flat(sciFi), flat(adventure),
@@ -123,11 +124,16 @@ const Index = () => {
       }
     }
     return out;
-  })();
+  }, [
+    action.data, thriller.data, sciFi.data, adventure.data,
+    crime.data, mystery.data, fantasy.data, horror.data,
+    comedy.data, animation.data,
+  ]);
 
   // Hero shows the latest, trending, and popular titles interleaved so each
   // slide is clearly categorized with a badge.
-  const heroItems = (() => {
+  // Memoized so it doesn't recalculate on every render tick.
+  const heroItems = useMemo(() => {
     const seen = new Set<string>();
     const out: { item: PlexItem; badge: "Latest" | "Trending" | "Popular" }[] = [];
     const pools: { pool: PlexItem[]; badge: "Latest" | "Trending" | "Popular" }[] = [
@@ -146,7 +152,7 @@ const Index = () => {
       }
     }
     return out;
-  })();
+  }, [home.data, trending.data, topMovies.data, topSeries.data]);
 
   // Helper to wire an infinite-query hook into a PlexRow with endless scroll.
   const rowProps = (q: ReturnType<typeof usePlexByGenreInfinite>) => ({
@@ -316,14 +322,14 @@ const Index = () => {
           )}
 
           {gridActive && gridPool.length > 0 && (
-            <section className="home-shelf mx-auto max-w-[1600px] px-4 pt-8 sm:px-7 sm:pt-10">
+            <section className="home-shelf section-reveal-enter mx-auto max-w-[1600px] px-4 pt-8 sm:px-7 sm:pt-10">
               <div className="mb-5 flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15">
                   <Layers className="h-5 w-5" />
                 </span>
                 <div>
                   <p className="text-[10px] font-black uppercase tracking-[0.18em] text-primary">Find your next favorite</p>
-                  <h2 className="text-xl font-black tracking-tight text-foreground sm:text-2xl">More to Explore</h2>
+                  <h2 className="text-reveal-wipe text-xl font-black tracking-tight text-foreground sm:text-2xl">More to Explore</h2>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-9 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
