@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { X, Download, ShieldCheck, Zap, WifiOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 import { downloadApk } from "@/lib/apk";
@@ -6,8 +7,9 @@ import { downloadApk } from "@/lib/apk";
 const DISMISS_KEY = "iblix_download_app_banner_v1_dismissed";
 
 /**
- * Netflix-style install prompt shown in website mode only. Typography-led,
- * no icons — just a clean, professional invitation to install the app.
+ * Mobile-first install prompt shown in website mode only.
+ * Centered gracefully on the screen with a light, non-blocking backdrop
+ * so the homepage remains visible and the user retains full control.
  */
 const DownloadAppBanner = () => {
   const isInstalled = useInstalledApp();
@@ -16,7 +18,7 @@ const DownloadAppBanner = () => {
   useEffect(() => {
     if (isInstalled) return;
     if (sessionStorage.getItem(DISMISS_KEY)) return;
-    const t = setTimeout(() => setOpen(true), 400);
+    const t = setTimeout(() => setOpen(true), 600);
     return () => clearTimeout(t);
   }, [isInstalled]);
 
@@ -28,42 +30,68 @@ const DownloadAppBanner = () => {
   if (isInstalled || !open) return null;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-black/80 px-0 sm:px-4">
-      <div className="relative w-full sm:max-w-md max-h-[92vh] overflow-y-auto border-t sm:border border-border bg-card px-6 pt-8 pb-7 sm:rounded-[3px] shadow-2xl">
-        <p className="text-[11px] font-black uppercase tracking-[0.42em] text-primary">
-          iBlix
-        </p>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Get the iBlix App"
+      onClick={close}
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/30 dark:bg-black/55 backdrop-blur-[2px] transition-opacity animate-in fade-in duration-200"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-[340px] sm:max-w-[380px] rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl animate-in zoom-in-95 duration-200"
+      >
+        {/* Dismiss Button in top corner */}
+        <button
+          type="button"
+          onClick={close}
+          aria-label="Close"
+          className="absolute top-3.5 right-3.5 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+        >
+          <X className="h-4 w-4" />
+        </button>
 
-        <h2 className="mt-3 text-[26px] leading-[1.1] font-black tracking-tight text-foreground">
-          Unlimited movies and series,
-          <br />
-          in one app.
-        </h2>
-
-        <p className="mt-3 text-[15px] leading-relaxed font-medium text-muted-foreground">
-          Get the iBlix Android app for faster playback, offline downloads and an
-          ad-free experience built for your device.
-        </p>
-
-        <div className="mt-6 space-y-1 border-y border-border py-4">
-          <Line label="Download and watch offline" />
-          <Line label="Smoother, faster streaming" />
-          <Line label="No ads, no pop-ups, no redirects" />
+        {/* Brand pill */}
+        <div className="flex items-center gap-2">
+          <span className="inline-block h-2 w-2 rounded-full bg-primary" />
+          <p className="text-[11px] font-black uppercase tracking-[0.35em] text-primary">
+            iBlix App
+          </p>
         </div>
 
-        <div className="mt-6 space-y-3">
+        {/* Heading */}
+        <h2 className="mt-2.5 text-xl sm:text-2xl font-black tracking-tight text-foreground leading-tight pr-6">
+          Unlimited movies & series, in one app.
+        </h2>
+
+        {/* Subtitle */}
+        <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-muted-foreground font-medium">
+          Get the iBlix Android app for smoother playback, offline downloads, and an ad-free experience.
+        </p>
+
+        {/* Benefits list */}
+        <div className="mt-4 space-y-2 border-y border-border py-3">
+          <FeatureItem icon={WifiOff} label="Download & watch offline" />
+          <FeatureItem icon={Zap} label="Smoother, faster streaming" />
+          <FeatureItem icon={ShieldCheck} label="No ads, pop-ups, or redirects" />
+        </div>
+
+        {/* Actions */}
+        <div className="mt-5 space-y-2">
           <Button
             onClick={() => {
               downloadApk();
               close();
             }}
-            className="w-full h-12 rounded-[3px] bg-primary hover:bg-primary/90 text-primary-foreground font-black text-[15px] tracking-tight"
+            className="w-full h-11 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-black text-sm tracking-tight shadow-md flex items-center justify-center gap-2"
           >
-            Get the App
+            <Download className="h-4 w-4" />
+            <span>Get the App</span>
           </Button>
           <button
+            type="button"
             onClick={close}
-            className="w-full h-10 text-[13px] font-bold tracking-tight text-muted-foreground hover:text-foreground transition-colors"
+            className="w-full h-9 text-xs font-bold tracking-tight text-muted-foreground hover:text-foreground transition-colors"
           >
             Continue in browser
           </button>
@@ -73,8 +101,13 @@ const DownloadAppBanner = () => {
   );
 };
 
-const Line = ({ label }: { label: string }) => (
-  <p className="text-[13.5px] font-semibold text-foreground leading-6">{label}</p>
+const FeatureItem = ({ icon: Icon, label }: { icon: typeof Zap; label: string }) => (
+  <div className="flex items-center gap-2.5 text-foreground">
+    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+      <Icon className="h-3 w-3" />
+    </div>
+    <span className="text-xs sm:text-[13px] font-semibold">{label}</span>
+  </div>
 );
 
 export default DownloadAppBanner;

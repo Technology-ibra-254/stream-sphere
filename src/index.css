@@ -911,21 +911,23 @@ html {
    4 HARDWARE-ACCELERATED TRANSITIONS ACROSS THE PLATFORM
    =========================================================== */
 
-/* 1. Page Cinematic Entrance Transition */
-@keyframes pageCinematicEnter {
+/* 1. Page Slide Left Smooth Transition */
+@keyframes pageSlideLeftEnter {
   0% {
     opacity: 0;
-    transform: translate3d(0, 12px, 0) scale3d(0.995, 0.995, 1);
+    transform: translate3d(36px, 0, 0);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .page-transition-wrapper {
-  animation: pageCinematicEnter 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: pageSlideLeftEnter 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: opacity, transform;
+  overflow-x: clip;
+  width: 100%;
 }
 
 /* 2. Section & Shelf Stagger Reveal Transition */
