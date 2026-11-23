@@ -138,7 +138,7 @@ export async function pullAllRemoteProgress() {
   if (!userId) return;
   const { data, error } = await supabase
     .from("watch_progress")
-    .select("*")
+    .select("tmdb_id, media_type, season, episode, position_seconds, duration_seconds, updated_at")
     .eq("user_id", userId)
     .order("updated_at", { ascending: false })
     .limit(200);

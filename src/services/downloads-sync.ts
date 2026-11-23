@@ -63,7 +63,7 @@ export async function pullAllRemoteDownloads() {
   if (!userId) return;
   const { data, error } = await supabase
     .from("user_downloads")
-    .select("*")
+    .select("download_id, tmdb_id, media_type, title, poster_url, season, episode, quality, filename, source_url, plex_detail_path, size_mb, downloaded_at")
     .eq("user_id", userId)
     .order("updated_at", { ascending: false })
     .limit(500);
