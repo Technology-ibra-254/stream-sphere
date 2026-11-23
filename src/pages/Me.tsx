@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   ChevronRight, Crown, ListChecks, History,
   Download, LogOut, User as UserIcon, Camera, Tv,
-  MessageCircle, HelpCircle, Gift,
+  MessageCircle, HelpCircle, Coins,
 } from "lucide-react";
 import SettingsGearIcon from "@/components/icons/SettingsGearIcon";
 const SettingsIcon = SettingsGearIcon;
@@ -22,7 +22,7 @@ import PremiumStatusCard from "@/components/PremiumStatusCard";
 import meBackdrop from "@/assets/me-backdrop.jpg";
 import NetflixGallery, { entryFromItem } from "@/components/NetflixGallery";
 import { userErrorMessage } from "@/lib/user-error";
-import CoinRewardsPanel from "@/components/CoinRewardsPanel";
+
 
 
 
@@ -184,7 +184,19 @@ const Me = () => {
           <PremiumStatusCard />
         </div>
 
-        {user && <CoinRewardsPanel />}
+        {user && (
+          <button
+            onClick={() => navigate("/rewards")}
+            className="mx-5 mt-5 w-[calc(100%-2.5rem)] flex items-center gap-3 rounded-[3px] border border-amber-400/30 bg-amber-400/10 px-4 py-3.5 text-left active:opacity-90 transition-colors hover:bg-amber-400/15"
+          >
+            <Coins className="h-5 w-5 text-amber-500 flex-shrink-0" />
+            <div className="flex-1">
+              <p className="text-[14px] font-bold leading-tight text-foreground">Coins & Invites</p>
+              <p className="text-[11px] text-muted-foreground leading-tight mt-0.5">Earn coins, invite friends & redeem rewards</p>
+            </div>
+            <ChevronRight className="h-4 w-4 text-muted-foreground" />
+          </button>
+        )}
 
         {/* Get premium — flat Netflix bar */}
         {!user && (
@@ -249,7 +261,7 @@ const Me = () => {
 
           <SectionLabel>{t("me.account")}</SectionLabel>
           <div className="divide-y divide-border border-y border-border">
-            <NetflixRow icon={Gift} label="Rewards Center" onClick={() => navigate("/rewards")} />
+            <NetflixRow icon={Coins} label="Coins & Invites" onClick={() => navigate("/rewards")} />
             <NetflixRow icon={Crown} label="Membership & Billing" onClick={() => navigate("/premium")} />
             <NetflixRow icon={SettingsIcon} label="App Settings" onClick={() => navigate("/settings")} />
           </div>
