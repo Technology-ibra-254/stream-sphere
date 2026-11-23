@@ -734,25 +734,25 @@ const CloudDownloadRow = ({
       </div>
 
       <div className="flex-1 min-w-0">
-        <p className="text-[13px] sm:text-sm font-black text-white truncate leading-tight">
+        <p className="text-[13px] sm:text-sm font-black text-foreground truncate leading-tight">
           {metaTitle}
         </p>
         {item.sizeMB ? (
-          <p className="text-[11px] text-neutral-500 font-bold mt-1">
+          <p className="text-[11px] text-muted-foreground font-bold mt-1">
             {item.sizeMB.toFixed(1)}MB
           </p>
         ) : null}
-        <p className="text-[12px] text-neutral-300 font-semibold mt-1 truncate">
+        <p className="text-[12px] text-muted-foreground font-semibold mt-1 truncate">
           On another device
         </p>
       </div>
 
       <button
         onClick={onRequestDelete}
-        className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors flex-shrink-0"
+        className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-secondary transition-colors flex-shrink-0"
         aria-label="Remove"
       >
-        <Trash2 className="h-4 w-4 text-neutral-300" />
+        <Trash2 className="h-4 w-4 text-muted-foreground hover:text-destructive" />
       </button>
 
       <button

@@ -136,7 +136,7 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
 
 
   return (
-    <div className="min-h-screen bg-black text-white overflow-x-hidden">
+    <div className="page-surface min-h-screen bg-background text-foreground overflow-x-hidden">
       {/* HERO */}
       <section className="relative min-h-[auto] sm:min-h-[80vh] flex flex-col">
         <div className="absolute inset-0 overflow-hidden">
@@ -144,7 +144,6 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
           <div className="absolute inset-0 bg-[radial-gradient(110%_80%_at_50%_45%,rgba(0,0,0,0.86)_0%,rgba(0,0,0,0.6)_55%,rgba(0,0,0,0.35)_100%)]" />
           <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0.75),rgba(0,0,0,0.35)_40%,rgba(0,0,0,0.85)_85%,#000_100%)]" />
         </div>
-
 
         <header className="relative flex items-center justify-between px-5 sm:px-10 py-5">
           <img src={iblixLogo} alt="iBlix" className="h-8 sm:h-9 w-auto" />
@@ -157,13 +156,13 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
         </header>
 
         <div className="relative flex-1 sm:flex-1 flex flex-col justify-start sm:justify-center px-6 pt-4 pb-6 sm:pt-10 sm:pb-20 text-center max-w-2xl mx-auto">
-          <h1 className="text-4xl sm:text-6xl font-black leading-[1.05] tracking-tight">
+          <h1 className="text-4xl sm:text-6xl font-black leading-[1.05] tracking-tight text-white keep-white">
             Unlimited movies, TV shows, and more
           </h1>
-          <p className="mt-5 text-lg sm:text-2xl font-medium text-white/90">
+          <p className="mt-5 text-lg sm:text-2xl font-medium text-white/90 keep-white">
             Starts at Ksh 60. Cancel anytime.
           </p>
-          <p className="mt-5 text-sm sm:text-lg text-white/80">
+          <p className="mt-5 text-sm sm:text-lg text-white/80 keep-white">
             Ready to watch? Create your free iBlix account to start streaming.
           </p>
           <Button
@@ -179,8 +178,8 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
 
       {/* TRENDING NOW */}
       {top.length > 0 && (
-        <section className="px-5 sm:px-10 py-10 bg-[linear-gradient(to_bottom,#0b0b17,#000)]">
-          <h2 className="text-xl sm:text-2xl font-black mb-4">Trending Now</h2>
+        <section className="px-5 sm:px-10 py-10 bg-card border-y border-border">
+          <h2 className="text-xl sm:text-2xl font-black mb-4 text-foreground">Trending Now</h2>
           <div className="flex gap-6 overflow-x-auto pb-6 scrollbar-hide">
             {top.map((item: any, i: number) => (
               <TrendingPoster
@@ -196,16 +195,16 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
       )}
 
       {/* MORE REASONS TO JOIN */}
-      <section className="px-5 sm:px-10 pb-12">
-        <h2 className="text-xl sm:text-3xl font-black mb-4">More Reasons to Join</h2>
+      <section className="px-5 sm:px-10 py-12">
+        <h2 className="text-xl sm:text-3xl font-black mb-6 text-foreground">More Reasons to Join</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {REASONS.map((r) => (
             <div
               key={r.title}
-              className="relative rounded-2xl p-6 pb-24 bg-[linear-gradient(150deg,#192145_0%,#14162e_55%,#0d0f1f_100%)] border border-white/5"
+              className="relative rounded-2xl p-6 pb-24 bg-card border border-border shadow-sm"
             >
-              <h3 className="text-xl sm:text-2xl font-bold leading-snug">{r.title}</h3>
-              <p className="mt-3 text-base text-white/70 leading-relaxed">{r.body}</p>
+              <h3 className="text-xl sm:text-2xl font-bold leading-snug text-foreground">{r.title}</h3>
+              <p className="mt-3 text-base text-muted-foreground leading-relaxed">{r.body}</p>
               <span className="absolute bottom-5 right-5 text-primary drop-shadow-[0_0_18px_hsl(357_74%_45%/0.8)]">
                 {r.icon}
               </span>
@@ -223,22 +222,22 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
 
       {/* FAQ */}
       <section className="px-5 sm:px-10 pb-14 max-w-3xl mx-auto w-full">
-        <h2 className="text-xl sm:text-3xl font-black mb-5">Frequently Asked Questions</h2>
+        <h2 className="text-xl sm:text-3xl font-black mb-5 text-foreground">Frequently Asked Questions</h2>
         <div className="space-y-2">
           {FAQS.map((item, i) => (
-            <div key={item.q} className="bg-neutral-900">
+            <div key={item.q} className="rounded-lg bg-card border border-border overflow-hidden">
               <button
                 onClick={() => setOpen(open === i ? null : i)}
-                className="w-full flex items-center justify-between gap-4 px-5 py-5 text-left text-lg sm:text-xl font-medium hover:bg-neutral-800 transition-colors"
+                className="w-full flex items-center justify-between gap-4 px-5 py-5 text-left text-lg sm:text-xl font-medium text-foreground hover:bg-secondary transition-colors"
                 aria-expanded={open === i}
               >
                 {item.q}
                 <ChevronDown
-                  className={`h-6 w-6 shrink-0 transition-transform ${open === i ? "rotate-180" : ""}`}
+                  className={`h-6 w-6 shrink-0 text-muted-foreground transition-transform ${open === i ? "rotate-180" : ""}`}
                 />
               </button>
               {open === i && (
-                <div className="px-5 pb-5 pt-1 text-base text-white/75 leading-relaxed border-t border-black">
+                <div className="px-5 pb-5 pt-3 text-base text-muted-foreground leading-relaxed border-t border-border">
                   {item.a}
                 </div>
               )}
@@ -247,7 +246,7 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
         </div>
 
         <div className="mt-8 text-center">
-          <p className="text-white/80">Ready to watch? Create your account to get started.</p>
+          <p className="text-muted-foreground">Ready to watch? Create your account to get started.</p>
           <Button
             onClick={start}
             className="mt-4 h-14 px-8 rounded-[3px] bg-primary hover:bg-primary/90 text-white text-lg font-extrabold inline-flex items-center gap-1"
@@ -258,26 +257,26 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
       </section>
 
       {/* FOOTER / CONTACT */}
-      <footer className="px-6 sm:px-10 py-12 max-w-4xl mx-auto text-white/60 border-t border-white/10">
+      <footer className="px-6 sm:px-10 py-12 max-w-4xl mx-auto text-muted-foreground border-t border-border">
         <p className="mb-6">Questions? Email the iBlix team.</p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
-          <button onClick={start} className="text-left hover:underline">Sign In</button>
-          <a href="/help" className="hover:underline">Help Center</a>
-          <a href="/privacy" className="hover:underline">Privacy Policy</a>
-          <a href="/terms" className="hover:underline">Terms of Use</a>
-          <a href="/about" className="hover:underline">About / Credits</a>
-          <a href="/get-app" className="hover:underline">Get the App</a>
-          <a href="/premium" className="hover:underline">Premium Plans</a>
-          <a href="/settings" className="hover:underline">Settings</a>
+          <button onClick={start} className="text-left hover:underline hover:text-foreground">Sign In</button>
+          <a href="/help" className="hover:underline hover:text-foreground">Help Center</a>
+          <a href="/privacy" className="hover:underline hover:text-foreground">Privacy Policy</a>
+          <a href="/terms" className="hover:underline hover:text-foreground">Terms of Use</a>
+          <a href="/about" className="hover:underline hover:text-foreground">About / Credits</a>
+          <a href="/get-app" className="hover:underline hover:text-foreground">Get the App</a>
+          <a href="/premium" className="hover:underline hover:text-foreground">Premium Plans</a>
+          <a href="/settings" className="hover:underline hover:text-foreground">Settings</a>
         </div>
 
         <div className="mt-8 space-y-2 text-sm">
-          <a href="mailto:iblix.app@gmail.com" className="flex items-center gap-2 hover:underline">
+          <a href="mailto:iblix.app@gmail.com" className="flex items-center gap-2 hover:underline hover:text-foreground">
             <Mail className="h-4 w-4" /> iblix.app@gmail.com
           </a>
         </div>
 
-        <p className="mt-8 text-xs">© {new Date().getFullYear()} iBlix Team.</p>
+        <p className="mt-8 text-xs text-muted-foreground/60">© {new Date().getFullYear()} iBlix Team.</p>
       </footer>
     </div>
   );

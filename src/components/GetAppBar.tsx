@@ -31,7 +31,7 @@ export const GetAppBar = () => {
           transition={{ type: "spring", stiffness: 300, damping: 30 }}
           className="fixed inset-x-0 bottom-[4.25rem] md:bottom-0 z-[120] px-3 pb-2 md:px-0 md:pb-0"
         >
-          <div className="mx-auto flex max-w-3xl items-center gap-3 rounded-[3px] border border-border bg-neutral-950 px-4 py-3 shadow-2xl md:max-w-none md:rounded-none md:border-x-0 md:border-b-0">
+          <div className="mx-auto flex max-w-3xl items-center gap-3 rounded-[3px] border border-border bg-card px-4 py-3 shadow-2xl md:max-w-none md:rounded-none md:border-x-0 md:border-b-0">
             <div className="min-w-0 flex-1">
               <p className="text-sm font-black text-foreground leading-tight truncate">
                 Get the iBlix app

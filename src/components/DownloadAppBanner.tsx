@@ -28,24 +28,24 @@ const DownloadAppBanner = () => {
   if (isInstalled || !open) return null;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-black/90 px-0 sm:px-4">
-      <div className="page-surface keep-dark relative w-full sm:max-w-md max-h-[92vh] overflow-y-auto border-t border-white/10 bg-neutral-950 px-6 pt-8 pb-7 sm:rounded-[3px] sm:border">
+    <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center bg-black/80 px-0 sm:px-4">
+      <div className="relative w-full sm:max-w-md max-h-[92vh] overflow-y-auto border-t sm:border border-border bg-card px-6 pt-8 pb-7 sm:rounded-[3px] shadow-2xl">
         <p className="text-[11px] font-black uppercase tracking-[0.42em] text-primary">
           iBlix
         </p>
 
-        <h2 className="mt-3 text-[26px] leading-[1.1] font-black tracking-tight text-white">
+        <h2 className="mt-3 text-[26px] leading-[1.1] font-black tracking-tight text-foreground">
           Unlimited movies and series,
           <br />
           in one app.
         </h2>
 
-        <p className="mt-3 text-[15px] leading-relaxed font-medium text-white/60">
+        <p className="mt-3 text-[15px] leading-relaxed font-medium text-muted-foreground">
           Get the iBlix Android app for faster playback, offline downloads and an
           ad-free experience built for your device.
         </p>
 
-        <div className="mt-6 space-y-1 border-y border-white/10 py-4">
+        <div className="mt-6 space-y-1 border-y border-border py-4">
           <Line label="Download and watch offline" />
           <Line label="Smoother, faster streaming" />
           <Line label="No ads, no pop-ups, no redirects" />
@@ -57,13 +57,13 @@ const DownloadAppBanner = () => {
               downloadApk();
               close();
             }}
-            className="w-full h-12 rounded-[3px] bg-primary hover:bg-primary/90 text-white font-black text-[15px] tracking-tight"
+            className="w-full h-12 rounded-[3px] bg-primary hover:bg-primary/90 text-primary-foreground font-black text-[15px] tracking-tight"
           >
             Get the App
           </Button>
           <button
             onClick={close}
-            className="w-full h-10 text-[13px] font-bold tracking-tight text-white/50 hover:text-white transition-colors"
+            className="w-full h-10 text-[13px] font-bold tracking-tight text-muted-foreground hover:text-foreground transition-colors"
           >
             Continue in browser
           </button>
@@ -74,7 +74,7 @@ const DownloadAppBanner = () => {
 };
 
 const Line = ({ label }: { label: string }) => (
-  <p className="text-[13.5px] font-semibold text-white/75 leading-6">{label}</p>
+  <p className="text-[13.5px] font-semibold text-foreground leading-6">{label}</p>
 );
 
 export default DownloadAppBanner;

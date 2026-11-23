@@ -48,12 +48,12 @@ const AppPromoDialog = () => {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 40, opacity: 0 }}
             transition={{ type: "spring", stiffness: 240, damping: 26 }}
-            className="relative w-full max-w-sm rounded-[3px] bg-background p-6 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.9)]"
+            className="relative w-full max-w-sm rounded-[3px] bg-card border border-border p-6 shadow-2xl"
           >
             <button
               onClick={() => setOpen(false)}
               aria-label="Close"
-              className="absolute top-4 right-4 h-8 w-8 flex items-center justify-center text-white/50 hover:text-white transition-colors"
+              className="absolute top-4 right-4 h-8 w-8 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
             >
               <X className="h-5 w-5" />
             </button>
@@ -67,16 +67,16 @@ const AppPromoDialog = () => {
                   el.style.display = "none";
                   el.insertAdjacentHTML(
                     "afterend",
-                    '<div class="w-16 h-16 rounded-[3px] bg-black ring-1 ring-white/10 flex items-center justify-center text-primary font-black text-2xl">iB</div>'
+                    '<div class="w-16 h-16 rounded-[3px] bg-secondary ring-1 ring-border flex items-center justify-center text-primary font-black text-2xl">iB</div>'
                   );
                 }}
-                className="w-16 h-16 rounded-[3px] object-cover ring-1 ring-white/10 mb-5"
+                className="w-16 h-16 rounded-[3px] object-cover ring-1 ring-border mb-5"
               />
 
-              <h2 className="text-xl font-black text-white leading-tight tracking-tight">
+              <h2 className="text-xl font-black text-foreground leading-tight tracking-tight">
                 iBlix is better on the app
               </h2>
-              <p className="mt-2 text-sm text-white/60 font-medium leading-relaxed max-w-[260px]">
+              <p className="mt-2 text-sm text-muted-foreground font-medium leading-relaxed max-w-[260px]">
                 Smoother playback, offline downloads, and your full watchlist on the go.
               </p>
             </div>
@@ -84,14 +84,14 @@ const AppPromoDialog = () => {
             <div className="mt-5 space-y-2.5">
               <Button
                 onClick={download}
-                className="w-full h-11 rounded-[3px] bg-primary hover:bg-primary/90 text-white font-black text-sm"
+                className="w-full h-11 rounded-[3px] bg-primary hover:bg-primary/90 text-primary-foreground font-black text-sm"
               >
                 Get the App
               </Button>
 
               <button
                 onClick={() => setOpen(false)}
-                className="w-full h-10 text-white/50 hover:text-white text-sm font-bold transition-colors"
+                className="w-full h-10 text-muted-foreground hover:text-foreground text-sm font-bold transition-colors"
               >
                 Not Now
               </button>

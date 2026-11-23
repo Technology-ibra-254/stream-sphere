@@ -806,58 +806,68 @@ html.light #root,
   display: none !important;
 }
 
-.light .me-page .me-account-card {
+.light .me-account-card {
   background-color: #fff !important;
   border: 1px solid #e5e5e5 !important;
   color: #141414 !important;
 }
 
-.light .me-page .me-account-art,
-.light .me-page .me-account-overlay {
+.light .me-account-art,
+.light .me-account-overlay {
   display: none !important;
 }
 
-.light .me-page .me-account-card :is(.text-white, [class*="text-white/"]) {
+.light .me-account-card :is(.text-white, [class*="text-white/"]) {
   color: #242424 !important;
 }
 
-.light .me-page .me-account-card :is(button, a)[class*="bg-[#E1262F]"],
-.light .me-page .me-account-card :is(button, a)[class*="bg-primary"] {
+.light .me-account-card :is(button, a)[class*="bg-[#E1262F]"],
+.light .me-account-card :is(button, a)[class*="bg-primary"] {
   color: #fff !important;
 }
 
-.light .me-page .me-account-card :is(button, a)[class*="bg-[#E1262F]"] :is(.text-white, [class*="text-white/"]),
-.light .me-page .me-account-card :is(button, a)[class*="bg-primary"] :is(.text-white, [class*="text-white/"]) {
+.light .me-account-card :is(button, a)[class*="bg-[#E1262F]"] :is(.text-white, [class*="text-white/"]),
+.light .me-account-card :is(button, a)[class*="bg-primary"] :is(.text-white, [class*="text-white/"]) {
   color: #fff !important;
 }
 
-.light .me-page .me-account-card button:not([class*="bg-[#E1262F]"]):not([class*="bg-primary"]) {
+.light .me-account-card button:not([class*="bg-[#E1262F]"]):not([class*="bg-primary"]) {
   background-color: #f3f4f6 !important;
   border-color: #d4d4d8 !important;
   color: #242424 !important;
 }
 
-.light .me-page .me-account-card :is([class*="bg-[#102018]"], [class*="bg-[#171719]"], [class*="bg-[#191919]"]) {
+.light .me-account-card input {
+  background-color: #f3f4f6 !important;
+  border-color: #d4d4d8 !important;
+  color: #141414 !important;
+}
+
+.light .me-account-card input::placeholder {
+  color: #71717a !important;
+}
+
+.light .me-account-card :is([class*="bg-[#102018]"], [class*="bg-[#171719]"], [class*="bg-[#191919]"]) {
   background-color: #f3f4f6 !important;
 }
 
-.light .me-page .me-account-card .bg-black\/70 {
+.light .me-account-card .bg-black\/70 {
   background-color: #e5e7eb !important;
 }
 
-.light .me-page .me-account-card [class*="border-white/"] {
+.light .me-account-card [class*="border-white/"] {
   border-color: #d4d4d8 !important;
 }
 
-.light .me-page .me-account-card :is(.text-amber-200, .text-amber-300) {
+.light .me-account-card :is(.text-amber-200, .text-amber-300) {
   color: #875b00 !important;
 }
 
-.light .me-page .me-account-card .text-emerald-200 {
+.light .me-account-card .text-emerald-200 {
   color: #087443 !important;
 }
 
-.light .me-page .me-account-card .text-red-300 {
+.light .me-account-card .text-red-300 {
   color: #b4232a !important;
 }
 

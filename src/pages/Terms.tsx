@@ -17,7 +17,7 @@ const Terms = () => {
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className="text-3xl font-bold text-foreground mb-6">Terms of Service</h1>
-          <div className="prose prose-invert prose-sm max-w-none space-y-4 text-muted-foreground">
+          <div className="prose dark:prose-invert prose-sm max-w-none space-y-4 text-muted-foreground">
             <p><strong className="text-foreground">Last updated:</strong> March 2026</p>
 
             <h2 className="text-lg font-semibold text-foreground">1. Acceptance of Terms</h2>
