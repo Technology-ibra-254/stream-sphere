@@ -10,6 +10,11 @@ import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { authErrorMessage, userErrorMessage } from "@/lib/user-error";
 import { useInstalledApp, detectInstalledApp } from "@/hooks/use-installed-app";
 import { OnboardingScreen, shouldShowOnboarding } from "@/components/OnboardingScreen";
+import WhosWatchingScreen, {
+  ProfileAvatarTile,
+  getSelectedWatchingProfile,
+  type WatchingProfile,
+} from "@/components/WhosWatchingScreen";
 import authBackdrop from "@/assets/me-backdrop.jpg";
 import iblixLogo from "@/assets/iblix-logo-new.png";
 import { storePendingReferralCode } from "@/lib/referral";
@@ -45,6 +50,10 @@ const Profile = () => {
   const [showOnboarding, setShowOnboarding] = useState(
     () => !detectInstalledApp() && shouldShowOnboarding(),
   );
+  const [selectedProfile, setSelectedProfile] = useState<WatchingProfile | null>(
+    () => getSelectedWatchingProfile(),
+  );
+  const [showWhosWatching, setShowWhosWatching] = useState(true);
 
   useEffect(() => {
     if (user) {
@@ -152,6 +161,18 @@ const Profile = () => {
     return <OnboardingScreen onComplete={() => setShowOnboarding(false)} />;
   }
 
+  if (!user && showWhosWatching) {
+    return (
+      <WhosWatchingScreen
+        onSelectProfile={(profile, mode) => {
+          setSelectedProfile(profile);
+          if (mode) setView(mode);
+          setShowWhosWatching(false);
+        }}
+      />
+    );
+  }
+
   if (!user) {
     // Google / Apple sign-in run through our own auth project, proxied via
     // iblix.app so the consent screen shows our domain.
@@ -192,6 +213,27 @@ const Profile = () => {
         )}
         <div className="pointer-events-none absolute inset-0 bg-black/55" />
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.55)_0%,rgba(0,0,0,0.36)_45%,rgba(0,0,0,0.78)_100%)]" />
+
+        <button
+          type="button"
+          onClick={() => setShowWhosWatching(true)}
+          className="safe-top absolute left-5 z-20 mt-3 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/45 pl-2 pr-3.5 py-1.5 text-sm font-semibold text-white hover:bg-black/65"
+          aria-label="Switch watching profile"
+        >
+          {selectedProfile ? (
+            <>
+              <span className="h-6 w-6 shrink-0">
+                <ProfileAvatarTile color={selectedProfile.color} size="sm" />
+              </span>
+              <span className="max-w-[110px] truncate">{selectedProfile.name}</span>
+            </>
+          ) : (
+            <>
+              <ArrowLeft className="h-4 w-4" />
+              <span>Profiles</span>
+            </>
+          )}
+        </button>
 
         <button
           onClick={() => { setView(isSignUp ? "signin" : "signup"); setError(""); setPassword(""); setConfirmPassword(""); }}
