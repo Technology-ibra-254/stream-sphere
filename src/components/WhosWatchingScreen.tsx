@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import whosWatchingHero from "@/assets/whos-watching-hero.jpg";
+import { usePlexTrending } from "@/hooks/use-plexhd";
 
 export type ProfileAvatarColor = "red" | "blue" | "green" | "purple" | "amber" | "kids";
 
@@ -125,6 +126,18 @@ export const WhosWatchingScreen = ({ onSelectProfile }: WhosWatchingScreenProps)
   const [addOpen, setAddOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [newColor, setNewColor] = useState<ProfileAvatarColor>("purple");
+  const [heroIndex, setHeroIndex] = useState(0);
+  const { data: trendingItems = [] } = usePlexTrending();
+  const heroSlides = trendingItems.filter((item) => item.imageUrl).slice(0, 8);
+  const activeHero = heroSlides[heroIndex % Math.max(heroSlides.length, 1)];
+
+  useEffect(() => {
+    if (heroSlides.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      setHeroIndex((index) => (index + 1) % heroSlides.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [heroSlides.length]);
 
   const handleChoose = (profile: WatchingProfile) => {
     saveSelectedWatchingProfile(profile);
@@ -163,11 +176,19 @@ export const WhosWatchingScreen = ({ onSelectProfile }: WhosWatchingScreenProps)
       {/* TOP: Dramatic Spotlight Artwork matching reference */}
       <div className="relative flex-1 flex flex-col justify-end items-center w-full overflow-hidden bg-black">
         <div className="relative flex-1 min-h-[46dvh] sm:min-h-[50dvh] w-full max-w-[540px] mx-auto">
-          <img
-            src={whosWatchingHero}
-            alt="Featured spotlight"
-            className="absolute inset-0 h-full w-full object-cover object-[30%_22%] sm:object-[35%_20%]"
-          />
+          <AnimatePresence initial={false}>
+            <motion.img
+              key={activeHero?.subjectId ?? "default-watching-hero"}
+              src={activeHero?.imageUrl ?? whosWatchingHero}
+              alt=""
+              aria-hidden="true"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 1, ease: "easeInOut" }}
+              className="absolute inset-0 h-full w-full object-cover object-[30%_22%] sm:object-[35%_20%]"
+            />
+          </AnimatePresence>
           {/* Side dark blends for wider screens */}
           <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-black to-transparent" />
           <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-black to-transparent" />
@@ -175,14 +196,22 @@ export const WhosWatchingScreen = ({ onSelectProfile }: WhosWatchingScreenProps)
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black" />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black via-black/80 to-transparent" />
 
-          {/* Weathered crimson spaced cinema title across the poster */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-[22%] sm:bottom-[24%] z-10 flex justify-center px-4">
-            <span
-              className="font-serif font-black uppercase text-[20px] sm:text-[26px] tracking-[0.42em] text-transparent bg-clip-text bg-gradient-to-b from-[#e11d2e] via-[#b91c1c] to-[#7f1d1d] drop-shadow-[0_4px_18px_rgba(0,0,0,0.95)] pl-[0.42em]"
-            >
-              CLAYFACE
-            </span>
-          </div>
+          {activeHero?.title && (
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={activeHero.subjectId}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.45, ease: "easeOut" }}
+                className="pointer-events-none absolute inset-x-0 bottom-[22%] sm:bottom-[24%] z-10 flex justify-center px-4"
+              >
+                <span className="max-w-full truncate text-center font-serif text-[20px] font-black uppercase tracking-[0.2em] text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.95)] sm:text-[26px]">
+                  {activeHero.title}
+                </span>
+              </motion.div>
+            </AnimatePresence>
+          )}
         </div>
 
         {/* Heading positioned cleanly above the curved drawer crest */}
