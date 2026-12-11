@@ -1,4 +1,4 @@
-import { useRef, useEffect, type ReactNode } from "react";
+import { useRef, useEffect } from "react";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import PlexCard from "./PlexCard";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -9,18 +9,17 @@ import { prefetchImages } from "@/lib/image-prefetch";
 
 interface Props {
   title: string;
-  icon?: ReactNode;
-  /** Optional small poster/artwork image shown in place of the Lucide icon. */
-  iconImage?: string;
   items: PlexItem[] | undefined;
   isLoading?: boolean;
+  ranked?: boolean;
+  posterBadge?: string;
   /** Called when the row is scrolled near its right edge. Enables endless scroll. */
   onLoadMore?: () => void;
   hasMore?: boolean;
   isFetchingMore?: boolean;
 }
 
-const PlexRow = ({ title, icon, iconImage, items, isLoading, onLoadMore, hasMore, isFetchingMore }: Props) => {
+const PlexRow = ({ title, items, isLoading, ranked = false, posterBadge, onLoadMore, hasMore, isFetchingMore }: Props) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
   // Warm poster images for this row once it approaches the viewport.
@@ -62,24 +61,11 @@ const PlexRow = ({ title, icon, iconImage, items, isLoading, onLoadMore, hasMore
   if (!isLoading && (!items || items.length === 0)) return null;
 
   return (
-    <section ref={sectionRef as React.RefObject<HTMLElement>} className="home-shelf section-reveal-enter relative py-5 sm:py-6">
-      <div className="mx-auto mb-3 flex max-w-[1600px] items-center gap-3 px-4 sm:px-7">
-        {iconImage ? (
-          <img
-            src={iconImage}
-            alt=""
-            className="h-9 w-9 rounded-lg object-cover ring-1 ring-border shadow-sm"
-            loading="lazy"
-          />
-        ) : (
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15">
-            {icon}
-          </span>
-        )}
-        <h2 className="text-reveal-wipe text-lg font-black tracking-tight text-foreground sm:text-[22px]">
+    <section ref={sectionRef as React.RefObject<HTMLElement>} className="home-shelf section-reveal-enter relative py-4 sm:py-5">
+      <div className="mx-auto mb-3 max-w-[1600px] px-4 sm:px-7">
+        <h2 className="text-reveal-wipe text-[21px] font-black tracking-tight text-foreground sm:text-2xl">
           {title}
         </h2>
-        <span className="ml-auto hidden h-px flex-1 bg-gradient-to-r from-border/80 to-transparent sm:block" />
       </div>
       <div className="group relative mx-auto max-w-[1600px]">
         <button
@@ -101,33 +87,39 @@ const PlexRow = ({ title, icon, iconImage, items, isLoading, onLoadMore, hasMore
           </span>
         </button>
 
-        <div ref={scrollRef} onScroll={handleScroll} className="flex gap-3 overflow-x-auto scrollbar-hide px-4 pb-2 sm:gap-4 sm:px-7 [scroll-behavior:smooth] [-webkit-overflow-scrolling:touch] [transform:translateZ(0)]">
+        <div ref={scrollRef} onScroll={handleScroll} className={`flex gap-3 overflow-x-auto scrollbar-hide pb-2 sm:gap-3.5 sm:px-7 [scroll-behavior:smooth] [-webkit-overflow-scrolling:touch] [transform:translateZ(0)] ${ranked ? "pl-9 pr-4 sm:pl-10" : "px-4"}`}>
           {isLoading
             ? Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="w-[154px] flex-shrink-0 sm:w-[184px] xl:w-[200px]">
-                  <Skeleton className="aspect-[2/3] rounded-lg" />
+                <div key={i} className={`${ranked ? "w-[calc(42vw+30px)] sm:w-[230px]" : "w-[42vw] sm:w-[200px]"} flex-shrink-0`}>
+                  <Skeleton className={`aspect-[2/3] rounded-[5px] ${ranked ? "ml-[30px] w-[calc(100%-30px)]" : "w-full"}`} />
                 </div>
               ))
             : items?.map((it, idx) => (
-                <PlexCard key={`${it.subjectId || it.detailPath}-${idx}`} item={it} />
+                <PlexCard
+                  key={`${it.subjectId || it.detailPath}-${idx}`}
+                  item={it}
+                  shelfStyle
+                  rank={ranked ? idx + 1 : undefined}
+                  posterBadge={posterBadge}
+                />
               ))}
 
           {onLoadMore && hasMore && (
             <>
               {isFetchingMore &&
                 Array.from({ length: 4 }).map((_, i) => (
-                  <div key={`sk-${i}`} className="w-[154px] flex-shrink-0 sm:w-[184px] xl:w-[200px]">
-                    <Skeleton className="aspect-[2/3] rounded-lg" />
+                  <div key={`sk-${i}`} className={`${ranked ? "w-[calc(42vw+30px)] sm:w-[230px]" : "w-[42vw] sm:w-[200px]"} flex-shrink-0`}>
+                    <Skeleton className={`aspect-[2/3] rounded-[5px] ${ranked ? "ml-[30px] w-[calc(100%-30px)]" : "w-full"}`} />
                   </div>
                 ))}
               <div
                 ref={sentinelRef}
-                className="flex w-[154px] flex-shrink-0 items-center justify-center sm:w-[184px] xl:w-[200px]"
+                className={`flex ${ranked ? "w-[calc(42vw+30px)] sm:w-[230px] pl-[30px]" : "w-[42vw] sm:w-[200px]"} flex-shrink-0 items-center justify-center`}
               >
                 {isFetchingMore ? (
                   <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                 ) : (
-                  <Skeleton className="aspect-[2/3] w-full rounded-lg" />
+                  <Skeleton className="aspect-[2/3] w-full rounded-[5px]" />
                 )}
               </div>
             </>

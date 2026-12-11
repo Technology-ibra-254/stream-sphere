@@ -38,9 +38,13 @@ interface Props {
   item: PlexItem;
   /** Show enriched TMDB metadata (rating, year, runtime, genres) under the card. */
   showMeta?: boolean;
+  /** Match the clean, poster-first treatment used in homepage shelves. */
+  shelfStyle?: boolean;
+  rank?: number;
+  posterBadge?: string;
 }
 
-const PlexCard = ({ item, showMeta = false }: Props) => {
+const PlexCard = ({ item, showMeta = false, shelfStyle = false, rank, posterBadge }: Props) => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -56,6 +60,14 @@ const PlexCard = ({ item, showMeta = false }: Props) => {
   const meta = useTmdbMeta(showMeta && nearViewport ? item.title : undefined, isTV, year);
   const rating = meta?.rating ?? plexRating;
   const displayYear = meta?.year || year;
+  const inferredBadge = item.tags?.find((tag) => /^(recently added|new episode)$/i.test(tag.trim()));
+  const badge = posterBadge || inferredBadge;
+  const hasRank = rank !== undefined;
+  const cardWidth = shelfStyle
+    ? hasRank
+      ? "w-[calc(42vw+30px)] sm:w-[230px]"
+      : "w-[42vw] sm:w-[200px]"
+    : "w-[154px] sm:w-[184px] xl:w-[200px]";
   const openMovie = () => {
     if (authLoading) return;
     if (!user) {
@@ -112,9 +124,29 @@ const PlexCard = ({ item, showMeta = false }: Props) => {
         role="button"
         tabIndex={0}
         aria-label={`Open ${item.title}`}
-        className="keep-dark card-cinematic-lift group relative w-[154px] flex-shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:w-[184px] xl:w-[200px] [.grid_&]:w-full"
+        className={`keep-dark card-cinematic-lift group relative flex-shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background ${cardWidth} [.grid_&]:w-full`}
       >
-        <div className="relative aspect-[2/3] overflow-hidden rounded-lg bg-secondary shadow-md ring-1 ring-black/5 transition-shadow duration-300 group-hover:shadow-xl group-hover:shadow-black/25 group-hover:ring-primary/35">
+        {hasRank && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-1 left-0 z-0 select-none text-[clamp(112px,30vw,168px)] font-black leading-[0.78] text-transparent"
+            style={{
+              WebkitTextStroke: "2px rgba(255,255,255,0.58)",
+              fontFamily: "Arial Black, Inter, sans-serif",
+            }}
+          >
+            {rank}
+          </span>
+        )}
+        <div
+          className={`relative aspect-[2/3] overflow-hidden ${
+            hasRank ? "ml-[30px] w-[calc(100%-30px)]" : "w-full"
+          } ${
+            shelfStyle
+              ? "z-10 rounded-[5px] bg-black shadow-lg shadow-black/30"
+              : "rounded-lg bg-secondary shadow-md ring-1 ring-black/5 transition-shadow duration-300 group-hover:shadow-xl group-hover:shadow-black/25 group-hover:ring-primary/35"
+          }`}
+        >
 
           {/* Shimmer skeleton shown until poster paints */}
           {(!visiblePoster || !imgLoaded) && (
@@ -140,7 +172,7 @@ const PlexCard = ({ item, showMeta = false }: Props) => {
             </div>
           )}
 
-          {rating && (
+          {!shelfStyle && rating && (
             <div className="absolute top-2 left-2 z-20 flex items-center gap-1 rounded-full bg-black/80 px-2 py-0.5 text-[10px] font-extrabold text-white shadow">
               <Star className="h-2.5 w-2.5 text-primary fill-primary" />
               {rating}
@@ -148,11 +180,11 @@ const PlexCard = ({ item, showMeta = false }: Props) => {
           )}
 
           {/* Original network / studio logo */}
-          {logoUrl ? (
+          {!shelfStyle && logoUrl ? (
             <span className="absolute top-2 right-2 z-30 flex h-8 w-8 items-center justify-center p-1">
               <img src={logoUrl} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />
             </span>
-          ) : network ? (
+          ) : !shelfStyle && network ? (
             <span
               className={`keep-dark absolute top-2 right-2 z-30 flex h-8 min-w-8 items-center justify-center rounded-md px-2 ${network.bg} ring-1 ring-white/20 text-[11px] ${network.font}`}
               style={{ color: network.color }}
@@ -162,18 +194,32 @@ const PlexCard = ({ item, showMeta = false }: Props) => {
               {network.mark}
             </span>
           ) : null}
-        </div>
-
-        <div className="mt-2 space-y-0.5">
-          <p className="line-clamp-1 text-sm font-extrabold text-foreground">
-            {item.title}
-          </p>
-          {displayYear && (
-            <p className="text-[11px] font-bold text-muted-foreground">
-              {displayYear}{isTV ? " • Series" : ""}
-            </p>
+          {shelfStyle && badge && (
+            <div className="absolute inset-x-3 bottom-2 z-20 flex flex-col overflow-hidden rounded-[2px] shadow-lg">
+              <span className="bg-primary px-2 py-1 text-center text-[11px] font-extrabold leading-tight text-white sm:text-xs">
+                {badge}
+              </span>
+              {badge.toLowerCase() === "new episode" && (
+                <span className="bg-white px-2 py-0.5 text-center text-[10px] font-bold leading-tight text-black">
+                  Watch Now
+                </span>
+              )}
+            </div>
           )}
         </div>
+
+        {(!shelfStyle || showMeta) && (
+          <div className="mt-2 space-y-0.5">
+            <p className="line-clamp-1 text-sm font-extrabold text-foreground">
+              {item.title}
+            </p>
+            {displayYear && (
+              <p className="text-[11px] font-bold text-muted-foreground">
+                {displayYear}{isTV ? " • Series" : ""}
+              </p>
+            )}
+          </div>
+        )}
 
         {showMeta && (
           <div className="mt-1.5 space-y-1">
