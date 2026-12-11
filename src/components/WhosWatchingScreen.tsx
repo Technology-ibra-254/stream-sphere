@@ -157,16 +157,12 @@ export const WhosWatchingScreen = ({ onSelectProfile }: WhosWatchingScreenProps)
   const colorChoices: ProfileAvatarColor[] = ["red", "blue", "green", "purple", "amber", "kids"];
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
-      className="keep-dark fixed inset-0 z-[180] flex flex-col justify-between bg-black text-white overflow-y-auto overflow-x-hidden select-none"
+    <div
+      className="keep-dark relative min-h-[100dvh] w-full flex flex-col justify-between bg-black text-white overflow-x-hidden select-none"
     >
       {/* TOP: Dramatic Spotlight Artwork matching reference */}
-      <div className="relative flex-1 min-h-[290px] sm:min-h-[340px] w-full flex flex-col justify-end items-center overflow-hidden bg-black">
-        <div className="relative w-full max-w-[540px] h-full min-h-[290px] sm:min-h-[340px] mx-auto">
+      <div className="relative flex-1 flex flex-col justify-end items-center w-full overflow-hidden bg-black">
+        <div className="relative flex-1 min-h-[46dvh] sm:min-h-[50dvh] w-full max-w-[540px] mx-auto">
           <img
             src={whosWatchingHero}
             alt="Featured spotlight"
@@ -180,7 +176,7 @@ export const WhosWatchingScreen = ({ onSelectProfile }: WhosWatchingScreenProps)
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black via-black/80 to-transparent" />
 
           {/* Weathered crimson spaced cinema title across the poster */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-[26%] sm:bottom-[28%] z-10 flex justify-center px-4">
+          <div className="pointer-events-none absolute inset-x-0 bottom-[22%] sm:bottom-[24%] z-10 flex justify-center px-4">
             <span
               className="font-serif font-black uppercase text-[20px] sm:text-[26px] tracking-[0.42em] text-transparent bg-clip-text bg-gradient-to-b from-[#e11d2e] via-[#b91c1c] to-[#7f1d1d] drop-shadow-[0_4px_18px_rgba(0,0,0,0.95)] pl-[0.42em]"
             >
@@ -190,7 +186,7 @@ export const WhosWatchingScreen = ({ onSelectProfile }: WhosWatchingScreenProps)
         </div>
 
         {/* Heading positioned cleanly above the curved drawer crest */}
-        <h1 className="relative z-20 mb-5 sm:mb-6 text-center text-[22px] sm:text-[26px] font-bold tracking-tight text-white drop-shadow-md">
+        <h1 className="relative z-20 -mt-2 mb-5 sm:mb-6 text-center text-[22px] sm:text-[26px] font-bold tracking-tight text-white drop-shadow-md">
           Who’s watching?
         </h1>
       </div>
@@ -334,7 +330,7 @@ export const WhosWatchingScreen = ({ onSelectProfile }: WhosWatchingScreenProps)
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
 };
 

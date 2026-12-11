@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { useInstalledApp } from "@/hooks/use-installed-app";
 const logoAsset = { url: "/iblix-app-logo.jpg" };
 
-const HIDDEN_ROUTES = ["/get-app"];
+const HIDDEN_ROUTES = ["/get-app", "/profile"];
 
 /**
  * Persistent site-wide "Get the app" bar. Visible on every page while the
