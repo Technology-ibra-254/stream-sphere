@@ -43,9 +43,18 @@ interface Props {
   rank?: number;
   posterBadge?: string;
   posterAction?: string;
+  posterBadgeOverride?: boolean;
 }
 
-const PlexCard = ({ item, showMeta = false, shelfStyle = false, rank, posterBadge, posterAction }: Props) => {
+const PlexCard = ({
+  item,
+  showMeta = false,
+  shelfStyle = false,
+  rank,
+  posterBadge,
+  posterAction,
+  posterBadgeOverride = false,
+}: Props) => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -62,11 +71,13 @@ const PlexCard = ({ item, showMeta = false, shelfStyle = false, rank, posterBadg
   const rating = meta?.rating ?? plexRating;
   const displayYear = meta?.year || year;
   const inferredBadge = item.tags?.find((tag) => /^(recently added|new episode)$/i.test(tag.trim()));
-  const badge = inferredBadge || posterBadge;
-  const action = posterAction || (badge?.toLowerCase() === "new episode" ? "Watch Now" : undefined);
+  const badge = posterBadgeOverride ? posterBadge : inferredBadge || posterBadge;
+  const action = posterAction || (inferredBadge?.toLowerCase() === "new episode" ? "Watch Now" : undefined);
   const hasRank = rank !== undefined;
   const cardWidth = shelfStyle
-    ? "w-[calc((100vw-52px)/3)] sm:w-[200px]"
+    ? hasRank
+      ? "w-[calc((100vw-72px)/3)] sm:w-[190px]"
+      : "w-[calc((100vw-52px)/3)] sm:w-[200px]"
     : "w-[154px] sm:w-[184px] xl:w-[200px]";
   const openMovie = () => {
     if (authLoading) return;
@@ -129,7 +140,7 @@ const PlexCard = ({ item, showMeta = false, shelfStyle = false, rank, posterBadg
         {hasRank && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -left-3 bottom-1 z-0 select-none text-[clamp(72px,24vw,136px)] font-black leading-[0.78] text-transparent"
+            className="pointer-events-none absolute -left-7 bottom-1 z-0 select-none text-[clamp(72px,23vw,128px)] font-black leading-[0.78] text-transparent"
             style={{
               WebkitTextStroke: "2px rgba(255,255,255,0.58)",
               fontFamily: "Arial Black, Inter, sans-serif",

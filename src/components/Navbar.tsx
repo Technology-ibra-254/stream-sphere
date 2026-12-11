@@ -42,11 +42,11 @@ const NAV_LINKS = [
   { label: "Series", to: "/browse?type=tv", match: (p: string, s: string) => p.startsWith("/browse") && s.includes("type=tv") },
   { label: "Trending", to: "/browse?sort=trending", match: (p: string, s: string) => p.startsWith("/browse") && s.includes("sort=trending") },
   { label: "Popular", to: "/browse?sort=popular", match: (p: string, s: string) => p.startsWith("/browse") && s.includes("sort=popular") },
-  { label: "New & Hot", to: "/new-hot", match: (p: string) => p === "/new-hot" },
+  { label: "The Spotlight", to: "/new-hot", match: (p: string) => p === "/new-hot" },
 ];
 
 const PILL_LINKS = [
-  { label: "New & Hot", to: "/new-hot", match: (p: string) => p === "/new-hot" },
+  { label: "The Spotlight", to: "/new-hot", match: (p: string) => p === "/new-hot" },
   { label: "Series", to: "/browse?type=tv", match: (p: string, s: string) => p.startsWith("/browse") && s.includes("type=tv") },
   { label: "Films", to: "/browse?type=movie", match: (p: string, s: string) => p.startsWith("/browse") && s.includes("type=movie") },
 ];
@@ -61,7 +61,7 @@ const MENU_SECTIONS: MenuSection[] = [
     title: "menu.browse",
     items: [
       { label: "nav.home", to: "/", icon: HomeIcon },
-      { label: "New & Hot", to: "/new-hot", icon: Flame },
+      { label: "nav.spotlight", to: "/new-hot", icon: Flame },
       { label: "nav.movies", to: "/browse?type=movie", icon: ClapperboardPlayIcon },
       { label: "nav.series", to: "/browse?type=tv", icon: SeriesStackIcon },
       { label: "menu.browseAll", to: "/browse", icon: Compass },

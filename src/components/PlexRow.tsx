@@ -87,10 +87,16 @@ const PlexRow = ({ title, items, isLoading, ranked = false, posterBadge, onLoadM
           </span>
         </button>
 
-        <div ref={scrollRef} onScroll={handleScroll} className="flex gap-2.5 overflow-x-auto scrollbar-hide px-4 pb-2 sm:gap-3 [scroll-behavior:smooth] [-webkit-overflow-scrolling:touch] [transform:translateZ(0)]">
+        <div
+          ref={scrollRef}
+          onScroll={handleScroll}
+          className={`flex gap-2.5 overflow-x-auto scrollbar-hide pb-2 sm:gap-3 [scroll-behavior:smooth] [-webkit-overflow-scrolling:touch] [transform:translateZ(0)] ${
+            ranked ? "pl-7 pr-4" : "px-4"
+          }`}
+        >
           {isLoading
             ? Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="w-[calc((100vw-52px)/3)] flex-shrink-0 sm:w-[200px]">
+                <div key={i} className={`${ranked ? "w-[calc((100vw-72px)/3)] sm:w-[190px]" : "w-[calc((100vw-52px)/3)] sm:w-[200px]"} flex-shrink-0`}>
                   <Skeleton className="aspect-[2/3] w-full rounded-[5px]" />
                 </div>
               ))
@@ -109,13 +115,13 @@ const PlexRow = ({ title, items, isLoading, ranked = false, posterBadge, onLoadM
             <>
               {isFetchingMore &&
                 Array.from({ length: 4 }).map((_, i) => (
-                  <div key={`sk-${i}`} className="w-[calc((100vw-52px)/3)] flex-shrink-0 sm:w-[200px]">
+                  <div key={`sk-${i}`} className={`${ranked ? "w-[calc((100vw-72px)/3)] sm:w-[190px]" : "w-[calc((100vw-52px)/3)] sm:w-[200px]"} flex-shrink-0`}>
                     <Skeleton className="aspect-[2/3] w-full rounded-[5px]" />
                   </div>
                 ))}
               <div
                 ref={sentinelRef}
-                className="flex w-[calc((100vw-52px)/3)] flex-shrink-0 items-center justify-center sm:w-[200px]"
+                className={`flex ${ranked ? "w-[calc((100vw-72px)/3)] sm:w-[190px]" : "w-[calc((100vw-52px)/3)] sm:w-[200px]"} flex-shrink-0 items-center justify-center`}
               >
                 {isFetchingMore ? (
                   <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />

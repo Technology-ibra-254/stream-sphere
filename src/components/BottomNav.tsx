@@ -5,14 +5,12 @@ import { useDownloads } from "@/hooks/use-downloads";
 import DesktopSidebar from "@/components/DesktopSidebar";
 import ClapperboardPlayIcon from "@/components/icons/ClapperboardPlayIcon";
 import HomeIcon from "@/components/icons/HomeIcon";
-import SeriesStackIcon from "@/components/icons/SeriesStackIcon";
 import MeIcon from "@/components/icons/MeIcon";
 import DownloadCloudIcon from "@/components/icons/DownloadCloudIcon";
 
 const NAV_ITEMS = [
   { icon: HomeIcon, label: "Home", labelKey: "nav.home" as const, path: "/", tint: true },
-  { icon: ClapperboardPlayIcon, label: "Movies", labelKey: "nav.movies" as const, path: "/browse?type=movie", tint: true },
-  { icon: SeriesStackIcon, label: "Series", labelKey: "nav.series" as const, path: "/browse?type=tv", tint: true },
+  { icon: ClapperboardPlayIcon, label: "Films & Shows", labelKey: "nav.filmsShows" as const, path: "/films-shows", tint: true },
   { icon: DownloadCloudIcon, label: "Downloads", labelKey: "nav.downloads" as const, path: "/downloads", tint: false },
   { icon: MeIcon, label: "My iBlix", labelKey: "nav.me" as const, path: "/me", tint: false },
 ];
@@ -62,9 +60,9 @@ const BottomNav = () => {
               >
                 <div className="relative">
                   <Icon
-                    className={`transition-all duration-200 ${
-                      item.label === "Series" ? "h-[32px] w-[32px]" : "h-[26px] w-[26px]"
-                    } ${active ? "text-foreground scale-[1.08]" : "text-muted-foreground"}`}
+                    className={`h-[26px] w-[26px] transition-all duration-200 ${
+                      active ? "text-foreground scale-[1.08]" : "text-muted-foreground"
+                    }`}
                     style={active ? { color: "rgb(var(--hero-ambient))" } : undefined}
                   />
                   {showBadge && (

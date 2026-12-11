@@ -67,16 +67,17 @@ const TrendingPoster = ({
 }: { title: string; isTV: boolean; fallback?: string; rank: number }) => {
   const poster = useTmdbPoster(title, isTV, undefined, fallback);
   return (
-    <div className="relative shrink-0 w-[150px]">
-      <div className="relative aspect-[2/3] rounded-md overflow-hidden bg-neutral-900">
-        {poster && <img src={poster} alt={title} loading="lazy" className="h-full w-full object-cover" />}
-      </div>
+    <div className="relative w-[132px] shrink-0 sm:w-[146px]">
       <span
-        className="absolute -bottom-1 left-1 text-[64px] leading-none font-black text-black"
+        aria-hidden="true"
+        className="absolute bottom-1 left-0 z-0 text-[64px] font-black leading-none text-black sm:text-[70px]"
         style={{ WebkitTextStroke: "2px rgba(255,255,255,0.9)" }}
       >
         {rank}
       </span>
+      <div className="relative z-10 ml-6 aspect-[2/3] w-[calc(100%-1.5rem)] overflow-hidden rounded-md bg-neutral-900">
+        {poster && <img src={poster} alt={title} loading="lazy" className="h-full w-full object-cover" />}
+      </div>
     </div>
   );
 };
@@ -180,7 +181,7 @@ const Landing = ({ onEnter }: { onEnter: () => void }) => {
       {top.length > 0 && (
         <section className="px-5 sm:px-10 py-10 bg-card border-y border-border">
           <h2 className="text-xl sm:text-2xl font-black mb-4 text-foreground">Trending Now</h2>
-          <div className="flex gap-6 overflow-x-auto pb-6 scrollbar-hide">
+          <div className="flex gap-4 overflow-x-auto pb-6 scrollbar-hide sm:gap-5">
             {top.map((item: any, i: number) => (
               <TrendingPoster
                 key={`${item.subjectId ?? item.title}-${i}`}

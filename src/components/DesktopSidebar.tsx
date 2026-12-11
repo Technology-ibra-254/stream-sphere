@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import HomeIcon from "@/components/icons/HomeIcon";
 import ClapperboardPlayIcon from "@/components/icons/ClapperboardPlayIcon";
-import SeriesStackIcon from "@/components/icons/SeriesStackIcon";
 import DownloadCloudIcon from "@/components/icons/DownloadCloudIcon";
 import MeIcon from "@/components/icons/MeIcon";
 import { useDownloads } from "@/hooks/use-downloads";
@@ -10,9 +9,8 @@ import { Flame } from "lucide-react";
 
 const ITEMS = [
   { Icon: HomeIcon, label: "Home", path: "/" },
-  { Icon: Flame, label: "New & Hot", path: "/new-hot" },
-  { Icon: ClapperboardPlayIcon, label: "Movies", path: "/browse?type=movie" },
-  { Icon: SeriesStackIcon, label: "Series", path: "/browse?type=tv" },
+  { Icon: Flame, label: "The Spotlight", path: "/new-hot" },
+  { Icon: ClapperboardPlayIcon, label: "Films & Shows", path: "/films-shows" },
   { Icon: DownloadCloudIcon, label: "Downloads", path: "/downloads" },
   { Icon: MeIcon, label: "My iBlix", path: "/me" },
 ];

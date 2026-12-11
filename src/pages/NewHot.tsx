@@ -14,10 +14,11 @@ import {
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import BottomNav from "@/components/BottomNav";
-import PlexRow from "@/components/PlexRow";
-import { usePlexTrending } from "@/hooks/use-plexhd";
+import { encodeDetail, type PlexItem, usePlexTrending } from "@/hooks/use-plexhd";
+import { isSafeForHomepage } from "@/lib/homepage-content";
 import { useUpcoming, useUpcomingTV } from "@/hooks/use-tmdb";
 import { backdropUrl, posterUrl, type Movie } from "@/lib/tmdb";
+import { hasSpotlightArtwork } from "@/lib/spotlight-content";
 import {
   readNewHotReminders,
   reminderNotificationDate,
@@ -53,43 +54,64 @@ const formatReleaseDate = (date: string) => {
   return `Coming on ${parsed.toLocaleDateString(undefined, { month: "long", day: "numeric" })}`;
 };
 
+const SpotlightTrendingItem = ({ item, onOpen }: { item: PlexItem; onOpen: () => void }) => (
+  <button
+    type="button"
+    onClick={onOpen}
+    aria-label={`Open ${item.title}`}
+    className="flex w-full items-start gap-4 rounded-xl border border-white/10 bg-zinc-950 p-3 text-left transition-colors hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+  >
+    <img
+      src={item.imageUrl || "/placeholder.svg"}
+      alt=""
+      loading="lazy"
+      className="h-24 w-32 shrink-0 rounded-lg bg-zinc-800 object-cover"
+    />
+    <span className="min-w-0 flex-1">
+      <span className="block text-base font-bold text-white">{item.title}</span>
+      <span className="mt-1 block text-xs font-semibold uppercase tracking-wide text-zinc-400">
+        {item.type === 2 ? "Series" : "Film"}
+        {item.releaseDate ? ` · ${item.releaseDate.slice(0, 4)}` : ""}
+      </span>
+      <span className="mt-2 line-clamp-4 block text-sm leading-relaxed text-zinc-300">
+        {item.description?.trim() || "Description unavailable."}
+      </span>
+    </span>
+  </button>
+);
+
 const UpcomingCard = ({
   item,
   reminder,
   remindersReady,
   onToggleReminder,
+  onMissingArtwork,
 }: {
   item: UpcomingTitle;
   reminder: boolean;
   remindersReady: boolean;
   onToggleReminder: (item: UpcomingTitle) => void;
+  onMissingArtwork: (key: string) => void;
 }) => {
   const title = item.displayTitle;
   const art = item.backdrop_path ? backdropUrl(item.backdrop_path) : posterUrl(item.poster_path);
   const posterFallback = posterUrl(item.poster_path);
   const key = `${item.mediaType}:${item.id}`;
   const [imageSource, setImageSource] = useState(art);
-  const [imageUnavailable, setImageUnavailable] = useState(false);
 
   return (
     <article className="overflow-hidden rounded-[20px] border border-white/15 bg-black">
       <div className="relative aspect-[16/9] bg-zinc-900">
-        {imageUnavailable ? (
-          <div className="absolute inset-0 flex items-end bg-gradient-to-br from-zinc-800 via-zinc-950 to-black p-5">
-            <span className="max-w-[80%] font-serif text-lg font-bold uppercase text-white/80">{title}</span>
-          </div>
-        ) : (
-          <img
-            src={imageSource}
-            alt={title}
-            loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover"
-            onError={() => {
-              if (imageSource !== posterFallback) setImageSource(posterFallback);
-              else setImageUnavailable(true);
-            }}
-          />
-        )}
+        <img
+          src={imageSource}
+          alt={title}
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover"
+          onError={() => {
+            if (item.poster_path && imageSource !== posterFallback) setImageSource(posterFallback);
+            else onMissingArtwork(key);
+          }}
+        />
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20" />
         <span className="absolute right-3 top-3 rounded bg-black/90 px-2.5 py-1 text-xs font-bold text-white">
           {item.mediaType === "tv" ? "TV" : "MOVIE"}
@@ -139,6 +161,7 @@ const NewHot = () => {
   const [reminders, setReminders] = useState<NewHotReminder[]>([]);
   const [remindersReady, setRemindersReady] = useState(false);
   const [reminderError, setReminderError] = useState("");
+  const [unavailableArtwork, setUnavailableArtwork] = useState<Set<string>>(() => new Set());
   const upcomingMovies = useUpcoming("1");
   const upcomingTV = useUpcomingTV("1");
   const trending = usePlexTrending(activeTab === "watching");
@@ -155,7 +178,7 @@ const NewHot = () => {
   const upcomingItems = useMemo(() => {
     const today = localDateString(new Date());
     const movies: UpcomingTitle[] = (upcomingMovies.data?.results ?? [])
-      .filter((item) => !!item.release_date && item.release_date >= today)
+      .filter((item) => !!item.release_date && item.release_date >= today && hasSpotlightArtwork(item))
       .map((item) => ({
         ...item,
         mediaType: "movie",
@@ -163,7 +186,7 @@ const NewHot = () => {
         displayTitle: item.title || item.name || "Untitled movie",
       }));
     const series: UpcomingTitle[] = (upcomingTV.data?.results ?? [])
-      .filter((item) => !!item.first_air_date && item.first_air_date >= today)
+      .filter((item) => !!item.first_air_date && item.first_air_date >= today && hasSpotlightArtwork(item))
       .map((item) => ({
         ...item,
         mediaType: "tv",
@@ -233,12 +256,16 @@ const NewHot = () => {
   const hasUpcomingError = upcomingMovies.isError && upcomingTV.isError;
   const upcomingLoading = upcomingMovies.isLoading || upcomingTV.isLoading;
   const hasPartialUpcomingError = upcomingMovies.isError || upcomingTV.isError;
+  const displayableUpcomingItems = upcomingItems.filter(
+    (item) => !unavailableArtwork.has(`${item.mediaType}:${item.id}`),
+  );
+  const trendingItems = (trending.data ?? []).filter(isSafeForHomepage);
 
   return (
     <div className="dark min-h-screen bg-black pb-28 text-white">
       <header className="sticky top-0 z-30 bg-black/95 px-4 pb-3 pt-[calc(var(--safe-top)+0.75rem)] sm:px-6">
         <div className="mx-auto flex max-w-3xl items-center gap-3">
-          <h1 className="flex-1 text-[25px] font-extrabold tracking-tight sm:text-3xl">New &amp; Hot</h1>
+          <h1 className="flex-1 text-[25px] font-extrabold tracking-tight sm:text-3xl">The Spotlight</h1>
           <button
             type="button"
             onClick={() => openProtectedRoute("/downloads")}
@@ -267,7 +294,7 @@ const NewHot = () => {
 
         <div
           role="tablist"
-          aria-label="New and hot categories"
+          aria-label="Spotlight categories"
           className="mx-auto mt-4 flex max-w-3xl gap-2.5 overflow-x-auto scrollbar-hide"
         >
           {TABS.map(({ id, label, Icon }) => (
@@ -322,7 +349,7 @@ const NewHot = () => {
                   </div>
                 </div>
               ))
-            ) : upcomingItems.length === 0 ? (
+            ) : displayableUpcomingItems.length === 0 ? (
               <div className="rounded-xl border border-white/15 bg-zinc-950 p-6 text-center">
                 <Popcorn className="mx-auto h-8 w-8 text-zinc-400" />
                 <p className="mt-3 font-semibold">No upcoming releases to show yet.</p>
@@ -335,7 +362,7 @@ const NewHot = () => {
                     Some upcoming titles could not be loaded.
                   </p>
                 )}
-                {upcomingItems.map((item) => {
+                {displayableUpcomingItems.map((item) => {
                   const key = `${item.mediaType}:${item.id}`;
                   return (
                     <UpcomingCard
@@ -344,6 +371,9 @@ const NewHot = () => {
                       reminder={reminders.some((reminder) => reminder.key === key)}
                       remindersReady={remindersReady}
                       onToggleReminder={toggleReminder}
+                      onMissingArtwork={(missingKey) =>
+                        setUnavailableArtwork((current) => new Set(current).add(missingKey))
+                      }
                     />
                   );
                 })}
@@ -353,18 +383,41 @@ const NewHot = () => {
         )}
 
         {activeTab === "watching" && (
-          <section aria-label="Trending titles">
+          <section aria-label="Trending titles" className="space-y-3">
             {trending.isError ? (
               <div role="alert" className="rounded-xl border border-white/15 bg-zinc-950 p-6 text-center">
                 <p className="font-semibold">Trending titles couldn&apos;t load.</p>
                 <p className="mt-1 text-sm text-zinc-400">Check your connection and try again.</p>
               </div>
+            ) : trending.isLoading ? (
+              Array.from({ length: 6 }).map((_, index) => (
+                <div key={index} className="flex gap-4 rounded-xl border border-white/10 bg-zinc-950 p-3">
+                  <Skeleton className="h-24 w-32 shrink-0 rounded-lg bg-zinc-800" />
+                  <div className="flex flex-1 flex-col gap-3 py-1">
+                    <Skeleton className="h-5 w-2/3 bg-zinc-800" />
+                    <Skeleton className="h-12 w-full bg-zinc-800" />
+                  </div>
+                </div>
+              ))
+            ) : trendingItems.length === 0 ? (
+              <p className="rounded-xl border border-white/15 bg-zinc-950 p-6 text-center text-zinc-300">
+                No trending titles are available right now.
+              </p>
             ) : (
-              <PlexRow
-                title="Trending now"
-                items={trending.data ?? []}
-                isLoading={trending.isLoading}
-              />
+              trendingItems.map((item) => (
+                <SpotlightTrendingItem
+                  key={item.detailPath}
+                  item={item}
+                  onOpen={() => {
+                    if (!user) {
+                      navigate("/profile?view=signin");
+                      return;
+                    }
+                    const mediaType = item.type === 2 ? "tv" : "movie";
+                    navigate(`/p/watch/${mediaType}/${encodeDetail(item.detailPath)}`, { state: { item } });
+                  }}
+                />
+              ))
             )}
           </section>
         )}
