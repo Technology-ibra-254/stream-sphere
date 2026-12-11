@@ -6,9 +6,11 @@ import SeriesStackIcon from "@/components/icons/SeriesStackIcon";
 import DownloadCloudIcon from "@/components/icons/DownloadCloudIcon";
 import MeIcon from "@/components/icons/MeIcon";
 import { useDownloads } from "@/hooks/use-downloads";
+import { Flame } from "lucide-react";
 
 const ITEMS = [
   { Icon: HomeIcon, label: "Home", path: "/" },
+  { Icon: Flame, label: "New & Hot", path: "/new-hot" },
   { Icon: ClapperboardPlayIcon, label: "Movies", path: "/browse?type=movie" },
   { Icon: SeriesStackIcon, label: "Series", path: "/browse?type=tv" },
   { Icon: DownloadCloudIcon, label: "Downloads", path: "/downloads" },

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Search, X, Info, Compass, Heart, HelpCircle, ChevronRight, ChevronDown, ChevronUp, Cast, Menu, Layers, User as UserIcon, Bell, Coins, Download, Loader2, Sun, Moon } from "lucide-react";
+import { Search, X, Info, Compass, Heart, HelpCircle, ChevronRight, ChevronDown, ChevronUp, Cast, Menu, Layers, User as UserIcon, Bell, Coins, Download, Loader2, Sun, Moon, Flame } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { TranslationKey } from "@/lib/i18n";
@@ -42,9 +42,11 @@ const NAV_LINKS = [
   { label: "Series", to: "/browse?type=tv", match: (p: string, s: string) => p.startsWith("/browse") && s.includes("type=tv") },
   { label: "Trending", to: "/browse?sort=trending", match: (p: string, s: string) => p.startsWith("/browse") && s.includes("sort=trending") },
   { label: "Popular", to: "/browse?sort=popular", match: (p: string, s: string) => p.startsWith("/browse") && s.includes("sort=popular") },
+  { label: "New & Hot", to: "/new-hot", match: (p: string) => p === "/new-hot" },
 ];
 
 const PILL_LINKS = [
+  { label: "New & Hot", to: "/new-hot", match: (p: string) => p === "/new-hot" },
   { label: "Series", to: "/browse?type=tv", match: (p: string, s: string) => p.startsWith("/browse") && s.includes("type=tv") },
   { label: "Films", to: "/browse?type=movie", match: (p: string, s: string) => p.startsWith("/browse") && s.includes("type=movie") },
 ];
@@ -59,6 +61,7 @@ const MENU_SECTIONS: MenuSection[] = [
     title: "menu.browse",
     items: [
       { label: "nav.home", to: "/", icon: HomeIcon },
+      { label: "New & Hot", to: "/new-hot", icon: Flame },
       { label: "nav.movies", to: "/browse?type=movie", icon: ClapperboardPlayIcon },
       { label: "nav.series", to: "/browse?type=tv", icon: SeriesStackIcon },
       { label: "menu.browseAll", to: "/browse", icon: Compass },

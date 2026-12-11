@@ -48,6 +48,7 @@ const Notifications = lazy(() => import("./pages/Notifications"));
 const RewardsCenter = lazy(() => import("./pages/RewardsCenter"));
 const RewardsHowItWorks = lazy(() => import("./pages/RewardsHowItWorks"));
 const ChooseCountry = lazy(() => import("./pages/ChooseCountry"));
+const NewHot = lazy(() => import("./pages/NewHot"));
 
 
 const queryClient = new QueryClient({
@@ -134,6 +135,7 @@ const App = () => {
                   <Route path="/" element={<Index />} />
                   <Route path="/browse" element={<Browse />} />
                   <Route path="/categories" element={<Categories />} />
+                  <Route path="/new-hot" element={<NewHot />} />
                   {/* Legacy TMDB routes removed — content now flows exclusively through PlexHD */}
                   <Route path="/p/movie/:detailPath" element={<PlexWatch mediaType="movie" />} />
                   <Route path="/p/tv/:detailPath" element={<PlexWatch mediaType="tv" />} />

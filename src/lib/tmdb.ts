@@ -106,6 +106,21 @@ export const getNowPlaying = (page = "1") =>
 export const getUpcoming = (page = "1") =>
   tmdbFetch<PageResult<Movie>>("/movie/upcoming", { page });
 
+export const getUpcomingTV = (page = "1") => {
+  const today = new Date();
+  const firstAirDate = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0"),
+  ].join("-");
+  return tmdbFetch<PageResult<Movie>>("/discover/tv", {
+    page,
+    "first_air_date.gte": firstAirDate,
+    "sort_by": "first_air_date.asc",
+    "include_null_first_air_dates": "false",
+  });
+};
+
 export const getPopularTV = (page = "1") =>
   tmdbFetch<PageResult<Movie>>("/tv/popular", { page });
 

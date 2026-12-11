@@ -16,6 +16,9 @@ export const useNowPlaying = (page = "1") =>
 export const useUpcoming = (page = "1") =>
   useQuery({ queryKey: ["upcoming", page], queryFn: () => tmdb.getUpcoming(page) });
 
+export const useUpcomingTV = (page = "1") =>
+  useQuery({ queryKey: ["upcoming-tv", page], queryFn: () => tmdb.getUpcomingTV(page) });
+
 export const usePopularTV = (page = "1") =>
   useQuery({ queryKey: ["popular-tv", page], queryFn: () => tmdb.getPopularTV(page) });
 
