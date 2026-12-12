@@ -7,7 +7,7 @@
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { buildSignedProxyUrl, verifyUrl } from "../_shared/plexhd-sign.ts";
 import { markPrimaryUnhealthy, resolveBase, upstreamBases, upstreamJsonHeaders } from "../_shared/upstream.ts";
-import { hasFreshStream, isFreshSourceUrl } from "../_shared/source-url.ts";
+import { hasFreshStream } from "../_shared/source-url.ts";
 
 const API_KEY = Deno.env.get("PLEXHD_API_KEY") ?? "";
 const TOKEN = Deno.env.get("PLEXHD_TOKEN") ?? "";
@@ -23,8 +23,6 @@ const JSON_ACTIONS: Record<string, string> = {
 };
 
 const PROXY_ACTIONS: Record<string, string> = {
-  "stream": "/api/stream/streaming-proxy",
-  "download": "/api/stream/download-proxy",
   "subtitle": "/api/stream/subtitle-stream-proxy",
   "subtitle-download": "/api/stream/subtitle-download",
 };
@@ -180,18 +178,7 @@ Deno.serve(async (req) => {
       // The wrapper signature can be valid while the embedded host signature
       // has already expired. Do not send that dead URL through the backend (it
       // becomes a 503 and wastes egress); tell the client to mint a fresh URL.
-      if ((action === "stream" || action === "download") && !isFreshSourceUrl(streamUrl, 5)) {
-        return new Response(
-          JSON.stringify({ error: "source_url_expired", message: "Refresh the playback link and try again." }),
-          { status: 410, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
-      }
-
-      // Binary traffic goes through the resolved backend's dedicated proxy
-      // routes (VPS first, Railway as the silent fallback). Fetching a mirror
-      // URL directly from this function can hang before the first byte when the
-      // mirror rejects datacenter traffic; the backend owns the upstream token,
-      // redirects, and byte-range handling for these assets.
+      // Subtitle bytes continue through the proxy for cross-origin track support.
       const extra: Record<string, string> = { token: TOKEN };
       if (filename) extra.filename = filename;
       const targetFor = (b: string) => buildUrl(b, PROXY_ACTIONS[action], url.searchParams, extra);
@@ -219,13 +206,6 @@ Deno.serve(async (req) => {
         fetch(t, {
           headers: {
             ...forwardHeaders,
-            ...(action === "stream" || action === "download"
-              ? {
-                  "User-Agent":
-                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
-                  "Accept": "video/mp4,video/*;q=0.9,*/*;q=0.8",
-                }
-              : {}),
             ...extraHeaders,
           },
         });

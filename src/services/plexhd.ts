@@ -194,19 +194,23 @@ const VID_CACHE_TTL_MS = 6 * 60 * 1000; // signed playback URLs expire quickly; 
 export function isFreshDirectUrl(raw: string | undefined, minimumLifetimeSeconds = 90): boolean {
   if (!raw) return false;
   try {
-    const value = new URL(raw).searchParams.get("t");
-    if (!value) return true;
-    const parsed = Number(value);
-    // `t` is not always a timestamp; some hosts use it as an opaque signature.
-    // Only reject links whose value is unambiguously a numeric Unix expiry.
-    if (!/^\d+(?:\.\d+)?$/.test(value) || !Number.isFinite(parsed)) return true;
-    const expiresAt = parsed > 10_000_000_000 ? parsed : parsed * 1000;
-    // Several hosts use `t` as the issue time, not the expiry, and keep serving
-    // the link long afterwards. Only discard links that are very old, otherwise
-    // perfectly playable sources get thrown away and playback fails with 503.
-    const GRACE_MS = 12 * 60 * 60 * 1000;
-    return expiresAt + GRACE_MS > Date.now() + minimumLifetimeSeconds * 1000;
-
+    let candidate = raw;
+    for (let depth = 0; depth < 3; depth++) {
+      const url = new URL(candidate);
+      const value = url.searchParams.get("t");
+      if (value) {
+        const parsed = Number(value);
+        // `t` is not always a timestamp; some hosts use it as an opaque signature.
+        if (!/^\d+(?:\.\d+)?$/.test(value) || !Number.isFinite(parsed)) return true;
+        const expiresAt = parsed > 10_000_000_000 ? parsed : parsed * 1000;
+        const graceMs = 12 * 60 * 60 * 1000;
+        return expiresAt + graceMs > Date.now() + minimumLifetimeSeconds * 1000;
+      }
+      const nested = url.searchParams.get("u");
+      if (!nested) return true;
+      candidate = nested;
+    }
+    return true;
   } catch {
     return false;
   }

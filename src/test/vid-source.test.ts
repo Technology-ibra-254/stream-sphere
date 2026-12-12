@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { getStartupStreamIndex, normalizeVidSource, vidSourceParams } from "@/services/plexhd";
+import {
+  getStartupStreamIndex,
+  isFreshDirectUrl,
+  normalizeVidSource,
+  vidSourceParams,
+} from "@/services/plexhd";
 
 describe("vidSourceParams", () => {
   it("sends only the SubjectId and optional episode coordinates", () => {
@@ -48,6 +53,17 @@ describe("normalizeVidSource", () => {
     expect(result.stream[0].url).toBe("https://api.example.test/stream");
     expect(result.stream[0].downloadUrl).toBe("https://api.example.test/download");
     expect(result.caption[0].lanName).toBe("en");
+  });
+});
+
+describe("isFreshDirectUrl", () => {
+  it("checks expiry inside the backend playback URL", () => {
+    const expiredSource = new URL("https://cdn.example.test/video.mp4");
+    expiredSource.searchParams.set("t", String(Math.floor(Date.now() / 1000) - 24 * 60 * 60));
+    const streamUrl = new URL("https://api.example.test/p");
+    streamUrl.searchParams.set("u", expiredSource.toString());
+
+    expect(isFreshDirectUrl(streamUrl.toString())).toBe(false);
   });
 });
 
