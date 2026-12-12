@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, Play, Download as DownloadIcon, Loader2, CheckCircle2, Crown } from "lucide-react";
 import { plexhd } from "@/services/plexhd";
@@ -26,16 +26,15 @@ const safeName = (title: string) =>
   title.replace(/[^\w\s-]+/g, "").trim().replace(/\s+/g, "_") || "video";
 
 /**
- * Season / episode browser rendered below the player. Seasons stay collapsed
- * until the user taps the drop-down. Every episode shows its synopsis and can
- * be downloaded on its own; Premium users can also queue a whole season.
+ * Season picker and episode list rendered below the player. Episodes show
+ * their synopsis and can be downloaded individually or as a whole season.
  */
 const SeasonEpisodes = ({
   detailPath, tmdbId, title, posterUrl, seasons,
   currentSeason, currentEpisode, onSelectEpisode,
 }: Props) => {
-  // Collapsed by default — nothing opens until the user taps the drop-down.
-  const [open, setOpen] = useState<number | null>(null);
+  const [selectedSeason, setSelectedSeason] = useState(currentSeason);
+  const [seasonMenuOpen, setSeasonMenuOpen] = useState(false);
   const [bulkSeason, setBulkSeason] = useState<number | null>(null);
   const [bulkProgress, setBulkProgress] = useState({ done: 0, total: 0 });
   const [doneSeasons, setDoneSeasons] = useState<number[]>([]);
@@ -48,11 +47,20 @@ const SeasonEpisodes = ({
     () => [...seasons].filter((s) => s && s.maxEp > 0).sort((a, b) => a.se - b.se),
     [seasons],
   );
+  const activeSeason =
+    sorted.find((season) => season.se === selectedSeason) ??
+    sorted.find((season) => season.se === currentSeason) ??
+    sorted[0];
+  const activeSeasonNumber = activeSeason?.se ?? null;
+
+  useEffect(() => {
+    setSelectedSeason(currentSeason);
+  }, [currentSeason]);
 
   // tmdbId is a local watchlist hash, so resolve the actual TV id by title first.
   const { data: tmdbEpisodes } = useQuery({
-    queryKey: ["tmdb-season", tmdbId, title, open],
-    enabled: open !== null,
+    queryKey: ["tmdb-season", tmdbId, title, activeSeasonNumber],
+    enabled: activeSeasonNumber !== null,
     staleTime: 24 * 60 * 60 * 1000,
     retry: 0,
     queryFn: async () => {
@@ -62,7 +70,7 @@ const SeasonEpisodes = ({
       const tv = tvResults.find((result) => normalize(result.name || "") === normalize(title)) || tvResults[0];
       if (!tv) return {} as Record<number, Episode>;
 
-      const res = await getSeasonEpisodes(String(tv.id), String(open));
+      const res = await getSeasonEpisodes(String(tv.id), String(activeSeasonNumber));
       const map: Record<number, Episode> = {};
       (res.episodes || []).forEach((episode) => { map[episode.episode_number] = episode; });
       return map;
@@ -142,135 +150,159 @@ const SeasonEpisodes = ({
     });
   };
 
-  if (!sorted.length) return null;
+  if (!activeSeason) return null;
 
   return (
-    <section className="mb-10">
-      <h3 className="mb-4 text-lg sm:text-xl font-black tracking-tight text-foreground">
-        Seasons &amp; Episodes
-      </h3>
+    <section className="keep-dark mb-10 text-white">
+      <div className="relative mb-5 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => setSeasonMenuOpen((isOpen) => !isOpen)}
+          aria-expanded={seasonMenuOpen}
+          aria-haspopup="listbox"
+          className="flex min-h-[54px] items-center gap-2 rounded-md border border-white/15 bg-zinc-900 px-5 text-left text-lg font-bold text-white"
+        >
+          <span>Season {activeSeason.se} ({activeSeason.maxEp} EP)</span>
+          <ChevronDown className={`h-5 w-5 text-zinc-400 transition-transform ${seasonMenuOpen ? "rotate-180" : ""}`} />
+        </button>
 
-      <div className="space-y-2">
-        {sorted.map((s) => {
-          const expanded = open === s.se;
-          const busy = bulkSeason === s.se;
+        {bulkSeason === activeSeason.se ? (
+          <span role="status" className="text-sm font-semibold text-zinc-300">
+            <Loader2 className="mr-2 inline h-4 w-4 animate-spin" />
+            {bulkProgress.done}/{bulkProgress.total}
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => downloadSeason(activeSeason.se, activeSeason.maxEp)}
+            disabled={bulkSeason !== null}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-white/15 text-zinc-300 transition-colors hover:bg-white/10 disabled:opacity-50"
+            aria-label={`Download season ${activeSeason.se}`}
+            title={`Download season ${activeSeason.se}`}
+          >
+            {doneSeasons.includes(activeSeason.se) ? (
+              <CheckCircle2 className="h-5 w-5 text-primary" />
+            ) : canDownload ? (
+              <DownloadIcon className="h-5 w-5" />
+            ) : (
+              <Crown className="h-5 w-5" />
+            )}
+          </button>
+        )}
+
+        {seasonMenuOpen && (
+          <div
+            role="listbox"
+            aria-label="Select season"
+            className="absolute left-0 top-full z-30 mt-2 max-h-64 min-w-64 overflow-y-auto rounded-md border border-white/15 bg-zinc-900 p-1 shadow-xl"
+          >
+            {sorted.map((season) => (
+              <button
+                key={season.se}
+                type="button"
+                role="option"
+                aria-selected={season.se === activeSeason.se}
+                onClick={() => {
+                  setSelectedSeason(season.se);
+                  setSeasonMenuOpen(false);
+                }}
+                className="flex w-full items-center justify-between gap-5 rounded px-3 py-2.5 text-left text-sm font-semibold text-white hover:bg-white/10"
+              >
+                <span>Season {season.se}</span>
+                <span className="text-zinc-400">{season.maxEp} EP</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="overflow-hidden rounded-xl border border-white/20 bg-black">
+        {Array.from({ length: activeSeason.maxEp }).map((_, index) => {
+          const episodeNumber = index + 1;
+          const key = `${activeSeason.se}-${episodeNumber}`;
+          const isCurrent = activeSeason.se === currentSeason && episodeNumber === currentEpisode;
+          const meta = tmdbEpisodes?.[episodeNumber];
+          const still = meta?.still_path ? `${IMG_BASE}/w300${meta.still_path}` : posterUrl;
+          const summary = meta?.overview?.trim();
+          const busy = epBusy === key;
+          const done = epDone.includes(key);
+
           return (
-            <div key={s.se} className="overflow-hidden rounded-[3px] border border-border/70 bg-secondary/40">
-              <div className="flex items-center">
+            <article
+              key={episodeNumber}
+              className={`border-b border-white/15 px-3.5 py-3.5 last:border-b-0 sm:px-4 ${
+                isCurrent ? "bg-white/[0.04]" : ""
+              }`}
+            >
+              <div className="flex items-center gap-4">
                 <button
-                  onClick={() => setOpen(expanded ? null : s.se)}
-                  className="flex flex-1 items-center gap-3 px-4 py-3.5 text-left"
-                  aria-expanded={expanded}
+                  type="button"
+                  onClick={() => onSelectEpisode(activeSeason.se, episodeNumber)}
+                  className="relative aspect-video w-[40%] max-w-[178px] min-w-[116px] shrink-0 overflow-hidden rounded-md bg-zinc-900"
+                  aria-label={`Play episode ${episodeNumber}`}
                 >
-                  <ChevronDown
-                    className={`h-4 w-4 text-muted-foreground transition-transform ${expanded ? "rotate-180" : ""}`}
-                  />
-                  <span className="text-sm font-black text-foreground">Season {s.se}</span>
-                  <span className="text-xs font-bold text-muted-foreground">
-                    {s.maxEp} episode{s.maxEp > 1 ? "s" : ""}
-                  </span>
-                  {s.se === currentSeason && (
-                    <span className="ml-auto text-[10px] font-black uppercase tracking-widest text-primary">
-                      Playing
+                  {still && (
+                    <img src={still} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                  )}
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/20">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/90 bg-black/55">
+                      <Play className="ml-0.5 h-5 w-5 fill-white text-white" />
                     </span>
-                  )}
+                  </span>
                 </button>
 
-                <button
-                  onClick={() => downloadSeason(s.se, s.maxEp)}
-                  disabled={bulkSeason !== null}
-                  className="mr-3 flex shrink-0 items-center gap-1.5 rounded-[3px] bg-primary px-3 py-2 text-[11px] font-black uppercase tracking-wider text-primary-foreground disabled:opacity-60"
-                  aria-label={`Download season ${s.se}`}
-                >
-                  {busy ? (
-                    <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      {bulkProgress.done}/{bulkProgress.total}
-                    </>
-                  ) : doneSeasons.includes(s.se) ? (
-                    <>
-                      <CheckCircle2 className="h-3.5 w-3.5" /> Queued
-                    </>
-                  ) : (
-                    <>
-                      {canDownload ? <DownloadIcon className="h-3.5 w-3.5" /> : <Crown className="h-3.5 w-3.5" />}
-                      Season
-                    </>
-                  )}
-                </button>
-              </div>
-
-              {expanded && (
-                <div className="border-t border-border/60 px-3">
-                  {Array.from({ length: s.maxEp }).map((_, i) => {
-                    const ep = i + 1;
-                    const key = `${s.se}-${ep}`;
-                    const isCurrent = s.se === currentSeason && ep === currentEpisode;
-                    const meta = open === s.se ? tmdbEpisodes?.[ep] : undefined;
-                    const still = meta?.still_path ? `${IMG_BASE}/w300${meta.still_path}` : posterUrl;
-                    const summary = meta?.overview?.trim() || `${title} · Season ${s.se}, Episode ${ep}`;
-                    return (
-                      <div
-                        key={ep}
-                        className={`flex items-start gap-3 border-b border-border/60 py-3 last:border-b-0 sm:gap-4 ${
-                          isCurrent
-                            ? "border-l-2 border-l-primary pl-2"
-                            : "pl-2"
-                        }`}
-                      >
-                        <button
-                          onClick={() => onSelectEpisode(s.se, ep)}
-                          className="relative flex aspect-video w-24 shrink-0 items-center justify-center overflow-hidden rounded-[3px] bg-background sm:w-32"
-                          aria-label={`Play episode ${ep}`}
-                        >
-                          {still && (
-                            <img src={still} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-80" />
-                          )}
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-                          <Play className="relative z-10 h-5 w-5 fill-foreground text-foreground" />
-                        </button>
-
-                        <button
-                          onClick={() => onSelectEpisode(s.se, ep)}
-                          className="min-w-0 flex-1 text-left"
-                        >
-                          <span className="block text-sm font-extrabold text-foreground">
-                            {ep}. {meta?.name || `Episode ${ep}`}
-                            {isCurrent && <span className="ml-1 text-[10px] text-primary">NOW PLAYING</span>}
-                          </span>
-                          <span className="mt-1 block text-[13px] leading-5 text-muted-foreground">
-                            {summary}
-                          </span>
-                        </button>
-
-                        <button
-                          onClick={() => requestDownload(() => { void queueEpisode(s.se, ep); })}
-                          disabled={epBusy === key}
-                          aria-label={`Download season ${s.se} episode ${ep}`}
-                          className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border text-foreground disabled:opacity-60"
-                        >
-                          {epBusy === key ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : epDone.includes(key) ? (
-                            <CheckCircle2 className="h-4 w-4 text-primary" />
-                          ) : canDownload ? (
-                            <DownloadIcon className="h-4 w-4" />
-                          ) : (
-                            <Crown className="h-4 w-4" />
-                          )}
-                        </button>
-                      </div>
-                    );
-                  })}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onSelectEpisode(activeSeason.se, episodeNumber)}
+                    className="min-w-0 flex-1 text-left"
+                  >
+                    <span className="block truncate text-base font-bold text-white sm:text-lg">
+                      {episodeNumber}. {meta?.name || `Episode ${episodeNumber}`}
+                    </span>
+                    {isCurrent && (
+                      <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-wider text-primary">
+                        Now playing
+                      </span>
+                    )}
+                    {meta?.runtime ? (
+                      <span className="mt-1 block text-base text-zinc-400">{meta.runtime}m</span>
+                    ) : null}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => requestDownload(() => { void queueEpisode(activeSeason.se, episodeNumber); })}
+                    disabled={busy}
+                    aria-label={`Download season ${activeSeason.se} episode ${episodeNumber}`}
+                    title={`Download season ${activeSeason.se} episode ${episodeNumber}`}
+                    className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-zinc-400 hover:bg-white/10 hover:text-white disabled:opacity-60"
+                  >
+                    {busy ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : done ? (
+                      <CheckCircle2 className="h-4 w-4 text-primary" />
+                    ) : canDownload ? (
+                      <DownloadIcon className="h-4 w-4" />
+                    ) : (
+                      <Crown className="h-4 w-4" />
+                    )}
+                  </button>
+                  </div>
                 </div>
+              </div>
+              {summary && (
+                <p className="mt-2.5 text-[15px] leading-[1.4] text-zinc-300 sm:text-base">
+                  {summary}
+                </p>
               )}
-            </div>
+            </article>
           );
         })}
       </div>
 
       {!canDownload && (
-        <p className="mt-3 text-xs font-semibold text-muted-foreground">
+        <p className="mt-3 text-xs font-semibold text-zinc-400">
           Episode and season downloads are a Premium feature.
         </p>
       )}
