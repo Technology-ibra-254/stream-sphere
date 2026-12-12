@@ -25,37 +25,44 @@ interface DownloadSheetProps {
   runtimeMinutes?: number;
   /** Optional: skip resolution by passing streams already fetched by the player. */
   streams?: PlexHDStream[];
-  /** Optional: skip title resolution by passing a known PlexHD detailPath. */
+  /** Existing route identity used to verify title resolution. */
   plexDetailPath?: string;
+  /** PlexHD SubjectId used by the video-source API. */
+  plexSubjectId?: string;
 }
 
 export const DownloadSheet = ({
   open, onClose, tmdbId, title, posterUrl, year, season, episode,
-  originalTitle, runtimeMinutes, streams: streamsProp, plexDetailPath,
+  originalTitle, runtimeMinutes, streams: streamsProp, plexDetailPath, plexSubjectId,
 }: DownloadSheetProps) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { requestDownload, dialogOpen, closeDialog } = useDownloadPermission();
   const [streams, setStreams] = useState<PlexHDStream[]>(streamsProp ?? []);
+  const [resolvedSubjectId, setResolvedSubjectId] = useState(plexSubjectId);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>("");
 
   useEffect(() => {
     if (!open || !user) return;
+    setResolvedSubjectId(plexSubjectId);
     if (streamsProp?.length) { setStreams(streamsProp); return; }
     let cancelled = false;
     (async () => {
       setLoading(true); setError("");
       try {
-        let dp = plexDetailPath;
-        if (!dp) {
+        let subjectId = plexSubjectId;
+        if (!subjectId) {
           const mediaType = typeof season === "number" && season > 0 ? "tv" : "movie";
           const resolved = await plexhd.resolveDetailPath(title, year, mediaType, { originalTitle, runtimeMinutes });
-          if (!resolved) throw new Error(GENERIC_ERROR_MESSAGE);
-          dp = resolved.detailPath;
+          if (!resolved || (plexDetailPath && resolved.detailPath !== plexDetailPath)) {
+            throw new Error(GENERIC_ERROR_MESSAGE);
+          }
+          subjectId = resolved.subjectId;
         }
+        setResolvedSubjectId(subjectId);
         const src = await plexhd.vidSource(
-          dp,
+          subjectId,
           typeof season === "number" ? season : 0,
           typeof episode === "number" ? episode : 0,
         );
@@ -70,7 +77,7 @@ export const DownloadSheet = ({
       }
     })();
     return () => { cancelled = true; };
-  }, [open, user, title, year, season, episode, originalTitle, runtimeMinutes, streamsProp, plexDetailPath]);
+  }, [open, user, title, year, season, episode, originalTitle, runtimeMinutes, streamsProp, plexDetailPath, plexSubjectId]);
 
   const handleDownload = (s: PlexHDStream) => {
     // Gate by role: guest→dialog, registered→/premium, premium→proceed.
@@ -79,9 +86,6 @@ export const DownloadSheet = ({
       const epSeg = typeof season === "number" && typeof episode === "number" && (season || episode)
         ? `_S${season}E${episode}` : "";
       const filename = `${safe}${epSeg}_${s.quality}p.mp4`;
-      // Do NOT mutate the signed URL — `filename` is part of the HMAC payload,
-      // changing it makes the proxy reject the request with 403.
-      const url = new URL(s.downloadUrl, window.location.origin);
       const id = `${safe}${epSeg}_${s.quality}`;
       downloadsManager.enqueue({
         id,
@@ -91,10 +95,10 @@ export const DownloadSheet = ({
         type: typeof season === "number" && season > 0 ? "tv" : "movie",
         season, episode, quality: s.quality,
         filename,
-        url: url.toString(),
-        directUrl: s.directUrl,
+        url: s.downloadUrl,
         sizeMB: s.sizeMB,
         plexDetailPath,
+        plexSubjectId: resolvedSubjectId,
       });
       onClose();
       navigate("/downloads");

@@ -3,7 +3,6 @@ import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
 import { useCallback, useEffect, useState } from "react";
 import { putBlob, getBlob, deleteBlob, OFFLINE_IDB_PREFIX } from "@/services/offline-storage";
 import { isFreshDirectUrl } from "@/services/plexhd";
-import { directProxyUrl } from "@/services/plexhd-direct";
 
 const isNative = Capacitor.isNativePlatform();
 
@@ -27,15 +26,15 @@ export interface DownloadItem {
   /** PlexHD detailPath — required to route offline playback back through /p/watch. */
   plexDetailPath?: string;
 
+  /** PlexHD SubjectId — used to refresh direct download URLs. */
+  plexSubjectId?: string;
+
   quality: number;
 
   filename: string;
 
-  /** Signed URL retained as metadata; media bytes use directUrl or the media proxy. */
+  /** Direct downloadUrl returned by the streaming API. */
   url: string;
-
-  /** Raw upstream URL — tried first so bytes never touch our backend. */
-  directUrl?: string;
 
   subtitleBlobId?: string;
 
@@ -142,17 +141,22 @@ const partialChunks: Map<string, Uint8Array[]> = new Map();
 const abortControllers: Map<string, AbortController> = new Map();
 
 /**
- * Re-mint a source URL for the same title/quality when its raw source is
- * missing or expired.
+ * Re-mint a direct download URL for the same title and quality when it expires.
  */
 async function resignUrl(
   item: DownloadItem,
-): Promise<{ url: string; directUrl?: string } | null> {
-  if (!item.plexDetailPath) return null;
+): Promise<{ url: string; plexSubjectId: string } | null> {
   try {
     const { plexhd } = await import("@/services/plexhd");
+    let subjectId = item.plexSubjectId;
+    if (!subjectId) {
+      const title = item.title.replace(/\s+S\d+E\d+$/i, "");
+      const resolved = await plexhd.resolveDetailPath(title, undefined, item.type);
+      if (!resolved || (item.plexDetailPath && resolved.detailPath !== item.plexDetailPath)) return null;
+      subjectId = resolved.subjectId;
+    }
     const src = await plexhd.vidSource(
-      item.plexDetailPath,
+      subjectId,
       item.season ?? 0,
       item.episode ?? 0,
       { forceRefresh: true },
@@ -162,19 +166,19 @@ async function resignUrl(
       streams.find((s) => s.quality === item.quality) ??
       [...streams].sort((a, b) => b.quality - a.quality)[0];
     if (!match?.downloadUrl) return null;
-    return { url: match.downloadUrl, directUrl: match.directUrl };
+    return { url: match.downloadUrl, plexSubjectId: subjectId };
   } catch {
     return null;
   }
 }
 
-/**
- * Video bytes must bypass Supabase; use the raw source and dedicated media proxy.
- */
-function byteSources(item: DownloadItem): string[] {
-  return item.directUrl
-    ? [item.directUrl, directProxyUrl(item.directUrl)]
-    : [];
+function isLegacyProxyUrl(raw: string): boolean {
+  try {
+    return /\/(?:streaming|download)-proxy(?:\/|$)/i.test(new URL(raw, window.location.origin).pathname) ||
+      /\/functions\/v1\/plexhd-proxy$/i.test(new URL(raw, window.location.origin).pathname);
+  } catch {
+    return true;
+  }
 }
 
 async function saveSubtitleSidecar(item: DownloadItem) {
@@ -215,19 +219,17 @@ async function startDownload(item: DownloadItem, resume = false) {
   const resumeFrom = resume ? current.received || 0 : 0;
   if (!resume) partialChunks.delete(item.id);
 
-  // Refresh missing/expiring direct sources before attempting a download.
+  // Replace old proxy links and refresh missing/expiring direct download URLs.
   try {
-    const exp = Number(new URL(item.url, window.location.origin).searchParams.get("exp"));
-    const proxyIsStale = Number.isFinite(exp) && exp > 0 && exp * 1000 < Date.now() + 60_000;
-    const sourceIsStale = !!item.directUrl && !isFreshDirectUrl(item.directUrl, 60);
-    if (!item.directUrl || proxyIsStale || sourceIsStale) {
+    const sourceIsStale = !isFreshDirectUrl(item.url, 60);
+    if (!item.plexSubjectId || isLegacyProxyUrl(item.url) || sourceIsStale) {
       const fresh = await resignUrl(item);
       if (fresh) {
-        item = { ...item, url: fresh.url, directUrl: fresh.directUrl ?? item.directUrl };
-        update(item.id, { url: fresh.url, directUrl: fresh.directUrl ?? item.directUrl });
+        item = { ...item, url: fresh.url, plexSubjectId: fresh.plexSubjectId };
+        update(item.id, { url: fresh.url, plexSubjectId: fresh.plexSubjectId });
       }
     }
-  } catch { /* not a signed URL — use as-is */ }
+  } catch { /* Use the saved URL if it cannot be refreshed. */ }
 
   try {
 
@@ -267,26 +269,25 @@ async function startDownload(item: DownloadItem, resume = false) {
       );
 
       try {
-        // The dedicated media proxy is the fallback; never relay movie bytes
-        // through a Supabase Edge Function.
-        const sources = byteSources(item);
-        let result: { path?: string } | null = null;
-        let lastErr: unknown = null;
-        for (const src of sources) {
-          try {
-            activeSource = src;
-            result = await Filesystem.downloadFile({
-              url: src,
-              path: item.filename,
-              directory: Directory.Documents,
-              progress: true,
-            });
-            break;
-          } catch (e) {
-            lastErr = e;
-          }
+        activeSource = item.url;
+        const downloadFile = (url: string) => Filesystem.downloadFile({
+          url,
+          path: item.filename,
+          directory: Directory.Documents,
+          progress: true,
+        });
+        let result: Awaited<ReturnType<typeof downloadFile>>;
+        try {
+          result = await downloadFile(item.url);
+        } catch (error) {
+          const fresh = await resignUrl(item);
+          if (!fresh) throw error;
+          item = { ...item, url: fresh.url, plexSubjectId: fresh.plexSubjectId };
+          update(item.id, { url: fresh.url, plexSubjectId: fresh.plexSubjectId });
+          activeSource = fresh.url;
+          result = await downloadFile(fresh.url);
         }
-        if (!result) throw lastErr ?? new Error("Unable to download movie.");
+        if (!result) throw new Error("Unable to download movie.");
         update(item.id, { localPath: result.path ?? "" });
 
         await saveSubtitleSidecar(state.find((d) => d.id === item.id) ?? item);
@@ -313,39 +314,31 @@ async function startDownload(item: DownloadItem, resume = false) {
     if (resumeFrom > 0) headers.Range = `bytes=${resumeFrom}-`;
     const controller = new AbortController();
     abortControllers.set(item.id, controller);
-    // Source order: raw upstream first, then the dedicated media proxy if CORS
-    // or an upstream restriction prevents a direct browser download.
+    // Download the backend-provided URL directly without a byte-proxy fallback.
     let response: Response | null = null;
     const maxAttempts = 3;
     let resigned = false;
-    let sources = byteSources(item);
-    let srcIdx = 0;
+    let sourceUrl = item.url;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      const src = sources[srcIdx];
-      if (!src) break;
+      if (!sourceUrl) break;
       try {
-        response = await fetch(src, { headers, signal: controller.signal });
+        response = await fetch(sourceUrl, { headers, signal: controller.signal });
       } catch (e) {
         if (controller.signal.aborted) throw e;
         response = null;
-        // Raw source blocked (usually CORS) — step to the proxy URL.
-        if (srcIdx < sources.length - 1) { srcIdx += 1; continue; }
         if (attempt === maxAttempts) break;
         await new Promise((r) => setTimeout(r, 1500 * attempt));
         continue;
       }
       if (response.ok) break;
-      // Raw source rejected the request — fall back to the proxy URL.
-      if (srcIdx < sources.length - 1) { srcIdx += 1; continue; }
       // Signed URL expired mid-flight — mint a new one once and retry.
       if (response.status === 403 && !resigned) {
         resigned = true;
         const fresh = await resignUrl(item);
-        if (fresh?.directUrl) {
-          item = { ...item, url: fresh.url, directUrl: fresh.directUrl ?? item.directUrl };
-          update(item.id, { url: fresh.url, directUrl: fresh.directUrl ?? item.directUrl });
-          sources = byteSources(item);
-          srcIdx = 0;
+        if (fresh?.url) {
+          sourceUrl = fresh.url;
+          item = { ...item, url: fresh.url, plexSubjectId: fresh.plexSubjectId };
+          update(item.id, { url: fresh.url, plexSubjectId: fresh.plexSubjectId });
           continue;
         }
       }

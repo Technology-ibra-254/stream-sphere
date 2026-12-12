@@ -398,6 +398,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
           episode={episode}
           posterUrl={item?.imageUrl}
           plexDetailPath={detailPath}
+          plexSubjectId={item?.subjectId}
           onSourcesResolved={handleSourcesResolved}
           trailerUrl={trailerPreviewUrl}
           selectedCaptionUrl={selectedCaptionUrl}
@@ -412,10 +413,11 @@ const PlexWatchContent = ({ mediaType }: Props) => {
         />
       </div>
 
-      {mediaType === "tv" && seasons.length > 0 && (
+      {mediaType === "tv" && item?.subjectId && seasons.length > 0 && (
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-5">
           <SeasonEpisodes
             detailPath={detailPath}
+            subjectId={item.subjectId}
             tmdbId={tmdbLikeId}
             title={title}
             posterUrl={item?.imageUrl}
@@ -682,6 +684,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
                 season={mediaType === "tv" ? season : undefined}
                 episode={mediaType === "tv" ? episode : undefined}
                 plexDetailPath={detailPath}
+                plexSubjectId={item?.subjectId}
                 subtitle={selectedSubtitle ?? undefined}
               />
             </div>

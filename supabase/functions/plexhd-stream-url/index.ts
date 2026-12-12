@@ -1,21 +1,19 @@
 // Authenticated endpoint that injects PLEXHD_API_KEY server-side and returns
-// temporary (signed, expiring) stream / download / subtitle URLs.
+// direct playback and download URLs.
 //
 // GET|POST /functions/v1/plexhd-stream-url
-//   ?detailPath=<path>&sea=<n>&eps=<n>
+//   ?id=<SubjectId>&sea=<n>&eps=<n>
 // Requires: Authorization: Bearer <supabase user JWT>
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { buildSignedProxyUrl } from "../_shared/plexhd-sign.ts";
 import { resolveBase, upstreamBases, markPrimaryUnhealthy, upstreamJsonHeaders } from "../_shared/upstream.ts";
-import { hasFreshStream, isFreshSourceUrl } from "../_shared/source-url.ts";
+import { hasFreshStream } from "../_shared/source-url.ts";
 
 const API_KEY = Deno.env.get("PLEXHD_API_KEY") ?? "";
 
 
-// Short-lived by design: playback URLs are re-minted on demand.
 const STREAM_TTL = 60 * 30; // 30 min
-const DOWNLOAD_TTL = 60 * 60 * 6; // 6h — long downloads must not expire mid-flight
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -44,17 +42,17 @@ Deno.serve(async (req) => {
 
     // --- Input ---
     const url = new URL(req.url);
-    let detailPath = url.searchParams.get("detailPath") ?? "";
+    let id = url.searchParams.get("id") ?? "";
     let sea = url.searchParams.get("sea") ?? "0";
     let eps = url.searchParams.get("eps") ?? "0";
     if (req.method === "POST") {
       const body = await req.json().catch(() => ({}));
-      detailPath = String(body.detailPath ?? detailPath);
+      id = String(body.id ?? id);
       sea = String(body.sea ?? sea);
       eps = String(body.eps ?? eps);
     }
-    if (!detailPath || detailPath.length > 500) {
-      return json({ error: "detailPath is required" }, 400);
+    if (!id || id.length > 200) {
+      return json({ error: "id is required" }, 400);
     }
     if (!/^\d{1,4}$/.test(sea) || !/^\d{1,5}$/.test(eps)) {
       return json({ error: "sea and eps must be numbers" }, 400);
@@ -67,10 +65,9 @@ Deno.serve(async (req) => {
 
     const fetchSource = async (base: string) => {
       const target = new URL(base + "/api/stream/vid-source");
-      target.searchParams.set("detailPath", detailPath);
+      target.searchParams.set("id", id);
       target.searchParams.set("sea", sea);
       target.searchParams.set("eps", eps);
-      target.searchParams.set("_", String(Date.now()));
       const resp = await fetch(target.toString(), {
         headers: upstreamJsonHeaders(API_KEY, true),
       });
@@ -112,46 +109,21 @@ Deno.serve(async (req) => {
       );
     }
 
-    // --- Mint temporary signed URLs pointing at the proxy ---
+    // Keep playback and download URLs exactly as supplied by the backend.
     const origin = url.origin.replace(/^http:/, "https:");
     const proxyBase = `${origin}/functions/v1/plexhd-proxy`;
 
-    const stream = Array.isArray(data.stream)
-      ? await Promise.all(
-          data.stream.filter((s: { url?: unknown }) =>
-            typeof s?.url === "string" && isFreshSourceUrl(s.url)
-          ).map(async (s: { url: string; quality: number }) => ({
-            ...s,
-            // Raw upstream URL: the player tries this first so playback uses the
-            // viewer's own IP (upstream throttles our shared edge IPs with 429).
-            directUrl: s.url,
-            url: await buildSignedProxyUrl(proxyBase, "stream", s.url, STREAM_TTL),
-            downloadUrl: await buildSignedProxyUrl(
-              proxyBase,
-              "download",
-              s.url,
-              DOWNLOAD_TTL,
-              `stream_${s.quality}p.mp4`,
-            ),
-          })),
-        )
-      : [];
-
-
     const caption = Array.isArray(data.caption)
       ? await Promise.all(
-          data.caption.map(async (c: { url: string }) => ({
+          data.caption.filter((c: { url?: unknown }) => typeof c?.url === "string")
+            .map(async (c: { url: string }) => ({
             ...c,
             url: await buildSignedProxyUrl(proxyBase, "subtitle", c.url, STREAM_TTL),
           })),
         )
       : [];
 
-    return json({
-      stream,
-      caption,
-      expiresAt: new Date(Date.now() + STREAM_TTL * 1000).toISOString(),
-    });
+    return json({ ...data, caption });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Unknown error";
     return json({ error: msg }, 500);

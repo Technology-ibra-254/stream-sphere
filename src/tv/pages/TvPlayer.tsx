@@ -93,7 +93,7 @@ export default function TvPlayer({
     setLoading(true);
     (async () => {
       try {
-        const src = await plexhd.vidSource(item.detailPath, s, e);
+        const src = await plexhd.vidSource(item.subjectId, s, e);
         if (cancelled) return;
         const sorted = (src.stream || []).slice().sort((a, b) => b.quality - a.quality);
         setStreams(sorted);
@@ -110,7 +110,7 @@ export default function TvPlayer({
     return () => {
       cancelled = true;
     };
-  }, [item.detailPath, s, e, canWatchTitle]);
+  }, [item.subjectId, s, e, canWatchTitle]);
 
   /* ---------- Details (seasons + trailer) ---------- */
   useEffect(() => {

@@ -1,49 +1,80 @@
 import { describe, expect, it } from "vitest";
-import { getSourcePriorityCandidates, getStartupStreamIndex } from "@/services/plexhd";
-import { directProxyUrl } from "@/services/plexhd-direct";
+import { getStartupStreamIndex, normalizeVidSource, vidSourceParams } from "@/services/plexhd";
 
-describe("getSourcePriorityCandidates", () => {
-  it("tries the raw source before the media proxy on web", () => {
-    const rawUrl = "https://direct.example/video.mp4";
-    expect(getSourcePriorityCandidates({
-      url: "https://project.supabase.co/functions/v1/plexhd-proxy?action=stream",
-      directUrl: rawUrl,
-    }, false)).toEqual([rawUrl, directProxyUrl(rawUrl)]);
-  });
-
-  describe("getStartupStreamIndex", () => {
-    it("starts at the highest stream at or below 720p", () => {
-      expect(getStartupStreamIndex([
-        { quality: 1080 },
-        { quality: 720 },
-        { quality: 480 },
-      ])).toBe(1);
-    });
-
-    it("starts with the lowest available quality when all streams exceed 720p", () => {
-      expect(getStartupStreamIndex([
-        { quality: 2160 },
-        { quality: 1080 },
-      ])).toBe(1);
-    });
-
-    it("starts with the best available quality when every stream is below 720p", () => {
-      expect(getStartupStreamIndex([
-        { quality: 480 },
-        { quality: 360 },
-      ])).toBe(0);
-    });
-
-    it("returns the default index when no streams are available", () => {
-      expect(getStartupStreamIndex([])).toBe(0);
+describe("vidSourceParams", () => {
+  it("sends only the SubjectId and optional episode coordinates", () => {
+    expect(vidSourceParams("subject-123", 2, 7)).toEqual({
+      id: "subject-123",
+      sea: 2,
+      eps: 7,
     });
   });
+});
 
-  it("tries the dedicated media proxy before the raw source on native", () => {
-    const rawUrl = "https://direct.example/video.mp4";
-    expect(getSourcePriorityCandidates({
-      url: "https://project.supabase.co/functions/v1/plexhd-proxy?action=stream",
-      directUrl: rawUrl,
-    }, true)).toEqual([directProxyUrl(rawUrl), rawUrl]);
+describe("normalizeVidSource", () => {
+  it("uses the backend-provided stream and download URLs directly", () => {
+    const streamUrl = "https://api.example.test/p?u=stream";
+    const downloadUrl = "https://api.example.test/p?u=download&dl=1";
+    const result = normalizeVidSource({
+      quality: "720p",
+      resolution: 720,
+      size: 134845714,
+      streamUrl,
+      downloadUrl,
+      format: "mp4",
+    });
+
+    expect(result.stream).toHaveLength(1);
+    expect(result.stream[0]).toMatchObject({
+      quality: 720,
+      sizeBytes: 134845714,
+      url: streamUrl,
+      downloadUrl,
+    });
+    expect(result.stream[0].url).not.toContain("streaming-proxy");
+    expect(result.stream[0].downloadUrl).not.toContain("download-proxy");
+  });
+
+  it("normalizes each source when the endpoint returns a stream list", () => {
+    const result = normalizeVidSource({
+      stream: [{
+        quality: 480,
+        streamUrl: "https://api.example.test/stream",
+        downloadUrl: "https://api.example.test/download",
+      }],
+      caption: [{ lan: "en", url: "https://api.example.test/subtitle" }],
+    });
+
+    expect(result.stream[0].url).toBe("https://api.example.test/stream");
+    expect(result.stream[0].downloadUrl).toBe("https://api.example.test/download");
+    expect(result.caption[0].lanName).toBe("en");
+  });
+});
+
+describe("getStartupStreamIndex", () => {
+  it("starts at the highest stream at or below 720p", () => {
+    expect(getStartupStreamIndex([
+      { quality: 1080 },
+      { quality: 720 },
+      { quality: 480 },
+    ])).toBe(1);
+  });
+
+  it("starts with the lowest available quality when all streams exceed 720p", () => {
+    expect(getStartupStreamIndex([
+      { quality: 2160 },
+      { quality: 1080 },
+    ])).toBe(1);
+  });
+
+  it("starts with the best available quality when every stream is below 720p", () => {
+    expect(getStartupStreamIndex([
+      { quality: 480 },
+      { quality: 360 },
+    ])).toBe(0);
+  });
+
+  it("returns the default index when no streams are available", () => {
+    expect(getStartupStreamIndex([])).toBe(0);
   });
 });

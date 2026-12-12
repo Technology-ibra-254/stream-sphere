@@ -24,10 +24,16 @@ export function isFreshSourceUrl(raw: string, minimumLifetimeSeconds = 90): bool
 
 export function hasFreshStream(data: unknown): boolean {
   if (!data || typeof data !== "object") return false;
-  const stream = (data as { stream?: unknown }).stream;
-  return Array.isArray(stream) && stream.some((item) => {
+  const source = data as { stream?: unknown; streams?: unknown; streamUrl?: unknown };
+  const stream = Array.isArray(source.stream)
+    ? source.stream
+    : Array.isArray(source.streams)
+      ? source.streams
+      : [source];
+  return stream.some((item) => {
     if (!item || typeof item !== "object") return false;
-    const url = (item as { url?: unknown }).url;
+    const entry = item as { streamUrl?: unknown; url?: unknown };
+    const url = typeof entry.streamUrl === "string" ? entry.streamUrl : entry.url;
     return typeof url === "string" && isFreshSourceUrl(url);
   });
 }

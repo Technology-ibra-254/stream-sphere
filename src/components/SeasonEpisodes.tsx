@@ -13,6 +13,7 @@ import { toast } from "sonner";
 
 interface Props {
   detailPath: string;
+  subjectId: string;
   tmdbId: number;
   title: string;
   posterUrl?: string;
@@ -30,7 +31,7 @@ const safeName = (title: string) =>
  * their synopsis and can be downloaded individually or as a whole season.
  */
 const SeasonEpisodes = ({
-  detailPath, tmdbId, title, posterUrl, seasons,
+  detailPath, subjectId, tmdbId, title, posterUrl, seasons,
   currentSeason, currentEpisode, onSelectEpisode,
 }: Props) => {
   const [selectedSeason, setSelectedSeason] = useState(currentSeason);
@@ -81,7 +82,7 @@ const SeasonEpisodes = ({
     const key = `${se}-${ep}`;
     setEpBusy(key);
     try {
-      const src = await plexhd.vidSource(detailPath, se, ep);
+      const src = await plexhd.vidSource(subjectId, se, ep);
       const best = [...(src.stream ?? [])].sort((a, b) => b.quality - a.quality)[0];
       if (!best) throw new Error("no-source");
       const base = safeName(title);
@@ -98,6 +99,7 @@ const SeasonEpisodes = ({
         url: best.downloadUrl,
         sizeMB: best.sizeMB,
         plexDetailPath: detailPath,
+        plexSubjectId: subjectId,
       });
       setEpDone((p) => (p.includes(key) ? p : [...p, key]));
       toast.success(`S${se}E${ep} added to downloads.`);
@@ -116,7 +118,7 @@ const SeasonEpisodes = ({
       let queued = 0;
       for (let ep = 1; ep <= maxEp; ep++) {
         try {
-          const src = await plexhd.vidSource(detailPath, se, ep);
+          const src = await plexhd.vidSource(subjectId, se, ep);
           const best = [...(src.stream ?? [])].sort((a, b) => b.quality - a.quality)[0];
           if (best) {
             const base = safeName(title);
@@ -134,6 +136,7 @@ const SeasonEpisodes = ({
               url: best.downloadUrl,
               sizeMB: best.sizeMB,
               plexDetailPath: detailPath,
+              plexSubjectId: subjectId,
             });
             queued++;
           }

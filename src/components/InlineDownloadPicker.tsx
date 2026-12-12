@@ -22,8 +22,9 @@ interface Props {
   /** Extra matching signals from TMDB. */
   originalTitle?: string;
   runtimeMinutes?: number;
-  /** When set, skip resolution and use this PlexHD detailPath directly. */
+  /** Route identity retained for offline playback. */
   plexDetailPath?: string;
+  plexSubjectId?: string;
   subtitle?: { text: string; language: string };
 }
 
@@ -33,12 +34,14 @@ interface Props {
  * quality they want and the download starts.
  */
 export const InlineDownloadPicker = ({
-  tmdbId, title, posterUrl, year, season, episode, originalTitle, runtimeMinutes, plexDetailPath, subtitle,
+  tmdbId, title, posterUrl, year, season, episode, originalTitle, runtimeMinutes,
+  plexDetailPath, plexSubjectId, subtitle,
 }: Props) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { requestDownload, dialogOpen, closeDialog, appDialogOpen, closeAppDialog, role } = useDownloadPermission();
   const [streams, setStreams] = useState<PlexHDStream[]>([]);
+  const [resolvedSubjectId, setResolvedSubjectId] = useState(plexSubjectId);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [startedId, setStartedId] = useState<string | null>(null);
@@ -50,15 +53,18 @@ export const InlineDownloadPicker = ({
     (async () => {
       setLoading(true); setError("");
       try {
-        let dp = plexDetailPath;
-        if (!dp) {
+        let subjectId = plexSubjectId;
+        if (!subjectId) {
           const mediaType = typeof season === "number" && season > 0 ? "tv" : "movie";
           const resolved = await plexhd.resolveDetailPath(title, year, mediaType, { originalTitle, runtimeMinutes });
-          if (!resolved) throw new Error(GENERIC_ERROR_MESSAGE);
-          dp = resolved.detailPath;
+          if (!resolved || (plexDetailPath && resolved.detailPath !== plexDetailPath)) {
+            throw new Error(GENERIC_ERROR_MESSAGE);
+          }
+          subjectId = resolved.subjectId;
         }
+        setResolvedSubjectId(subjectId);
         const src = await plexhd.vidSource(
-          dp,
+          subjectId,
           typeof season === "number" ? season : 0,
           typeof episode === "number" ? episode : 0,
         );
@@ -73,7 +79,7 @@ export const InlineDownloadPicker = ({
       }
     })();
     return () => { cancelled = true; };
-  }, [user, title, year, season, episode, originalTitle, runtimeMinutes, plexDetailPath]);
+  }, [user, title, year, season, episode, originalTitle, runtimeMinutes, plexDetailPath, plexSubjectId]);
 
   const handleDownload = (s: PlexHDStream) => {
     // Role gate: guest opens dialog, registered redirects, premium proceeds.
@@ -82,9 +88,6 @@ export const InlineDownloadPicker = ({
       const epSeg = typeof season === "number" && typeof episode === "number" && (season || episode)
         ? `_S${season}E${episode}` : "";
       const filename = `${safe}${epSeg}_${s.quality}p.mp4`;
-      // Do NOT mutate the signed URL — `filename` is part of the HMAC payload,
-      // changing it makes the proxy reject the request with 403.
-      const url = new URL(s.downloadUrl, window.location.origin);
       const id = `${safe}${epSeg}_${s.quality}`;
       setPreparingId(id);
       void (async () => {
@@ -100,10 +103,10 @@ export const InlineDownloadPicker = ({
           type: typeof season === "number" && season > 0 ? "tv" : "movie",
           season, episode, quality: s.quality,
           filename,
-          url: url.toString(),
-          directUrl: s.directUrl,
+          url: s.downloadUrl,
           sizeMB: s.sizeMB,
           plexDetailPath,
+          plexSubjectId: resolvedSubjectId,
           subtitleBlobId,
           subtitleFilename: subtitleBlobId ? filename.replace(/\.mp4$/i, ".vtt") : undefined,
           subtitleLanguage: subtitleBlobId ? subtitle?.language : undefined,

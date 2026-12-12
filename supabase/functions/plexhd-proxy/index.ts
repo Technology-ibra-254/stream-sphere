@@ -12,10 +12,6 @@ import { hasFreshStream, isFreshSourceUrl } from "../_shared/source-url.ts";
 const API_KEY = Deno.env.get("PLEXHD_API_KEY") ?? "";
 const TOKEN = Deno.env.get("PLEXHD_TOKEN") ?? "";
 
-const STREAM_TTL = 60 * 30;
-const DOWNLOAD_TTL = 60 * 60 * 6;
-
-
 const JSON_ACTIONS: Record<string, string> = {
   "movie-details": "/api/stream/movie-details",
   "ranking-list": "/api/stream/ranking-list",
@@ -62,9 +58,22 @@ Deno.serve(async (req) => {
 
     // --- JSON endpoints (X-AUTH-KEY) ---
     if (JSON_ACTIONS[action]) {
+      let params = url.searchParams;
+      if (action === "vid-source") {
+        const id = url.searchParams.get("id") ?? "";
+        const sea = url.searchParams.get("sea") ?? "0";
+        const eps = url.searchParams.get("eps") ?? "0";
+        if (!id || id.length > 200 || !/^\d{1,4}$/.test(sea) || !/^\d{1,5}$/.test(eps)) {
+          return new Response(JSON.stringify({ error: "id, sea, and eps are required" }), {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+        params = new URLSearchParams({ id, sea, eps });
+      }
+
       const jsonFetch = async (b: string) => {
-        const targetUrl = new URL(buildUrl(b, JSON_ACTIONS[action], url.searchParams));
-        if (action === "vid-source") targetUrl.searchParams.set("_", String(Date.now()));
+        const targetUrl = new URL(buildUrl(b, JSON_ACTIONS[action], params));
         return await fetch(targetUrl.toString(), {
           headers: upstreamJsonHeaders(API_KEY, action === "vid-source"),
         });
@@ -113,40 +122,20 @@ Deno.serve(async (req) => {
       const text = ok.text;
 
       let body = text;
-      // For vid-source we rewrite stream/caption URLs so token stays hidden.
+      // Keep video URLs from vid-source intact; only subtitle URLs use the
+      // legacy subtitle proxy for cross-origin track support.
       if (action === "vid-source" && resp.ok) {
         try {
           const json = JSON.parse(text);
-          // Edge functions are always served over https AND under /functions/v1/.
-          // Inside the runtime url.pathname is `/plexhd-proxy` (no `/functions/v1/`),
-          // so rewriting from that would 404. Force the public path.
           const origin = url.origin.replace(/^http:/, "https:");
           const selfBase = `${origin}/functions/v1/plexhd-proxy`;
-          if (Array.isArray(json.stream)) {
-             json.stream = await Promise.all(
-               json.stream.filter((s: { url?: unknown }) =>
-                 typeof s?.url === "string" && isFreshSourceUrl(s.url)
-               ).map(async (s: { url: string; quality: number }) => ({
-                ...s,
-                directUrl: s.url,
-                url: await buildSignedProxyUrl(selfBase, "stream", s.url, STREAM_TTL),
-                downloadUrl: await buildSignedProxyUrl(
-                  selfBase,
-                  "download",
-                  s.url,
-                  DOWNLOAD_TTL,
-                  `stream_${s.quality}p.mp4`,
-                ),
-              })),
-            );
-          }
 
           if (Array.isArray(json.caption)) {
             json.caption = await Promise.all(
-              json.caption.map(async (c: { url: string }) => ({
+              json.caption.filter((c: { url?: unknown }) => typeof c?.url === "string")
+                .map(async (c: { url: string }) => ({
                 ...c,
-                url: await buildSignedProxyUrl(selfBase, "subtitle", c.url, STREAM_TTL),
-
+                url: await buildSignedProxyUrl(selfBase, "subtitle", c.url, 60 * 30),
               })),
             );
           }

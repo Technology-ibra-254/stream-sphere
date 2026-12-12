@@ -1,7 +1,6 @@
-// PlexHD metadata requests go through Supabase Edge Functions; playback bytes
-// use the raw source or the dedicated media proxy.
+// PlexHD metadata and source lookup go through Supabase Edge Functions; video
+// playback and downloads use the direct URLs returned by the source API.
 import { supabase } from "@/integrations/supabase/client";
-import { directProxyUrl, directVidSource } from "@/services/plexhd-direct";
 import { GENERIC_ERROR_MESSAGE, NETWORK_ERROR_MESSAGE, SOURCE_UNAVAILABLE_MESSAGE } from "@/lib/user-error";
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
@@ -43,9 +42,8 @@ export interface PlexHDStream {
   sizeBytes?: number;
   sizeMB?: number;
   sizeGB?: string;
-  url: string;           // signed Supabase proxy URL retained for metadata compatibility
-  directUrl?: string;    // raw upstream URL — played first (viewer's own IP avoids proxy-IP throttling)
-  downloadUrl: string;   // signed download URL retained for metadata compatibility
+  url: string;           // Direct streamUrl returned by the streaming API
+  downloadUrl: string;   // Direct downloadUrl returned by the streaming API
 }
 
 export interface PlexHDCaption {
@@ -61,6 +59,12 @@ export interface PlexHDVidSource {
   stream: PlexHDStream[];
   caption: PlexHDCaption[];
 }
+
+export const vidSourceParams = (subjectId: string, sea = 0, eps = 0) => ({
+  id: subjectId,
+  sea,
+  eps,
+});
 
 export interface PlexHDStar {
   staffId: string;
@@ -208,17 +212,6 @@ export function isFreshDirectUrl(raw: string | undefined, minimumLifetimeSeconds
   }
 }
 
-export function getSourcePriorityCandidates(
-  stream: Pick<PlexHDStream, "url" | "directUrl">,
-  isNative: boolean,
-): string[] {
-  const direct = stream.directUrl;
-  if (!direct) return [stream.url];
-
-  const proxy = directProxyUrl(direct);
-  return isNative ? [proxy, direct] : [direct, proxy];
-}
-
 export function getStartupStreamIndex(streams: Pick<PlexHDStream, "quality">[]): number {
   if (!streams.length) return 0;
   const maxStartupQuality = 720;
@@ -234,15 +227,7 @@ export function getStartupStreamIndex(streams: Pick<PlexHDStream, "quality">[]):
 }
 
 function hasFreshPlaybackUrl(value: PlexHDVidSource | null | undefined): value is PlexHDVidSource {
-  return !!value?.stream?.some((stream) => {
-    if (!isFreshDirectUrl(stream.directUrl)) return false;
-    try {
-      const proxyExp = Number(new URL(stream.url, window.location.origin).searchParams.get("exp"));
-      return !Number.isFinite(proxyExp) || proxyExp <= 0 || proxyExp * 1000 > Date.now() + 90_000;
-    } catch {
-      return false;
-    }
-  });
+  return !!value?.stream?.some((stream) => isFreshDirectUrl(stream.url));
 }
 
 function lsRead<T>(key: string): { value: T; expires: number } | null {
@@ -278,13 +263,68 @@ function lsSet(key: string, value: unknown, ttl = CACHE_TTL_MS) {
   }
 }
 
-function normalizeVidSource(source: PlexHDVidSource): PlexHDVidSource {
+export function normalizeVidSource(source: unknown): PlexHDVidSource {
+  const data = source && typeof source === "object" && !Array.isArray(source)
+    ? source as Record<string, unknown>
+    : {};
+  const rawStreams = Array.isArray(source)
+    ? source
+    : Array.isArray(data.stream)
+      ? data.stream
+      : Array.isArray(data.streams)
+        ? data.streams
+        : typeof data.streamUrl === "string"
+          ? [data]
+          : [];
+
   return {
-    ...source,
-    // Keep signed URLs intact as metadata; byte delivery selects the dedicated
-    // media proxy or raw source in getSourcePriorityCandidates.
-    stream: source.stream ?? [],
-    caption: source.caption ?? [],
+    stream: rawStreams.flatMap((entry, index) => {
+      if (!entry || typeof entry !== "object") return [];
+      const item = entry as Record<string, unknown>;
+      const url = typeof item.streamUrl === "string" ? item.streamUrl : item.url;
+      if (typeof url !== "string" || !url || typeof item.downloadUrl !== "string" || !item.downloadUrl) {
+        return [];
+      }
+
+      const qualityValue = item.quality ?? item.resolution;
+      const quality = typeof qualityValue === "number"
+        ? qualityValue
+        : Number.parseInt(String(qualityValue ?? "").replace(/[^\d]/g, ""), 10) || 0;
+      const sizeBytes = typeof item.sizeBytes === "number"
+        ? item.sizeBytes
+        : typeof item.size === "number"
+          ? item.size
+          : undefined;
+
+      return [{
+        id: String(item.id ?? `${quality || "source"}-${index}`),
+        quality,
+        sizeBytes,
+        sizeMB: typeof item.sizeMB === "number"
+          ? item.sizeMB
+          : sizeBytes === undefined
+            ? undefined
+            : sizeBytes / (1024 * 1024),
+        sizeGB: typeof item.sizeGB === "string" ? item.sizeGB : undefined,
+        url,
+        downloadUrl: item.downloadUrl,
+      }];
+    }),
+    caption: Array.isArray(data.caption)
+      ? data.caption.flatMap((entry, index) => {
+          if (!entry || typeof entry !== "object") return [];
+          const item = entry as Record<string, unknown>;
+          if (typeof item.url !== "string" || !item.url) return [];
+          return [{
+            id: String(item.id ?? item.lan ?? `caption-${index}`),
+            lan: String(item.lan ?? ""),
+            lanName: String(item.lanName ?? item.lan ?? ""),
+            url: item.url,
+            size: typeof item.size === "string" ? item.size : undefined,
+            delay: typeof item.delay === "number" ? item.delay : undefined,
+          }];
+        })
+      : [],
   };
 }
 
@@ -344,8 +384,8 @@ export const plexhd = {
     cachedCall<PlexHDDetails>("movie-details", { id: subjectId }, 24 * 60 * 60 * 1000),
 
 
-  clearVidSource(detailPath: string, sea = 0, eps = 0) {
-    const key = `plexhd:vid:${detailPath}:${sea}:${eps}`;
+  clearVidSource(subjectId: string, sea = 0, eps = 0) {
+    const key = `plexhd:vid:v2:${subjectId}:${sea}:${eps}`;
     VID_CACHE.delete(key);
     VID_CACHE.delete(`${key}:api`);
     try {
@@ -355,12 +395,12 @@ export const plexhd = {
   },
 
   async vidSource(
-    detailPath: string,
+    subjectId: string,
     sea = 0,
     eps = 0,
     opts?: { forceRefresh?: boolean; apiOnly?: boolean; skipStreamApi?: boolean },
   ): Promise<PlexHDVidSource> {
-    const baseKey = `plexhd:vid:${detailPath}:${sea}:${eps}`;
+    const baseKey = `plexhd:vid:v2:${subjectId}:${sea}:${eps}`;
     const key = opts?.apiOnly ? `${baseKey}:api` : baseKey;
     if (opts?.forceRefresh) {
       VID_CACHE.delete(key);
@@ -388,8 +428,8 @@ export const plexhd = {
 
 
 
-    // Signed-in users get temporary signed URLs minted by the authenticated
-    // endpoint (API key injected server-side). Keep this fast so playback starts
+    // Signed-in users get direct source URLs from the authenticated endpoint
+    // (API key injected server-side). Keep this fast so playback starts
     // immediately instead of waiting on a long cold edge-function retry loop.
     const { data: { session } } = await supabase.auth.getSession();
     if (opts?.apiOnly && !session?.access_token) {
@@ -407,7 +447,7 @@ export const plexhd = {
               import.meta.env.VITE_SUPABASE_ANON_KEY) as string,
             Authorization: `Bearer ${session.access_token}`,
           },
-          body: JSON.stringify({ detailPath, sea, eps }),
+          body: JSON.stringify(vidSourceParams(subjectId, sea, eps)),
           signal: controller.signal,
         });
         if (res.ok) {
@@ -425,23 +465,16 @@ export const plexhd = {
 
     let lastVidSourceError: unknown = null;
     try {
-      const res = normalizeVidSource(await callJson<PlexHDVidSource>("vid-source", {
-        detailPath,
-        sea,
-        eps,
-        ...(opts?.forceRefresh ? { _ts: Date.now() } : {}),
-      }, { maxAttempts: 1, timeoutMs: 6_000 }));
+      const res = normalizeVidSource(await callJson<unknown>(
+        "vid-source",
+        vidSourceParams(subjectId, sea, eps),
+        { maxAttempts: 1, timeoutMs: 6_000 },
+      ));
       if (res.stream?.length) return remember(res);
     } catch (err) {
-      // fall through to the direct source below
+      // Try the public metadata endpoint when the authenticated endpoint fails.
       lastVidSourceError = err;
     }
-
-    // Backend proxy could not deliver a source (paused / stale deployment /
-    // upstream hiccup). Ask the streaming server directly so playback still
-    // works end to end.
-    const direct = await directVidSource(detailPath, sea, eps).catch(() => null);
-    if (direct?.stream?.length) return remember(direct as PlexHDVidSource);
 
     throw lastVidSourceError instanceof Error
       ? lastVidSourceError

@@ -14,7 +14,7 @@ const PILL = "flex flex-shrink-0 items-center gap-1.5 px-1.5 py-1.5 text-white/9
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { getSourcePriorityCandidates, getStartupStreamIndex, isFreshDirectUrl, plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
+import { getStartupStreamIndex, isFreshDirectUrl, plexhd, type PlexHDStream, type PlexHDCaption } from "@/services/plexhd";
 import { getSavedProgress, saveProgressToStore } from "@/hooks/use-watchlist";
 import { fetchRemoteProgress } from "@/services/progress-sync";
 import { SOURCE_UNAVAILABLE_MESSAGE, userErrorMessage } from "@/lib/user-error";
@@ -40,8 +40,10 @@ interface VideoPlayerProps {
   /** Extra matching signals from TMDB — improve PlexHD resolution accuracy. */
   originalTitle?: string;
   runtimeMinutes?: number;
-  /** When set, skip title-matching entirely and use this PlexHD detailPath directly. */
+  /** Route identity retained for offline playback. */
   plexDetailPath?: string;
+  /** PlexHD SubjectId used by the video-source API. */
+  plexSubjectId?: string;
   onSourcesResolved?: (sources: PlexHDStream[], captions: PlexHDCaption[]) => void;
   /** Externally-controlled subtitle selection. When provided, overrides the built-in CC menu. Use `null` for Off, or a caption URL from the resolved captions. */
   selectedCaptionUrl?: string | null;
@@ -88,7 +90,7 @@ const readStoredFreePlayback = (key?: string) => {
  */
 const VideoPlayer = ({
   tmdbId, type, title, year, season = 0, episode = 0, posterUrl,
-  originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved,
+  originalTitle, runtimeMinutes, plexDetailPath, plexSubjectId, onSourcesResolved,
   selectedCaptionUrl,
   nextEpisode, onPlayNext,
   trailerUrl, allowTitlePlayback = true, onTrailerEnded, playToken = 0, onPlaybackState,
@@ -454,20 +456,20 @@ const VideoPlayer = ({
 
     // ---------- Online playback ----------
     try {
-      let dp = plexDetailPath;
-      if (!dp) {
+      let sourceId = plexSubjectId;
+      if (!sourceId) {
         const resolved = await plexhd.resolveDetailPath(title, year, type, { originalTitle, runtimeMinutes });
         if (isStale()) return;
-        if (!resolved) {
+        if (!resolved || (plexDetailPath && resolved.detailPath !== plexDetailPath)) {
           setStatus("error");
           setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
           return;
         }
-        dp = resolved.detailPath;
+        sourceId = resolved.subjectId;
       }
       const seaArg = type === "tv" ? season : 0;
       const epsArg = type === "tv" ? episode : 0;
-      const src = await plexhd.vidSource(dp, seaArg, epsArg, {
+      const src = await plexhd.vidSource(sourceId, seaArg, epsArg, {
         forceRefresh: opts?.forceRefresh,
         skipStreamApi: true,
       });
@@ -492,7 +494,7 @@ const VideoPlayer = ({
       setStatus("error");
       setErrorMsg(userErrorMessage(e));
     }
-  }, [title, year, type, season, episode, originalTitle, runtimeMinutes, plexDetailPath, onSourcesResolved, allowTitlePlayback, isFreePlaybackLimited, freePlaybackLimitReached]);
+  }, [title, year, type, season, episode, originalTitle, runtimeMinutes, plexDetailPath, plexSubjectId, onSourcesResolved, allowTitlePlayback, isFreePlaybackLimited, freePlaybackLimitReached]);
 
   useEffect(() => { void loadSources(); }, [loadSources]);
 
@@ -656,21 +658,15 @@ const VideoPlayer = ({
     if (!streams.length) return;
 
     // Try the selected quality first, then lower qualities, then higher ones.
-    // Each quality retains both its raw and proxy route as automatic fallbacks.
     const startupIndex = Math.min(qualityIdx, streams.length - 1);
     const streamOrder = [
       startupIndex,
       ...streams.map((_, index) => index).filter((index) => index > startupIndex),
       ...streams.map((_, index) => index).filter((index) => index < startupIndex),
     ];
-    const candidates = streamOrder.flatMap((streamIndex) =>
-      getSourcePriorityCandidates(streams[streamIndex], Capacitor.isNativePlatform())
-        .filter(() => {
-          const directUrl = streams[streamIndex].directUrl;
-          return !directUrl || isFreshDirectUrl(directUrl, 30);
-        })
-        .map((url) => ({ url, streamIndex })),
-    );
+    const candidates = streamOrder
+      .filter((streamIndex) => isFreshDirectUrl(streams[streamIndex].url, 30))
+      .map((streamIndex) => ({ url: streams[streamIndex].url, streamIndex }));
     if (!candidates.length) {
       setStatus("error");
       setErrorMsg(SOURCE_UNAVAILABLE_MESSAGE);
@@ -709,7 +705,7 @@ const VideoPlayer = ({
       if (!candidate) return false;
       const { url: src, streamIndex } = candidate;
       const activeStream = streams[streamIndex];
-      const isHls = /\.m3u8(?:$|[?#])/i.test(activeStream.directUrl ?? activeStream.url);
+      const isHls = /\.m3u8(?:$|[?#])/i.test(activeStream.url);
       const withResume = (url: string) => resumeTime && !isHls ? `${url}#t=${resumeTime}` : url;
       if (hlsRef.current) { hlsRef.current.destroy(); hlsRef.current = null; }
       if (isHls) {
