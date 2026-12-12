@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Plus, Check, Star, ChevronDown, Play, Subtitles, Download as DownloadIcon, Info, ListVideo, Loader2, ThumbsUp, Volume2, Forward } from "lucide-react";
+import { ArrowLeft, Plus, Check, Star, Play, Subtitles, Download as DownloadIcon, Info, Loader2, ThumbsUp, Volume2, Forward } from "lucide-react";
 import TitleSocial from "@/components/TitleSocial";
 import Navbar from "@/components/Navbar";
 import SeasonEpisodes from "@/components/SeasonEpisodes";
@@ -60,10 +60,10 @@ const PlexWatchContent = ({ mediaType }: Props) => {
   // Re-sync `item` (and reset per-title UI) whenever the title in the URL changes.
   useEffect(() => {
     setItem(location.state?.item ?? null);
-    setTab("details");
+    setTab(mediaType === "tv" ? "episodes" : "about");
     setFreePlaybackLimitReached(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [detailPath, season, episode]);
+  }, [detailPath, season, episode, mediaType]);
   const { toggle, isInWatchlist } = useWatchlist();
   const { upsert } = useContinueWatching();
 
@@ -78,7 +78,9 @@ const PlexWatchContent = ({ mediaType }: Props) => {
   // Map original caption id → resolved blob URL, so re-selecting a language is instant.
   const captionBlobRef = useRef<Map<string | number, string>>(new Map());
   const captionTextRef = useRef<Map<string | number, string>>(new Map());
-  const [tab, setTab] = useState<"details" | "episodes" | "subtitles" | "downloads">("details");
+  const [tab, setTab] = useState<"episodes" | "more" | "trailers" | "about">(
+    mediaType === "tv" ? "episodes" : "about",
+  );
   const tabsRef = useRef<HTMLDivElement>(null);
 
   // Stable callback — VideoPlayer's source-resolve effect depends on this reference,
@@ -228,7 +230,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
       return;
     }
     requestDownload(() => {
-      setTab("downloads");
+      setTab("trailers");
       requestAnimationFrame(() =>
         tabsRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" })
       );
@@ -253,7 +255,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
   const recSentinelRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const el = recSentinelRef.current;
-    if (!el || tab !== "details") return;
+    if (!el || tab !== "more") return;
     const io = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting) && !similarQ.isFetching) {
         setRecPage((p) => p + 1);
@@ -289,7 +291,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
   };
 
   const showDetailsTab = () => {
-    setTab("details");
+    setTab("about");
     tabsRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   };
   const shareVideo = async () => {
@@ -413,22 +415,6 @@ const PlexWatchContent = ({ mediaType }: Props) => {
         />
       </div>
 
-      {mediaType === "tv" && item?.subjectId && seasons.length > 0 && (
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-5">
-          <SeasonEpisodes
-            detailPath={detailPath}
-            subjectId={item.subjectId}
-            tmdbId={tmdbLikeId}
-            title={title}
-            posterUrl={item?.imageUrl}
-            seasons={seasons}
-            currentSeason={season}
-            currentEpisode={episode}
-            onSelectEpisode={openEpisode}
-          />
-        </div>
-      )}
-
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 pb-24">
         <button
           onClick={() => navigate(-1)}
@@ -468,19 +454,13 @@ const PlexWatchContent = ({ mediaType }: Props) => {
         </div>
 
         {/* Primary actions — stacked full-width like Netflix */}
-        <div className="space-y-2.5 mb-4">
+        <div className="mb-4">
           <Button
-            className="w-full h-12 gap-2 rounded-[3px] bg-foreground text-background hover:bg-foreground/90 font-black text-[17px]"
+            className="w-full h-12 gap-2 rounded-[3px] bg-white text-black hover:bg-white/90 font-black text-[17px]"
             onClick={handlePlay}
           >
             <Play className="h-5 w-5 fill-current" />
             {!user ? "Sign in to watch" : freePlaybackLimitReached && !isPremiumUser ? "Explore Premium" : isPremiumUser && canResume ? "Resume" : isPremiumUser ? "Play" : "Play Now"}
-          </Button>
-          <Button
-            className="w-full h-12 gap-2 rounded-[3px] bg-secondary text-foreground hover:bg-secondary/80 font-black text-[17px]"
-            onClick={openDownloads}
-          >
-            <DownloadIcon className="h-5 w-5" /> Download
           </Button>
         </div>
 
@@ -519,6 +499,13 @@ const PlexWatchContent = ({ mediaType }: Props) => {
           </button>
           <button
             type="button"
+            onClick={openDownloads}
+            className="flex flex-col items-center gap-1 text-[11px] font-bold text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <DownloadIcon className="h-6 w-6" /> Download
+          </button>
+          <button
+            type="button"
             onClick={() => void shareVideo()}
             className="flex flex-col items-center gap-1 text-[11px] font-bold text-muted-foreground hover:text-foreground transition-colors"
             aria-label="Copy video link"
@@ -547,15 +534,32 @@ const PlexWatchContent = ({ mediaType }: Props) => {
 
 
 
-        {/* Tabs — Netflix-style row: Episodes (TV only) · Subtitles · Details */}
-        <div ref={tabsRef} className="flex items-center gap-1 sm:gap-2 border-b border-border/60 mb-6 overflow-x-auto">
-          <TabButton active={tab === "subtitles"} onClick={() => setTab("subtitles")} icon={<Subtitles className="h-4 w-4" />} label={`Subtitles${captions.length ? ` (${captions.length})` : ""}`} />
-          <TabButton active={tab === "downloads"} onClick={openDownloads} icon={<DownloadIcon className="h-4 w-4" />} label="Download" accent />
-          <TabButton active={tab === "details"} onClick={() => setTab("details")} icon={<Info className="h-4 w-4" />} label="Details" />
+        <div ref={tabsRef} className="flex items-center gap-1 border-b border-border/60 mb-6 overflow-x-auto">
+          {mediaType === "tv" && (
+            <TabButton active={tab === "episodes"} onClick={() => setTab("episodes")} label="Episodes" />
+          )}
+          <TabButton active={tab === "more"} onClick={() => setTab("more")} label="More Like This" />
+          <TabButton active={tab === "trailers"} onClick={() => setTab("trailers")} label="Trailers & More" />
+          <TabButton active={tab === "about"} onClick={() => setTab("about")} label="About" />
         </div>
 
-        {/* Subtitles tab */}
-        {tab === "subtitles" && (
+        {mediaType === "tv" && item?.subjectId && seasons.length > 0 && (
+          <div className={tab === "episodes" ? "" : "hidden"}>
+            <SeasonEpisodes
+              detailPath={detailPath}
+              subjectId={item.subjectId}
+              tmdbId={tmdbLikeId}
+              title={title}
+              posterUrl={item?.imageUrl}
+              seasons={seasons}
+              currentSeason={season}
+              currentEpisode={episode}
+              onSelectEpisode={openEpisode}
+            />
+          </div>
+        )}
+
+        {tab === "trailers" && (
           <section className="mb-10">
             <h3 className="text-lg sm:text-xl font-black text-foreground mb-2 tracking-tight">Subtitles</h3>
             <p className="text-xs text-muted-foreground mb-4">
@@ -621,7 +625,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
         )}
 
         {/* Details tab — full info shown on this page instead of navigating away */}
-        {tab === "details" && (
+        {tab === "about" && (
           <section className="mb-10 space-y-8">
             {genres.length > 0 && (
               <div>
@@ -645,29 +649,35 @@ const PlexWatchContent = ({ mediaType }: Props) => {
             {/* Likes & comments */}
             <TitleSocial detailPath={detailPath} mediaType={mediaType} title={title} />
 
-            {/* Recommended — vertical grid, endless downward scroll */}
-            {recItems.length > 0 && (
-              <div className="mt-10">
-                <h3 className="mb-4 flex items-center gap-2 text-lg sm:text-xl font-black tracking-tight text-foreground">
-                  <span className="text-white font-bold">🔥</span> Recommended For You
-                </h3>
+          </section>
+
+        )}
+
+        {tab === "more" && (
+          <section className="mb-10">
+            <h3 className="mb-4 text-lg font-black tracking-tight text-foreground sm:text-xl">More Like This</h3>
+            {recItems.length > 0 ? (
+              <>
                 <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
                   {recItems.map((r) => (
                     <PlexCard key={r.detailPath} item={r} />
                   ))}
                 </div>
-                <div ref={recSentinelRef} className="h-14 flex items-center justify-center">
+                <div ref={recSentinelRef} className="flex h-14 items-center justify-center">
                   {similarQ.isFetching && <Loader2 className="h-5 w-5 animate-spin text-primary" />}
                 </div>
+              </>
+            ) : similarQ.isFetching ? (
+              <div className="flex justify-center py-8">
+                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
               </div>
-
+            ) : (
+              <p className="py-6 text-sm text-muted-foreground">No similar titles are available right now.</p>
             )}
           </section>
-
         )}
 
-        {/* Downloads tab */}
-        {tab === "downloads" && (
+        {tab === "trailers" && (
           <section className="mb-10">
             <h3 className="text-lg sm:text-xl font-black text-foreground mb-2 tracking-tight">
               Download {mediaType === "tv" ? `S${season} · E${episode}` : "this movie"}
@@ -699,31 +709,19 @@ const PlexWatchContent = ({ mediaType }: Props) => {
 interface TabButtonProps {
   active: boolean;
   onClick: () => void;
-  icon: React.ReactNode;
   label: string;
-  /** Only the Download tab keeps the dark-red brand accent. */
-  accent?: boolean;
 }
-const TabButton = ({ active, onClick, icon, label, accent }: TabButtonProps) => (
+const TabButton = ({ active, onClick, label }: TabButtonProps) => (
   <button
     type="button"
     onClick={onClick}
-    className={`relative flex items-center gap-2 px-4 py-3 rounded-[3px] text-sm font-black uppercase tracking-wide transition-colors whitespace-nowrap ${
-      active
-        ? accent
-          ? "text-primary"
-          : "text-white"
-        : "text-neutral-500 hover:text-neutral-300"
+    className={`relative flex items-center px-3 py-3 text-sm font-bold transition-colors whitespace-nowrap ${
+      active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
     }`}
   >
-    {icon}
     {label}
     {active && (
-      <span
-        className={`absolute left-2 right-2 -bottom-px h-0.5 rounded-full ${
-          accent ? "bg-primary" : "bg-foreground"
-        }`}
-      />
+      <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-foreground" />
     )}
   </button>
 );

@@ -49,25 +49,25 @@
   }
 
   .dark {
-    --background: 0 0% 8%;
+    --background: 0 0% 0%;
     --foreground: 0 0% 96%;
 
-    --card: 0 0% 10%;
+    --card: 0 0% 0%;
     --card-foreground: 0 0% 96%;
 
-    --popover: 0 0% 10%;
+    --popover: 0 0% 0%;
     --popover-foreground: 0 0% 96%;
 
-    --primary: 357 74% 45%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 0 0% 96%;
+    --primary-foreground: 0 0% 0%;
 
-    --secondary: 0 0% 13%;
+    --secondary: 0 0% 9%;
     --secondary-foreground: 0 0% 96%;
 
-    --muted: 0 0% 13%;
+    --muted: 0 0% 9%;
     --muted-foreground: 0 0% 64%;
 
-    --accent: 0 0% 16%;
+    --accent: 0 0% 15%;
     --accent-foreground: 0 0% 96%;
 
     --destructive: 0 84.2% 60.2%;
@@ -75,18 +75,18 @@
 
     --border: 0 0% 17%;
     --input: 0 0% 17%;
-    --ring: 357 74% 45%;
+    --ring: 0 0% 75%;
 
-    --sidebar-background: 0 0% 7%;
+    --sidebar-background: 0 0% 0%;
     --sidebar-foreground: 0 0% 96%;
-    --sidebar-primary: 357 74% 45%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 14%;
+    --sidebar-primary: 0 0% 96%;
+    --sidebar-primary-foreground: 0 0% 0%;
+    --sidebar-accent: 0 0% 9%;
     --sidebar-accent-foreground: 0 0% 96%;
     --sidebar-border: 0 0% 17%;
-    --sidebar-ring: 357 74% 45%;
+    --sidebar-ring: 0 0% 75%;
 
-    --gradient-dark: linear-gradient(180deg, hsl(0 0% 8%) 0%, hsl(0 0% 11%) 100%);
+    --gradient-dark: linear-gradient(180deg, hsl(0 0% 0%) 0%, hsl(0 0% 0%) 100%);
     --shadow-cinematic: 0 20px 60px -15px hsl(0 0% 0% / 0.6);
   }
 
@@ -147,7 +147,7 @@
   display: none;
 }
 
-/* Brand: iBlix wordmark uses Netflix red. */
+/* Brand wordmark follows the current theme's primary color. */
 .logo-red {
   color: hsl(var(--primary)) !important;
 }
@@ -159,12 +159,11 @@
     radial-gradient(ellipse 42% 72% at 92% 0%, rgba(var(--hero-ambient), 0.42) 0%, transparent 100%);
 }
 
-/* Global primary overrides — solid Netflix red everywhere.
- * Tailwind's bg-primary/text-primary/etc emit solid red via --primary.
- * Opacity variants (bg-primary/20, etc.) remain HSL-based tints. */
+/* Keep primary utilities consistent with the theme tokens. */
 @layer utilities {
   .bg-primary {
     background: hsl(var(--primary)) !important;
+    color: hsl(var(--primary-foreground)) !important;
   }
 
   .text-primary {
@@ -204,6 +203,7 @@
   .bg-red-600,
   .bg-red-700 {
     background: hsl(var(--primary)) !important;
+    color: hsl(var(--primary-foreground)) !important;
   }
 
   .ring-red-500,
@@ -378,11 +378,11 @@ svg[class*="lucide-"] {
 
 /* ---------------------------------------------------------------
    Theme-scoped page backgrounds:
-   - In dark mode: deep cinematic dark #141414 / hsl(0 0% 8%).
+   - In dark mode: pure black.
    - In light mode: pure solid white #ffffff.
    --------------------------------------------------------------- */
 .dark html, .dark body, html.dark, html.dark body, html.dark #root {
-  background-color: hsl(0 0% 8%) !important;
+  background-color: hsl(0 0% 0%) !important;
   color: hsl(0 0% 96%) !important;
 }
 
@@ -391,7 +391,7 @@ svg[class*="lucide-"] {
 .dark .min-h-screen.bg-neutral-950,
 .dark .min-h-screen.bg-black,
 .dark .min-h-screen.bg-background {
-  background-color: hsl(0 0% 8%) !important;
+  background-color: hsl(0 0% 0%) !important;
   color: hsl(0 0% 96%) !important;
 }
 
@@ -399,17 +399,17 @@ svg[class*="lucide-"] {
 .dark :where(:not(video):not(.keep-black):not(.keep-black *)).bg-neutral-950,
 .dark :where(:not(video):not(.keep-black):not(.keep-black *)).bg-zinc-900,
 .dark :where(:not(video):not(.keep-black):not(.keep-black *)).bg-zinc-950 {
-  background-color: hsl(0 0% 10%) !important;
+  background-color: hsl(0 0% 4%) !important;
 }
 
-.dark .bg-neutral-800 { background-color: hsl(0 0% 14%) !important; }
+.dark .bg-neutral-800 { background-color: hsl(0 0% 10%) !important; }
 
 /* Radix / shadcn overlay surfaces in dark mode */
 .dark [data-radix-popper-content-wrapper] > *,
 .dark [role="dialog"] > [data-state],
 .dark .bg-popover,
 .dark .bg-card {
-  background-color: hsl(0 0% 10%) !important;
+  background-color: hsl(0 0% 0%) !important;
   color: hsl(0 0% 96%) !important;
 }
 
@@ -461,26 +461,22 @@ textarea,
 }
 
 
-/* ---------------------------------------------------------------
-   Navy overlays: modal backdrops, scrims and panel surfaces share the
-   deep navy base instead of pure black. Video chrome (.keep-dark) keeps
-   its cinematic black scrims.
-   --------------------------------------------------------------- */
-:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/25 { background-color: hsl(0 0% 6% / 0.25) !important; }
-:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/35 { background-color: hsl(0 0% 6% / 0.35) !important; }
-:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/40 { background-color: hsl(0 0% 6% / 0.4) !important; }
-:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/50 { background-color: hsl(0 0% 6% / 0.5) !important; }
-:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/60 { background-color: hsl(0 0% 6% / 0.6) !important; }
-:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/70 { background-color: hsl(0 0% 6% / 0.7) !important; }
-:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/75 { background-color: hsl(0 0% 6% / 0.75) !important; }
-:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/80 { background-color: hsl(0 0% 6% / 0.8) !important; }
-:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/85 { background-color: hsl(0 0% 6% / 0.85) !important; }
+/* Neutral black overlays and scrims. */
+:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/25 { background-color: hsl(0 0% 0% / 0.25) !important; }
+:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/35 { background-color: hsl(0 0% 0% / 0.35) !important; }
+:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/40 { background-color: hsl(0 0% 0% / 0.4) !important; }
+:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/50 { background-color: hsl(0 0% 0% / 0.5) !important; }
+:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/60 { background-color: hsl(0 0% 0% / 0.6) !important; }
+:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/70 { background-color: hsl(0 0% 0% / 0.7) !important; }
+:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/75 { background-color: hsl(0 0% 0% / 0.75) !important; }
+:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/80 { background-color: hsl(0 0% 0% / 0.8) !important; }
+:where(:not(.keep-dark):not(.keep-dark *)).bg-black\/85 { background-color: hsl(0 0% 0% / 0.85) !important; }
 
 /* Radix dialog / sheet / drawer / popover surfaces */
 [data-radix-dialog-overlay],
 [data-radix-alert-dialog-overlay],
 [data-vaul-overlay] {
-  background-color: hsl(0 0% 6% / 0.75) !important;
+  background-color: hsl(0 0% 0% / 0.75) !important;
 }
 
 .dark [data-radix-dialog-content],
@@ -491,8 +487,28 @@ textarea,
 .dark [data-radix-menu-content],
 .dark [data-vaul-drawer],
 .dark [data-sonner-toast] {
-  background-color: hsl(0 0% 10%) !important;
+  background-color: hsl(0 0% 0%) !important;
   color: hsl(0 0% 96%) !important;
+}
+
+.dark [class*="from-red-"] {
+  --tw-gradient-from: hsl(0 0% 16%) var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: hsl(0 0% 16% / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
+.dark [class*="via-red-"] {
+  --tw-gradient-via: hsl(0 0% 8%) var(--tw-gradient-via-position) !important;
+  --tw-gradient-to: hsl(0 0% 8% / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important;
+}
+
+.dark [class*="to-red-"] {
+  --tw-gradient-to: hsl(0 0% 0%) var(--tw-gradient-to-position) !important;
+}
+
+.dark .keep-gradient {
+  background: linear-gradient(135deg, hsl(0 0% 18%), hsl(0 0% 2%)) !important;
 }
 
 /* ===========================================================
@@ -500,7 +516,7 @@ textarea,
    =========================================================== */
 :root {
   /* Ambient colour pushed by the hero poster; defaults to the brand red. */
-  --hero-ambient: 229,9,20;
+  --hero-ambient: 128,128,128;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
@@ -601,10 +617,10 @@ html, body, #root {
 :-webkit-full-screen { background-color: hsl(var(--background)) !important; }
 :picture-in-picture { background-color: hsl(var(--background)) !important; }
 
-:fullscreen::backdrop { background-color: hsl(0 0% 6%) !important; }
-:-webkit-full-screen::backdrop { background-color: hsl(0 0% 6%) !important; }
-video::backdrop { background-color: hsl(0 0% 6%) !important; }
-dialog::backdrop { background-color: hsl(0 0% 6%) !important; }
+:fullscreen::backdrop { background-color: hsl(0 0% 0%) !important; }
+:-webkit-full-screen::backdrop { background-color: hsl(0 0% 0%) !important; }
+video::backdrop { background-color: hsl(0 0% 0%) !important; }
+dialog::backdrop { background-color: hsl(0 0% 0%) !important; }
 
 :fullscreen video { background-color: #000; }
 :-webkit-full-screen video { background-color: #000; }
