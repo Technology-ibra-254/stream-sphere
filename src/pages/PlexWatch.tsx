@@ -559,71 +559,6 @@ const PlexWatchContent = ({ mediaType }: Props) => {
           </div>
         )}
 
-        {tab === "trailers" && (
-          <section className="mb-10">
-            <h3 className="text-lg sm:text-xl font-black text-foreground mb-2 tracking-tight">Subtitles</h3>
-            <p className="text-xs text-muted-foreground mb-4">
-              Subtitles start off. Tap a language to download and turn them on — the video keeps playing and captions appear over it. Use the download icon to also save a copy for offline use.
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-3xl">
-              <button
-                onClick={() => {
-                  setSelectedCaptionUrl(null);
-                  setSelectedSubtitle(null);
-                }}
-                className={`flex items-center justify-between gap-3 rounded-lg p-3 text-left border transition ${
-                  selectedCaptionUrl === null
-                    ? "bg-primary/15 border-primary/60 text-primary"
-                    : "bg-secondary hover:bg-secondary/80 border-border text-foreground"
-                }`}
-              >
-                <span className="flex items-center gap-3">
-                  <Subtitles className="h-4 w-4" />
-                  <span className="font-extrabold text-sm">Off</span>
-                </span>
-                {selectedCaptionUrl === null && <Check className="h-4 w-4" />}
-              </button>
-              {captions.map((c) => {
-                const cachedUrl = captionBlobRef.current.get(c.id);
-                const active = !!cachedUrl && selectedCaptionUrl === cachedUrl;
-                const loading = loadingCaptionId === c.id;
-                return (
-                  <div
-                    key={c.id}
-                    className={`flex items-stretch rounded-lg overflow-hidden border transition ${
-                      active ? "bg-primary/15 border-primary/60" : "bg-secondary hover:bg-secondary/80 border-border"
-                    }`}
-                  >
-                    <button
-                      onClick={() => enableCaption(c, false)}
-                      disabled={loading}
-                      className={`flex-1 flex items-center gap-3 p-3 text-left ${active ? "text-primary" : "text-foreground"} disabled:opacity-70`}
-                    >
-                      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Subtitles className="h-4 w-4" />}
-                      <span className="font-extrabold text-sm">{c.lanName || c.lan}</span>
-                      {active && <Check className="h-4 w-4 ml-auto" />}
-                    </button>
-                    <button
-                      onClick={() => enableCaption(c, true)}
-                      disabled={loading}
-                      className="px-3 flex items-center border-l border-border/60 text-muted-foreground hover:text-primary transition-colors disabled:opacity-70"
-                      aria-label={`Download and enable ${c.lanName || c.lan} subtitles`}
-                      title="Download subtitle and turn it on"
-                    >
-                      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <DownloadIcon className="h-4 w-4" />}
-                    </button>
-                  </div>
-                );
-              })}
-              {captions.length === 0 && (
-                <p className="col-span-full text-sm text-muted-foreground italic py-6">
-                  No subtitles available for this title yet.
-                </p>
-              )}
-            </div>
-          </section>
-        )}
-
         {/* Details tab — full info shown on this page instead of navigating away */}
         {tab === "about" && (
           <section className="mb-10 space-y-8">
@@ -678,25 +613,89 @@ const PlexWatchContent = ({ mediaType }: Props) => {
         )}
 
         {tab === "trailers" && (
-          <section className="mb-10">
-            <h3 className="text-lg sm:text-xl font-black text-foreground mb-2 tracking-tight">
-              Download {mediaType === "tv" ? `S${season} · E${episode}` : "this movie"}
-            </h3>
-            <p className="text-xs text-muted-foreground mb-4 max-w-2xl">
-              Pick a quality below to save it for offline viewing. Higher qualities look better but use more storage.
-            </p>
-            <div className="max-w-2xl">
-              <InlineDownloadPicker
-                tmdbId={tmdbLikeId}
-                title={title}
-                posterUrl={item?.imageUrl}
-                year={year}
-                season={mediaType === "tv" ? season : undefined}
-                episode={mediaType === "tv" ? episode : undefined}
-                plexDetailPath={detailPath}
-                plexSubjectId={item?.subjectId}
-                subtitle={selectedSubtitle ?? undefined}
-              />
+          <section className="mb-10 space-y-10">
+            <div>
+              <h3 className="text-lg sm:text-xl font-black text-foreground mb-2 tracking-tight">Subtitles</h3>
+              <p className="text-xs text-muted-foreground mb-4">
+                Subtitles start off. Tap a language to enable it, or use its download icon to save a copy.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-3xl">
+                <button
+                  onClick={() => {
+                    setSelectedCaptionUrl(null);
+                    setSelectedSubtitle(null);
+                  }}
+                  className={`flex items-center justify-between gap-3 rounded-lg p-3 text-left border transition ${
+                    selectedCaptionUrl === null
+                      ? "bg-primary/15 border-primary/60 text-primary"
+                      : "bg-secondary hover:bg-secondary/80 border-border text-foreground"
+                  }`}
+                >
+                  <span className="flex items-center gap-3">
+                    <Subtitles className="h-4 w-4" />
+                    <span className="font-extrabold text-sm">Off</span>
+                  </span>
+                  {selectedCaptionUrl === null && <Check className="h-4 w-4" />}
+                </button>
+                {captions.map((c) => {
+                  const cachedUrl = captionBlobRef.current.get(c.id);
+                  const active = !!cachedUrl && selectedCaptionUrl === cachedUrl;
+                  const loading = loadingCaptionId === c.id;
+                  return (
+                    <div
+                      key={c.id}
+                      className={`flex items-stretch rounded-lg overflow-hidden border transition ${
+                        active ? "bg-primary/15 border-primary/60" : "bg-secondary hover:bg-secondary/80 border-border"
+                      }`}
+                    >
+                      <button
+                        onClick={() => enableCaption(c, false)}
+                        disabled={loading}
+                        className={`flex-1 flex items-center gap-3 p-3 text-left ${active ? "text-primary" : "text-foreground"} disabled:opacity-70`}
+                      >
+                        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Subtitles className="h-4 w-4" />}
+                        <span className="font-extrabold text-sm">{c.lanName || c.lan}</span>
+                        {active && <Check className="h-4 w-4 ml-auto" />}
+                      </button>
+                      <button
+                        onClick={() => enableCaption(c, true)}
+                        disabled={loading}
+                        className="px-3 flex items-center border-l border-border/60 text-muted-foreground hover:text-primary transition-colors disabled:opacity-70"
+                        aria-label={`Download and enable ${c.lanName || c.lan} subtitles`}
+                        title="Download subtitle and turn it on"
+                      >
+                        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <DownloadIcon className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  );
+                })}
+                {captions.length === 0 && (
+                  <p className="col-span-full text-sm text-muted-foreground italic py-6">
+                    No subtitles available for this title yet.
+                  </p>
+                )}
+              </div>
+            </div>
+            <div>
+              <h3 className="text-lg sm:text-xl font-black text-foreground mb-2 tracking-tight">
+                Download {mediaType === "tv" ? `S${season} · E${episode}` : "this movie"}
+              </h3>
+              <p className="text-xs text-muted-foreground mb-4 max-w-2xl">
+                Pick a quality below to save it for offline viewing. Higher qualities look better but use more storage.
+              </p>
+              <div className="max-w-2xl">
+                <InlineDownloadPicker
+                  tmdbId={tmdbLikeId}
+                  title={title}
+                  posterUrl={item?.imageUrl}
+                  year={year}
+                  season={mediaType === "tv" ? season : undefined}
+                  episode={mediaType === "tv" ? episode : undefined}
+                  plexDetailPath={detailPath}
+                  plexSubjectId={item?.subjectId}
+                  subtitle={selectedSubtitle ?? undefined}
+                />
+              </div>
             </div>
           </section>
         )}

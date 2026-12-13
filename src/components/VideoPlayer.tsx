@@ -471,7 +471,6 @@ const VideoPlayer = ({
       const epsArg = type === "tv" ? episode : 0;
       const src = await plexhd.vidSource(sourceId, seaArg, epsArg, {
         forceRefresh: opts?.forceRefresh,
-        skipStreamApi: true,
       });
       if (isStale()) return;
       if (!src.stream?.length) {
