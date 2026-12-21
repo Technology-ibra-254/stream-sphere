@@ -6,6 +6,11 @@ import DownloadCloudIcon from "@/components/icons/DownloadCloudIcon";
 import MeIcon from "@/components/icons/MeIcon";
 import { useDownloads } from "@/hooks/use-downloads";
 import { Flame } from "lucide-react";
+import {
+  DEFAULT_WATCHING_PROFILES,
+  ProfileAvatarTile,
+  useSelectedWatchingProfile,
+} from "@/components/ProfileAvatarTile";
 
 const ITEMS = [
   { Icon: HomeIcon, label: "Home", path: "/" },
@@ -26,6 +31,8 @@ const DesktopSidebar = () => {
   const isWatch = pathname.startsWith("/p/watch");
   const downloads = useDownloads();
   const downloadCount = downloads.filter((d) => d.status === "done").length;
+  const selectedProfile = useSelectedWatchingProfile();
+  const avatarColor = selectedProfile?.color ?? DEFAULT_WATCHING_PROFILES[0].color;
   const [active, setActive] = useState(true);
 
   useEffect(() => {
@@ -76,11 +83,17 @@ const DesktopSidebar = () => {
             }
           >
             <div className="relative">
-              <Icon
-                className={`transition-transform ${
-                  it.label === "Series" ? "h-7 w-7" : "h-[26px] w-[26px]"
-                } group-hover:scale-110`}
-              />
+              {it.path === "/me" ? (
+                <div className="h-[26px] w-[26px] rounded-[4px] transition-transform group-hover:scale-110">
+                  <ProfileAvatarTile color={avatarColor} size="xs" />
+                </div>
+              ) : (
+                <Icon
+                  className={`transition-transform ${
+                    it.label === "Series" ? "h-7 w-7" : "h-[26px] w-[26px]"
+                  } group-hover:scale-110`}
+                />
+              )}
               {it.label === "Downloads" && downloadCount > 0 && (
                 <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-black flex items-center justify-center shadow-lg shadow-primary/40 border border-background">
                   {downloadCount > 99 ? "99+" : downloadCount}

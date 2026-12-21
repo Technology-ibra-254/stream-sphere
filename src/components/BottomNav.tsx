@@ -7,6 +7,11 @@ import ClapperboardPlayIcon from "@/components/icons/ClapperboardPlayIcon";
 import HomeIcon from "@/components/icons/HomeIcon";
 import MeIcon from "@/components/icons/MeIcon";
 import DownloadCloudIcon from "@/components/icons/DownloadCloudIcon";
+import {
+  DEFAULT_WATCHING_PROFILES,
+  ProfileAvatarTile,
+  useSelectedWatchingProfile,
+} from "@/components/ProfileAvatarTile";
 
 const NAV_ITEMS = [
   { icon: HomeIcon, label: "Home", labelKey: "nav.home" as const, path: "/", tint: true },
@@ -22,6 +27,8 @@ const BottomNav = () => {
   const downloadCount = downloads.filter((d) => d.status === "done").length;
   const isInstalledApp = useInstalledApp();
   const { t } = useLanguage();
+  const selectedProfile = useSelectedWatchingProfile();
+  const avatarColor = selectedProfile?.color ?? DEFAULT_WATCHING_PROFILES[0].color;
   const isWatchPage = location.pathname.startsWith("/p/watch");
 
   const isActive = (path: string) => {
@@ -46,6 +53,7 @@ const BottomNav = () => {
             const active = isActive(item.path);
             const Icon = item.icon;
             const showBadge = item.label === "Downloads" && downloadCount > 0;
+            const isMyIblix = item.path === "/me";
             return (
               <button
                 key={item.label}
@@ -56,11 +64,21 @@ const BottomNav = () => {
                   <span className="absolute top-0 left-1/2 -translate-x-1/2 h-[2px] w-7 rounded-full bg-primary" />
                 )}
                 <div className="relative">
-                  <Icon
-                    className={`h-[24px] w-[24px] transition-transform duration-200 ${
-                      active ? "text-foreground scale-[1.06]" : "text-muted-foreground"
-                    }`}
-                  />
+                  {isMyIblix ? (
+                    <div
+                      className={`h-[24px] w-[24px] rounded-[4px] transition-transform duration-200 ${
+                        active ? "ring-[1.5px] ring-white scale-[1.06]" : "opacity-90"
+                      }`}
+                    >
+                      <ProfileAvatarTile color={avatarColor} size="xs" />
+                    </div>
+                  ) : (
+                    <Icon
+                      className={`h-[24px] w-[24px] transition-transform duration-200 ${
+                        active ? "text-foreground scale-[1.06]" : "text-muted-foreground"
+                      }`}
+                    />
+                  )}
                   {showBadge && (
                     <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-black flex items-center justify-center border border-background">
                       {downloadCount > 99 ? "99+" : downloadCount}
