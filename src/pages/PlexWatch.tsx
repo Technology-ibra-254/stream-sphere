@@ -423,12 +423,12 @@ const PlexWatchContent = ({ mediaType }: Props) => {
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
 
-        {/* Brand series/film micro-badge matching Netflix */}
-        <div className="mb-1.5 flex items-center gap-1.5">
-          <span className="inline-flex h-5 w-4 items-center justify-center rounded-[2px] bg-primary text-[12px] font-black leading-none text-white">
-            I
+        {/* Brand wordmark + series/film micro-label */}
+        <div className="mb-1.5 flex items-center gap-2">
+          <span className="text-[15px] font-black uppercase tracking-[0.22em] text-primary leading-none">
+            IBLIX
           </span>
-          <span className="text-[11px] font-bold uppercase tracking-[0.28em] text-muted-foreground">
+          <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-muted-foreground leading-none">
             {mediaType === "tv" ? "Series" : "Film"}
           </span>
         </div>
