@@ -185,21 +185,21 @@ const SeasonEpisodes = ({
           if (!open) setSeasonMenuOpen(false);
         }}
       >
-        <DialogContent className="!fixed !left-0 !top-0 !z-[100] !flex !h-[100dvh] !max-h-[100dvh] !w-screen !max-w-none !translate-x-0 !translate-y-0 !flex-col !gap-0 !overflow-hidden !rounded-none !border-0 !bg-black !p-0 !text-white">
-          <DialogHeader className="shrink-0 border-b border-white/15 bg-black px-4 pb-4 pt-5 text-left sm:px-6">
+        <DialogContent className="!fixed !left-0 !top-0 !z-[100] !flex !h-[100dvh] !max-h-[100dvh] !w-screen !max-w-none !translate-x-0 !translate-y-0 !flex-col !gap-0 !overflow-hidden !rounded-none !border-0 !bg-[#141414] !p-0 !text-white">
+          <DialogHeader className="shrink-0 border-b border-white/10 bg-[#141414] px-4 pb-4 pt-5 text-left sm:px-6">
             <DialogTitle className="pr-10 text-xl font-black text-white">{title} · Episodes</DialogTitle>
             <DialogDescription className="sr-only">
               Choose a season and episode to play or download.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="relative flex shrink-0 items-center justify-between gap-3 border-b border-white/15 px-4 py-4 sm:px-6">
+          <div className="relative flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-[#141414] px-4 py-4 sm:px-6">
             <button
               type="button"
               onClick={() => setSeasonMenuOpen((isOpen) => !isOpen)}
               aria-expanded={seasonMenuOpen}
               aria-haspopup="listbox"
-              className="flex min-h-11 items-center gap-2 rounded-md bg-zinc-900 px-4 text-left text-sm font-bold text-white"
+              className="flex min-h-10 items-center gap-2 rounded-[4px] bg-[#2a2a2a] px-4 text-left text-sm font-bold text-white hover:bg-[#383838]"
             >
               <span>Season {activeSeason.se} ({activeSeason.maxEp} EP)</span>
               <ChevronDown className={`h-4 w-4 text-zinc-400 transition-transform ${seasonMenuOpen ? "rotate-180" : ""}`} />
@@ -233,7 +233,7 @@ const SeasonEpisodes = ({
               <div
                 role="listbox"
                 aria-label="Select season"
-                className="absolute left-4 top-full z-[101] mt-2 max-h-64 min-w-64 overflow-y-auto rounded-md border border-white/15 bg-zinc-900 p-1 shadow-xl sm:left-6"
+                className="absolute left-4 top-full z-[101] mt-2 max-h-64 min-w-64 overflow-y-auto rounded-[4px] border border-white/15 bg-[#181818] p-1 shadow-xl sm:left-6"
               >
                 {sorted.map((season) => (
                   <button
@@ -269,13 +269,13 @@ const SeasonEpisodes = ({
               return (
                 <article
                   key={episodeNumber}
-                  className={`px-4 py-4 sm:px-6 ${isCurrent ? "bg-white/[0.04]" : ""}`}
+                  className={`px-4 py-4 sm:px-6 ${isCurrent ? "border-l-2 border-primary bg-white/[0.05]" : ""}`}
                 >
                   <div className="flex items-center gap-4">
                     <button
                       type="button"
                       onClick={() => selectEpisode(activeSeason.se, episodeNumber)}
-                      className="relative aspect-video w-[40%] max-w-[220px] min-w-[116px] shrink-0 overflow-hidden rounded-sm bg-zinc-900"
+                      className="relative aspect-video w-[40%] max-w-[220px] min-w-[116px] shrink-0 overflow-hidden rounded-[4px] bg-[#242424]"
                       aria-label={`Play episode ${episodeNumber}`}
                     >
                       {still && (
@@ -339,7 +339,7 @@ const SeasonEpisodes = ({
           </div>
 
           {!canDownload && (
-            <p className="shrink-0 border-t border-white/10 bg-black px-4 py-3 text-xs font-semibold text-zinc-400 sm:px-6">
+            <p className="shrink-0 border-t border-white/10 bg-[#181818] px-4 py-3 text-xs font-semibold text-zinc-400 sm:px-6">
               Episode and season downloads are a Premium feature.
             </p>
           )}

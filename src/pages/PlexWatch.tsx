@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Plus, Check, Star, Play, Subtitles, Download as DownloadIcon, Info, Loader2, ThumbsUp, Volume2, Forward } from "lucide-react";
+import { ArrowLeft, Plus, Check, Star, Play, Subtitles, Download as DownloadIcon, Loader2, ThumbsUp, Volume2, Forward } from "lucide-react";
 import TitleSocial from "@/components/TitleSocial";
 import Navbar from "@/components/Navbar";
 import SeasonEpisodes from "@/components/SeasonEpisodes";
@@ -423,62 +423,96 @@ const PlexWatchContent = ({ mediaType }: Props) => {
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
 
-        {/* Brand wordmark */}
-        <div className="text-[15px] font-black uppercase tracking-[0.22em] text-primary mb-1.5">
-          iBlix
+        {/* Brand series/film micro-badge matching Netflix */}
+        <div className="mb-1.5 flex items-center gap-1.5">
+          <span className="inline-flex h-5 w-4 items-center justify-center rounded-[2px] bg-primary text-[12px] font-black leading-none text-white">
+            I
+          </span>
+          <span className="text-[11px] font-bold uppercase tracking-[0.28em] text-muted-foreground">
+            {mediaType === "tv" ? "Series" : "Film"}
+          </span>
         </div>
 
-        <h1 className="text-[27px] sm:text-4xl font-black text-foreground mb-2 leading-tight">{title}</h1>
+        <h1 className="text-[26px] sm:text-4xl font-bold tracking-tight text-foreground mb-2 leading-tight">{title}</h1>
 
         {/* Netflix-style meta row */}
-        <div className="flex items-center gap-2.5 text-[13px] font-bold text-muted-foreground flex-wrap mb-5">
-          <ThumbsUp className="h-5 w-5 text-foreground" />
-          {year && <span className="text-foreground">{year}</span>}
-          <span className="rounded-[3px] bg-secondary px-1.5 py-0.5 text-[11px] text-foreground">
+        <div className="flex items-center gap-2 text-[13px] font-semibold text-muted-foreground flex-wrap mb-4">
+          {year && <span className="text-foreground/90">{year}</span>}
+          <span className="rounded-[2px] bg-[#333333] px-1.5 py-0.5 text-[10.5px] font-bold text-white">
             {mediaType === "tv" ? "TV-14" : "PG-13"}
           </span>
-          {mediaType === "tv" && <span className="text-foreground">S{season} · E{episode}</span>}
+          {mediaType === "tv" && <span className="text-foreground/90">S{season} · E{episode}</span>}
           {mediaType === "movie" && runtimeMin ? (
-            <span className="text-foreground">
+            <span className="text-foreground/90">
               {Math.floor(runtimeMin / 60)}h {runtimeMin % 60}m
             </span>
           ) : null}
-          <span className="rounded-[3px] border border-border px-1.5 py-0.5 text-[10px] uppercase tracking-widest text-foreground">HD</span>
-          <Volume2 className="h-4 w-4" />
-          <Subtitles className="h-4 w-4" />
+          <span className="rounded-[2px] border border-white/30 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-foreground/90">
+            HD
+          </span>
+          <Volume2 className="h-4 w-4 text-foreground/75" />
+          <Subtitles className="h-4 w-4 text-foreground/75" />
           {rating && (
-            <span className="inline-flex items-center gap-1 text-foreground">
+            <span className="inline-flex items-center gap-1 text-foreground/90">
               <Star className="h-3.5 w-3.5 fill-primary text-primary" /> {rating}
             </span>
           )}
         </div>
 
-        {/* Primary actions — stacked full-width like Netflix */}
-        <div className="mb-4">
+        {/* Stacked primary Netflix actions: White Play + Gray Download */}
+        <div className="mb-3 space-y-2.5">
           <Button
-            className="w-full h-12 gap-2 rounded-[4px] bg-white text-black hover:bg-white/85 font-bold text-[17px]"
+            className="w-full h-11 gap-2 rounded-[4px] bg-white text-black hover:bg-white/85 font-bold text-[15px]"
             onClick={handlePlay}
           >
             <Play className="h-5 w-5 fill-current" />
             {!user ? "Sign in to watch" : freePlaybackLimitReached && !isPremiumUser ? "Explore Premium" : isPremiumUser && canResume ? "Resume" : isPremiumUser ? "Play" : "Play Now"}
           </Button>
+          <Button
+            type="button"
+            className="w-full h-11 gap-2 rounded-[4px] bg-[#2a2a2a] text-white hover:bg-[#383838] font-bold text-[15px]"
+            onClick={openDownloads}
+          >
+            <DownloadIcon className="h-4.5 w-4.5" />
+            Download{mediaType === "tv" ? ` S${season}:E${episode}` : ""}
+          </Button>
         </div>
 
         {/* Watch progress + remaining */}
         {watchedPct > 0 && (
-          <div className="flex items-center gap-3 mb-5">
-            <div className="h-[3px] flex-1 rounded-full bg-muted overflow-hidden">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="h-[3px] flex-1 rounded-full bg-[#3d3d3d] overflow-hidden">
               <div className="h-full bg-primary" style={{ width: `${watchedPct}%` }} />
             </div>
-            <span className="text-xs font-bold text-muted-foreground whitespace-nowrap">
+            <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap">
               {remainingLabel}
             </span>
           </div>
         )}
 
-        {/* Secondary actions */}
-        <div className="flex items-center gap-8 mb-6 pl-1">
+        {/* Synopsis + cast/director right below buttons like Netflix */}
+        {description && (
+          <p className="mt-4 mb-2.5 max-w-3xl text-[14.5px] leading-relaxed text-foreground/95">
+            {description}
+          </p>
+        )}
+        {castNames && (
+          <p className="mb-1 text-[12.5px] text-muted-foreground">
+            <span className="text-muted-foreground/80">Starring: </span>
+            <span className="text-foreground/80">{castNames}</span>
+          </p>
+        )}
+        {directorName && (
+          <p className="mb-5 text-[12.5px] text-muted-foreground">
+            <span className="text-muted-foreground/80">Director: </span>
+            <span className="text-foreground/80">{directorName}</span>
+          </p>
+        )}
+
+        {/* Netflix horizontal icon action bar */}
+        <div className="grid grid-cols-4 max-w-md mb-6 pt-1">
           <button
+            type="button"
             onClick={() => toggle({
               id: tmdbLikeId,
               type: mediaType,
@@ -486,60 +520,50 @@ const PlexWatchContent = ({ mediaType }: Props) => {
               poster_path: item?.imageUrl ?? null,
               backdrop_path: item?.imageUrl ?? null,
             })}
-            className="flex flex-col items-center gap-1 text-[11px] font-bold text-muted-foreground hover:text-foreground transition-colors"
+            className="flex flex-col items-center gap-1.5 py-2 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
-            {inList ? <Check className="h-6 w-6" /> : <Plus className="h-6 w-6" />}
-            {inList ? "In My List" : "My List"}
-          </button>
-          <button
-            onClick={showDetailsTab}
-            className="flex flex-col items-center gap-1 text-[11px] font-bold text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <Info className="h-6 w-6" /> Details
+            {inList ? <Check className="h-6 w-6 text-foreground" /> : <Plus className="h-6 w-6 text-foreground" />}
+            {inList ? "My List" : "My List"}
           </button>
           <button
             type="button"
-            onClick={openDownloads}
-            className="flex flex-col items-center gap-1 text-[11px] font-bold text-muted-foreground hover:text-foreground transition-colors"
+            onClick={showDetailsTab}
+            className="flex flex-col items-center gap-1.5 py-2 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
-            <DownloadIcon className="h-6 w-6" /> Download
+            <ThumbsUp className="h-6 w-6 text-foreground" />
+            Rate
           </button>
           <button
             type="button"
             onClick={() => void shareVideo()}
-            className="flex flex-col items-center gap-1 text-[11px] font-bold text-muted-foreground hover:text-foreground transition-colors"
+            className="flex flex-col items-center gap-1.5 py-2 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
             aria-label="Copy video link"
           >
-            <Forward className="h-6 w-6" /> Share
+            <Forward className="h-6 w-6 text-foreground" />
+            Share
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTab("trailers");
+              requestAnimationFrame(() =>
+                tabsRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: "start" }),
+              );
+            }}
+            className="flex flex-col items-center gap-1.5 py-2 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <Subtitles className="h-6 w-6 text-foreground" />
+            Subtitles
           </button>
         </div>
 
-        {/* Synopsis + cast/director like the reference */}
-        {description && (
-          <p className="mb-3 max-w-3xl text-[15px] leading-relaxed text-foreground">
-            {description}
-          </p>
-        )}
-        {castNames && (
-          <p className="mb-1 text-sm text-muted-foreground">
-            <span className="text-muted-foreground">Cast: </span>{castNames}
-          </p>
-        )}
-        {directorName && (
-          <p className="mb-7 text-sm text-muted-foreground">
-            <span className="text-muted-foreground">Director: </span>{directorName}
-          </p>
-        )}
-
-
-
-
-        <div ref={tabsRef} className="flex items-center gap-1 border-b border-border/60 mb-6 overflow-x-auto">
+        {/* Netflix top-red-bar tabs */}
+        <div ref={tabsRef} className="flex items-center gap-5 border-t border-white/15 mb-6 overflow-x-auto scrollbar-hide">
           {mediaType === "tv" && (
             <TabButton active={tab === "episodes"} onClick={() => setTab("episodes")} label="Episodes" />
           )}
           <TabButton active={tab === "more"} onClick={() => setTab("more")} label="More Like This" />
-          <TabButton active={tab === "trailers"} onClick={() => setTab("trailers")} label="Trailers & More" />
+          <TabButton active={tab === "trailers"} onClick={() => setTab("trailers")} label="Downloads & More" />
           <TabButton active={tab === "about"} onClick={() => setTab("about")} label="About" />
         </div>
 
@@ -714,14 +738,14 @@ const TabButton = ({ active, onClick, label }: TabButtonProps) => (
   <button
     type="button"
     onClick={onClick}
-    className={`relative flex items-center px-3 py-3 text-sm font-bold transition-colors whitespace-nowrap ${
+    className={`relative flex items-center py-3.5 text-[13px] font-bold uppercase tracking-wide transition-colors whitespace-nowrap ${
       active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
     }`}
   >
-    {label}
     {active && (
-      <span className="absolute inset-x-3 -bottom-px h-[3px] rounded-t-[1px] bg-primary" />
+      <span className="absolute inset-x-0 -top-px h-[4px] bg-primary" />
     )}
+    {label}
   </button>
 );
 
