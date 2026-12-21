@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import {
@@ -15,9 +16,10 @@ import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import BottomNav from "@/components/BottomNav";
 import { encodeDetail, type PlexItem, usePlexTrending } from "@/hooks/use-plexhd";
+import { plexhd } from "@/services/plexhd";
 import { isSafeForHomepage } from "@/lib/homepage-content";
 import { useUpcoming, useUpcomingTV } from "@/hooks/use-tmdb";
-import { backdropUrl, posterUrl, type Movie } from "@/lib/tmdb";
+import { backdropUrl, posterUrl, searchMulti, type Movie } from "@/lib/tmdb";
 import { hasSpotlightArtwork } from "@/lib/spotlight-content";
 import {
   readNewHotReminders,
@@ -54,31 +56,131 @@ const formatReleaseDate = (date: string) => {
   return `Coming on ${parsed.toLocaleDateString(undefined, { month: "long", day: "numeric" })}`;
 };
 
-const SpotlightTrendingItem = ({ item, onOpen }: { item: PlexItem; onOpen: () => void }) => (
-  <button
-    type="button"
-    onClick={onOpen}
-    aria-label={`Open ${item.title}`}
-    className="flex w-full items-start gap-4 rounded-[6px] border border-white/10 bg-[#181818] p-3 text-left transition-colors hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-  >
-    <img
-      src={item.imageUrl || "/placeholder.svg"}
-      alt=""
-      loading="lazy"
-      className="h-24 w-32 shrink-0 rounded-[4px] bg-zinc-800 object-cover"
-    />
-    <span className="min-w-0 flex-1">
-      <span className="block text-base font-bold text-white">{item.title}</span>
-      <span className="mt-1 block text-xs font-semibold uppercase tracking-wide text-zinc-400">
-        {item.type === 2 ? "Series" : "Film"}
-        {item.releaseDate ? ` · ${item.releaseDate.slice(0, 4)}` : ""}
+const readInlineDescription = (item: PlexItem): string => {
+  const extra = item as PlexItem & { overview?: string; summary?: string; synopsis?: string };
+  return (
+    item.description?.trim() ||
+    extra.overview?.trim() ||
+    extra.summary?.trim() ||
+    extra.synopsis?.trim() ||
+    ""
+  );
+};
+
+const normalizeTitle = (value: string) =>
+  value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+const fetchSpotlightDescription = async (item: PlexItem): Promise<string> => {
+  // 1. Primary source: PlexHD details (cached for 24h via cachedCall)
+  if (item.subjectId) {
+    try {
+      const details = await plexhd.details(item.subjectId);
+      const desc = details?.subject?.description?.trim();
+      if (desc) return desc;
+    } catch {
+      // Fall through to TMDB lookup.
+    }
+  }
+
+  // 2. Fallback: TMDB overview matched by title & media type
+  const query = item.title?.trim();
+  if (!query) return "";
+  try {
+    const res = await searchMulti(query);
+    const wantedMedia = item.type === 2 ? "tv" : "movie";
+    const normQuery = normalizeTitle(query);
+    const candidates = (res.results ?? []).filter((r) => !!r.overview?.trim());
+    const exactMatch = candidates.find(
+      (r) =>
+        r.media_type === wantedMedia &&
+        normalizeTitle(r.title || r.name || "") === normQuery,
+    );
+    const typeMatch = candidates.find((r) => r.media_type === wantedMedia);
+    const best = exactMatch || typeMatch || candidates[0];
+    return best?.overview?.trim() || "";
+  } catch {
+    return "";
+  }
+};
+
+const SpotlightTrendingItem = ({ item, onOpen }: { item: PlexItem; onOpen: () => void }) => {
+  const cardRef = useRef<HTMLButtonElement>(null);
+  const inlineDescription = readInlineDescription(item);
+  const [inView, setInView] = useState(() => typeof IntersectionObserver === "undefined");
+
+  useEffect(() => {
+    if (inlineDescription || inView) return;
+    const el = cardRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "240px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [inlineDescription, inView]);
+
+  const descriptionQuery = useQuery({
+    queryKey: ["spotlight-description", item.subjectId || item.detailPath, item.title],
+    queryFn: () => fetchSpotlightDescription(item),
+    enabled: !inlineDescription && inView,
+    staleTime: 24 * 60 * 60 * 1000,
+    retry: 0,
+  });
+
+  const description = inlineDescription || descriptionQuery.data || "";
+  const isResolving = !inlineDescription && (!inView || descriptionQuery.isLoading);
+  const kindLabel = item.type === 2 ? "series" : "film";
+  const genreFallback = item.genre?.trim()
+    ? `${item.genre.trim()} ${kindLabel}. Tap to watch or view full details.`
+    : `Trending ${kindLabel} on iBlix. Tap to watch or view full details.`;
+
+  return (
+    <button
+      ref={cardRef}
+      type="button"
+      onClick={onOpen}
+      aria-label={`Open ${item.title}`}
+      className="flex w-full items-start gap-4 rounded-[6px] border border-white/10 bg-[#181818] p-3 text-left transition-colors hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+    >
+      <img
+        src={item.imageUrl || "/placeholder.svg"}
+        alt=""
+        loading="lazy"
+        className="h-24 w-32 shrink-0 rounded-[4px] bg-zinc-800 object-cover"
+      />
+      <span className="min-w-0 flex-1">
+        <span className="block text-base font-bold text-white">{item.title}</span>
+        <span className="mt-1 block text-xs font-semibold uppercase tracking-wide text-zinc-400">
+          {item.type === 2 ? "Series" : "Film"}
+          {item.releaseDate ? ` · ${item.releaseDate.slice(0, 4)}` : ""}
+        </span>
+        {description ? (
+          <span className="mt-2 line-clamp-4 block text-sm leading-relaxed text-zinc-300">
+            {description}
+          </span>
+        ) : isResolving ? (
+          <span className="mt-2 block space-y-1.5" aria-hidden="true">
+            <Skeleton className="h-3.5 w-full bg-zinc-800" />
+            <Skeleton className="h-3.5 w-4/5 bg-zinc-800" />
+          </span>
+        ) : (
+          <span className="mt-2 line-clamp-2 block text-sm leading-relaxed text-zinc-400">
+            {genreFallback}
+          </span>
+        )}
       </span>
-      <span className="mt-2 line-clamp-4 block text-sm leading-relaxed text-zinc-300">
-        {item.description?.trim() || "Description unavailable."}
-      </span>
-    </span>
-  </button>
-);
+    </button>
+  );
+};
 
 const UpcomingCard = ({
   item,
