@@ -59,13 +59,13 @@ const SpotlightTrendingItem = ({ item, onOpen }: { item: PlexItem; onOpen: () =>
     type="button"
     onClick={onOpen}
     aria-label={`Open ${item.title}`}
-    className="flex w-full items-start gap-4 rounded-xl border border-white/10 bg-zinc-950 p-3 text-left transition-colors hover:bg-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+    className="flex w-full items-start gap-4 rounded-[6px] border border-white/10 bg-[#181818] p-3 text-left transition-colors hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
   >
     <img
       src={item.imageUrl || "/placeholder.svg"}
       alt=""
       loading="lazy"
-      className="h-24 w-32 shrink-0 rounded-lg bg-zinc-800 object-cover"
+      className="h-24 w-32 shrink-0 rounded-[4px] bg-zinc-800 object-cover"
     />
     <span className="min-w-0 flex-1">
       <span className="block text-base font-bold text-white">{item.title}</span>
@@ -100,7 +100,7 @@ const UpcomingCard = ({
   const [imageSource, setImageSource] = useState(art);
 
   return (
-    <article className="overflow-hidden rounded-[20px] border border-white/15 bg-black">
+    <article className="overflow-hidden rounded-[6px] border border-white/10 bg-[#181818]">
       <div className="relative aspect-[16/9] bg-zinc-900">
         <img
           src={imageSource}
@@ -139,7 +139,7 @@ const UpcomingCard = ({
           disabled={!remindersReady}
           onClick={() => onToggleReminder(item)}
           aria-pressed={reminder}
-          className={`inline-flex min-h-12 items-center justify-center gap-3 rounded-md px-5 py-3 text-base font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+          className={`inline-flex min-h-11 items-center justify-center gap-2.5 rounded-[4px] px-5 py-2.5 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
             reminder
               ? "bg-zinc-200 text-black hover:bg-white"
               : "bg-white text-black hover:bg-zinc-200"
@@ -262,8 +262,8 @@ const NewHot = () => {
   const trendingItems = (trending.data ?? []).filter(isSafeForHomepage);
 
   return (
-    <div className="dark min-h-screen bg-black pb-28 text-white">
-      <header className="sticky top-0 z-30 bg-black/95 px-4 pb-3 pt-[calc(var(--safe-top)+0.75rem)] sm:px-6">
+    <div className="dark min-h-screen bg-[#141414] pb-28 text-white">
+      <header className="sticky top-0 z-30 bg-[#141414]/95 px-4 pb-3 pt-[calc(var(--safe-top)+0.75rem)] sm:px-6">
         <div className="mx-auto flex max-w-3xl items-center gap-3">
           <h1 className="flex-1 text-[25px] font-extrabold tracking-tight sm:text-3xl">The Spotlight</h1>
           <button
@@ -306,10 +306,10 @@ const NewHot = () => {
               aria-selected={activeTab === id}
               aria-controls={`new-hot-panel-${id}`}
               onClick={() => setActiveTab(id)}
-              className={`inline-flex h-[54px] shrink-0 items-center justify-center gap-2 rounded-full border px-4 text-[15px] font-bold transition-colors sm:px-5 sm:text-base ${
+              className={`inline-flex h-[42px] shrink-0 items-center justify-center gap-2 rounded-full border px-4 text-sm font-bold transition-colors sm:px-5 ${
                 activeTab === id
-                  ? "border-white/45 bg-white/10 text-white"
-                  : "border-white/20 text-white hover:border-white/40"
+                  ? "border-white bg-white text-black"
+                  : "border-white/25 bg-[#181818] text-white hover:border-white/50"
               }`}
             >
               <Icon className="h-5 w-5 shrink-0" />
@@ -333,15 +333,15 @@ const NewHot = () => {
               </p>
             )}
             {hasUpcomingError ? (
-              <div role="alert" className="rounded-xl border border-white/15 bg-zinc-950 p-6 text-center">
+              <div role="alert" className="rounded-[6px] border border-white/10 bg-[#181818] p-6 text-center">
                 <p className="font-semibold">Upcoming titles couldn&apos;t load.</p>
                 <p className="mt-1 text-sm text-zinc-400">Check your connection and try again.</p>
               </div>
             ) : upcomingLoading ? (
               Array.from({ length: 2 }).map((_, index) => (
-                <div key={index} className="overflow-hidden rounded-[20px] border border-white/15">
-                  <Skeleton className="aspect-[16/9] w-full rounded-none bg-zinc-900" />
-                  <div className="space-y-3 bg-black p-5">
+                <div key={index} className="overflow-hidden rounded-[6px] border border-white/10">
+                  <Skeleton className="aspect-[16/9] w-full rounded-none bg-[#242424]" />
+                  <div className="space-y-3 bg-[#181818] p-5">
                     <Skeleton className="h-5 w-2/3 bg-zinc-800" />
                     <Skeleton className="h-4 w-1/3 bg-zinc-800" />
                     <Skeleton className="h-14 w-full bg-zinc-800" />
@@ -350,7 +350,7 @@ const NewHot = () => {
                 </div>
               ))
             ) : displayableUpcomingItems.length === 0 ? (
-              <div className="rounded-xl border border-white/15 bg-zinc-950 p-6 text-center">
+              <div className="rounded-[6px] border border-white/10 bg-[#181818] p-6 text-center">
                 <Popcorn className="mx-auto h-8 w-8 text-zinc-400" />
                 <p className="mt-3 font-semibold">No upcoming releases to show yet.</p>
                 <p className="mt-1 text-sm text-zinc-400">Check back soon for newly announced titles.</p>
@@ -385,14 +385,14 @@ const NewHot = () => {
         {activeTab === "watching" && (
           <section aria-label="Trending titles" className="space-y-3">
             {trending.isError ? (
-              <div role="alert" className="rounded-xl border border-white/15 bg-zinc-950 p-6 text-center">
+              <div role="alert" className="rounded-[6px] border border-white/10 bg-[#181818] p-6 text-center">
                 <p className="font-semibold">Trending titles couldn&apos;t load.</p>
                 <p className="mt-1 text-sm text-zinc-400">Check your connection and try again.</p>
               </div>
             ) : trending.isLoading ? (
               Array.from({ length: 6 }).map((_, index) => (
-                <div key={index} className="flex gap-4 rounded-xl border border-white/10 bg-zinc-950 p-3">
-                  <Skeleton className="h-24 w-32 shrink-0 rounded-lg bg-zinc-800" />
+                <div key={index} className="flex gap-4 rounded-[6px] border border-white/10 bg-[#181818] p-3">
+                  <Skeleton className="h-24 w-32 shrink-0 rounded-[4px] bg-zinc-800" />
                   <div className="flex flex-1 flex-col gap-3 py-1">
                     <Skeleton className="h-5 w-2/3 bg-zinc-800" />
                     <Skeleton className="h-12 w-full bg-zinc-800" />
@@ -400,7 +400,7 @@ const NewHot = () => {
                 </div>
               ))
             ) : trendingItems.length === 0 ? (
-              <p className="rounded-xl border border-white/15 bg-zinc-950 p-6 text-center text-zinc-300">
+              <p className="rounded-[6px] border border-white/10 bg-[#181818] p-6 text-center text-zinc-300">
                 No trending titles are available right now.
               </p>
             ) : (
@@ -423,7 +423,7 @@ const NewHot = () => {
         )}
 
         {activeTab === "games" && (
-          <section className="flex min-h-[50vh] flex-col items-center justify-center rounded-xl border border-white/15 bg-zinc-950 px-6 py-12 text-center">
+          <section className="flex min-h-[50vh] flex-col items-center justify-center rounded-[6px] border border-white/10 bg-[#181818] px-6 py-12 text-center">
             <Gamepad2 className="h-12 w-12 text-zinc-400" />
             <h2 className="mt-4 text-xl font-bold">Games are coming soon</h2>
             <p className="mt-2 max-w-sm text-sm leading-relaxed text-zinc-400">
@@ -432,7 +432,7 @@ const NewHot = () => {
             <button
               type="button"
               onClick={() => setActiveTab("coming-soon")}
-              className="mt-5 rounded-md bg-white px-5 py-3 font-bold text-black hover:bg-zinc-200"
+              className="mt-5 rounded-[4px] bg-[#E50914] px-5 py-2.5 font-bold text-white hover:bg-[#c80812]"
             >
               Explore upcoming titles
             </button>

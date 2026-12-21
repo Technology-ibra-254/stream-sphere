@@ -39,15 +39,9 @@ const BottomNav = () => {
     <>
       <DesktopSidebar />
       <nav
-        className="fixed bottom-0 left-0 right-0 z-50 border-t text-foreground transition-[background-color,border-color,box-shadow] duration-500 md:hidden"
-        style={{
-          backgroundColor: "hsl(var(--background))",
-          backgroundImage: "linear-gradient(0deg, hsl(var(--background)) 0%, rgba(var(--hero-ambient), 0.18) 100%)",
-          borderColor: "rgba(var(--hero-ambient), 0.32)",
-          boxShadow: "0 -8px 28px rgba(var(--hero-ambient), 0.12)",
-        }}
+        className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-background/95 text-foreground transition-colors duration-200 md:hidden"
       >
-        <div className="flex items-end justify-around h-[72px] pb-2 pt-2.5">
+        <div className="flex items-end justify-around h-[64px] pb-2 pt-2">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.path);
             const Icon = item.icon;
@@ -58,12 +52,14 @@ const BottomNav = () => {
                 onClick={() => navigate(item.path)}
                 className="group relative flex flex-col items-center justify-end gap-1 w-full h-full focus:outline-none"
               >
+                {active && (
+                  <span className="absolute top-0 left-1/2 -translate-x-1/2 h-[2px] w-7 rounded-full bg-primary" />
+                )}
                 <div className="relative">
                   <Icon
-                    className={`h-[26px] w-[26px] transition-all duration-200 ${
-                      active ? "text-foreground scale-[1.08]" : "text-muted-foreground"
+                    className={`h-[24px] w-[24px] transition-transform duration-200 ${
+                      active ? "text-foreground scale-[1.06]" : "text-muted-foreground"
                     }`}
-                    style={active ? { color: "rgb(var(--hero-ambient))" } : undefined}
                   />
                   {showBadge && (
                     <span className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-black flex items-center justify-center border border-background">
@@ -72,10 +68,9 @@ const BottomNav = () => {
                   )}
                 </div>
                 <span
-                  className={`text-[10.5px] leading-none tracking-[0.01em] transition-colors ${
-                    active ? "text-foreground font-black" : "text-muted-foreground font-extrabold"
+                  className={`text-[10px] leading-none tracking-[0.01em] transition-colors ${
+                    active ? "text-foreground font-bold" : "text-muted-foreground font-medium"
                   }`}
-                  style={active ? { color: "rgb(var(--hero-ambient))" } : undefined}
                 >
                   {t(item.labelKey)}
                 </span>

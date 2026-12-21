@@ -12,17 +12,16 @@ const ContinueWatchingRow = () => {
   if (plexItems.length === 0) return null;
 
   return (
-    <section className="home-shelf mx-auto max-w-[1600px] px-4 pt-6 sm:px-7 sm:pt-8">
-      <div className="mb-4 flex items-center justify-between">
-        <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-primary">Pick up where you left off</p>
-          <h2 className="text-lg font-black tracking-tight text-foreground sm:text-[22px]">Continue Watching</h2>
-        </div>
-        <Link to="/me" className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 text-xs font-bold text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+    <section className="home-shelf mx-auto max-w-[1600px] px-4 pt-5 sm:px-7 sm:pt-6">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-[18px] font-bold tracking-tight text-foreground sm:text-[21px]">
+          Continue Watching
+        </h2>
+        <Link to="/me" className="inline-flex items-center gap-1 rounded-[4px] border border-border px-2.5 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           See all <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
-      <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 sm:gap-4 [transform:translateZ(0)]">
+      <div className="flex gap-2.5 overflow-x-auto scrollbar-hide pb-2 sm:gap-3 [transform:translateZ(0)]">
         {plexItems.map((item) => {
           const enc = encodeDetail(item.plexDetailPath!);
           const path =
@@ -37,12 +36,12 @@ const ContinueWatchingRow = () => {
           return (
             <div
               key={`${item.type}-${item.plexDetailPath}-${item.season || 0}-${item.episode || 0}`}
-              className="group w-[240px] flex-shrink-0 sm:w-[300px] xl:w-[340px]"
+              className="group w-[220px] flex-shrink-0 sm:w-[270px] xl:w-[300px]"
             >
               <button
                 onClick={() => navigate(path)}
                 aria-label={`Continue watching ${item.title}`}
-                className="relative aspect-video w-full overflow-hidden rounded-xl border border-border/70 bg-secondary shadow-sm transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="relative aspect-video w-full overflow-hidden rounded-[4px] bg-secondary shadow-sm transition-transform duration-200 group-hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {item.poster_path && (
                   <img

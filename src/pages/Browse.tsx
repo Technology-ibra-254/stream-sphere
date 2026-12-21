@@ -139,7 +139,7 @@ const Browse = () => {
               <button
                 type="button"
                 onClick={() => setPickerOpen((o) => !o)}
-                className="flex items-center gap-2 border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground sm:text-sm shadow-sm"
+                className="flex items-center gap-2 rounded-[4px] border border-white/20 bg-card px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-secondary sm:text-sm"
               >
                 {selectedGenre || "Genres"}
                 <ChevronDown className={`h-3.5 w-3.5 transition-transform ${pickerOpen ? "rotate-180" : ""}`} />
@@ -151,7 +151,7 @@ const Browse = () => {
                     initial={{ opacity: 0, y: -6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
-                    className="absolute left-0 top-full z-50 mt-2 grid max-h-[60vh] w-[260px] grid-cols-2 gap-x-4 gap-y-1 overflow-y-auto border border-border bg-card p-4 shadow-2xl"
+                    className="absolute left-0 top-full z-50 mt-2 grid max-h-[60vh] w-[260px] grid-cols-2 gap-x-4 gap-y-1.5 overflow-y-auto rounded-[4px] border border-white/15 bg-card p-4 shadow-2xl"
                   >
                     {GENRES.map((g) => (
                       <button
@@ -191,7 +191,7 @@ const Browse = () => {
           <div className="px-4 sm:px-6">
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 md:grid-cols-4 lg:grid-cols-6">
               {isLoading
-                ? Array.from({ length: 18 }).map((_, i) => <Skeleton key={i} className="aspect-[2/3] rounded-lg" />)
+                ? Array.from({ length: 18 }).map((_, i) => <Skeleton key={i} className="aspect-[2/3] rounded-[4px]" />)
                 : items?.map((it, i) => (
                     <motion.div
                       key={it.subjectId || it.detailPath}

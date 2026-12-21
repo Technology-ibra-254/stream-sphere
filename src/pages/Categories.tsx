@@ -31,7 +31,7 @@ const CategoryTile = ({ cat, index }: { cat: CategoryDef; index: number }) => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: (index % 12) * 0.03, duration: 0.3 }}
       onClick={() => navigate(categoryHref(cat))}
-      className={`keep-dark group relative h-28 sm:h-36 overflow-hidden rounded-2xl bg-gradient-to-br ${cat.accent} text-left ring-1 ring-white/10 transition-all duration-300 active:scale-[0.97]`}
+      className={`keep-dark group relative h-28 sm:h-36 overflow-hidden rounded-[6px] bg-gradient-to-br ${cat.accent} text-left ring-1 ring-white/10 transition-all duration-300 active:scale-[0.97]`}
     >
       {art && (
         <img
@@ -82,7 +82,7 @@ const Categories = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: (i % 10) * 0.03, duration: 0.3 }}
               onClick={() => navigate(`/browse?provider=${p.id}`)}
-              className={`flex h-24 items-center justify-center rounded-2xl ${p.bg} ring-1 ring-white/10 transition-all duration-300 active:scale-[0.97] sm:h-28`}
+              className={`flex h-24 items-center justify-center rounded-[6px] ${p.bg} ring-1 ring-white/10 transition-all duration-300 active:scale-[0.97] sm:h-28`}
             >
               <span className={`${p.font} text-lg sm:text-xl`} style={{ color: p.color }}>
                 {p.wordmark}

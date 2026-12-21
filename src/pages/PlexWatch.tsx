@@ -364,14 +364,14 @@ const PlexWatchContent = ({ mediaType }: Props) => {
       <AppPromoDialog />
       <Navbar />
       <Dialog open={premiumOfferOpen} onOpenChange={setPremiumOfferOpen}>
-        <DialogContent className="top-[calc(min(75vw,100vh)+1rem)] z-[70] max-h-[calc(100dvh-min(75vw,100vh)-2rem)] translate-y-0 overflow-y-auto border-white/10 bg-[#151515] text-white sm:top-[calc(min(56.25vw,100vh)+1rem)] sm:max-h-[calc(100dvh-min(56.25vw,100vh)-2rem)]">
+        <DialogContent className="top-[calc(min(75vw,100vh)+1rem)] z-[70] max-h-[calc(100dvh-min(75vw,100vh)-2rem)] translate-y-0 overflow-y-auto rounded-[6px] border-white/10 bg-[#181818] text-white sm:top-[calc(min(56.25vw,100vh)+1rem)] sm:max-h-[calc(100dvh-min(56.25vw,100vh)-2rem)]">
           <DialogHeader>
             <DialogTitle className="text-center text-2xl font-black">Make every movie night yours</DialogTitle>
             <DialogDescription className="text-center text-sm leading-relaxed text-white/70">
               Enjoy every story from its opening scene to the final moment with uninterrupted streaming, downloads, and offline viewing on Premium.
             </DialogDescription>
           </DialogHeader>
-          <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-center">
+          <div className="rounded-[4px] border border-white/10 bg-white/5 p-4 text-center">
             <p className="text-xs font-bold uppercase tracking-wider text-white/60">Plans start at</p>
             <p className="mt-1 text-2xl font-black text-white">
               {startingPrice.ready ? startingPrice.display : "KES 60"} <span className="text-sm font-bold text-white/70">for 2 weeks</span>
@@ -380,7 +380,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
             <p className="mt-2 text-[10px] text-white/45">Estimated local price; your payment provider may apply its own exchange rate.</p>
           </div>
           <Button
-            className="h-12 w-full rounded-md font-black"
+            className="h-12 w-full rounded-[4px] font-black"
             onClick={() => { setPremiumOfferOpen(false); navigate("/premium"); }}
           >
             Explore Premium plans
@@ -434,7 +434,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
         <div className="flex items-center gap-2.5 text-[13px] font-bold text-muted-foreground flex-wrap mb-5">
           <ThumbsUp className="h-5 w-5 text-foreground" />
           {year && <span className="text-foreground">{year}</span>}
-          <span className="rounded-lg bg-secondary px-1.5 py-0.5 text-[11px] text-foreground">
+          <span className="rounded-[3px] bg-secondary px-1.5 py-0.5 text-[11px] text-foreground">
             {mediaType === "tv" ? "TV-14" : "PG-13"}
           </span>
           {mediaType === "tv" && <span className="text-foreground">S{season} · E{episode}</span>}
@@ -443,7 +443,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
               {Math.floor(runtimeMin / 60)}h {runtimeMin % 60}m
             </span>
           ) : null}
-          <span className="rounded-lg border border-border px-1.5 py-0.5 text-[10px] uppercase tracking-widest text-foreground">HD</span>
+          <span className="rounded-[3px] border border-border px-1.5 py-0.5 text-[10px] uppercase tracking-widest text-foreground">HD</span>
           <Volume2 className="h-4 w-4" />
           <Subtitles className="h-4 w-4" />
           {rating && (
@@ -456,7 +456,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
         {/* Primary actions — stacked full-width like Netflix */}
         <div className="mb-4">
           <Button
-            className="w-full h-12 gap-2 rounded-[3px] bg-white text-black hover:bg-white/90 font-black text-[17px]"
+            className="w-full h-12 gap-2 rounded-[4px] bg-white text-black hover:bg-white/85 font-bold text-[17px]"
             onClick={handlePlay}
           >
             <Play className="h-5 w-5 fill-current" />
@@ -569,7 +569,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
                   {genres.map((g) => (
                     <span
                       key={g}
-                      className="text-[11px] font-black uppercase tracking-widest bg-secondary text-foreground/80 rounded-lg px-3 py-1 border-l-2 border-primary"
+                      className="text-[11px] font-black uppercase tracking-widest bg-secondary text-foreground/85 rounded-[4px] px-3 py-1 border-l-2 border-primary"
                     >
                       {g}
                     </span>
@@ -625,7 +625,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
                     setSelectedCaptionUrl(null);
                     setSelectedSubtitle(null);
                   }}
-                  className={`flex items-center justify-between gap-3 rounded-lg p-3 text-left border transition ${
+                  className={`flex items-center justify-between gap-3 rounded-[4px] p-3 text-left border transition ${
                     selectedCaptionUrl === null
                       ? "bg-primary/15 border-primary/60 text-primary"
                       : "bg-secondary hover:bg-secondary/80 border-border text-foreground"
@@ -644,7 +644,7 @@ const PlexWatchContent = ({ mediaType }: Props) => {
                   return (
                     <div
                       key={c.id}
-                      className={`flex items-stretch rounded-lg overflow-hidden border transition ${
+                      className={`flex items-stretch rounded-[4px] overflow-hidden border transition ${
                         active ? "bg-primary/15 border-primary/60" : "bg-secondary hover:bg-secondary/80 border-border"
                       }`}
                     >
@@ -720,7 +720,7 @@ const TabButton = ({ active, onClick, label }: TabButtonProps) => (
   >
     {label}
     {active && (
-      <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-foreground" />
+      <span className="absolute inset-x-3 -bottom-px h-[3px] rounded-t-[1px] bg-primary" />
     )}
   </button>
 );

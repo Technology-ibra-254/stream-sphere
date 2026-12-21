@@ -61,9 +61,9 @@ const PlexRow = ({ title, items, isLoading, ranked = false, posterBadge, onLoadM
   if (!isLoading && (!items || items.length === 0)) return null;
 
   return (
-    <section ref={sectionRef as React.RefObject<HTMLElement>} className="home-shelf section-reveal-enter relative py-4 sm:py-5">
-      <div className="mx-auto mb-3 max-w-[1600px] px-4 sm:px-7">
-        <h2 className="text-reveal-wipe text-[21px] font-black tracking-tight text-foreground sm:text-2xl">
+    <section ref={sectionRef as React.RefObject<HTMLElement>} className="home-shelf section-reveal-enter relative py-3 sm:py-4">
+      <div className="mx-auto mb-2.5 max-w-[1600px] px-4 sm:px-7">
+        <h2 className="text-reveal-wipe text-[18px] font-bold tracking-tight text-foreground sm:text-[21px]">
           {title}
         </h2>
       </div>
@@ -71,20 +71,16 @@ const PlexRow = ({ title, items, isLoading, ranked = false, posterBadge, onLoadM
         <button
           onClick={() => scroll("left")}
           aria-label={`Scroll ${title} left`}
-          className="pointer-events-none absolute left-0 top-0 bottom-0 z-10 hidden w-16 items-center justify-center bg-gradient-to-r from-background via-background/80 to-transparent text-foreground opacity-0 transition-opacity duration-200 hover:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none md:flex md:group-hover:pointer-events-auto md:group-hover:opacity-100"
+          className="pointer-events-none absolute left-0 top-0 bottom-2 z-10 hidden w-12 items-center justify-center bg-black/55 hover:bg-black/75 text-white opacity-0 transition-opacity duration-200 focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none md:flex md:group-hover:pointer-events-auto md:group-hover:opacity-100"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background/90 shadow-lg backdrop-blur">
-            <ChevronLeft className="h-5 w-5" />
-          </span>
+          <ChevronLeft className="h-7 w-7" />
         </button>
         <button
           onClick={() => scroll("right")}
           aria-label={`Scroll ${title} right`}
-          className="pointer-events-none absolute right-0 top-0 bottom-0 z-10 hidden w-16 items-center justify-center bg-gradient-to-l from-background via-background/80 to-transparent text-foreground opacity-0 transition-opacity duration-200 hover:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none md:flex md:group-hover:pointer-events-auto md:group-hover:opacity-100"
+          className="pointer-events-none absolute right-0 top-0 bottom-2 z-10 hidden w-12 items-center justify-center bg-black/55 hover:bg-black/75 text-white opacity-0 transition-opacity duration-200 focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-none md:flex md:group-hover:pointer-events-auto md:group-hover:opacity-100"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background/90 shadow-lg backdrop-blur">
-            <ChevronRight className="h-5 w-5" />
-          </span>
+          <ChevronRight className="h-7 w-7" />
         </button>
 
         <div

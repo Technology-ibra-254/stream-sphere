@@ -288,12 +288,11 @@ const Navbar = () => {
   return (
     <>
       <nav
-        className={`fixed left-0 right-0 top-0 z-50 ${isHome ? "border-b-0" : "border-b border-foreground/10"} backdrop-blur-xl transition-all duration-300 ${scrolled ? "shadow-lg shadow-black/10" : ""}`}
+        className={`fixed left-0 right-0 top-0 z-50 ${isHome ? "border-b-0" : "border-b border-border/60"} transition-colors duration-300 ${scrolled ? "bg-background shadow-lg shadow-black/25" : ""}`}
         style={{
-          backgroundColor: scrolled ? "hsl(var(--background))" : "transparent",
           backgroundImage: scrolled
-            ? "linear-gradient(90deg, rgba(var(--hero-ambient), 0.38) 0%, transparent 75%)"
-            : "linear-gradient(180deg, rgba(var(--hero-ambient), 0.32) 0%, transparent 100%)",
+            ? undefined
+            : "linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 100%)",
         }}
       >
         <div className="mx-auto max-w-[1600px] px-4 sm:px-7">
@@ -504,29 +503,29 @@ const Navbar = () => {
             <button
               onClick={() => navigate(user ? "/me" : "/profile")}
               aria-label="Profile"
-              className="h-8 w-8 rounded-full overflow-hidden bg-sky-700 flex items-center justify-center flex-shrink-0"
+              className="h-8 w-8 rounded-[4px] overflow-hidden bg-primary flex items-center justify-center flex-shrink-0 ring-1 ring-white/15"
             >
               {avatarUrl ? (
                 <img src={avatarUrl} alt={displayName} className="h-full w-full object-cover" />
               ) : (
-                <UserIcon className="h-4 w-4 text-white/90" />
+                <UserIcon className="h-4 w-4 text-white" />
               )}
             </button>
           </div>
 
           {/* Pill chips: Series / Films / Categories */}
           {(isHome || location.pathname.startsWith("/browse")) && (
-            <div className="md:hidden flex items-center gap-2.5 overflow-x-auto scrollbar-hide -mx-4 px-4 pb-3 pt-0.5">
+            <div className="md:hidden flex items-center gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4 pb-3 pt-0.5">
               {PILL_LINKS.map((link) => {
                 const active = link.match(location.pathname, location.search);
                 return (
                   <Link
                     key={link.to}
                     to={link.to}
-                    className={`flex-shrink-0 rounded-full border px-5 py-1.5 text-[15px] font-semibold transition-colors ${
+                    className={`flex-shrink-0 rounded-full border px-4 py-1 text-[13.5px] font-semibold transition-colors ${
                       active
-                        ? "border-foreground/70 bg-foreground/10 text-foreground"
-                        : "border-foreground/25 text-foreground/90"
+                        ? "border-foreground bg-foreground text-background"
+                        : "border-foreground/30 bg-black/20 text-foreground/95 hover:border-foreground/60"
                     }`}
                   >
                     {link.label}
@@ -538,10 +537,10 @@ const Navbar = () => {
                   onClick={() => setCatOpen((o) => !o)}
                   aria-expanded={catOpen}
                   aria-label="Browse categories"
-                  className={`flex items-center gap-1.5 rounded-full border px-5 py-1.5 text-[15px] font-semibold transition-colors ${
+                  className={`flex items-center gap-1 rounded-full border px-4 py-1 text-[13.5px] font-semibold transition-colors ${
                     catOpen
-                      ? "border-foreground bg-foreground/10 text-foreground"
-                      : "border-foreground/25 text-foreground/90"
+                      ? "border-foreground bg-foreground text-background"
+                      : "border-foreground/30 bg-black/20 text-foreground/95 hover:border-foreground/60"
                   }`}
                 >
                   Categories

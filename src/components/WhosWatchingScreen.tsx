@@ -126,16 +126,23 @@ export const WhosWatchingScreen = ({ onSelectProfile }: WhosWatchingScreenProps)
   const [addOpen, setAddOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [newColor, setNewColor] = useState<ProfileAvatarColor>("purple");
-  const [heroIndex, setHeroIndex] = useState(0);
+  const [heroIndex, setHeroIndex] = useState(() => Math.floor(Math.random() * 10));
   const { data: trendingItems = [] } = usePlexTrending();
-  const heroSlides = trendingItems.filter((item) => item.imageUrl).slice(0, 8);
-  const activeHero = heroSlides[heroIndex % Math.max(heroSlides.length, 1)];
+  const heroSlides = trendingItems.filter((item) => item.imageUrl).slice(0, 10);
+  const activeHero = heroSlides.length > 0 ? heroSlides[heroIndex % heroSlides.length] : undefined;
+
+  // Pick a fresh random starting index whenever new trending items load
+  useEffect(() => {
+    if (heroSlides.length > 0) {
+      setHeroIndex(Math.floor(Math.random() * heroSlides.length));
+    }
+  }, [heroSlides.length]);
 
   useEffect(() => {
     if (heroSlides.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       setHeroIndex((index) => (index + 1) % heroSlides.length);
-    }, 5000);
+    }, 6000);
     return () => window.clearInterval(timer);
   }, [heroSlides.length]);
 

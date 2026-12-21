@@ -86,7 +86,7 @@ const CatalogSearch = () => {
               value={input}
               onChange={(event) => setInput(event.target.value)}
               placeholder="Search films and series"
-              className="h-11 w-full rounded-[3px] border border-border bg-secondary pl-10 pr-10 text-sm outline-none focus:border-foreground/60"
+              className="h-11 w-full rounded-[4px] border border-white/15 bg-secondary pl-10 pr-10 text-sm outline-none transition-colors focus:border-primary/80"
             />
             {input && (
               <button type="button" onClick={() => setInput("")} aria-label="Clear search" className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-muted-foreground">
@@ -101,7 +101,7 @@ const CatalogSearch = () => {
         {query && <h1 className="mb-5 text-xl font-black">Results for “{query}”</h1>}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {results.isLoading
-            ? Array.from({ length: 12 }).map((_, index) => <Skeleton key={index} className="aspect-[2/3] rounded-[3px]" />)
+            ? Array.from({ length: 12 }).map((_, index) => <Skeleton key={index} className="aspect-[2/3] rounded-[4px]" />)
             : items.map((item) => <PlexCard key={item.detailPath} item={item} showMeta />)}
         </div>
         <div ref={sentinelRef} className="h-4" />

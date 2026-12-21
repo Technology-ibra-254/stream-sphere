@@ -291,7 +291,7 @@ const Index = () => {
 
         <PlexHero items={heroItems ?? []} />
 
-        <div className="home-feed relative z-10 mt-4 space-y-2 pb-24 sm:mt-6 sm:space-y-3">
+        <div className="home-feed relative z-10 mt-2 sm:-mt-8 space-y-1 pb-24 sm:space-y-2">
           <ProvidersRow />
           <GoPremiumBanner />
           <ContinueWatchingRow />

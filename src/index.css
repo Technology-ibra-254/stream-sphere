@@ -16,7 +16,7 @@
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 9%;
 
-    --primary: 357 74% 45%;
+    --primary: 357 92% 47%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 0 0% 96%;
@@ -33,61 +33,61 @@
 
     --border: 0 0% 89%;
     --input: 0 0% 89%;
-    --ring: 357 74% 45%;
+    --ring: 357 92% 47%;
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 0 0% 9%;
-    --sidebar-primary: 357 74% 45%;
+    --sidebar-primary: 357 92% 47%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 0 0% 92%;
     --sidebar-accent-foreground: 0 0% 9%;
     --sidebar-border: 0 0% 86%;
-    --sidebar-ring: 357 74% 45%;
+    --sidebar-ring: 357 92% 47%;
 
     --gradient-dark: linear-gradient(180deg, hsl(0 0% 98%) 0%, hsl(0 0% 94%) 100%);
     --shadow-cinematic: 0 10px 30px -10px hsl(0 0% 0% / 0.12);
   }
 
   .dark {
-    --background: 0 0% 0%;
-    --foreground: 0 0% 96%;
+    --background: 0 0% 8%;
+    --foreground: 0 0% 100%;
 
-    --card: 0 0% 0%;
-    --card-foreground: 0 0% 96%;
+    --card: 0 0% 10%;
+    --card-foreground: 0 0% 100%;
 
-    --popover: 0 0% 0%;
-    --popover-foreground: 0 0% 96%;
+    --popover: 0 0% 10%;
+    --popover-foreground: 0 0% 100%;
 
-    --primary: 0 0% 96%;
-    --primary-foreground: 0 0% 0%;
+    --primary: 357 92% 47%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 9%;
-    --secondary-foreground: 0 0% 96%;
+    --secondary: 0 0% 15%;
+    --secondary-foreground: 0 0% 100%;
 
-    --muted: 0 0% 9%;
-    --muted-foreground: 0 0% 64%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 70%;
 
-    --accent: 0 0% 15%;
-    --accent-foreground: 0 0% 96%;
+    --accent: 0 0% 19%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 357 92% 47%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 17%;
-    --input: 0 0% 17%;
-    --ring: 0 0% 75%;
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 357 92% 47%;
 
-    --sidebar-background: 0 0% 0%;
-    --sidebar-foreground: 0 0% 96%;
-    --sidebar-primary: 0 0% 96%;
-    --sidebar-primary-foreground: 0 0% 0%;
-    --sidebar-accent: 0 0% 9%;
-    --sidebar-accent-foreground: 0 0% 96%;
-    --sidebar-border: 0 0% 17%;
-    --sidebar-ring: 0 0% 75%;
+    --sidebar-background: 0 0% 8%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 357 92% 47%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 15%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 20%;
+    --sidebar-ring: 357 92% 47%;
 
-    --gradient-dark: linear-gradient(180deg, hsl(0 0% 0%) 0%, hsl(0 0% 0%) 100%);
-    --shadow-cinematic: 0 20px 60px -15px hsl(0 0% 0% / 0.6);
+    --gradient-dark: linear-gradient(180deg, hsl(0 0% 8%) 0%, hsl(0 0% 6%) 100%);
+    --shadow-cinematic: 0 20px 60px -15px hsl(0 0% 0% / 0.75);
   }
 
 }
@@ -378,12 +378,12 @@ svg[class*="lucide-"] {
 
 /* ---------------------------------------------------------------
    Theme-scoped page backgrounds:
-   - In dark mode: pure black.
+   - In dark mode: Netflix signature deep charcoal (#141414 / #181818).
    - In light mode: pure solid white #ffffff.
    --------------------------------------------------------------- */
 .dark html, .dark body, html.dark, html.dark body, html.dark #root {
-  background-color: hsl(0 0% 0%) !important;
-  color: hsl(0 0% 96%) !important;
+  background-color: #141414 !important;
+  color: #ffffff !important;
 }
 
 .dark .page-surface,
@@ -391,26 +391,26 @@ svg[class*="lucide-"] {
 .dark .min-h-screen.bg-neutral-950,
 .dark .min-h-screen.bg-black,
 .dark .min-h-screen.bg-background {
-  background-color: hsl(0 0% 0%) !important;
-  color: hsl(0 0% 96%) !important;
+  background-color: #141414 !important;
+  color: #ffffff !important;
 }
 
 .dark :where(:not(video):not(.keep-black):not(.keep-black *)).bg-neutral-900,
 .dark :where(:not(video):not(.keep-black):not(.keep-black *)).bg-neutral-950,
 .dark :where(:not(video):not(.keep-black):not(.keep-black *)).bg-zinc-900,
 .dark :where(:not(video):not(.keep-black):not(.keep-black *)).bg-zinc-950 {
-  background-color: hsl(0 0% 4%) !important;
+  background-color: #181818 !important;
 }
 
-.dark .bg-neutral-800 { background-color: hsl(0 0% 10%) !important; }
+.dark .bg-neutral-800 { background-color: #242424 !important; }
 
 /* Radix / shadcn overlay surfaces in dark mode */
 .dark [data-radix-popper-content-wrapper] > *,
 .dark [role="dialog"] > [data-state],
 .dark .bg-popover,
 .dark .bg-card {
-  background-color: hsl(0 0% 0%) !important;
-  color: hsl(0 0% 96%) !important;
+  background-color: #181818 !important;
+  color: #ffffff !important;
 }
 
 
@@ -421,9 +421,9 @@ svg[class*="lucide-"] {
   border-radius: 0.5rem !important;
 }
 
-/* Hero actions use a soft 8px corner radius. */
+/* Hero actions use crisp Netflix 4px corner radius. */
 .hero-action {
-  border-radius: 8px !important;
+  border-radius: 4px !important;
   overflow: hidden;
 }
 

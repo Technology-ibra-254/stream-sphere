@@ -140,9 +140,9 @@ const PlexCard = ({
         {hasRank && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -left-7 bottom-1 z-0 select-none text-[clamp(72px,23vw,128px)] font-black leading-[0.78] text-transparent"
+            className="pointer-events-none absolute -left-6 bottom-0.5 z-0 select-none text-[clamp(72px,22vw,124px)] font-black leading-[0.76] text-[#141414]"
             style={{
-              WebkitTextStroke: "2px rgba(255,255,255,0.58)",
+              WebkitTextStroke: "2px rgba(255,255,255,0.62)",
               fontFamily: "Arial Black, Inter, sans-serif",
             }}
           >
@@ -150,10 +150,10 @@ const PlexCard = ({
           </span>
         )}
         <div
-          className={`relative z-10 aspect-[2/3] w-full overflow-hidden ${
+          className={`relative z-10 aspect-[2/3] w-full overflow-hidden rounded-[4px] ${
             shelfStyle
-              ? "rounded-[5px] bg-black shadow-lg shadow-black/30"
-              : "rounded-lg bg-secondary shadow-md ring-1 ring-black/5 transition-shadow duration-300 group-hover:shadow-xl group-hover:shadow-black/25 group-hover:ring-primary/35"
+              ? "bg-[#181818] shadow-lg shadow-black/40"
+              : "bg-secondary shadow-md transition-shadow duration-300 group-hover:shadow-xl group-hover:shadow-black/35"
           }`}
         >
 

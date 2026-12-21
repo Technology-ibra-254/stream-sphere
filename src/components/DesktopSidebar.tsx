@@ -54,7 +54,7 @@ const DesktopSidebar = () => {
 
   return (
     <aside
-      className={`hidden md:flex fixed left-3 top-1/2 -translate-y-1/2 z-40 flex-col gap-1.5 rounded-2xl border border-border bg-background p-2 shadow-2xl transition-all duration-300 ${
+      className={`hidden md:flex fixed left-3 top-1/2 -translate-y-1/2 z-40 flex-col gap-1.5 rounded-[6px] border border-border bg-card/95 p-2 shadow-2xl transition-all duration-300 ${
         active ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-6 pointer-events-none"
       }`}
     >
@@ -68,9 +68,9 @@ const DesktopSidebar = () => {
             end={base === "/"}
             title={it.label}
             className={({ isActive }) =>
-              `group relative flex flex-col items-center justify-center gap-0.5 w-14 py-2 rounded-xl transition-colors ${
+              `group relative flex flex-col items-center justify-center gap-0.5 w-14 py-2 rounded-[4px] transition-colors ${
                 isActive
-                  ? "bg-primary/15 text-primary"
+                  ? "bg-secondary text-foreground border-l-2 border-primary"
                   : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
               }`
             }
