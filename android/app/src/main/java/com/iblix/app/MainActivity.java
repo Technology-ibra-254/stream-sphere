@@ -42,8 +42,8 @@ public class MainActivity extends BridgeActivity {
             webView.setFocusable(true);
             webView.setFocusableInTouchMode(true);
 
-            // Deep navy background behind web content.
-            webView.setBackgroundColor(Color.parseColor("#0E1520"));
+            // Black background behind web content.
+            webView.setBackgroundColor(Color.BLACK);
 
             if (isTelevision) {
                 webView.evaluateJavascript(
@@ -74,10 +74,10 @@ public class MainActivity extends BridgeActivity {
         window.setStatusBarColor(Color.TRANSPARENT);
         window.setNavigationBarColor(Color.TRANSPARENT);
 
-        window.setBackgroundDrawableResource(R.color.iblixNavy);
+        window.setBackgroundDrawableResource(android.R.color.black);
 
         window.getDecorView().setBackgroundColor(
-                Color.parseColor("#0E1520")
+                Color.BLACK
         );
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
