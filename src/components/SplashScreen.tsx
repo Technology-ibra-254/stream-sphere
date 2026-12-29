@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import { useEffect, useRef, useState } from "react";
+import "./SplashScreen.css";
 
 interface SplashScreenProps {
   onComplete?: () => void;
@@ -9,9 +8,15 @@ interface SplashScreenProps {
   maxWaitMs?: number;
 }
 
+// Arched iBliX wordmark, traced from the reference design (838px-wide screen).
+const LOGO_PATH =
+  "M221.2 892.0L183.6 896.1L179.6 897.5L178.9 898.8L178.9 993.4L180.1 995.1L219.5 989.4L222.2 988.2L222.5 896.0L222.2 892.8ZM498.2 883.8L497.1 885.4L497.1 976.1L499.5 978.0L534.4 979.6L535.8 977.5L535.6 885.9L533.8 884.8ZM561.6 857.6L561.8 860.4L597.2 918.4L599.0 922.8L557.6 981.2L560.5 982.4L595.8 985.6L619.8 952.6L640.9 991.4L681.6 998.5L685.2 998.4L685.9 997.2L642.2 925.2L645.4 919.6L675.2 880.2L683.4 868.4L683.9 866.1L678.4 864.6L644.8 861.6L623.5 893.1L621.2 895.1L618.8 892.2L600.2 860.0L576.2 857.9ZM222.0 854.5L220.1 852.0L215.4 850.0L186.6 852.6L183.8 853.6L178.8 859.2L179.2 877.5L182.8 880.9L209.6 878.5L220.2 876.0L222.8 872.6ZM429.8 846.5L428.8 850.4L428.6 973.5L431.4 975.2L466.2 975.9L468.1 973.8L468.1 848.6L467.1 847.4ZM497.5 846.5L497.2 864.4L500.5 868.5L533.0 870.1L535.9 867.2L535.9 848.6L532.2 844.4L516.6 842.6L501.5 842.8ZM381.1 848.6L377.1 845.9L369.2 842.6L353.4 839.6L296.8 841.8L265.9 844.0L261.6 845.2L261.1 981.2L261.9 983.4L307.2 979.5L352.8 977.2L361.2 975.9L378.1 970.2L386.9 964.4L395.1 955.0L399.1 942.9L399.0 931.0L396.2 921.6L391.4 914.6L385.1 909.5L371.5 903.9L372.2 902.5L383.0 896.4L386.1 893.0L390.5 885.2L392.2 878.5L392.4 870.1L391.2 863.9L388.1 856.8ZM357.2 928.8L358.4 932.6L358.1 939.2L355.4 945.1L350.2 949.6L338.5 952.9L307.1 954.6L303.6 953.8L303.8 922.5L304.9 921.0L341.9 918.9L350.2 921.6ZM351.1 871.5L352.5 875.5L352.2 883.1L350.5 887.4L344.2 892.5L332.6 895.2L307.8 896.5L303.9 895.9L303.5 869.4L304.5 866.5L337.1 864.4L347.2 867.4Z";
+
+const EXIT_MS = 600;
+
 /**
- * Splash: giant iBlix wordmark slides slowly from far left into center,
- * then the loading spinner appears and slowly counts up.
+ * Splash: the iBliX wordmark eases in slowly on black while the ring spins,
+ * then the whole screen fades into the app.
  */
 export const SplashScreen = ({
   onComplete,
@@ -19,81 +24,46 @@ export const SplashScreen = ({
   minMs = 3600,
   maxWaitMs = 9000,
 }: SplashScreenProps) => {
-  const [phase, setPhase] = useState<"in" | "exit">("in");
   const [minElapsed, setMinElapsed] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [timedOut, setTimedOut] = useState(false);
+  const leaving = timedOut || (minElapsed && ready);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   useEffect(() => {
-    const t = setTimeout(() => setMinElapsed(true), minMs);
-    const hard = setTimeout(() => setPhase("exit"), maxWaitMs);
-    return () => { clearTimeout(t); clearTimeout(hard); };
+    const min = setTimeout(() => setMinElapsed(true), minMs);
+    const max = setTimeout(() => setTimedOut(true), maxWaitMs);
+    return () => {
+      clearTimeout(min);
+      clearTimeout(max);
+    };
   }, [minMs, maxWaitMs]);
 
   useEffect(() => {
-    // Slow, steady progress that reaches ~95% by the min time so the
-    // loading bar feels intentional instead of instant.
-    const start = Date.now();
-    const iv = setInterval(() => {
-      const el = Date.now() - start;
-      const pct = Math.min(95, (el / minMs) * 95);
-      setProgress(pct);
-    }, 80);
-    return () => clearInterval(iv);
-  }, [minMs]);
-
-  useEffect(() => {
-    if (minElapsed && ready) {
-      setProgress(100);
-      setTimeout(() => setPhase("exit"), 220);
-    }
-  }, [minElapsed, ready]);
+    if (!leaving) return;
+    const done = setTimeout(() => onCompleteRef.current?.(), EXIT_MS);
+    return () => clearTimeout(done);
+  }, [leaving]);
 
   return (
-    <AnimatePresence onExitComplete={onComplete}>
-      {phase !== "exit" && (
-        <motion.div
-          key="splash"
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.6, ease: "easeInOut" }}
-          className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-black overflow-hidden"
-        >
-          {/* Wordmark slides slowly from far left to center */}
-          <motion.div
-            initial={{ x: "-120vw", opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            transition={{ duration: 2.4, ease: [0.22, 1, 0.36, 1] }}
-            className="relative"
-          >
-            <span
-              className="font-black tracking-tighter text-red-600 leading-none"
-              style={{ fontSize: "clamp(6rem, 26vw, 14rem)" }}
-            >
-              iBlix
-            </span>
-          </motion.div>
-
-          {/* Loading UI comes in after wordmark settles */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 2.4, duration: 0.5 }}
-            className="mt-16 flex flex-col items-center gap-5 w-[240px]"
-          >
-            <LoadingSpinner size="lg" variant="white" />
-            <div className="w-full h-[3px] rounded-full bg-white/10 overflow-hidden">
-              <motion.div
-                className="h-full bg-red-600"
-                animate={{ width: `${progress}%` }}
-                transition={{ ease: "linear", duration: 0.2 }}
-              />
-            </div>
-            <p className="text-[10px] font-bold tracking-[0.4em] text-white/60 uppercase">
-              {progress >= 100 ? "ready" : "loading your cinema"}
-            </p>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <div
+      className={`iblix-splash keep-icon-bg${leaving ? " iblix-splash--leaving" : ""}`}
+      role="status"
+      aria-label="Loading iBliX"
+    >
+      {/* viewBox is centred on the screen's midpoint, matching the reference */}
+      <svg className="iblix-splash__art" viewBox="0 638 838 600" aria-hidden="true">
+        <g className="iblix-splash__logo">
+          <path d={LOGO_PATH} fill="#fb000d" fillRule="evenodd" />
+        </g>
+        <path
+          className="iblix-splash__ring"
+          d="M 434.3 1150 A 35.5 35.5 0 1 0 457.5 1196.6"
+          fill="none"
+          stroke="#fb000d"
+          strokeWidth="8"
+        />
+      </svg>
+    </div>
   );
 };
