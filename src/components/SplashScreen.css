@@ -14,9 +14,8 @@
   overflow: visible;
 }
 
-.iblix-splash__logo {
-  transform-origin: 432px 918px;
-  animation: iblix-splash-enter 2.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+.iblix-splash__letter {
+  animation: iblix-splash-magnet 1.3s var(--delay) both;
 }
 
 .iblix-splash__ring {
@@ -30,8 +29,9 @@
 
 /* The Android app runs in perf-mode, which switches animations off.
    These rules are more specific, so the splash still moves there. */
-html.perf-mode .iblix-splash__logo {
-  animation: iblix-splash-enter 2.6s cubic-bezier(0.22, 0.61, 0.36, 1) both !important;
+html.perf-mode .iblix-splash__letter {
+  animation: iblix-splash-magnet 1.3s both !important;
+  animation-delay: var(--delay) !important;
 }
 
 html.perf-mode .iblix-splash__ring {
@@ -42,9 +42,13 @@ html.perf-mode .iblix-splash--leaving {
   animation: iblix-splash-exit 0.6s ease-in-out both !important;
 }
 
-@keyframes iblix-splash-enter {
-  from { opacity: 0; transform: translateY(24px) scale(0.82); }
-  to   { opacity: 1; transform: none; }
+/* Magnet pull: starts gently, speeds up, snaps just past its place, settles. */
+@keyframes iblix-splash-magnet {
+  0%   { opacity: 0; transform: translateX(-760px); animation-timing-function: cubic-bezier(0.6, 0, 0.85, 0.35); }
+  15%  { opacity: 1; }
+  78%  { transform: translateX(12px); animation-timing-function: ease-out; }
+  90%  { transform: translateX(-4px); animation-timing-function: ease-in-out; }
+  100% { opacity: 1; transform: none; }
 }
 
 @keyframes iblix-splash-spin {
@@ -56,5 +60,5 @@ html.perf-mode .iblix-splash--leaving {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html .iblix-splash .iblix-splash__logo { animation: none !important; }
+  html .iblix-splash .iblix-splash__letter { animation: none !important; }
 }
