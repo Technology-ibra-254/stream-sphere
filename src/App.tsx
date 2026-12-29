@@ -16,6 +16,7 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { InAppBrowserProvider } from "@/components/InAppBrowser";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import Index from "./pages/Index";
+import SplashGate from "@/components/SplashGate";
 import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { createIBlixFolder } from "@/services/native/filesystem";
@@ -120,6 +121,7 @@ const App = () => {
       <LanguageProvider>
       <MotionConfig reducedMotion={perfMode ? "always" : "never"} transition={perfMode ? { duration: 0 } : undefined}>
       <AuthProvider>
+        <SplashGate />
         <InAppBrowserProvider>
           <TooltipProvider>
 
